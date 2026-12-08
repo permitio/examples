@@ -1,0 +1,7 @@
+.env
+bin/
+# Made by `make setup`: the claims server's admin token, and the agent's config with your host in it.
+.admin-token
+claims-agent/.mcp.json
+# Claude Code's own local settings.
+claims-agent/.claude/

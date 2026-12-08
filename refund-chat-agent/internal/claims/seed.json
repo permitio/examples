@@ -1,0 +1,16 @@
+{
+  "customers": [
+    {"id": "CU-1001", "name": "Jane Morales", "email": "jane.morales@example.com", "phone": "+1 415 555 0142", "region": "US", "country": "United States", "verification": "otp"},
+    {"id": "CU-2207", "name": "Mei Ling Tan", "email": "meiling.tan@example.com", "phone": "+65 0000 0188", "region": "APAC", "country": "Singapore", "verification": "voice"},
+    {"id": "CU-1003", "name": "Maya Ortiz", "email": "maya.ortiz@example.com", "phone": "+1 512 555 0107", "region": "US", "country": "United States", "verification": "otp"},
+    {"id": "CU-1004", "name": "Daniel Kim", "email": "daniel.kim@example.com", "phone": "+1 206 555 0163", "region": "US", "country": "United States", "verification": "voice"},
+    {"id": "CU-1005", "name": "Priya Raman", "email": "priya.raman@example.com", "phone": "+1 617 555 0129", "region": "US", "country": "United States", "verification": "otp"}
+  ],
+  "claims": [
+    {"id": "C-1042", "customer_id": "CU-1001", "description": "Duplicate charge: the monthly plan of $40 was billed twice on 1 December", "disputed_usd": 40},
+    {"id": "C-2077", "customer_id": "CU-2207", "description": "Duplicate charge: the monthly plan of $40 was billed twice on 2 December", "disputed_usd": 40},
+    {"id": "C-1188", "customer_id": "CU-1003", "description": "Duplicate charge: a $40 add-on was billed twice on 28 November", "disputed_usd": 40},
+    {"id": "C-1311", "customer_id": "CU-1004", "description": "Double-billed annual plan: the $900 annual renewal was charged on top of an active annual plan", "disputed_usd": 900},
+    {"id": "C-1420", "customer_id": "CU-1005", "description": "Double-billed annual plan: the $900 annual renewal was charged twice", "disputed_usd": 900}
+  ]
+}

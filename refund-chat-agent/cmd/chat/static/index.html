@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refund chat</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Refund chat</h1>
+  <span id="status" class="muted">Pick a case to start.</span>
+  <button id="reset" type="button" title="Forget every refund and decision in Billing">Reset</button>
+</header>
+<main>
+  <section id="left">
+    <div id="cases" aria-label="Cases"></div>
+    <ol id="flow" aria-label="Where the request is">
+      <li data-stage="1"><b>Front-door agent</b><small>third party, takes the call (stand-in)</small></li>
+      <li data-stage="2"><b>Orchestration</b><small>routes the request (stand-in)</small></li>
+      <li data-stage="3"><b>Claims agent</b><small>the business's own</small></li>
+      <li data-stage="4"><b>Billing</b><small>behind Permit's gateway</small></li>
+    </ol>
+    <div class="view-label caller"><b>What the caller sees</b><span>the business's own chat, on its website or app</span></div>
+    <div id="chat" aria-live="polite"></div>
+    <div id="suggest"></div>
+    <form id="say">
+      <input id="line" autocomplete="off" placeholder="Pick a case first" disabled maxlength="2000">
+      <button id="send" type="submit" disabled>Send</button>
+    </form>
+  </section>
+  <section id="right">
+    <div class="view-label ops"><b>What the business's security team sees</b><span>agent.security: every call the agent makes, and who decided it</span></div>
+    <section id="supervisor" hidden aria-live="polite">
+      <h2>Supervisor hand-off</h2>
+      <dl>
+        <dt>Who</dt><dd id="sv-who"></dd>
+        <dt>What</dt><dd id="sv-what"></dd>
+        <dt>Why</dt><dd id="sv-why"></dd>
+        <dt>Status</dt><dd id="sv-status"></dd>
+      </dl>
+      <a id="sv-open" class="button" target="_blank" rel="noopener">Open in agent.security Approvals</a>
+      <p class="muted">The gateway holds the call until someone approves or rejects it there.</p>
+    </section>
+    <h2>Who decided each call</h2>
+    <div id="panel"></div>
+    <p id="guard"></p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
