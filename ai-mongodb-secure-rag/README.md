@@ -215,7 +215,23 @@ marketing, in Permit and in the search. Delete the file and it is gone from both
 | `GET /health`            | Whether MongoDB and the PDP answer                                                                   |
 
 A PDP that can't be reached or doesn't answer within 5 seconds gets 503 and nothing is searched;
-a MongoDB failure gets 503; an OpenAI failure gets 502.
+a MongoDB that can't be reached within 5 seconds, or fails the search, gets 503; an OpenAI failure
+gets 502.
+
+### Screenshots
+
+The API's Swagger UI (`http://localhost:8000/docs`), run without an OpenAI key, so `answer` is the
+fixed note and `sources` holds the passages the search found.
+
+| Screenshot | What it shows |
+| --- | --- |
+| ![The Swagger UI with the three routes](screenshots/swagger-overview.png) | The three routes |
+| ![The budget question as user_finance_1](screenshots/query-finance-user.png) | `user_finance_1` asks about the budget: the search covers the two finance documents |
+| ![The budget question as user_marketing_1](screenshots/query-marketing-user.png) | `user_marketing_1` asks the same: only the marketing documents, never the budget |
+| ![The API design question as user_engineering_1](screenshots/query-engineering-user.png) | `user_engineering_1` asks about API design: the engineering documents |
+| ![A user with no permissions](screenshots/query-unknown-user.png) | A user Permit doesn't know: no search runs |
+| ![The PDP's answer for user_finance_1](screenshots/user-permissions-finance.png) | `/user-permissions` for `user_finance_1`, `document` only: `reader` on the finance documents |
+| ![The health check](screenshots/health.png) | `/health` with MongoDB and the PDP up |
 
 ## What setup creates
 

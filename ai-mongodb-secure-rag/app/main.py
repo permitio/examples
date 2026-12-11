@@ -33,6 +33,8 @@ logger = logging.getLogger(__name__)
 
 # How many of the permitted documents closest to the question the answer is written from.
 TOP_K = 4
+# How long a request waits for MongoDB before it fails with 503, like the PDP's 5 seconds.
+MONGODB_TIMEOUT_MS = 5000
 
 
 @dataclass
@@ -48,7 +50,9 @@ class Services:
 def create_services() -> Services:
     """Connects to Permit, MongoDB and (with a key) OpenAI, from the settings."""
     settings = get_settings()
-    mongo: MongoClient[dict[str, Any]] = MongoClient(settings.mongodb_uri.get_secret_value())
+    mongo: MongoClient[dict[str, Any]] = MongoClient(
+        settings.mongodb_uri.get_secret_value(), serverSelectionTimeoutMS=MONGODB_TIMEOUT_MS
+    )
     store = DocumentStore(documents_collection(mongo), create_embedding_model(settings))
     return Services(create_permit(settings), mongo, store, create_llm(settings))
 

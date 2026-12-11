@@ -1,3 +1,4 @@
+import time
 from collections.abc import Iterator
 from typing import Any, cast
 
@@ -11,7 +12,8 @@ from permit.exceptions import PermitConnectionError
 from pymongo import MongoClient
 from pymongo.errors import ServerSelectionTimeoutError
 
-from app.main import Services, app
+from app.config import get_settings
+from app.main import Services, app, create_services
 from app.rag import NO_INFORMATION, NO_LLM, NOT_ALLOWED
 from tests.fakes import BUDGET, PLAN, FakePermit, FakeStore, as_permit, as_store
 
@@ -172,3 +174,23 @@ def test_health_reports_each_dependency(harness: Harness):
         "mongodb": False,
         "permit": False,
     }
+
+
+def test_unreachable_mongodb_fails_within_seconds(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("PERMIT_API_KEY", "permit_key_test")
+    monkeypatch.setenv("PERMIT_PDP_URL", "http://127.0.0.1:9")
+    monkeypatch.setenv("MONGODB_URI", "mongodb://127.0.0.1:9/?directConnection=true")
+    monkeypatch.setenv("OPENAI_API_KEY", "")
+    get_settings.cache_clear()
+    services = create_services()
+    app.state.services = services
+    try:
+        started = time.monotonic()
+        body = TestClient(app).get("/health").json()
+        elapsed = time.monotonic() - started
+    finally:
+        del app.state.services
+        services.mongo.close()
+        get_settings.cache_clear()
+    assert body == {"status": "degraded", "mongodb": False, "permit": False}
+    assert elapsed < 10
