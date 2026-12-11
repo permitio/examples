@@ -1,0 +1,197 @@
+"""The Flask service: Hasura's `signup` and `login` actions, and `/animals`, which asks Permit.
+
+Hasura calls `/signup` and `/login` as action handlers, with the mutation's arguments under
+`input`. Clients call `/animals` directly, with the token `login` returned.
+"""
+
+import logging
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+import httpx
+import jwt
+from argon2 import PasswordHasher
+from argon2.exceptions import InvalidHashError, VerificationError
+from flask import Flask, Response, jsonify, request
+from permit import PermitApiError, PermitConnectionError
+from permit.sync import Permit
+from pydantic import BaseModel, Field, ValidationError
+
+from config import Settings
+from hasura import HasuraClient, HasuraError, StoredUser
+
+logger = logging.getLogger("app")
+
+TENANT = "default"
+# The role sign-up gives new users. The policy doesn't let it list animals until you grant it.
+SIGNUP_ROLE = "member"
+TOKEN_LIFETIME = timedelta(hours=1)
+PDP_TIMEOUT_SECONDS = 5
+
+Password = PasswordHasher()
+
+
+class SignupArgs(BaseModel):
+    """The `signup` action's arguments."""
+
+    email: str = Field(min_length=3)
+    password: str = Field(min_length=1)
+    animal: str | None = None
+
+
+class LoginArgs(BaseModel):
+    """The `login` action's arguments."""
+
+    email: str = Field(min_length=3)
+    password: str = Field(min_length=1)
+
+
+class AuthError(Exception):
+    """The request has no usable bearer token."""
+
+
+def create_permit(settings: Settings) -> Permit:
+    """Returns a blocking Permit client that checks against the PDP and writes to the API."""
+    return Permit(
+        token=settings.permit_api_key.get_secret_value(),
+        pdp=settings.permit_pdp_url,
+        api_url=settings.permit_api_url,
+        pdp_timeout=PDP_TIMEOUT_SECONDS,
+        api_timeout=10,
+        # Writes go through the PDP, which answers once it has them, so a user who signs up and
+        # signs in straight away is already known to the PDP.
+        proxy_facts_via_pdp=True,
+        facts_sync_timeout=10,
+    )
+
+
+def generate_token(user: StoredUser, secret: str, now: datetime | None = None) -> str:
+    """Returns a JWT with Hasura's claims and the user's email, which Permit uses as the key."""
+    issued = now or datetime.now(UTC)
+    payload = {
+        "sub": str(user["id"]),
+        "email": user["email"],
+        "iat": issued,
+        "exp": issued + TOKEN_LIFETIME,
+        "https://hasura.io/jwt/claims": {
+            "x-hasura-allowed-roles": ["user"],
+            "x-hasura-default-role": "user",
+            "x-hasura-user-id": str(user["id"]),
+        },
+    }
+    return jwt.encode(payload, secret, algorithm="HS256")
+
+
+def get_token_from_header(secret: str) -> dict[str, Any]:
+    """Returns the claims of the request's `Authorization: Bearer` token.
+
+    Raises:
+        AuthError: The header is missing or malformed, or the token is invalid or expired.
+    """
+    auth_header = request.headers.get("Authorization", "")
+    if not auth_header:
+        raise AuthError("Missing bearer token.")
+    scheme, _, token = auth_header.partition(" ")
+    if scheme.lower() != "bearer" or not token:
+        raise AuthError("Bearer token malformed.")
+    try:
+        return jwt.decode(token, secret, algorithms=["HS256"], options={"require": ["exp"]})
+    except jwt.InvalidTokenError as error:
+        raise AuthError("Invalid token") from error
+
+
+def _message(text: str, status: int) -> tuple[Response, int]:
+    return jsonify({"message": text}), status
+
+
+def _action_input[T: BaseModel](model: type[T]) -> T:
+    body = request.get_json(silent=True) or {}
+    return model.model_validate(body.get("input") or {})
+
+
+def create_app(settings: Settings, permit: Permit, client: HasuraClient) -> Flask:
+    """Returns the Flask app, using `permit` for checks and `client` for Hasura."""
+    app = Flask(__name__)
+    jwt_secret = settings.jwt_secret.get_secret_value()
+
+    @app.errorhandler(ValidationError)
+    def invalid_input(error: ValidationError) -> tuple[Response, int]:
+        first = error.errors()[0]
+        field = ".".join(str(part) for part in first["loc"])
+        return _message(f"Invalid {field}: {first['msg']}", 400)
+
+    @app.errorhandler(httpx.HTTPError)
+    def hasura_unreachable(error: httpx.HTTPError) -> tuple[Response, int]:
+        logger.error("Hasura request failed: %s", error)
+        return _message("Hasura is unavailable", 502)
+
+    @app.post("/signup")
+    def signup_handler() -> tuple[Response, int]:
+        args = _action_input(SignupArgs)
+        try:
+            user = client.create_user(args.email, Password.hash(args.password), args.animal)
+        except HasuraError as error:
+            return _message(str(error), 400)
+
+        # Let Permit know of the new user. The email is the user's key (in production, a stable
+        # ID is better). The role is only assigned when Permit doesn't know the user yet.
+        try:
+            permit.api.users.sync(
+                {
+                    "key": user["email"],
+                    "email": user["email"],
+                    "role_assignments": [{"role": SIGNUP_ROLE, "tenant": TENANT}],
+                }
+            )
+        except (PermitApiError, PermitConnectionError) as error:
+            logger.error("Permit did not take the new user %s: %s", user["email"], error)
+            client.delete_user(user["id"])
+            return _message("Could not register the user with Permit; try again", 502)
+
+        return jsonify({"id": user["id"], "email": user["email"], "animal": user["animal"]}), 200
+
+    @app.post("/login")
+    def login_handler() -> tuple[Response, int]:
+        args = _action_input(LoginArgs)
+        user = client.find_user_by_email(args.email)
+        if user is None:
+            return _message("Invalid credentials", 401)
+        try:
+            Password.verify(user["password"], args.password)
+        except (VerificationError, InvalidHashError):
+            return _message("Invalid credentials", 401)
+        if Password.check_needs_rehash(user["password"]):
+            client.update_password(user["id"], Password.hash(args.password))
+        return jsonify({"token": generate_token(user, jwt_secret)}), 200
+
+    @app.get("/animals")
+    def list_animals() -> tuple[Response, int]:
+        try:
+            token = get_token_from_header(jwt_secret)
+        except AuthError as error:
+            return _message(str(error), 401)
+        # The email is the user's key in Permit (in production, a stable ID is better).
+        user_key = token["email"]
+        try:
+            # Enforce app-level access with Permit: the policy editor decides, in real time.
+            allowed = permit.check(user_key, "list", "animals")
+        except (PermitConnectionError, TimeoutError) as error:
+            logger.error("The PDP did not answer: %s", error)
+            return _message("The authorization service is unavailable", 503)
+        if not allowed:
+            return _message("Not allowed", 403)
+        return jsonify(client.list_animals()), 200
+
+    return app
+
+
+def create_app_from_env() -> Flask:
+    """Builds the app from the environment. Gunicorn's entry point."""
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    # httpx logs every request to Hasura at INFO.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    settings = Settings()
+    client = HasuraClient.connect(
+        settings.hasura_graphql_url, settings.hasura_admin_secret.get_secret_value()
+    )
+    return create_app(settings, create_permit(settings), client)
