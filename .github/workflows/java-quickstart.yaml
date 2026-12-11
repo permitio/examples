@@ -44,11 +44,13 @@ jobs:
             'fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8' \
             "$RUNNER_TEMP/osv-scanner" | sha256sum --check
           chmod +x "$RUNNER_TEMP/osv-scanner"
-      # The lockfiles hold every resolved version: the app's, the tools' and the plugins'.
-      - name: Scan the Gradle lockfiles for known vulnerabilities
+      # The lockfiles hold every resolved version: the app's, the tools' and the plugins', and the
+      # end-to-end test's.
+      - name: Scan the lockfiles for known vulnerabilities
         run: |
           "$RUNNER_TEMP/osv-scanner" scan source \
-            --lockfile gradle.lockfile --lockfile buildscript-gradle.lockfile
+            --lockfile gradle.lockfile --lockfile buildscript-gradle.lockfile \
+            --lockfile e2e/pnpm-lock.yaml
 
   java:
     name: Format, Error Prone compile and tests
@@ -131,3 +133,60 @@ jobs:
         run: |
           docker build --target app --tag java-quickstart/app:ci .
           docker build --target setup --tag java-quickstart/setup:ci .
+
+  e2e:
+    name: Swagger UI end-to-end test (mock PDP)
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: java-quickstart/e2e
+    env:
+      APP_PORT: '8080'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        env:
+          npm_config_ignore_scripts: 'true'
+        with:
+          package_json_file: java-quickstart/e2e/package.json
+          run_install: false
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: java-quickstart/e2e/.nvmrc
+          package-manager-cache: false
+      - name: Audit the lockfile before installing anything
+        run: pnpm audit --audit-level=low
+      - name: Install locked tools without lifecycle scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Run oxlint, oxfmt and tsc
+        run: pnpm lint
+      - name: Install Chromium for Playwright
+        run: pnpm exec playwright install --with-deps chromium
+      # The app's own image, with mock-pdp/server.ts in place of the PDP and the Permit API: no
+      # API key, and no setup service.
+      - name: Start the app with the mock PDP
+        run: docker compose up --build --wait --quiet-pull
+      - name: Run the Playwright test
+        run: pnpm test
+      - name: Show the app and mock PDP logs
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Upload the Playwright report, traces and screenshots
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: java-quickstart-e2e-report
+          path: |
+            java-quickstart/e2e/playwright-report/
+            java-quickstart/e2e/test-results/
+          retention-days: 7
+      - name: Stop the app
+        if: always()
+        run: docker compose down -v

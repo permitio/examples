@@ -15,6 +15,12 @@ repos:
         language: system
         pass_filenames: false
         files: \.(java|gradle|lockfile|ya?ml)$|^gradle/
+      - id: e2e-lint
+        name: End-to-end test (oxlint, oxfmt, tsc)
+        entry: pnpm --dir e2e run lint
+        language: system
+        pass_filenames: false
+        files: ^e2e/
       - id: terraform-fmt
         name: terraform fmt
         entry: terraform fmt -check -diff

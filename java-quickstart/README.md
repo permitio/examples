@@ -249,16 +249,42 @@ call to the PDP or the Permit API 502: the app never allows an action it couldn'
 - [`src/test/java/com/example/blog`](src/test/java/com/example/blog): API tests against a fake
   Permit (`FakePermit`, a local HTTP server standing in for the PDP and the API), so the SDK sends
   real requests and the tests check them.
+- [`e2e`](e2e): the end-to-end test (see Tests below).
 - `gradle.lockfile`, `buildscript-gradle.lockfile` and `gradle/verification-metadata.xml`: every
   dependency's version and SHA-256.
+
+## Tests
+
+`./gradlew build` runs the API tests. The end-to-end test in [`e2e`](e2e) drives Swagger UI in
+Chromium with Playwright, as each persona: anonymous, a user with no role, an editor, a viewer, the
+blog's author and an admin. It checks each route's answer (allowed, or 401/403 as the policy says),
+and fails on any browser console error or unexpected failed request. CI runs it on every pull
+request, without Permit: [`e2e/compose.yml`](e2e/compose.yml) runs the app's image with a mock PDP
+([`e2e/mock-pdp`](e2e/mock-pdp)) that decides each check from `policy.json`, a copy of `main.tf`'s
+rules. You need Docker and Node 24:
+
+```shell
+cd e2e
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
+docker compose up --build --wait   # the app on http://localhost:8080, with the mock PDP
+pnpm test
+docker compose down -v
+```
+
+To run it against a real Permit instead, start the example with `docker compose up --build` in this
+folder and run `pnpm test` in `e2e` (`APP_PORT` or `BASE_URL` pick the app's address). On failure,
+`e2e/test-results` holds a screenshot and trace of each failed test (CI uploads them).
 
 ## Checks
 
 ```shell
 ./gradlew build          # google-java-format check, Error Prone compile, tests
 ./gradlew format         # apply google-java-format
-osv-scanner scan source --lockfile gradle.lockfile --lockfile buildscript-gradle.lockfile
+osv-scanner scan source --lockfile gradle.lockfile --lockfile buildscript-gradle.lockfile \
+  --lockfile e2e/pnpm-lock.yaml
 terraform fmt -check && terraform validate
+pnpm --dir e2e lint      # oxlint, oxfmt and tsc on the end-to-end test
 ```
 
 After changing a dependency in `build.gradle`, update the lockfiles and checksums:

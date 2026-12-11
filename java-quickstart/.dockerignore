@@ -8,3 +8,4 @@ build/
 screenshots/
 README.md
 .pre-commit-config.yaml
+e2e/
