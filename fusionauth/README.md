@@ -44,6 +44,8 @@ Kickstart creates two users. Both use the password in `DEMO_USER_PASSWORD` (`fus
 | `demo.stranger@example.com`                                         | `stranger`         | **Learn more** opens the card, without the **Copy GPG key** button |
 | A new account from **Create an account** on FusionAuth's login page | Set by its address | As above. The webhook adds it to Permit when FusionAuth creates it |
 
+FusionAuth doesn't verify email addresses in this setup, so anyone who signs up with a `@permit.io` or `@fusionauth.io` address gets `friend`. In your own app, assign roles only from a verified address, or from data the user can't choose.
+
 To see the red `403` notice, remove `view-personal-info` from a role in the Permit Policy Editor and click **Learn more** again. Running setup again puts the permissions back.
 
 ## Requirements
