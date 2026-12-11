@@ -46,11 +46,12 @@ export const useAbilitiesStore = defineStore('abilities', () => {
     current.value = createMongoAbility(loaded.getCaslJson().map((rule) => ({ ...rule })));
   };
 
-  // permit-fe-sdk keeps one set of answers for the whole page, so loads run one at a time.
+  // permit-fe-sdk keeps one set of answers for the whole page, so loads run one at a time. A load
+  // that failed does not stop the next one.
   let queue = Promise.resolve();
 
   /** Asks the server again what the current user may do. */
-  const refresh = () => (queue = queue.then(load));
+  const refresh = () => (queue = queue.then(load, load));
 
   return { current, permit, refresh };
 });
