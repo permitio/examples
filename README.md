@@ -6,6 +6,7 @@ when that folder changes.
 
 | Example                                                    | What it shows                                                                                             | Stack                                                                |
 | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [ai-pydantic-ai](ai-pydantic-ai)                           | A PydanticAI advisor agent: Permit checks prompts, documents, portfolio actions and answers               | Python, PydanticAI, Claude (optional), Docker, local PDP             |
 | [fine-grained-bot-protection](fine-grained-bot-protection) | Different access for humans, good bots and bad bots, classified by Arcjet                                 | TypeScript, Express, Arcjet, Docker, local PDP                       |
 | [fleet-ops-demo](fleet-ops-demo)                           | A multi-tenant fleet app: roles down a 5-level tree, partner grants, attribute rules and tenant isolation | Go, Permit Go SDK, custom Rego, local PDP                            |
 | [galactic-health-corporation](galactic-health-corporation) | A healthcare portal with RBAC pilot groups, ReBAC caregivers and member groups, and ABAC date bounds      | Next.js, MUI, permitio, permit-fe-sdk + CASL, Better Auth, local PDP |
