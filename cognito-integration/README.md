@@ -100,7 +100,9 @@ The token checks are in `src/auth.ts`, the sign-in flow in `public/pkce.js` and 
 
 ## Screenshots
 
-Taken with a local Permit backend and PDP.
+The page before sign-in:
+
+![The signed-out page with the Sign in with Cognito button](screenshots/signed-out.png)
 
 ## Checks
 

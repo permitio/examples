@@ -36,6 +36,12 @@ describe('GET /', () => {
     expect(res.headers['x-powered-by']).toBeUndefined();
   });
 
+  it('declares an inline icon the policy allows, so the browser never requests /favicon.ico', async () => {
+    const res = await request(setup().app).get('/');
+    expect(res.text).toContain('<link rel="icon" href="data:," />');
+    expect(res.headers['content-security-policy']).toContain("img-src 'self' data:;");
+  });
+
   it.each(['/app.js', '/pkce.js', '/style.css'])('serves %s', async (path) => {
     const res = await request(setup().app).get(path);
     expect(res.status).toBe(200);
