@@ -4,6 +4,8 @@ A Next.js notes app that signs users in with [Hanko](https://www.hanko.io) passk
 [Permit.io](https://www.permit.io) who may read, create, change and delete notes. It is the code for
 the Permit docs tutorial [Hanko and Permit](https://docs.permit.io/authentication/hankopermit).
 
+[![Hanko Notes: Alice's notes, hers marked You](screenshots/alice-notes.png)](screenshots/alice-notes.png)
+
 - **Authentication:** Hanko's `<hanko-auth>` element signs users in with a passkey or an email
   code. The app verifies Hanko's session token (the `hanko` cookie) against Hanko's JSON Web Key
   Set and uses its `sub` claim as the user's key.
@@ -145,27 +147,28 @@ was then made an admin; Bob is a user.
 
 Hanko's sign-in element, with email codes and passkeys:
 
-![The login page](screenshots/login.png)
+![The login page: Hanko's sign-in element with an email field and a passkey button](screenshots/login.png)
 
-Alice, a user, with the notes she wrote:
+Alice, a user, sees every note: hers are marked **You**, Bob's carry his email:
 
-![Alice's notes](screenshots/alice-notes.png)
+![Alice's notes, hers marked You and Bob's marked with his email](screenshots/alice-notes.png)
 
 The account menu: Hanko's profile element (emails, passkeys, sessions) and the logout button:
 
 ![The account menu](screenshots/profile.png)
 
-Bob may not delete Alice's note: Permit denies it and the app shows why:
+Bob may not delete Alice's Groceries note: Permit denies it and the app shows why:
 
-![Bob's delete denied](screenshots/user-delete-denied.png)
+![Bob's delete of Alice's note denied: You are not allowed to access this resource](screenshots/user-delete-denied.png)
 
-Nor change it:
+Nor change her Release plan note:
 
-![Bob's change denied](screenshots/user-edit-denied.png)
+![Bob's change to Alice's note denied, with the error in the edit form](screenshots/user-edit-denied.png)
 
-Alice as an admin may change and delete every note, Bob's too:
+Alice as an admin may change and delete every note, Bob's too: she edited his Standup notes and
+deleted his todo:
 
-![Alice as an admin](screenshots/admin-notes.png)
+![Alice as an admin, after editing Bob's Standup notes and deleting his todo](screenshots/admin-notes.png)
 
 ## License
 
