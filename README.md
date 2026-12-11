@@ -6,6 +6,7 @@ when that folder changes.
 
 | Example                                                    | What it shows                                                                                             | Stack                                                                |
 | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [ai-prompt-filtering](ai-prompt-filtering)                 | An LLM classifies chat prompts, and an ABAC policy decides which of them each user may ask                | TypeScript, OpenAI, Docker, local PDP                                |
 | [cognito-integration](cognito-integration)                 | Amazon Cognito sign-in, with Permit roles deciding which actions each signed-in user may take             | TypeScript, Express, aws-jwt-verify, Docker, local PDP               |
 | [fine-grained-bot-protection](fine-grained-bot-protection) | Different access for humans, good bots and bad bots, classified by Arcjet                                 | TypeScript, Express, Arcjet, Docker, local PDP                       |
 | [fleet-ops-demo](fleet-ops-demo)                           | A multi-tenant fleet app: roles down a 5-level tree, partner grants, attribute rules and tenant isolation | Go, Permit Go SDK, custom Rego, local PDP                            |
