@@ -108,6 +108,7 @@ Better Auth allows three sign-ins from one address until it has been idle for 10
 - `src/lib/personas.ts`: the demo users and transactions.
 - `src/app/account/api/`: the API routes, where most checks are.
 - `src/components/`: the UI, including the feature toggles (`AbilityContext.tsx`) and the Elements (`PermitElement.tsx`).
+- `e2e/`: the visual smoke test, and the Permit mock it runs against.
 
 ## Screenshots
 
@@ -152,7 +153,22 @@ pnpm test
 
 `pnpm fix` applies the fixes both tools can make. Comments wrap at 100 columns: oxfmt rewraps JSDoc comments, and a local oxlint rule, `tools/comment-width.ts`, rewraps `//` comments.
 
-The tests run each API route against a real Better Auth with an in-memory database, and replace the Permit SDK's client with a fake. CI runs them, a dependency audit, a Terraform format and validate check of `main.tf`, and both Docker builds, on every push and pull request that changes this folder (`.github/workflows/mesa-verde-banking.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
+The tests run each API route against a real Better Auth with an in-memory database, and replace the Permit SDK's client with a fake. CI runs them, a dependency audit, a Terraform format and validate check of `main.tf`, both Docker builds and the visual smoke test, on every push and pull request that changes this folder (`.github/workflows/mesa-verde-banking.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
+
+### Visual smoke test
+
+`e2e/smoke.e2e.ts` (Playwright, Chromium at 1440×900) signs in as each demo user and checks what their role lets them see and do: the sign-in page; Alice's owner actions and transactions; Bob's beneficiary actions in Alice's account, and a £500 transfer from it; Carol's member view of it (the balance, not the transactions, which the API refuses with 403); and the one-time code Dave needs for a £5,000 transfer from abroad. A browser console error or a failed request fails it too.
+
+It needs no Permit account. `e2e/compose.yml` starts the Compose stack with a Permit mock (`e2e/permit-mock.ts`) in place of the PDP and the Permit API, which answers from `e2e/permit-fixture.json` with `main.tf`'s rules, and setup skips its Permit steps (`SETUP_SKIP_PERMIT=true`):
+
+```
+pnpm exec playwright install chromium
+docker compose -f docker-compose.yml -f e2e/compose.yml --env-file e2e/compose.env up --build --wait
+pnpm e2e
+docker compose -f docker-compose.yml -f e2e/compose.yml --env-file e2e/compose.env down -v
+```
+
+`APP_PORT` changes the port for both. `pnpm e2e` passes against the regular stack on a real Permit environment too. When a test fails, its screenshot and trace are in `test-results/`; CI uploads them as an artifact.
 
 ## License
 

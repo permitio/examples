@@ -3,7 +3,7 @@ import { dirname, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ensureAuthSecret, getAuth, migrateDatabase } from '@/lib/auth';
 import { getDatabase } from '@/lib/db';
-import { permitSettings, publicUrl, webhookSecret } from '@/lib/env';
+import { permitSettings, publicUrl, skipPermitSetup, webhookSecret } from '@/lib/env';
 import { describeError } from '@/lib/http';
 import { DEMO_PASSWORD, PERSONAS, SEED_TRANSACTIONS } from '@/lib/personas';
 import { configureElements, type Webhook } from '@/setup/elements';
@@ -19,7 +19,8 @@ import { applySchema } from '@/setup/terraform';
  * 3. The demo accounts, users, roles and transactions in Permit.
  * 4. The demo users in Better Auth, and their countries and locations in the `customer` table.
  *
- * Every step can run again: Terraform keeps its state, and the API calls are upserts.
+ * Every step can run again: Terraform keeps its state, and the API calls are upserts. With
+ * SETUP_SKIP_PERMIT=true, which only the visual smoke test sets, it runs step 4 alone.
  */
 
 const EXAMPLE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -46,7 +47,7 @@ async function schemaExists(client: PermitRestClient, scope: EnvironmentScope) {
   return status !== 404;
 }
 
-async function main(): Promise<void> {
+async function setUpPermit(): Promise<void> {
   const { apiKey, apiUrl } = permitSettings();
   const webhook = webhookFromEnv();
   const client = new PermitRestClient(apiUrl, apiKey);
@@ -76,6 +77,14 @@ async function main(): Promise<void> {
 
   console.info('Seeding accounts, users, roles and transactions in Permit');
   await client.sendAll(seedRequests(scope, PERSONAS, SEED_TRANSACTIONS));
+}
+
+async function main(): Promise<void> {
+  if (skipPermitSetup()) {
+    console.warn('SETUP_SKIP_PERMIT is set: skipping Terraform, the Elements and the Permit data');
+  } else {
+    await setUpPermit();
+  }
 
   console.info('Seeding the demo users in the local database');
   ensureAuthSecret();

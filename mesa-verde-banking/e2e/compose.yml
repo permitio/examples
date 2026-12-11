@@ -1,0 +1,46 @@
+# The visual smoke test's stack: the example's Compose file with a Permit mock in place of the PDP
+# and the Permit API, so it needs no Permit account. Use it on top of docker-compose.yml:
+#
+#   docker compose -f docker-compose.yml -f e2e/compose.yml --env-file e2e/compose.env up --wait
+#
+# Test-only: setup skips every Permit step, and the PERMIT_API_KEY in compose.env is a placeholder.
+name: mesa-verde-banking-e2e
+
+services:
+  # The mock answers the PDP's checks and the Permit API's reads from e2e/permit-fixture.json. It
+  # runs on the app's image, with Node's own TypeScript support, so it adds no image or dependency.
+  pdp:
+    image: !reset null
+    build: { context: ., target: app }
+    command: ['node', '/e2e/permit-mock.ts']
+    environment: !reset {}
+    volumes: ['./e2e:/e2e:ro']
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:7000/healthy').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 2s
+
+  setup:
+    environment:
+      PERMIT_API_URL: http://pdp:7000
+      SETUP_SKIP_PERMIT: 'true'
+
+  app:
+    environment:
+      PERMIT_API_URL: http://pdp:7000
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
