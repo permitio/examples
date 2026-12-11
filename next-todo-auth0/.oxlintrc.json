@@ -5,7 +5,13 @@
   "categories": {
     "correctness": "error"
   },
-  "ignorePatterns": [".next/**", "node_modules/**", "next-env.d.ts"],
+  "ignorePatterns": [
+    ".next/**",
+    "node_modules/**",
+    "test-results/**",
+    "playwright-report/**",
+    "next-env.d.ts"
+  ],
   "env": {
     "builtin": true,
     "node": true,
@@ -25,7 +31,7 @@
         "patterns": [
           {
             "group": ["./**", "../**"],
-            "message": "Use @/, #scripts/, #test/ or #tools/ imports."
+            "message": "Use @/, #e2e/, #scripts/, #test/ or #tools/ imports."
           }
         ]
       }

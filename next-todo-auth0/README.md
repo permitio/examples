@@ -158,6 +158,24 @@ The tests call the API route, the post-login page and the setup script with the 
 by a fake (`test/permit-fake.ts`), and sign in with a session cookie made by Auth0's own testing
 helper (`@auth0/nextjs-auth0/testing`), so they need no Auth0 tenant and no Permit account.
 
+## Tests
+
+`e2e/tasks.spec.ts` is a Playwright test of the task list in Chromium, and runs in CI on every pull
+request. It signs in an `admin`, a `manager` and a `viewer` with session cookies, uses every task
+control, and checks that the allowed actions change the list while the denied ones show
+`forbidden`, change nothing on the server and log no browser errors other than their 403. The PDP
+is `e2e/mock-pdp.ts`, which answers `permit.check()` from the roles in `scripts/policy.ts`, so it
+needs no Auth0 tenant and no Permit account:
+
+```sh
+pnpm exec playwright install --only-shell chromium   # once
+pnpm build
+pnpm test:e2e
+```
+
+It starts the built app on port 3100 and the mock PDP on 7100 (`E2E_APP_PORT`, `E2E_PDP_PORT` to
+change them). On a failure, `test-results/` holds a screenshot and a trace of the failed test.
+
 ## Screenshots
 
 Taken against a local Permit environment and PDP, with one user per role and sample tasks. The

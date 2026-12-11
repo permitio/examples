@@ -4,3 +4,7 @@
 .env.*
 screenshots
 README.md
+e2e
+playwright.config.ts
+test-results
+playwright-report

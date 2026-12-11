@@ -9,5 +9,12 @@
     "capitalizeDescriptions": false,
     "lineWrappingStyle": "greedy"
   },
-  "ignorePatterns": [".next/**", "node_modules/**", "pnpm-lock.yaml", "next-env.d.ts"]
+  "ignorePatterns": [
+    ".next/**",
+    "node_modules/**",
+    "test-results/**",
+    "playwright-report/**",
+    "pnpm-lock.yaml",
+    "next-env.d.ts"
+  ]
 }
