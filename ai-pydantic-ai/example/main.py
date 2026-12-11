@@ -14,6 +14,8 @@ from collections.abc import Sequence
 
 from permit import Permit
 from pydantic_ai.models import Model
+from pydantic_ai.models.anthropic import AnthropicModel
+from pydantic_ai.providers.anthropic import AnthropicProvider
 
 from example.agent import PermitDeps, SecurityError, ask, demo_portfolios
 from example.policy import USERS
@@ -29,14 +31,22 @@ DEMO_QUESTIONS = (
 
 
 def choose_model(settings: Settings) -> Model | str:
-    """The configured model, or the scripted stand-in when no Anthropic API key is set."""
-    if settings.agent_model.startswith('anthropic:') and not settings.anthropic_api_key:
+    """The configured model, or the scripted stand-in when no Anthropic API key is set.
+
+    The Anthropic key goes to the provider directly, because a key read from `.env` is in the
+    settings but not in the process environment, where PydanticAI would look for it.
+    """
+    provider, _, model_name = settings.agent_model.partition(':')
+    if provider != 'anthropic':
+        return settings.agent_model
+    api_key = settings.anthropic_api_key.get_secret_value()
+    if not api_key:
         print(
             'ANTHROPIC_API_KEY is not set: a scripted stand-in answers instead of Claude. '
             'The Permit checks are the same.\n'
         )
         return scripted_model()
-    return settings.agent_model
+    return AnthropicModel(model_name, provider=AnthropicProvider(api_key=api_key))
 
 
 async def run(user_ids: Sequence[str], questions: Sequence[str], settings: Settings) -> int:

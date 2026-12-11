@@ -2,7 +2,7 @@
 
 from functools import cache
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     permit_api_url: str = 'https://api.permit.io'
     pdp_url: str = 'http://localhost:7766'
     agent_model: str = 'anthropic:claude-sonnet-5-5'
-    anthropic_api_key: str = ''
+    anthropic_api_key: SecretStr = SecretStr('')
 
 
 @cache

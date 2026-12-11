@@ -1,7 +1,9 @@
 from typing import Any
 
 import pytest
+from anthropic import AsyncAnthropic
 from permit import Permit, PermitConnectionError
+from pydantic_ai.models.anthropic import AnthropicModel
 from pydantic_ai.models.function import FunctionModel
 
 from example import main as cli
@@ -21,10 +23,15 @@ def test_scripted_model_without_an_anthropic_key(capsys: Any) -> None:
     assert 'ANTHROPIC_API_KEY is not set' in capsys.readouterr().out
 
 
-def test_configured_model_with_an_anthropic_key() -> None:
+def test_configured_model_gets_the_key_from_the_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv('ANTHROPIC_API_KEY', raising=False)
+
     model = cli.choose_model(settings(anthropic_api_key='set', agent_model='anthropic:x'))
 
-    assert model == 'anthropic:x'
+    assert isinstance(model, AnthropicModel)
+    assert model.model_name == 'x'
+    assert isinstance(model.client, AsyncAnthropic)
+    assert model.client.api_key == 'set'
 
 
 def test_other_providers_are_used_as_configured() -> None:
