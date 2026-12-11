@@ -6,6 +6,10 @@
 .cache
 dist
 
+# The browser test's results and report
+test-results
+playwright-report
+
 node_modules
 *.log
 .DS_Store

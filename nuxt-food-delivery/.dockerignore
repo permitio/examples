@@ -3,6 +3,8 @@
 .output
 .data
 screenshots
+test-results
+playwright-report
 .git
 .env
 .env.*
