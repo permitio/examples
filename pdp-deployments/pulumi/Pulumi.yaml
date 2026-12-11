@@ -1,0 +1,6 @@
+name: permit-pdp
+description: Permit's PDP on Kubernetes, installed from its Helm chart
+runtime:
+  name: python
+  options:
+    toolchain: uv

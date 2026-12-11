@@ -1,0 +1,114 @@
+name: hasura-python
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'hasura-python/**'
+      - '.github/workflows/hasura-python.yaml'
+  pull_request:
+    paths:
+      - 'hasura-python/**'
+      - '.github/workflows/hasura-python.yaml'
+
+concurrency:
+  # A new push to a PR cancels that PR's superseded run. Pushes to main get a
+  # group per commit, so no merge's run is cancelled or replaced while queued.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+    working-directory: hasura-python
+
+jobs:
+  audit:
+    name: Locked dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.13
+          enable-cache: false
+      # Installs only pip-audit (the `audit` group), then audits every locked package by hash.
+      - name: Audit the lockfile before installing the app's dependencies
+        run: |
+          uv sync --frozen --only-group audit
+          uv export --frozen --all-groups --format requirements-txt --no-emit-project \
+            --output-file "$RUNNER_TEMP/requirements.txt"
+          uv run --frozen --no-sync pip-audit --strict --disable-pip --require-hashes \
+            --progress-spinner off --requirement "$RUNNER_TEMP/requirements.txt"
+
+  lint:
+    name: Lint, format and types
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.13
+          enable-cache: false
+      - name: Install the locked dependencies
+        run: uv sync --frozen
+      - name: Run ruff and ty
+        run: |
+          uv run --frozen --no-sync ruff format --check .
+          uv run --frozen --no-sync ruff check .
+          uv run --frozen --no-sync ty check
+
+  test:
+    name: Tests
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.13
+          enable-cache: false
+      - name: Install the locked dependencies
+        run: uv sync --frozen
+      - name: Run pytest
+        run: uv run --frozen --no-sync pytest
+
+  image:
+    name: Docker image and Compose file
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Placeholder values only: config never contacts Permit or Hasura.
+      - name: Validate docker-compose.yml
+        env:
+          PERMIT_API_KEY: placeholder
+          HASURA_ADMIN_SECRET: placeholder
+          JWT_SECRET: placeholder
+        run: docker compose config --quiet
+      # One image serves the app and the setup service.
+      - name: Build the image
+        run: docker build --tag hasura-python/app:ci .
