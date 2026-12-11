@@ -3,19 +3,22 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#tools/*": "./tools/*.ts"
+    "#tools/*": "./tools/*.ts",
+    "#e2e/*": "./e2e/*.ts"
   },
   "scripts": {
     "test": "vitest run",
     "lint": "pnpm run lint:oxlint && pnpm run lint:format && pnpm run lint:types",
     "lint:oxlint": "oxlint --deny-warnings .",
     "lint:format": "oxfmt --check .",
-    "lint:types": "tsc -p apps/portal/tsconfig.json && tsc -p apps/great-eagle-systems/tsconfig.json && tsc -p tools/tsconfig.json",
+    "lint:types": "tsc -p apps/portal/tsconfig.json && tsc -p apps/great-eagle-systems/tsconfig.json && tsc -p tools/tsconfig.json && tsc -p e2e/tsconfig.json",
     "fix": "oxlint --fix . && oxfmt --write .",
-    "build:web": "pnpm --filter @permit-demo/portal run build"
+    "build:web": "pnpm --filter @permit-demo/portal run build",
+    "test:visual": "pnpm run build:web && playwright test"
   },
   "devDependencies": {
     "@oxlint/plugins": "1.91.0",
+    "@playwright/test": "1.65.2",
     "@types/node": "24.19.2",
     "@types/supertest": "7.2.1",
     "oxfmt": "0.76.0",

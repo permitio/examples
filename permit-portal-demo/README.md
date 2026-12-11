@@ -80,4 +80,19 @@ pnpm test
 
 `pnpm fix` applies the fixes both tools can make. Comments wrap at 100 columns: oxfmt rewraps JSDoc comments, and a local oxlint rule, `tools/comment-width.ts`, rewraps `//` comments.
 
-CI runs these, a dependency audit, shellcheck and shfmt on `bin/demo` and `tools/build-sdk.sh`, and both Docker builds, on every push and pull request that changes this folder (`.github/workflows/permit-portal-demo.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
+CI runs these, a dependency audit, shellcheck and shfmt on `bin/demo` and `tools/build-sdk.sh`, both Docker builds and the visual smoke test below, on every push and pull request that changes this folder (`.github/workflows/permit-portal-demo.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
+
+## Tests
+
+`pnpm test` runs the unit and route tests. `pnpm test:visual` builds the web app and runs a Playwright smoke test (`e2e/portal.spec.ts`, Chromium at 1440×900): every persona's pages in the portal, the controls Permit allows or hides for each, the persona menu, and the presenter console's pages, with S8's legacy-versus-Permit request and its mapping validation. A test fails on any browser console error, failed request or unexpected error answer. Run `pnpm exec playwright install chromium` once first.
+
+It needs no Permit environment and no API key. Playwright starts the portal and the Great Eagle systems from source on ports 3310 and 4110 (`VISUAL_PORTAL_PORT`, `VISUAL_SYSTEMS_PORT`), and points both at `e2e/fake-permit.ts` on 7710 (`FAKE_PERMIT_PORT`) in place of the PDP and Permit's API. It answers each check, bulk check, user-permissions query and API read from `e2e/fixtures/permit.json`, decisions recorded from a real Permit environment in the demo's starting state. A request the fixture has no answer for fails the test.
+
+When a page starts asking Permit something new, or the policy changes, record the fixture again against a seeded environment: start the stack and reset it (`bin/demo up demo`, `bin/demo reset demo`), then run the test with fake-permit forwarding to it:
+
+```
+set -a; source profiles/demo.env; set +a
+FAKE_PERMIT_RECORD_PDP=http://localhost:7766 FAKE_PERMIT_RECORD_API="$PERMIT_API_URL" pnpm test:visual
+```
+
+Recording writes only the decisions and answers, never a request header, and replaces the environment's ids with placeholders. Format it with `pnpm fix` and read its diff before committing it.
