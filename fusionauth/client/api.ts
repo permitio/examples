@@ -33,12 +33,8 @@ export async function fetchUser(): Promise<User | null> {
 
 /** Asks the server, which asks Permit, whether the signed-in user may do the action on the card. */
 export async function checkPermission(action: Action): Promise<Decision> {
-  const response = await fetch('/permit', {
-    method: 'POST',
-    credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action, resource: 'card' }),
-  });
+  const query = new URLSearchParams({ action, resource: 'card' });
+  const response = await fetch(`/permit?${query}`, { credentials: 'same-origin' });
   if (!response.ok) return { kind: 'error', message: await messageOf(response) };
   const body = (await response.json()) as { permitted?: unknown; message?: unknown };
   if (body.permitted === true) return { kind: 'permitted' };

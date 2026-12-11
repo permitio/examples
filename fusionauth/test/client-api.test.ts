@@ -20,8 +20,8 @@ describe('the browser’s API client', () => {
   it('sends the action and the card, never a user', async () => {
     const fetch = stubFetch(Response.json({ permitted: true }));
     await expect(checkPermission('view-gpg-key')).resolves.toEqual({ kind: 'permitted' });
-    const [, init] = (fetch.mock.calls[0] ?? []) as unknown as [string, RequestInit];
-    expect(JSON.parse(String(init.body))).toEqual({ action: 'view-gpg-key', resource: 'card' });
+    const [url] = (fetch.mock.calls[0] ?? []) as unknown as [string];
+    expect(url).toBe('/permit?action=view-gpg-key&resource=card');
   });
 
   it('tells a deny from an error', async () => {

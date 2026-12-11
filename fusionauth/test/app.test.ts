@@ -116,7 +116,25 @@ describe('GET /oauth-callback', () => {
 
   it('shows the error FusionAuth sent back', async () => {
     const { agent } = setup();
-    await agent.get('/oauth-callback?error=access_denied').expect(400, /access_denied/);
+    await agent
+      .get('/oauth-callback?error=access_denied')
+      .expect(400, 'FusionAuth refused the sign-in: access_denied');
+  });
+
+  it.each(['<script>alert(1)</script>', ''])('does not echo an unknown error %j', async (error) => {
+    const { agent } = setup();
+    await agent
+      .get('/oauth-callback')
+      .query({ error })
+      .expect(400, 'FusionAuth refused the sign-in.');
+  });
+
+  it('limits sign-ins from one address', async () => {
+    const { agent } = setup();
+    for (let i = 0; i < 20; i += 1) await agent.get('/login').expect(302);
+    const res = await agent.get('/login').expect(429);
+    expect(res.body.message).toMatch(/^Too many sign-ins/);
+    await agent.get('/oauth-callback?code=c&state=s').expect(429);
   });
 
   it('answers 502 when FusionAuth refuses the code', async () => {
@@ -142,7 +160,7 @@ describe('GET /logout', () => {
   });
 });
 
-describe('POST /permit', () => {
+describe('GET /permit', () => {
   it.each([
     ['friend', 'view-personal-info', true],
     ['friend', 'view-gpg-key', true],
@@ -151,17 +169,17 @@ describe('POST /permit', () => {
   ] as const)('%s %s: permitted %s', async (persona, action, permitted) => {
     const { agent } = setup();
     await signIn(agent, persona);
-    const res = await agent.post('/permit').send({ action, resource: 'card' }).expect(200);
+    const res = await agent.get('/permit').query({ action, resource: 'card' }).expect(200);
     expect(res.body.permitted).toBe(permitted);
     expect(res.body.message).toContain(permitted ? ' is PERMITTED' : ' is NOT PERMITTED');
   });
 
-  it('checks the user in the session, whatever user the body names', async () => {
+  it('checks the user in the session, whatever user the query names', async () => {
     const { agent, permit } = setup();
     await signIn(agent, 'stranger');
     const res = await agent
-      .post('/permit')
-      .send({ action: 'view-gpg-key', resource: 'card', userData: { token: { sub: 'u-friend' } } })
+      .get('/permit')
+      .query({ action: 'view-gpg-key', resource: 'card', user: 'u-friend' })
       .expect(200);
     expect(res.body.permitted).toBe(false);
     expect(permit.check).toHaveBeenCalledWith('u-stranger', 'view-gpg-key', {
@@ -172,28 +190,19 @@ describe('POST /permit', () => {
 
   it('answers 401 without a session', async () => {
     const { agent, permit } = setup();
-    await agent.post('/permit').send({ action: 'view-gpg-key', resource: 'card' }).expect(401);
+    await agent.get('/permit').query({ action: 'view-gpg-key', resource: 'card' }).expect(401);
     expect(permit.check).not.toHaveBeenCalled();
   });
 
   it.each([
-    [{ action: 'delete', resource: 'card' }],
-    [{ action: 'view-gpg-key', resource: 'wallet' }],
-    [{}],
-  ])('answers 400 to %j', async (body) => {
-    const { agent } = setup();
-    await signIn(agent, 'friend');
-    await agent.post('/permit').send(body).expect(400);
-  });
-
-  it('answers 400 to a body that is not JSON', async () => {
+    ['?action=delete&resource=card'],
+    ['?action=view-gpg-key&resource=wallet'],
+    ['?action=view-gpg-key&action=view-personal-info&resource=card'],
+    [''],
+  ])('answers 400 to %j', async (query) => {
     const { agent, permit } = setup();
     await signIn(agent, 'friend');
-    await agent
-      .post('/permit')
-      .set('Content-Type', 'application/json')
-      .send('{not json')
-      .expect(400, { message: 'The app could not read the request body.' });
+    await agent.get(`/permit${query}`).expect(400);
     expect(permit.check).not.toHaveBeenCalled();
   });
 
@@ -201,7 +210,7 @@ describe('POST /permit', () => {
     const { agent, permit } = setup();
     await signIn(agent, 'friend');
     permit.check.mockRejectedValueOnce(new Error('connect ECONNREFUSED'));
-    const res = await agent.post('/permit').send({ action: 'view-gpg-key', resource: 'card' });
+    const res = await agent.get('/permit').query({ action: 'view-gpg-key', resource: 'card' });
     expect(res.status).toBe(502);
     expect(res.body.message).toBe("Permit's PDP did not answer: connect ECONNREFUSED");
   });
@@ -246,6 +255,17 @@ describe('POST /sync-user', () => {
       role: 'friend',
       tenant: 'FusionAuth',
     });
+  });
+
+  it('answers 400 to a body that is not JSON', async () => {
+    const { app, permit } = setup();
+    await request(app)
+      .post('/sync-user')
+      .set('Authorization', auth)
+      .set('Content-Type', 'application/json')
+      .send('{not json')
+      .expect(400, { message: 'The app could not read the request body.' });
+    expect(permit.users.sync).not.toHaveBeenCalled();
   });
 
   it.each([[undefined], ['Bearer wrong'], [WEBHOOK_SECRET]])(

@@ -19,9 +19,9 @@ The Permit docs describe it: [FusionAuth and Permit example](https://docs.permit
 
 ## How the example connects FusionAuth to Permit
 
-1. **Sign-in.** `/login` keeps a PKCE verifier and a `state` value in the session and sends the browser to FusionAuth's login page. FusionAuth sends the browser back to `/oauth-callback`, where the server checks the `state`, exchanges the code with the verifier and the client secret, reads the user's ID and email from FusionAuth's user info endpoint, and keeps them in the session.
+1. **Sign-in.** `/login` keeps a PKCE verifier and a `state` value in the session and sends the browser to FusionAuth's login page. FusionAuth sends the browser back to `/oauth-callback`, where the server checks the `state`, exchanges the code with the verifier and the client secret, reads the user's ID and email from FusionAuth's user info endpoint, and keeps them in the session. Each IP address gets 20 requests a minute to these two routes.
 2. **User sync.** When FusionAuth creates a user (an admin, the API, or the user on FusionAuth's sign-up page), it calls `/sync-user` with a `user.create` event. The route checks the shared secret in the `Authorization` header, then syncs the user to Permit with the FusionAuth user ID as the key and assigns the role its email gives it. Setup does the same for every user FusionAuth has already, so users created before the webhook existed are in Permit too.
-3. **Permission check.** `/permit` takes `{ "action", "resource" }` and calls `permit.check()` with the user ID from the session, the action, and the `card` resource in the `FusionAuth` tenant. It answers `{ "permitted": true }` when Permit allows the action and `{ "permitted": false }` when it denies it. `/gpg-key` answers 403 when Permit denies `view-gpg-key`. The user always comes from the session, never from the request body.
+3. **Permission check.** `/permit` takes `?action=&resource=` and calls `permit.check()` with the user ID from the session, the action, and the `card` resource in the `FusionAuth` tenant. It answers `{ "permitted": true }` when Permit allows the action and `{ "permitted": false }` when it denies it. `/gpg-key` answers 403 when Permit denies `view-gpg-key`. The user always comes from the session, never from the request.
 
 ## The policy
 
@@ -100,11 +100,11 @@ Every line that asks Permit carries a `// Permit check:` comment, and every line
 git grep -n "Permit check\|Permit write" src
 ```
 
-| Route             | What Permit decides or stores                                                                          |
-| ----------------- | ------------------------------------------------------------------------------------------------------ |
-| `POST /sync-user` | FusionAuth's `user.create` webhook: the user and its role. 401 without the webhook secret.             |
-| `POST /permit`    | `{ action, resource }`: the action on `card` in `FusionAuth`, for the session's user. 401 without one. |
-| `GET /gpg-key`    | `view-gpg-key` on `card`, before the (made-up) key is sent. 401 without a session.                     |
+| Route             | What Permit decides or stores                                                                        |
+| ----------------- | ---------------------------------------------------------------------------------------------------- |
+| `POST /sync-user` | FusionAuth's `user.create` webhook: the user and its role. 401 without the webhook secret.           |
+| `GET /permit`     | `?action=&resource=`: the action on `card` in `FusionAuth`, for the session's user. 401 without one. |
+| `GET /gpg-key`    | `view-gpg-key` on `card`, before the (made-up) key is sent. 401 without a session.                   |
 
 ## Screenshots
 
