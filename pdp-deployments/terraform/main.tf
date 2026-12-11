@@ -16,6 +16,14 @@ resource "helm_release" "pdp" {
       name  = "pdp.image.pullPolicy"
       value = "IfNotPresent"
     },
+    {
+      name  = "pdp.pdpEnvs[0].name"
+      value = "PDP_CONTROL_PLANE"
+    },
+    {
+      name  = "pdp.pdpEnvs[0].value"
+      value = var.control_plane_url
+    },
   ]
 
   set_sensitive = [

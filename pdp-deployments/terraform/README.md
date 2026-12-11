@@ -9,7 +9,7 @@ release creates.
 | ----------------- | -------------------------------------------------------------------------------- |
 | `versions.tf`     | Terraform and provider versions                                                  |
 | `providers.tf`    | The Helm provider, reading the cluster connection from your kubeconfig           |
-| `variables.tf`    | `permit_api_key` (sensitive, required), `kubeconfig_path`, `kube_context`, `namespace`, `pdp_image_tag` |
+| `variables.tf`    | `permit_api_key` (sensitive, required), `control_plane_url`, `kubeconfig_path`, `kube_context`, `namespace`, `pdp_image_tag` |
 | `main.tf`         | The `helm_release`; the API key goes to the chart through `set_sensitive`         |
 | `outputs.tf`      | `pdp_url`, the PDP's address inside the cluster                                  |
 | `tests/`          | `terraform test` checks, run against a mocked Helm provider                      |
@@ -32,7 +32,9 @@ terraform apply
 ```
 
 The plan shows one resource to add, `helm_release.pdp`. To deploy to a context other than your
-kubeconfig's current one, add `-var kube_context=<context>` to `plan` and `apply`.
+kubeconfig's current one, add `-var kube_context=<context>` to `plan` and `apply`. The PDP fetches
+its policy from `https://api.permit.io`; for another Permit API, such as a self-hosted one, add
+`-var control_plane_url=<url>`.
 
 The key never goes into a `.tf` file, but Terraform keeps it in its state, as it does every value it
 manages. For a shared setup, keep the state in an encrypted backend.
@@ -51,7 +53,11 @@ address to give your SDK inside the cluster: `http://permitio-pdp.pdp.svc.cluste
 
 ```bash
 terraform destroy
+kubectl delete namespace pdp
 ```
+
+`terraform destroy` removes the Helm release. The namespace the release created stays until you
+delete it.
 
 ## Tests
 

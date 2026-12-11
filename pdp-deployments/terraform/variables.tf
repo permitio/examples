@@ -5,8 +5,14 @@ variable "permit_api_key" {
 
   validation {
     condition     = length(trimspace(var.permit_api_key)) > 0
-    error_message = "Set permit_api_key to an environment API key, for example with TF_VAR_permit_api_key."
+    error_message = "Set permit_api_key, for example with TF_VAR_permit_api_key."
   }
+}
+
+variable "control_plane_url" {
+  description = "The Permit API the PDP fetches its policy from (PDP_CONTROL_PLANE)."
+  type        = string
+  default     = "https://api.permit.io"
 }
 
 variable "kubeconfig_path" {

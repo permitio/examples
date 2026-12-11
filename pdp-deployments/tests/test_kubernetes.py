@@ -69,6 +69,14 @@ def test_the_pdp_runs_without_root_or_extra_privileges(
     assert container["securityContext"]["capabilities"]["drop"] == ["ALL"]
 
 
+def test_the_pod_sets_the_image_users_numeric_uid(deployment: dict[str, Any]) -> None:
+    # The image's USER is the name "permit": with runAsNonRoot and no numeric runAsUser, the
+    # kubelet refuses to start the container ("image has non-numeric user").
+    pod_security = deployment["spec"]["template"]["spec"]["securityContext"]
+    assert pod_security["runAsUser"] == 1000
+    assert pod_security["runAsGroup"] == 1001
+
+
 def test_the_container_has_memory_bounds(container: dict[str, Any]) -> None:
     assert container["resources"]["requests"]["memory"]
     assert container["resources"]["limits"]["memory"]

@@ -21,6 +21,10 @@ spec:
     spec:
       securityContext:
         runAsNonRoot: true
+        # The image's user is the name "permit" (uid 1000). runAsNonRoot needs a numeric uid to
+        # verify it, so the pod sets it.
+        runAsUser: 1000
+        runAsGroup: 1001
         seccompProfile:
           type: RuntimeDefault
       containers:

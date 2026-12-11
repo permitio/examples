@@ -27,13 +27,24 @@ it, so it stays out of your shell history.
 To keep the key out of the Helm release, create the Secret yourself and point the chart at it:
 
 ```bash
+kubectl create namespace pdp
 kubectl create secret generic permitio-pdp-api-key -n pdp --from-literal=PDP_API_KEY="$PERMIT_API_KEY"
 helm install pdp permitio/pdp --version 0.0.6 \
-  --namespace pdp --create-namespace \
+  --namespace pdp \
   --values values.yaml \
   --set pdp.existingApiKeySecret.name=permitio-pdp-api-key \
   --set pdp.existingApiKeySecret.key=PDP_API_KEY \
   --wait
+```
+
+### Connect to another Permit API
+
+The PDP fetches its policy from `https://api.permit.io`. To use another Permit API, such as a
+self-hosted one, add it to `helm install` as the `PDP_CONTROL_PLANE` environment variable:
+
+```bash
+  --set 'pdp.pdpEnvs[0].name=PDP_CONTROL_PLANE' \
+  --set 'pdp.pdpEnvs[0].value=https://permit.example.internal'
 ```
 
 ## Check it
@@ -45,3 +56,10 @@ curl http://localhost:7766/health
 
 A healthy PDP answers HTTP `200` with `"status": "ok"`. Inside the cluster the PDP is at
 `http://permitio-pdp.pdp.svc.cluster.local:7766`.
+
+## Remove it
+
+```bash
+helm uninstall pdp -n pdp
+kubectl delete namespace pdp
+```

@@ -51,6 +51,22 @@ def test_release_passes_the_key_and_pins_the_image() -> pulumi.Output[None]:
         assert values["pdp"]["ApiKey"] == "test-environment-key"
         assert values["pdp"]["image"] == {"tag": "0.9.16", "pullPolicy": "IfNotPresent"}
         assert values["pdp"]["port"] == 7766
+        assert values["pdp"]["pdpEnvs"] == [
+            {"name": "PDP_CONTROL_PLANE", "value": "https://api.permit.io"}
+        ]
+
+    return release.values.apply(check)
+
+
+@pulumi.runtime.test
+def test_release_passes_another_control_plane() -> pulumi.Output[None]:
+    release = deploy_pdp("test-environment-key", "pdp", "http://permit.internal:8000")
+
+    def check(values: Mapping[str, Any] | None) -> None:
+        assert values is not None
+        assert values["pdp"]["pdpEnvs"] == [
+            {"name": "PDP_CONTROL_PLANE", "value": "http://permit.internal:8000"}
+        ]
 
     return release.values.apply(check)
 

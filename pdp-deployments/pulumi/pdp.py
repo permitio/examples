@@ -8,14 +8,18 @@ CHART_REPOSITORY = "https://permitio.github.io/PDP"
 CHART_VERSION = "0.0.6"
 PDP_IMAGE_TAG = "0.9.16"
 SERVICE_PORT = 7766
+DEFAULT_CONTROL_PLANE = "https://api.permit.io"
 
 
-def deploy_pdp(api_key: pulumi.Input[str], namespace: str) -> Release:
+def deploy_pdp(
+    api_key: pulumi.Input[str], namespace: str, control_plane: str = DEFAULT_CONTROL_PLANE
+) -> Release:
     """Create the namespace and install the PDP chart into it as the release `pdp`.
 
     Args:
         api_key: The environment API key the PDP connects with. Pass it as a Pulumi secret.
         namespace: The namespace to create and install into.
+        control_plane: The Permit API the PDP fetches its policy from (`PDP_CONTROL_PLANE`).
 
     Returns:
         The Helm release.
@@ -34,6 +38,7 @@ def deploy_pdp(api_key: pulumi.Input[str], namespace: str) -> Release:
                     "ApiKey": api_key,
                     "image": {"tag": PDP_IMAGE_TAG, "pullPolicy": "IfNotPresent"},
                     "port": SERVICE_PORT,
+                    "pdpEnvs": [{"name": "PDP_CONTROL_PLANE", "value": control_plane}],
                 },
             },
         ),

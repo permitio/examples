@@ -39,8 +39,32 @@ run "installs_the_pinned_chart_and_image" {
   }
 
   assert {
+    condition = anytrue([
+      for s in helm_release.pdp.set :
+      s.name == "pdp.pdpEnvs[0].value" && s.value == "https://api.permit.io"
+    ])
+    error_message = "The PDP must connect to https://api.permit.io by default."
+  }
+
+  assert {
     condition     = output.pdp_url == "http://permitio-pdp.pdp.svc.cluster.local:7766"
     error_message = "pdp_url must point at the chart's Service in the release namespace."
+  }
+}
+
+run "follows_the_control_plane_variable" {
+  command = plan
+
+  variables {
+    control_plane_url = "http://permit.internal:8000"
+  }
+
+  assert {
+    condition = anytrue([
+      for s in helm_release.pdp.set :
+      s.name == "pdp.pdpEnvs[0].value" && s.value == "http://permit.internal:8000"
+    ])
+    error_message = "control_plane_url must reach the PDP as PDP_CONTROL_PLANE."
   }
 }
 

@@ -46,6 +46,22 @@ kubeconform -strict -summary kubernetes/
   Terraform configuration against a mocked Helm provider, so neither needs a cluster or a key.
 - CI also renders the Helm chart with `helm/values.yaml` and validates the output with kubeconform.
 
+### Check a running PDP
+
+`tests/test_live_pdp.py` checks a PDP that one of the examples runs: the health paths, that
+`/allowed` refuses a missing or wrong key, and the decisions of a small policy. It writes that
+policy (resource `document`, roles `reader` and `editor`, users `jane` and `bob` in tenant
+`default`) into the environment the key belongs to, so use a test environment. Without `PDP_URL` the
+test is skipped.
+
+```bash
+export PERMIT_API_KEY='<YOUR_PERMIT_API_KEY>'
+PDP_URL=http://localhost:7766 uv run pytest tests/test_live_pdp.py
+```
+
+Set `PERMIT_API_URL` too if your environment is not on `https://api.permit.io`. For a PDP in
+Kubernetes, port-forward its Service first, as each folder's README shows.
+
 ## License
 
 Apache 2.0. See [LICENSE](LICENSE).

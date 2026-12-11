@@ -34,7 +34,9 @@ pulumi up
 
 `pulumi stack init` asks you to log in first if you haven't; `pulumi login --local` keeps the state
 on your machine. `pulumi config set --secret` stores the key encrypted in `Pulumi.dev.yaml`. To
-install into another namespace, run `pulumi config set namespace <name>` before `pulumi up`.
+install into another namespace, run `pulumi config set namespace <name>` before `pulumi up`. The PDP
+fetches its policy from `https://api.permit.io`; for another Permit API, such as a self-hosted one,
+run `pulumi config set controlPlane <url>`.
 
 ## Check it
 
