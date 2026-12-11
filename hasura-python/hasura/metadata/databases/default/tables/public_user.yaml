@@ -1,0 +1,4 @@
+# Only the app reads and writes this table, with the admin secret. Clients get no role on it.
+table:
+  name: user
+  schema: public
