@@ -48,10 +48,6 @@ class LoginArgs(BaseModel):
     password: str = Field(min_length=1)
 
 
-class AuthError(Exception):
-    """The request has no usable bearer token."""
-
-
 def create_permit(settings: Settings) -> Permit:
     """Returns a blocking Permit client that checks against the PDP and writes to the API."""
     return Permit(
@@ -84,25 +80,27 @@ def generate_token(user: StoredUser, secret: str, now: datetime | None = None) -
     return jwt.encode(payload, secret, algorithm="HS256")
 
 
-def get_token_from_header(secret: str) -> dict[str, Any]:
-    """Returns the claims of the request's `Authorization: Bearer` token.
+def get_token_from_header(secret: str) -> tuple[dict[str, Any] | None, str]:
+    """Reads the request's `Authorization: Bearer` token.
 
-    Raises:
-        AuthError: The header is missing or malformed, or the token is invalid, expired or has
-            no email.
+    Returns:
+        `(claims, "")` for a valid token. Otherwise `(None, refusal)`, where `refusal` is a fixed
+        message saying whether the header is missing or malformed, or the token is invalid,
+        expired or has no email.
     """
     auth_header = request.headers.get("Authorization", "")
     if not auth_header:
-        raise AuthError("Missing bearer token.")
+        return None, "Missing bearer token."
     scheme, _, token = auth_header.partition(" ")
     if scheme.lower() != "bearer" or not token:
-        raise AuthError("Bearer token malformed.")
+        return None, "Bearer token malformed."
     try:
-        return jwt.decode(
+        claims = jwt.decode(
             token, secret, algorithms=["HS256"], options={"require": ["exp", "email"]}
         )
-    except jwt.InvalidTokenError as error:
-        raise AuthError("Invalid token") from error
+    except jwt.InvalidTokenError:
+        return None, "Invalid token"
+    return claims, ""
 
 
 def _message(text: str, status: int) -> tuple[Response, int]:
@@ -180,10 +178,9 @@ def create_app(settings: Settings, permit: Permit, client: HasuraClient) -> Flas
 
     @app.get("/animals")
     def list_animals() -> tuple[Response, int]:
-        try:
-            token = get_token_from_header(jwt_secret)
-        except AuthError as error:
-            return _message(str(error), 401)
+        token, refusal = get_token_from_header(jwt_secret)
+        if token is None:
+            return _message(refusal, 401)
         # The email is the user's key in Permit (in production, a stable ID is better).
         user_key = token["email"]
         try:
