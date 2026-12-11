@@ -5,3 +5,7 @@
 screenshots
 test
 tools
+e2e
+playwright.config.ts
+test-results
+playwright-report

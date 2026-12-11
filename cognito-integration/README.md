@@ -129,7 +129,18 @@ pnpm lint
 pnpm test
 ```
 
-The tests sign Cognito-shaped tokens with a key of their own and give the app's real verifiers that key, so they check expiry, signatures, issuer and app client without AWS. Permit is replaced at the SDK boundary. `pnpm fix` applies the fixes both tools can make. CI runs these, a dependency audit and the Docker build on every push and pull request that changes this folder (`.github/workflows/cognito-integration.yaml`).
+The tests sign Cognito-shaped tokens with a key of their own and give the app's real verifiers that key, so they check expiry, signatures, issuer and app client without AWS. Permit is replaced at the SDK boundary. `pnpm fix` applies the fixes both tools can make. CI runs these, the visual test below, a dependency audit and the Docker build on every push and pull request that changes this folder (`.github/workflows/cognito-integration.yaml`).
+
+### Tests: the visual smoke test
+
+`e2e/smoke.spec.ts` drives the page in Chromium (Playwright, 1440×900) as each persona in `e2e/fixture.ts`: `admin`, `viewer`, and a `newcomer` with no role, who gets `viewer` at sync. It signs in, checks the email, user key, roles and permission badges, clicks both actions and expects 200 or 403 as the policy says, refreshes, signs out, and fails on any console error or failed request other than the expected 403s.
+
+```
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
+
+It needs no Permit key and no AWS. `e2e/server.ts` runs the app's own `createApp` with a fake Cognito login page and tokens signed by the tests' key, and `e2e/mock-permit.ts` answers the PDP checks and the sync's API calls from the fixture (`test/e2e-fixture.test.ts` checks it against `src/policy.ts`). Neither file is in the Docker image. To run it against a real PDP instead, after setup has written the policy and the `admin` and `viewer` personas have their roles, set `PERMIT_API_KEY`, `PERMIT_API_URL` and `PERMIT_PDP_URL`. On a failure, `test-results/` holds a screenshot and a trace of each failed test; CI uploads them as an artifact.
 
 ## License
 
