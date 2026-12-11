@@ -8,6 +8,16 @@
     "lib": ["ES2023"],
     "types": ["node"]
   },
-  "include": ["server", "setup", "shared", "test", "tools", "vite.config.ts", "vitest.config.ts"],
+  "include": [
+    "e2e",
+    "server",
+    "setup",
+    "shared",
+    "test",
+    "tools",
+    "playwright.config.ts",
+    "vite.config.ts",
+    "vitest.config.ts"
+  ],
   "exclude": ["test/web-*.test.ts"]
 }

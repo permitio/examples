@@ -2,6 +2,10 @@
 dist
 .data
 
+# Playwright's results and report (pnpm test:e2e)
+test-results
+playwright-report
+
 node_modules
 *.log
 *.tsbuildinfo

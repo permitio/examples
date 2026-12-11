@@ -174,4 +174,19 @@ pnpm test
 
 `pnpm fix` applies the fixes both tools can make. Comments wrap at 100 columns: oxfmt rewraps JSDoc comments, and a local oxlint rule, `tools/comment-width.ts`, rewraps `//` comments.
 
-The tests serve the API in-process and replace the `permitio` client with a fake that answers from the demo policy, so they need neither a PDP nor a Permit account. They cover every route's allow, deny and error paths, the abilities endpoint, the setup script, and the frontend's API client and abilities store. CI runs these, a dependency audit and the Docker build on every push and pull request that changes this folder (`.github/workflows/vue-food-delivery.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
+The tests serve the API in-process and replace the `permitio` client with a fake that answers from the demo policy, so they need neither a PDP nor a Permit account. They cover every route's allow, deny and error paths, the abilities endpoint, the setup script, and the frontend's API client and abilities store.
+
+### Browser tests
+
+`e2e/smoke.spec.ts` drives the built app in Chromium (1440×900) with [Playwright](https://playwright.dev). It opens every page as every demo user and checks that the sidebar marks each action allowed or denied as the policy says, that each user sees the controls their role allows (Order Now, Fulfill, Deliver, the assign rider form, the meal form, Delete) and none of the others, and that the server answers 403 when a user calls a route their role does not allow. It walks one order from the cart to delivery, as the walk through above does. Any console error, uncaught exception or failed request in the browser fails the test.
+
+The tests need no Permit account and no `.env`: Playwright builds the app and starts the server against `e2e/mock-pdp.ts`, a stand-in for the PDP that answers `/allowed` and `/allowed/bulk` from `e2e/pdp-decisions.ts`, the demo users' permissions as `setup/policy.ts` defines them (a unit test keeps the two in step). The setup service doesn't run, so nothing is written to Permit.
+
+```
+pnpm exec playwright install chromium   # once
+pnpm test:e2e
+```
+
+On a failure, Playwright keeps a screenshot and a trace in `test-results/`; open a trace with `pnpm exec playwright show-trace <trace.zip>`.
+
+CI runs the unit tests, the browser tests, a dependency audit and the Docker build on every push and pull request that changes this folder (`.github/workflows/vue-food-delivery.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
