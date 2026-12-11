@@ -2,7 +2,7 @@ name: permit-pdp
 services:
   # Permit's policy decision point, connected to the environment PERMIT_API_KEY belongs to.
   pdp:
-    image: permitio/pdp-v2:0.9.16
+    image: permitio/pdp-v2:0.9.17
     environment:
       PDP_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
       PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
