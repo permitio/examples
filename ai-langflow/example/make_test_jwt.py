@@ -4,7 +4,7 @@ Writes `jwks.json` (the public key) to the JWKS folder, and prints one RS256 tok
 The private key is kept in its own file, outside the folder the JWKS server publishes, so the
 tokens stay valid when the server restarts; delete that file to sign with a new key.
 
-    uv run python -m example.make_test_jwt --jwks-dir . --key-file .jwt-key.pem
+    uv run python -m example.make_test_jwt --jwks-dir .jwks --key-file .jwt-key.pem
 
 The tokens have no expiry and no audience: fine for a local test, not for production, where an
 identity provider issues the tokens and publishes the JWKS.
@@ -64,7 +64,7 @@ def token_for(key: rsa.RSAPrivateKey, user_key: str) -> str:
 def main(argv: list[str] | None = None) -> int:
     """Write the JWKS and print the tokens."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('--jwks-dir', type=Path, default=Path())
+    parser.add_argument('--jwks-dir', type=Path, default=Path('.jwks'))
     parser.add_argument('--key-file', type=Path, default=Path('.jwt-key.pem'))
     args = parser.parse_args(argv)
 

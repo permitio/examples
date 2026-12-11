@@ -4,6 +4,6 @@
 .pytest_cache/
 .ruff_cache/
 .jwt-key.pem
-jwks.json
+.jwks/
 screenshots/
 tests/

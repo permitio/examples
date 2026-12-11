@@ -224,8 +224,12 @@ LANGFLOW_COMPONENTS_PATH=/path/to/components langflow run
 ```
 
 To fill the API Key fields from the environment, set `PERMIT_API_KEY` and
-`LANGFLOW_VARIABLES_TO_GET_FROM_ENVIRONMENT=PERMIT_API_KEY`. Point **PDP URL** at a local PDP
-(`docker run -p 7766:7000 --env PDP_API_KEY=<your key> permitio/pdp-v2:0.9.16`) for ABAC rules.
+`LANGFLOW_VARIABLES_TO_GET_FROM_ENVIRONMENT=PERMIT_API_KEY`. Point **PDP URL** at a local PDP for
+ABAC rules:
+
+```
+docker run -p 127.0.0.1:7766:7000 --env PDP_API_KEY=<your key> permitio/pdp-v2:0.9.16
+```
 
 ## Dev mode
 
@@ -237,8 +241,8 @@ uv sync
 docker compose up -d pdp
 set -a; . ./.env; set +a
 uv run python -m example.setup
-uv run python -m example.make_test_jwt          # writes jwks.json, prints the tokens
-python3 -m http.server 8080 &                   # serves jwks.json
+uv run python -m example.make_test_jwt          # writes .jwks/jwks.json, prints the tokens
+python3 -m http.server 8080 --bind 127.0.0.1 --directory .jwks &   # serves only the JWKS
 LANGFLOW_COMPONENTS_PATH=components LANGFLOW_LOAD_FLOWS_PATH=flows \
   LANGFLOW_VARIABLES_TO_GET_FROM_ENVIRONMENT=PERMIT_API_KEY uv run langflow run
 ```

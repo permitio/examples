@@ -9,7 +9,7 @@ services:
       PDP_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
       PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
     extra_hosts: ['host.docker.internal:host-gateway']
-    ports: ['${PDP_PORT:-7766}:7000']
+    ports: ['127.0.0.1:${PDP_PORT:-7766}:7000']
     healthcheck:
       test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthy']
       interval: 5s
