@@ -1,0 +1,24 @@
+# Test-only override for the end-to-end test (e2e/notes.spec.ts), used with the local-hanko
+# profile. No Permit account: the PDP mock in e2e/pdp-mock answers the permission checks and the
+# user syncs, and setup, which writes the policy to Permit, is skipped. See the README's "Tests".
+#
+#   docker compose -p hanko-notes-e2e -f docker-compose.yml -f e2e/compose.e2e.yml \
+#     --profile local-hanko up -d --build --wait
+services:
+  pdp:
+    image: node:24.23.0-slim
+    command: ['node', '/mock/server.ts']
+    volumes: ['./e2e/pdp-mock:/mock:ro']
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:7000/healthy').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+  setup:
+    command: ['node', '-e', "console.log('Skipped: the PDP mock holds the policy.')"]
+  app:
+    environment:
+      PERMIT_API_URL: http://pdp:7000
+      HANKO_API_URL: http://localhost:${HANKO_PORT:-8000}
+      HANKO_SERVER_API_URL: http://hanko:8000

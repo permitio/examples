@@ -15,8 +15,8 @@ overrides:
   glob>minimatch: 11.0.10
   readdir-glob>minimatch: 11.0.10
   # @mapbox/node-pre-gyp 2.0.3 (through @vercel/nft) asks for tar ^7, which has open advisories
-  # fixed only in tar 8 (GHSA-mhqm-9wj8-w7r4 and others). nft calls node-pre-gyp only to find a
-  # native module's binary path, which never reaches tar; `pnpm build` passes with tar 8.
+  # fixed only in tar 8 (GHSA-25mm-r35j-6hgm, GHSA-343g-5v7x-x325 and others). nft calls
+  # node-pre-gyp only to find a native module's binary path, which never reaches tar.
   '@mapbox/node-pre-gyp>tar': 8.1.2
   # Nuxt DevTools (off in nuxt.config.ts, never in the build) uses execa 8 with cross-spawn
   # 7.0.6 (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f) and ws ^8.18
@@ -27,6 +27,9 @@ overrides:
   listhen>node-forge: 1.4.4
   # Nitro's minifier and Vite use terser 5.51.2 (GHSA-6jpm-p5cq-9q44); 5.51.4 fixes it.
   terser: 5.51.4
+  # permitio 2.7.7 pins pino-pretty 10.2.0, whose help-me 4 pulls in glob 8 (GHSA-c6wh-w8c3-cv3g).
+  # Only pino-pretty's CLI (bin.js) loads help-me; help-me 5 has the same API and no glob.
+  pino-pretty>help-me: 5.0.0
 auditConfig:
   ignoreGhsas:
     # GHSA-gcqx-w48m-w2h4: deepmerge 4.2.0-4.3.1, prototype poisoning, no fixed release. Path:
@@ -35,9 +38,3 @@ auditConfig:
     # constant default options, and deepmerge is not in the server bundle (.output). Remove this
     # entry when deepmerge or @rollup/plugin-node-resolve ships a fix.
     - GHSA-gcqx-w48m-w2h4
-    # GHSA-c6wh-w8c3-cv3g: glob <=14.0.5, an absolute `ignore` pattern bypassed when the cwd holds
-    # braces. Path: permitio > pino-pretty 10.2.0 > help-me 4.2.0 > glob 8.1.0. The fix (glob 14)
-    # drops the callback API help-me calls, so it cannot be overridden. It cannot be reached:
-    # help-me runs only in pino-pretty's CLI (bin.js), which neither permitio nor the app loads,
-    # and it passes no `ignore` option. Remove this entry when permitio moves off pino-pretty 10.
-    - GHSA-c6wh-w8c3-cv3g

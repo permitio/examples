@@ -4,11 +4,7 @@ minimumReleaseAge: 10080
 pmOnFail: error
 savePrefix: ''
 autoInstallPeers: false
-auditConfig:
-  ignoreGhsas:
-    # GHSA-c6wh-w8c3-cv3g: glob <=14.0.5, an absolute `ignore` pattern is skipped when the root
-    # path contains braces; fixed only in glob 14. Path: permitio 2.7.7 > pino-pretty 10.2.0 >
-    # help-me 4.2.0 > glob 8.1.0. It cannot be reached: only pino-pretty's CLI (bin.js) loads
-    # help-me, the app never runs that CLI, and help-me's one glob call passes no `ignore`. Remove
-    # this entry when permitio or pino-pretty moves off glob 8.
-    - GHSA-c6wh-w8c3-cv3g
+overrides:
+  # permitio 2.7.7 pins pino-pretty 10.2.0, whose help-me 4 pulls in glob 8 (GHSA-c6wh-w8c3-cv3g).
+  # Only pino-pretty's CLI (bin.js) loads help-me; help-me 5 has the same API and no glob.
+  pino-pretty>help-me: 5.0.0

@@ -7,6 +7,6 @@ autoInstallPeers: false
 overrides:
   # permit-fe-sdk 1.7.2 asks for axios ^0.30.0, which has open advisories; 0.35 fixes them.
   permit-fe-sdk>axios: 0.35.0
-  # permitio 2.7.7 pins pino-pretty 10.2.0, whose help-me ^4 needs glob 8 (GHSA-c6wh-w8c3-cv3g).
-  # help-me 5.0.0 has no dependencies, and pino-pretty uses it only for its CLI's help text.
+  # permitio 2.7.7 pins pino-pretty 10.2.0, whose help-me 4 pulls in glob 8 (GHSA-c6wh-w8c3-cv3g).
+  # Only pino-pretty's CLI (bin.js) loads help-me; help-me 5 has the same API and no glob.
   pino-pretty>help-me: 5.0.0

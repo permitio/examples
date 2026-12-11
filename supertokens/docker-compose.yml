@@ -1,0 +1,82 @@
+name: supertokens
+services:
+  pdp:
+    image: permitio/pdp-v2:0.9.16
+    environment:
+      PDP_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
+      PDP_DEBUG: ${PDP_DEBUG:-True}
+    # Lets PERMIT_API_URL point at a Permit backend on the host: http://host.docker.internal:8000.
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['${PDP_PORT:-7766}:7000']
+    healthcheck:
+      # /healthy answers 200 once the PDP has loaded the environment's policy and data.
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthy']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  # Creates the tenant, the card resource and the roles in your Permit environment, then exits.
+  # Safe to re-run.
+  setup:
+    build: .
+    command: ['node', 'scripts/setup.ts']
+    environment:
+      PERMIT_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PERMIT_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    restart: 'no'
+
+  # The SuperTokens core: stores the users and the sessions in its own Postgres database.
+  supertokens-db:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: supertokens
+      POSTGRES_PASSWORD: supertokens
+      POSTGRES_DB: supertokens
+    volumes: ['supertokens-db:/var/lib/postgresql']
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'supertokens', '-d', 'supertokens']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  supertokens:
+    image: supertokens/supertokens-postgresql:12.5.1
+    environment:
+      POSTGRESQL_CONNECTION_URI: postgresql://supertokens:supertokens@supertokens-db:5432/supertokens
+    # Published on localhost only, for `pnpm dev`.
+    ports: ['127.0.0.1:${SUPERTOKENS_PORT:-3567}:3567']
+    depends_on:
+      supertokens-db:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:3567/hello']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  app:
+    build: .
+    environment:
+      PORT: '3000'
+      # The address the browser opens; SuperTokens checks it on every sign-in and API call.
+      APP_URL: http://localhost:${APP_PORT:-3000}
+      SUPERTOKENS_CONNECTION_URI: http://supertokens:3567
+      PERMIT_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PERMIT_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
+      PERMIT_PDP_URL: http://pdp:7000
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['${APP_PORT:-3000}:3000']
+    depends_on:
+      pdp:
+        condition: service_healthy
+      supertokens:
+        condition: service_healthy
+      setup:
+        condition: service_completed_successfully
+
+volumes:
+  supertokens-db:

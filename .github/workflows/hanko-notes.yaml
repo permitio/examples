@@ -1,0 +1,221 @@
+name: hanko-notes
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'hanko-notes/**'
+      - '.github/workflows/hanko-notes.yaml'
+  pull_request:
+    paths:
+      - 'hanko-notes/**'
+      - '.github/workflows/hanko-notes.yaml'
+
+concurrency:
+  # A new push to a PR cancels that PR's superseded run. Pushes to main get a
+  # group per commit, so no merge's run is cancelled or replaced while queued.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+    working-directory: hanko-notes
+
+jobs:
+  audit:
+    name: Locked dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        env:
+          npm_config_ignore_scripts: 'true'
+        with:
+          package_json_file: hanko-notes/package.json
+          run_install: false
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: hanko-notes/.nvmrc
+          package-manager-cache: false
+      - name: Audit the lockfile before installing anything
+        run: pnpm audit --audit-level=low
+
+  lint:
+    name: Lint and format
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        env:
+          npm_config_ignore_scripts: 'true'
+        with:
+          package_json_file: hanko-notes/package.json
+          run_install: false
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: hanko-notes/.nvmrc
+          package-manager-cache: false
+      - name: Install locked tools without lifecycle scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Run oxlint and oxfmt
+        run: pnpm lint:oxlint && pnpm lint:format
+
+  types:
+    name: Strict types
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        env:
+          npm_config_ignore_scripts: 'true'
+        with:
+          package_json_file: hanko-notes/package.json
+          run_install: false
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: hanko-notes/.nvmrc
+          package-manager-cache: false
+      - name: Install locked tools without lifecycle scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Run tsc
+        run: pnpm lint:types
+
+  test:
+    name: Tests
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        env:
+          npm_config_ignore_scripts: 'true'
+        with:
+          package_json_file: hanko-notes/package.json
+          run_install: false
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: hanko-notes/.nvmrc
+          package-manager-cache: false
+      - name: Install locked tools without lifecycle scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Run vitest
+        run: pnpm test
+
+  e2e:
+    name: End-to-end smoke test
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # No Permit account: e2e/compose.e2e.yml swaps the PDP for a mock and skips setup, so the
+      # key is a placeholder the Compose file requires. The local Hanko signs the personas in.
+      PERMIT_API_KEY: e2e-mock-not-a-key
+      HANKO_API_URL: http://localhost:8000
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        env:
+          npm_config_ignore_scripts: 'true'
+        with:
+          package_json_file: hanko-notes/package.json
+          run_install: false
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: hanko-notes/.nvmrc
+          package-manager-cache: false
+      - name: Install locked tools without lifecycle scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Install Chromium for Playwright
+        run: pnpm exec playwright install --with-deps chromium
+      # Docker Hub's token endpoint times out now and then; retry the pulls before starting.
+      - name: Pull the images
+        run: |
+          for attempt in 1 2 3; do
+            if docker compose -p hanko-notes-e2e -f docker-compose.yml -f e2e/compose.e2e.yml \
+              --profile local-hanko pull --quiet --ignore-buildable; then
+              exit 0
+            fi
+            echo "Pull attempt $attempt failed; retrying in 15 s."
+            sleep 15
+          done
+          exit 1
+      - name: Start the app with the PDP mock and the local Hanko
+        run: >-
+          docker compose -p hanko-notes-e2e -f docker-compose.yml -f e2e/compose.e2e.yml
+          --profile local-hanko up --detach --build --wait --wait-timeout 300
+      - name: Run Playwright
+        run: pnpm test:e2e
+      - name: Show the Compose logs
+        if: failure()
+        run: >-
+          docker compose -p hanko-notes-e2e -f docker-compose.yml -f e2e/compose.e2e.yml
+          --profile local-hanko logs --no-color
+      - name: Upload the Playwright report, traces and screenshots
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hanko-notes-playwright
+          path: |
+            hanko-notes/playwright-report/
+            hanko-notes/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Stop the stack
+        if: always()
+        run: >-
+          docker compose -p hanko-notes-e2e -f docker-compose.yml -f e2e/compose.e2e.yml
+          --profile local-hanko down --volumes
+
+  images:
+    name: Docker image
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the Compose file
+        run: |
+          export PERMIT_API_KEY=compose-config-check HANKO_API_URL=http://localhost:8000
+          docker compose config --quiet
+          docker compose --profile local-hanko config --quiet
+      # The app and setup services run the same image.
+      - name: Build the image the Compose file runs
+        run: docker build --tag hanko-notes:ci .

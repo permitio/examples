@@ -1,0 +1,28 @@
+# Test only: runs the stack without Permit, for the browser test in CI. With docker-compose.yml:
+#   PERMIT_API_KEY=unused docker compose -f docker-compose.yml -f tests/visual/compose.ci.yml up
+# The `pdp` service becomes mock_pdp.py, which also answers the one Permit API call the SDK makes,
+# and setup leaves out Terraform. Nothing reaches Permit, so PERMIT_API_KEY can be any value.
+services:
+  pdp:
+    image: python:3.13.18-slim-trixie
+    command: ['python', '/mock/mock_pdp.py', '/mock/pdp_policy.json']
+    volumes: ['./tests/visual:/mock:ro']
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:7000/healthy')
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 2s
+
+  setup:
+    environment:
+      PERMIT_API_URL: http://pdp:7000
+      SETUP_SKIP_TERRAFORM: '1'
+
+  app:
+    environment:
+      PERMIT_API_URL: http://pdp:7000

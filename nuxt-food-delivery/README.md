@@ -2,6 +2,8 @@
 
 A multi-city food delivery app whose server routes ask [Permit.io](https://www.permit.io) before every protected action. It combines three authorization models on the same actions: role-based (RBAC), attribute-based (ABAC) and relationship-based (ReBAC) access control, with each city as a separate tenant. The Permit guide [Food Delivery System Example](https://docs.permit.io/modeling/food-delivery-system-example-using-nuxt) walks through the same model.
 
+[![customer1's cart in California with the Party pizza box: a cart total of 520 and free delivery, above the city's menu](screenshots/customer-cart-free-delivery.png)](screenshots/customer-cart-free-delivery.png)
+
 Built with Nuxt 4, Vue 3, PrimeVue 4, Pinia, Tailwind CSS 4 and the `permitio` SDK, with a local Permit PDP in Docker Compose.
 
 ## What it shows
@@ -112,7 +114,7 @@ The app keeps meals and orders in a JSON file (`server/utils/store.ts`), standin
 
 ## Screenshots
 
-Taken against a local Permit environment set up by the setup service.
+Taken against a local Permit environment set up by the setup service, at 1440×900 with 2× pixel density.
 
 `customer1` in California with the Party pizza box in the cart. The cart previews free delivery; Permit decides it when the order is placed (ABAC on the order's cost).
 

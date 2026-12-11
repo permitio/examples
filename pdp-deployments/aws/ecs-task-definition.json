@@ -1,0 +1,49 @@
+{
+  "family": "permit-pdp",
+  "requiresCompatibilities": ["FARGATE"],
+  "networkMode": "awsvpc",
+  "cpu": "1024",
+  "memory": "2048",
+  "runtimePlatform": {
+    "cpuArchitecture": "ARM64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "executionRoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/permit-pdp-execution-role",
+  "containerDefinitions": [
+    {
+      "name": "pdp",
+      "image": "permitio/pdp-v2:0.9.16",
+      "essential": true,
+      "portMappings": [
+        {
+          "name": "pdp-http",
+          "containerPort": 7000,
+          "protocol": "tcp",
+          "appProtocol": "http"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "PDP_API_KEY",
+          "valueFrom": "arn:aws:secretsmanager:<REGION>:<ACCOUNT_ID>:secret:<SECRET_NAME>:PDP_API_KEY::"
+        }
+      ],
+      "healthCheck": {
+        "command": ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7000/healthy"],
+        "interval": 10,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 60
+      },
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/permit-pdp",
+          "awslogs-region": "<REGION>",
+          "awslogs-stream-prefix": "pdp",
+          "awslogs-create-group": "true"
+        }
+      }
+    }
+  ]
+}

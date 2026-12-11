@@ -1,0 +1,64 @@
+# Checks for the static deployment files (Kubernetes, Helm values, ECS, Cloud Run, Compose). The
+# Pulumi program is its own project in pulumi/.
+[project]
+name = "pdp-deployments-checks"
+version = "0.1.0"
+description = "Tests for the PDP deployment examples' manifests"
+license = "Apache-2.0"
+requires-python = "==3.13.*"
+dependencies = []
+
+[dependency-groups]
+# CI's audit job installs only this group, then audits the whole lock file.
+audit = ["pip-audit==2.10.1"]
+dev = [
+    { include-group = "audit" },
+    "botocore==1.44.18",
+    "pytest==9.2.0",
+    "pyyaml==6.0.4",
+    "ruff==0.17.6",
+    "ty==1.1.0",
+]
+
+[tool.uv]
+# Only releases that have been public for a week: a compromised release is usually caught sooner.
+exclude-newer = "7 days"
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["pulumi"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "B", "UP", "SIM", "RUF", "S", "PT", "RET", "C4", "PTH", "TID", "ANN", "D",
+]
+ignore = ["D100", "D104", "D203", "D213"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.per-file-ignores]
+# Tests: assert is how pytest checks.
+"tests/**" = ["S101", "D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ty.environment]
+python-version = "3.13"
+
+[tool.ty.src]
+include = ["tests"]
+
+[tool.ty.rules]
+possibly-unresolved-reference = "error"
+redundant-cast = "error"
+unused-ignore-comment = "error"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q --strict-markers"
+filterwarnings = ["error"]

@@ -2,6 +2,8 @@
 
 A banking app whose accounts, transactions and wire transfers are authorized by [Permit.io](https://www.permit.io). It combines multi-tenant role-based access control (RBAC), attribute-based access control (ABAC), relationship-based access control (ReBAC), a step-up one-time code, and approval flows built with Permit Elements. The [Fintech / Banking demo](https://docs.permit.io/modeling/mesa-verde) page of the Permit docs walks through its policy model.
 
+[![Alice's account in Mesa Verde Bank: the Send Wire Transfer, Manage Account Users and Review Wire Transfers buttons Permit allows the owner, the balance, and the account's transactions](screenshots/owner-account.png)](screenshots/owner-account.png)
+
 ## What it shows
 
 - **Multi-tenant RBAC.** Each account is a Permit tenant. A user who signs in for the first time gets an account of their own, as its `AccountOwner`. Owners can add `AccountBeneficiary` and `AccountMember` users to their account.
@@ -112,7 +114,7 @@ Better Auth allows three sign-ins from one address until it has been idle for 10
 
 ## Screenshots
 
-Taken against a local Permit, at 1440×900.
+Taken against a local Permit, at 1440×900 with a device scale factor of 2 (2880×1800 files).
 
 The sign-in page, with the demo users:
 
@@ -126,6 +128,10 @@ Alice, the owner, sees every action on the account:
 
 ![Owner's account](screenshots/owner-account.png)
 
+Her Manage Account Users button opens Permit's User Management element, with the account's users and their roles:
+
+![Manage Account Users element in Alice's account](screenshots/owner-manage-users.png)
+
 Bob, a beneficiary of Alice's account, can send transfers and manage members, but not review transfers:
 
 ![Beneficiary in Alice's account](screenshots/beneficiary-account.png)
@@ -133,6 +139,10 @@ Bob, a beneficiary of Alice's account, can send transfers and manage members, bu
 Carol, a member of Alice's account, sees the balance and can ask for access to the transactions:
 
 ![Member in Alice's account](screenshots/member-account.png)
+
+Request Access to Transactions opens Permit's Access Request element:
+
+![Access Request element for Carol in Alice's account](screenshots/member-request-access.png)
 
 Dave signs in from abroad, so a £5,000 transfer asks for a one-time code:
 

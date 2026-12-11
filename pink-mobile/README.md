@@ -6,6 +6,8 @@ The tabs at the top of the page stand in for sign-in: each tab acts as a differe
 
 The Permit docs explain the policy model step by step: [Teleco demo application](https://docs.permit.io/modeling/pink-mobile).
 
+[![The Representative tab: Sirius Black has opened Harry Potter's account, which Permit allows because Sirius is an editor on it, and the VIP plan shows with a Change plan button](screenshots/representative-sirius-harry.png)](screenshots/representative-sirius-harry.png)
+
 ## What's in it
 
 - **A Next.js app** (Pages Router, Chakra UI). The API routes in `pages/api` ask Permit through the `permitio` SDK before they read or change anything (http://localhost:3000).
@@ -103,7 +105,7 @@ git grep -n "Permit check" pages
 
 ## Screenshots
 
-Taken against a local Permit backend with the demo's starting data.
+Taken against a local Permit backend with the demo's starting data, at twice the screen resolution. The Representative tab with Sirius and Harry is at the top of this page.
 
 **Manager.** The representatives and their customers; assigning Ron to Sirius; assigning an email that has no account.
 
