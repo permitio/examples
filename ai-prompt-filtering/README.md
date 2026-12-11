@@ -196,4 +196,16 @@ The PDP decides on whatever the classifier returns. If the model labels a premiu
 
 ## Screenshots
 
-Screenshots of a run against a local Permit backend and PDP go in `screenshots/`.
+Runs against a local Permit backend and PDP, with the keyword classifier (no `OPENAI_API_KEY`).
+
+The five scenarios with the roles setup assigns: ALLOWED, DENIED, ALLOWED, ALLOWED, DENIED.
+
+![The five scenarios with the default roles](screenshots/scenarios-default-roles.png)
+
+The same run after `ai_advisor` was assigned to `regular_user_2`: the advice request is allowed.
+
+![The five scenarios after regular_user_2 got the ai_advisor role](screenshots/scenarios-regular-user-2-ai-advisor.png)
+
+Setup run a second time: everything exists already, and it takes the hand-assigned `ai_advisor` role back.
+
+![A second setup run](screenshots/setup-rerun.png)
