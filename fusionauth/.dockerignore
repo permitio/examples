@@ -4,3 +4,5 @@
 .env.*
 screenshots
 dist
+test-results
+playwright-report

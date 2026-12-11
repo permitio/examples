@@ -1,0 +1,27 @@
+# Test only: the browser test's stand-ins for Permit, layered on docker-compose.yml (see the README's
+# "Tests" section and CI). Nothing reaches Permit, so PERMIT_API_KEY can be any value.
+# Don't use it to run the example: its PDP answers from a fixture, not from your policy.
+services:
+  # The mock PDP (e2e/mock-pdp.ts), on the app's own image instead of permitio/pdp-v2.
+  pdp:
+    image: fusionauth-e2e-pdp:local
+    build: .
+    command: ['node', 'e2e/mock-pdp.ts']
+    volumes: ['./e2e:/app/e2e:ro']
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:7000/healthy').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      start_period: 2s
+
+  # Writes nothing to Permit: waits for Kickstart's users, then exits.
+  setup:
+    command: ['node', 'e2e/wait-for-kickstart.ts']
+    volumes: ['./e2e:/app/e2e:ro']
+
+  app:
+    environment:
+      # A user.create webhook would write to Permit: it reaches the mock, which answers 404.
+      PERMIT_API_URL: http://pdp:7000

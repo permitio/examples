@@ -9,5 +9,12 @@
     "capitalizeDescriptions": false,
     "lineWrappingStyle": "greedy"
   },
-  "ignorePatterns": ["dist/**", "node_modules/**", "vendor/**", "pnpm-lock.yaml"]
+  "ignorePatterns": [
+    "dist/**",
+    "node_modules/**",
+    "vendor/**",
+    "pnpm-lock.yaml",
+    "test-results/**",
+    "playwright-report/**"
+  ]
 }

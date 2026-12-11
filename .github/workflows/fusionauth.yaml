@@ -144,3 +144,53 @@ jobs:
       # Compose builds the app and setup services from this one Dockerfile.
       - name: Build the image from the Compose file's Dockerfile
         run: docker build --tag fusionauth:ci .
+
+  e2e:
+    name: Browser test (mock PDP)
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # e2e/compose.e2e.yml replaces the PDP and the setup, so nothing calls Permit: Compose only
+      # needs a value.
+      PERMIT_API_KEY: e2e-without-permit
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        env:
+          npm_config_ignore_scripts: 'true'
+        with:
+          package_json_file: fusionauth/package.json
+          run_install: false
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: fusionauth/.nvmrc
+          package-manager-cache: false
+      - name: Install locked tools without lifecycle scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Install Chromium for Playwright
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Start FusionAuth, the mock PDP and the app
+        run: >-
+          docker compose -p fusionauth-e2e -f docker-compose.yml -f e2e/compose.e2e.yml
+          up --detach --build --wait --wait-timeout 300 app
+      - name: Run the browser test
+        run: pnpm test:e2e
+      - name: Show the containers' logs
+        if: failure()
+        run: docker compose -p fusionauth-e2e -f docker-compose.yml -f e2e/compose.e2e.yml logs --no-color
+      - name: Upload the Playwright report, screenshots and traces
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fusionauth-playwright
+          path: |
+            fusionauth/playwright-report/
+            fusionauth/test-results/
+          if-no-files-found: ignore
+          retention-days: 7

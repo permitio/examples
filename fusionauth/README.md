@@ -18,6 +18,7 @@ The Permit docs describe it: [FusionAuth and Permit example](https://docs.permit
 | `client/`                  | The React app, built with Vite. It signs the user in through the server and asks the server about the two actions on the card.                                                                                                                                                                                        |
 | `kickstart/kickstart.json` | FusionAuth's [Kickstart](https://fusionauth.io/docs/get-started/download-and-install/development/kickstart) file. On FusionAuth's first start it creates the API key, the OAuth application (PKCE required, self-service sign-up on), the `user.create` webhook and the two demo users. Its secrets come from `.env`. |
 | `docker-compose.yml`       | The PDP (`permitio/pdp-v2`), FusionAuth with its Postgres database, a one-shot `setup` service, and the app.                                                                                                                                                                                                          |
+| `e2e/`                     | The browser test and its mock PDP (see [Tests](#tests)).                                                                                                                                                                                                                                                              |
 
 ## How the example connects FusionAuth to Permit
 
@@ -135,4 +136,20 @@ pnpm test
 
 `pnpm fix` applies the fixes both tools can make. The tests call every route with the Permit SDK mocked at its boundary and FusionAuth's endpoints answered by a fake `fetch`, including denies, missing sessions, a forged `state`, a wrong webhook secret and PDP failures. They also cover the user sync, the requests setup sends, the Kickstart file, the configuration and the browser's API client.
 
-CI runs these, a dependency audit and the Docker build on every push and pull request that changes this folder (`.github/workflows/fusionauth.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
+## Tests
+
+The browser test (`e2e/card.spec.ts`, Playwright and Chromium) signs in each persona on FusionAuth's own login page and checks the page: the signed-out intro, the `friend`'s card with the **Copy GPG key** button and the key, the `stranger`'s card without them and the `403` from `/gpg-key`, the decision log, and no console errors or failed requests.
+
+It needs no Permit account: `e2e/compose.e2e.yml` swaps the PDP for a mock (`e2e/mock-pdp.ts`) that answers from `e2e/pdp-decisions.json`, the decisions this example's policy gives the two demo users, and swaps `setup` for a wait for Kickstart's users. Nothing in it calls Permit. A unit test checks the fixture against `src/policy.ts` and `kickstart/kickstart.json`. Use the override only for the test.
+
+```
+pnpm exec playwright install chromium
+export PERMIT_API_KEY=e2e-without-permit  # Compose wants a value; nothing uses it
+docker compose -p fusionauth-e2e -f docker-compose.yml -f e2e/compose.e2e.yml up -d --build --wait app
+pnpm test:e2e
+docker compose -p fusionauth-e2e -f docker-compose.yml -f e2e/compose.e2e.yml down -v
+```
+
+To run it against your own Permit environment instead, start the example as in [Run it with Docker Compose](#run-it-with-docker-compose) and run `pnpm test:e2e`. Set `E2E_APP_URL` when the app isn't on http://localhost:3000, and `DEMO_USER_PASSWORD` when you changed it. On a failure, `playwright-report/` and `test-results/` hold the screenshots and traces.
+
+CI runs the checks above, a dependency audit, the Docker build and the browser test on every push and pull request that changes this folder (`.github/workflows/fusionauth.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
