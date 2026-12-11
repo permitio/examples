@@ -2,6 +2,8 @@
 
 A Next.js app where [SuperTokens](https://supertokens.com) signs users up and in, and [Permit.io](https://www.permit.io) decides what they may see. When someone signs up, the app adds them to Permit with a role chosen from their email address. The demo page then asks a local Permit PDP before it shows each part of a profile card.
 
+[![The SuperTokens x Permit home page: a Start Demo button under a line that explains the Friend and Stranger roles](screenshots/home.png)](screenshots/home.png)
+
 The Permit docs walk through it: [SuperTokens and Permit example](https://docs.permit.io/authentication/supertokens). For the steps to follow in your own app, see [Connect your authentication](https://docs.permit.io/authentication/your-authentication).
 
 ## What's in it
@@ -95,11 +97,7 @@ Both checks answer 401 without a valid SuperTokens session. The SuperTokens fron
 
 ## Screenshots
 
-Taken against a local Permit backend, at 1440×900.
-
-The home page:
-
-![Home page](screenshots/home.png)
+Taken against a local Permit backend, at 1440×900 (2x pixel density).
 
 SuperTokens' sign-up form at `/auth`:
 
