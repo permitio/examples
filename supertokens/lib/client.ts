@@ -16,13 +16,24 @@ async function messageOf(response: Response): Promise<string> {
   return `HTTP ${response.status} ${response.statusText}`.trimEnd();
 }
 
+/** `fetch`, with a network failure (app down, browser offline) turned into a message. */
+async function request(url: string, init?: RequestInit): Promise<Response | string> {
+  try {
+    return await fetch(url, init);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    return `Could not reach the app: ${reason}`;
+  }
+}
+
 /** Asks `/api/auth/permit` whether the signed-in user may do `action` on the card. */
 export async function checkPermission(action: Action): Promise<Answer> {
-  const response = await fetch('/api/auth/permit', {
+  const response = await request('/api/auth/permit', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action, resource: CARD }),
   });
+  if (typeof response === 'string') return { kind: 'error', message: response };
   if (response.ok) return { kind: 'allowed' };
   const message = await messageOf(response);
   return response.status === 403 ? { kind: 'denied', message } : { kind: 'error', message };
@@ -30,7 +41,8 @@ export async function checkPermission(action: Action): Promise<Answer> {
 
 /** Reads the card's GPG key from `/api/auth/gpg-key`. */
 export async function fetchGpgKey(): Promise<{ key: string } | { error: string }> {
-  const response = await fetch('/api/auth/gpg-key');
+  const response = await request('/api/auth/gpg-key');
+  if (typeof response === 'string') return { error: response };
   if (!response.ok) return { error: await messageOf(response) };
   const body = (await response.json()) as { gpg?: unknown };
   return typeof body.gpg === 'string' ? { key: body.gpg } : { error: 'The answer had no key.' };

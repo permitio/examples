@@ -45,6 +45,15 @@ describe('checkPermission', () => {
       message: 'HTTP 502 Bad Gateway',
     });
   });
+
+  it('reports a network failure as an error instead of throwing', async () => {
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
+
+    await expect(checkPermission('view-personal-info')).resolves.toEqual({
+      kind: 'error',
+      message: 'Could not reach the app: Failed to fetch',
+    });
+  });
 });
 
 describe('fetchGpgKey', () => {
@@ -52,7 +61,7 @@ describe('fetchGpgKey', () => {
     fetchMock.mockResolvedValue(json(200, { gpg: 'KEY' }));
 
     await expect(fetchGpgKey()).resolves.toEqual({ key: 'KEY' });
-    expect(fetchMock).toHaveBeenCalledWith('/api/auth/gpg-key');
+    expect(fetchMock).toHaveBeenCalledWith('/api/auth/gpg-key', undefined);
   });
 
   it('returns the error message when the route refuses', async () => {
@@ -65,5 +74,13 @@ describe('fetchGpgKey', () => {
     fetchMock.mockResolvedValue(json(200, {}));
 
     await expect(fetchGpgKey()).resolves.toEqual({ error: 'The answer had no key.' });
+  });
+
+  it('returns an error instead of throwing when the network fails', async () => {
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
+
+    await expect(fetchGpgKey()).resolves.toEqual({
+      error: 'Could not reach the app: Failed to fetch',
+    });
   });
 });
