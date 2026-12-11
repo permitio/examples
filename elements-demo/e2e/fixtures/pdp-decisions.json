@@ -1,0 +1,5 @@
+{
+  "alice@example.com": { "document": { "read": true, "update": true, "delete": true } },
+  "bob@example.com": { "document": { "read": true, "update": true, "delete": false } },
+  "carol@example.com": { "document": { "read": true, "update": false, "delete": false } }
+}

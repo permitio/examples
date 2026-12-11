@@ -1,0 +1,32 @@
+{
+  "tenant_roles": {
+    "reader": { "design": ["read"], "comment": ["read", "create"] },
+    "creator": { "design": ["read", "create"], "comment": ["read", "create"] },
+    "manager": {
+      "design": ["create", "read", "edit", "delete"],
+      "comment": ["create", "read", "edit", "delete"]
+    }
+  },
+  "attribute_rules": [
+    { "roles": ["creator"], "resource": "design", "attribute": "creator", "actions": ["edit", "delete"] },
+    {
+      "roles": ["reader", "creator"],
+      "resource": "comment",
+      "attribute": "author",
+      "actions": ["edit", "delete"]
+    }
+  ],
+  "resource_roles": {
+    "design": { "owner": ["read"] },
+    "comment": { "moderator": ["delete"] }
+  },
+  "role_derivations": [
+    {
+      "role": "owner",
+      "on_resource": "design",
+      "to_role": "moderator",
+      "resource": "comment",
+      "linked_by": "parent"
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "condition_set_rules": {
+    "finance_team": {
+      "draft_documents": {
+        "document": [
+          "update"
+        ]
+      },
+      "high_value_documents": {
+        "document": [
+          "read"
+        ]
+      }
+    },
+    "senior_staff": {
+      "high_value_documents": {
+        "document": [
+          "approve"
+        ]
+      }
+    }
+  },
+  "condition_set_rules_expand": {
+    "userset_finance_5fteam": {
+      "resourceset_draft_5fdocuments": {
+        "document": [
+          "update"
+        ]
+      },
+      "resourceset_high_5fvalue_5fdocuments": {
+        "document": [
+          "read"
+        ]
+      }
+    },
+    "userset_senior_5fstaff": {
+      "resourceset_high_5fvalue_5fdocuments": {
+        "document": [
+          "approve"
+        ]
+      }
+    }
+  },
+  "condition_sets": {
+    "resourceset__5f_5fautogen_5fdocument": {
+      "key": "__autogen_document",
+      "type": "resourceset"
+    },
+    "resourceset_draft_5fdocuments": {
+      "key": "draft_documents",
+      "type": "resourceset"
+    },
+    "resourceset_high_5fvalue_5fdocuments": {
+      "key": "high_value_documents",
+      "type": "resourceset"
+    },
+    "userset__5f_5fautogen_5fadmin": {
+      "key": "__autogen_admin",
+      "type": "userset"
+    },
+    "userset__5f_5fautogen_5feditor": {
+      "key": "__autogen_editor",
+      "type": "userset"
+    },
+    "userset__5f_5fautogen_5fviewer": {
+      "key": "__autogen_viewer",
+      "type": "userset"
+    },
+    "userset_finance_5fteam": {
+      "key": "finance_team",
+      "type": "userset"
+    },
+    "userset_senior_5fstaff": {
+      "key": "senior_staff",
+      "type": "userset"
+    }
+  },
+  "mapping_rules": {
+    "all": []
+  },
+  "relationships": {},
+  "resource_instances": {},
+  "resource_types": {
+    "__role": {
+      "actions": [],
+      "derived_roles": {}
+    },
+    "__tenant": {
+      "actions": [],
+      "derived_roles": {}
+    },
+    "__user": {
+      "actions": [],
+      "derived_roles": {}
+    },
+    "document": {
+      "actions": [
+        "approve",
+        "delete",
+        "read",
+        "update"
+      ],
+      "derived_roles": {}
+    }
+  },
+  "role_assignments": {
+    "user:alice@example.com": {
+      "__tenant:default": [
+        "viewer"
+      ]
+    },
+    "user:bob@example.com": {
+      "__tenant:default": [
+        "editor"
+      ]
+    },
+    "user:carol@example.com": {
+      "__tenant:default": [
+        "admin"
+      ]
+    }
+  },
+  "role_permissions": {
+    "__tenant": {
+      "admin": {
+        "attributes": {},
+        "grants": {
+          "document": [
+            "approve",
+            "delete",
+            "read",
+            "update"
+          ]
+        }
+      },
+      "editor": {
+        "attributes": {},
+        "grants": {
+          "document": [
+            "read",
+            "update"
+          ]
+        }
+      },
+      "viewer": {
+        "attributes": {},
+        "grants": {
+          "document": [
+            "read"
+          ]
+        }
+      }
+    }
+  },
+  "roles": {
+    "admin": {
+      "attributes": {},
+      "grants": {
+        "document": [
+          "approve",
+          "delete",
+          "read",
+          "update"
+        ]
+      }
+    },
+    "editor": {
+      "attributes": {},
+      "grants": {
+        "document": [
+          "read",
+          "update"
+        ]
+      }
+    },
+    "viewer": {
+      "attributes": {},
+      "grants": {
+        "document": [
+          "read"
+        ]
+      }
+    }
+  },
+  "tenants": {
+    "default": {
+      "attributes": {}
+    }
+  },
+  "use_debugger": true,
+  "users": {
+    "alice@example.com": {
+      "attributes": {
+        "department": "finance",
+        "email": "alice@example.com",
+        "key": "alice@example.com",
+        "level": 1
+      },
+      "roleAssignments": {
+        "default": [
+          "viewer"
+        ]
+      }
+    },
+    "bob@example.com": {
+      "attributes": {
+        "department": "engineering",
+        "email": "bob@example.com",
+        "key": "bob@example.com",
+        "level": 4
+      },
+      "roleAssignments": {
+        "default": [
+          "editor"
+        ]
+      }
+    },
+    "carol@example.com": {
+      "attributes": {
+        "department": "operations",
+        "email": "carol@example.com",
+        "key": "carol@example.com",
+        "level": 2
+      },
+      "roleAssignments": {
+        "default": [
+          "admin"
+        ]
+      }
+    }
+  }
+}

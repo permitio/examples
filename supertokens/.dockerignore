@@ -1,0 +1,9 @@
+**/node_modules
+.next
+next-env.d.ts
+screenshots
+.git
+.env
+.env.*
+e2e
+test-results

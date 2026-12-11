@@ -6,6 +6,8 @@ The tabs at the top of the page stand in for sign-in: each tab acts as a differe
 
 The Permit docs explain the policy model step by step: [Teleco demo application](https://docs.permit.io/modeling/pink-mobile).
 
+[![The Representative tab: Sirius Black has opened Harry Potter's account, which Permit allows because Sirius is an editor on it, and the VIP plan shows with a Change plan button](screenshots/representative-sirius-harry.png)](screenshots/representative-sirius-harry.png)
+
 ## What's in it
 
 - **A Next.js app** (Pages Router, Chakra UI). The API routes in `pages/api` ask Permit through the `permitio` SDK before they read or change anything (http://localhost:3000).
@@ -103,7 +105,7 @@ git grep -n "Permit check" pages
 
 ## Screenshots
 
-Taken against a local Permit backend with the demo's starting data.
+Taken against a local Permit backend with the demo's starting data, at twice the screen resolution. The Representative tab with Sirius and Harry is at the top of this page.
 
 **Manager.** The representatives and their customers; assigning Ron to Sirius; assigning an email that has no account.
 
@@ -134,7 +136,18 @@ pnpm test
 
 `pnpm fix` applies the fixes both tools can make. The tests call every API route with the Permit SDK mocked, including denies and Permit failures, and check the requests setup builds.
 
-CI runs these, a dependency audit and the Docker build on every push and pull request that changes this folder (`.github/workflows/pink-mobile.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
+## Tests
+
+The visual test opens each tab in Chromium (Playwright, 1440×900) as each persona, and checks that the page shows what Permit allows: the plans a representative may open and change, the denies with their reasons, and the Change plan button only where the account opens. It fails on any browser console error, and on any failed request other than the denies it expects.
+
+```
+pnpm exec playwright install chromium
+pnpm test:visual
+```
+
+It needs no Permit environment: it builds and starts the app against `e2e/mock-permit.ts`, which stands in for Permit's REST API, with the demo data from `lib/policy.ts`, and for the PDP, with the answers in `e2e/decisions.ts`. A question with no answer there fails the test. To run it against your own stack, with a real PDP and the demo in its starting state (run setup first), set the app's URL: `VISUAL_BASE_URL=http://localhost:3000 pnpm test:visual`. The test changes plans and assignments and puts them back.
+
+CI runs these, the visual test, a dependency audit and the Docker build on every push and pull request that changes this folder (`.github/workflows/pink-mobile.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
 
 ## License
 

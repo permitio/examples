@@ -1,0 +1,158 @@
+name: ai-langflow
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ai-langflow/**'
+      - '.github/workflows/ai-langflow.yaml'
+  pull_request:
+    paths:
+      - 'ai-langflow/**'
+      - '.github/workflows/ai-langflow.yaml'
+
+concurrency:
+  # A new push to a PR cancels that PR's superseded run. Pushes to main get a
+  # group per commit, so no merge's run is cancelled or replaced while queued.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+    working-directory: ai-langflow
+
+jobs:
+  audit:
+    name: Locked dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.12
+          enable-cache: false
+      # Installs only pip-audit (the `audit` group), then audits every locked package by hash.
+      # The four orjson advisories have no fixed release: 3.13.0, the latest orjson, is affected,
+      # and Langflow and lfx import orjson directly, so it cannot be left out. Remove the
+      # --ignore-vuln lines once an orjson release fixes them.
+      - name: Audit the lockfile before installing the app's dependencies
+        run: |
+          uv sync --frozen --only-group audit
+          uv export --frozen --all-groups --format requirements-txt --no-emit-project \
+            --output-file "$RUNNER_TEMP/requirements.txt"
+          uv run --frozen --no-sync pip-audit --strict --disable-pip --require-hashes \
+            --progress-spinner off --requirement "$RUNNER_TEMP/requirements.txt" \
+            --ignore-vuln PYSEC-2026-4403 \
+            --ignore-vuln PYSEC-2026-4404 \
+            --ignore-vuln PYSEC-2026-4405 \
+            --ignore-vuln PYSEC-2026-4406
+
+  lint:
+    name: Lint, format and types
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.12
+          enable-cache: false
+      - name: Install the locked dependencies
+        run: uv sync --frozen
+      - name: Run ruff and ty
+        run: |
+          uv run --frozen --no-sync ruff format --check .
+          uv run --frozen --no-sync ruff check .
+          uv run --frozen --no-sync ty check
+
+  test:
+    name: Tests
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.12
+          enable-cache: false
+      - name: Install the locked dependencies
+        run: uv sync --frozen
+      - name: Run pytest
+        run: uv run --frozen --no-sync pytest
+
+  image:
+    name: Docker image
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # One image for the three Compose services: Langflow, setup and the JWKS server.
+      - name: Build the image from the Compose file's Dockerfile
+        run: docker build --tag ai-langflow:ci .
+
+  e2e:
+    name: Browser test
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      # docker-compose.e2e.yml swaps the PDP for a mock that answers from e2e/pdp_decisions.json and
+      # skips setup's writes, so no Permit account is involved. The mock only checks that the
+      # components send this value.
+      PERMIT_API_KEY: e2e-mock-pdp
+      COMPOSE_PROJECT_NAME: ai-langflow-e2e
+      COMPOSE_FILE: docker-compose.yml:docker-compose.e2e.yml
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.12
+          enable-cache: false
+      - name: Install the locked dependencies
+        run: uv sync --frozen
+      - name: Install Chromium for Playwright
+        run: uv run --frozen --no-sync playwright install --with-deps chromium
+      - name: Start the stack with the mock PDP
+        run: docker compose up --detach --build --wait
+      - name: Run the browser test
+        run: |
+          uv run --frozen --no-sync pytest e2e --output "$RUNNER_TEMP/e2e-results" \
+            --screenshot only-on-failure --tracing retain-on-failure
+      - name: Show the stack's logs
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Upload the failed tests' screenshots and traces
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ai-langflow-e2e-results
+          path: ${{ runner.temp }}/e2e-results
+          if-no-files-found: ignore
+          retention-days: 7

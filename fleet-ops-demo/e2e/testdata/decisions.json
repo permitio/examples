@@ -1,0 +1,109 @@
+{
+  "ava @acme": [
+    "assign_roles site:acme-dallas",
+    "assign_roles site:acme-houston",
+    "assign_roles site:acme-phoenix",
+    "decommission asset:acme-hou-01",
+    "view asset:acme-dal-01",
+    "view asset:acme-dal-02",
+    "view asset:acme-dal-03",
+    "view asset:acme-dal-04",
+    "view asset:acme-hou-01",
+    "view asset:acme-phx-01",
+    "view asset:acme-phx-02"
+  ],
+  "ava @platform": [
+    "manage_users org:platform"
+  ],
+  "avery @summit": [
+    "view asset:summit-atl-01",
+    "view asset:summit-den-01"
+  ],
+  "ivy @acme": [
+    "service_basic asset:acme-dal-01",
+    "view asset:acme-dal-01",
+    "view asset:acme-dal-02",
+    "view asset:acme-dal-03",
+    "view asset:acme-dal-04"
+  ],
+  "ivy @platform": [],
+  "jamie @summit": [
+    "view asset:summit-atl-01"
+  ],
+  "jordan @lonestar": [
+    "service_advanced asset:lonestar-ftw-01",
+    "service_basic asset:lonestar-ftw-01",
+    "view asset:lonestar-ftw-01"
+  ],
+  "jordan @platform": [],
+  "lena @lonestar": [
+    "operate asset:acme-dal-04",
+    "view asset:acme-dal-04",
+    "view asset:lonestar-ftw-01"
+  ],
+  "lena @platform": [],
+  "olivia @acme": [
+    "assign_roles site:acme-dallas",
+    "assign_roles site:acme-houston",
+    "assign_roles site:acme-phoenix",
+    "manage_users org:acme",
+    "view asset:acme-dal-01",
+    "view asset:acme-dal-02",
+    "view asset:acme-dal-03",
+    "view asset:acme-dal-04",
+    "view asset:acme-hou-01",
+    "view asset:acme-phx-01"
+  ],
+  "olivia @platform": [],
+  "pat @acme": [
+    "view asset:acme-dal-01",
+    "view asset:acme-dal-02"
+  ],
+  "quinn @acme": [
+    "operate asset:acme-hou-01",
+    "view asset:acme-dal-01",
+    "view asset:acme-dal-02",
+    "view asset:acme-dal-03",
+    "view asset:acme-dal-04",
+    "view asset:acme-hou-01"
+  ],
+  "quinn @platform": [],
+  "rachel @acme": [
+    "assign_roles site:acme-dallas",
+    "assign_roles site:acme-houston",
+    "decommission asset:acme-hou-01",
+    "view asset:acme-dal-01",
+    "view asset:acme-dal-02",
+    "view asset:acme-dal-03",
+    "view asset:acme-dal-04",
+    "view asset:acme-hou-01"
+  ],
+  "rachel @platform": [],
+  "riley @acme": [
+    "view asset:acme-dal-01",
+    "view asset:acme-dal-03",
+    "view asset:acme-dal-04",
+    "view asset:acme-hou-01",
+    "view asset:acme-phx-01"
+  ],
+  "sam @acme": [
+    "assign_roles site:acme-dallas",
+    "decommission asset:acme-dal-01",
+    "view asset:acme-dal-01",
+    "view asset:acme-dal-02",
+    "view asset:acme-dal-03",
+    "view asset:acme-dal-04",
+    "view_activity team:acme-dallas-night"
+  ],
+  "sam @platform": [],
+  "skyler @acme": [
+    "view asset:acme-hou-01"
+  ],
+  "skyler @lonestar": [
+    "view asset:lonestar-ftw-01"
+  ],
+  "skyler @platform": [],
+  "skyler @summit": [
+    "view asset:summit-atl-01"
+  ]
+}
