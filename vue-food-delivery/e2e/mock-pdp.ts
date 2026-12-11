@@ -72,7 +72,7 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
 export function createMockPdp(): Server {
   return createServer((req, res) => {
     handle(req, res).catch((error: unknown) => {
-      console.error(`mock PDP: ${req.method} ${req.url} failed:`, error);
+      console.error('mock PDP: %s %s failed:', req.method, req.url, error);
       send(res, 400, { detail: 'The request body is not valid JSON.' });
     });
   });
