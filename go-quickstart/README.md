@@ -16,7 +16,7 @@ A Go HTTP API (`net/http`) whose blog routes ask Permit before they act, with th
 
 ## The demo users
 
-Setup creates one user per role in the `default` tenant. The app has no sign-in: send the user's key in the `X-User` header. That header stands in for your authentication; a real app takes the user's key from its session or token.
+Setup creates one user per role in the `default` tenant. The app has no sign-in: send the user's key in the `X-User` header. That header stands in for your authentication; a real app takes the user's key from its session or token. Because anyone who reaches the app may act as any user, Compose publishes the app and the PDP on `127.0.0.1` only.
 
 | User                 | Role     | May                                               |
 | -------------------- | -------- | ------------------------------------------------- |

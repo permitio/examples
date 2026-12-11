@@ -171,16 +171,17 @@ func TestSignup(t *testing.T) {
 		http.StatusBadRequest)
 	expect(t, http.MethodPost, "/signup", "", `{"role": "editor"}`, http.StatusBadRequest)
 
+	// The user without a role signs up first. The PDP applies Permit's changes in order, so once
+	// it knows the editor who signs up next, it knows this user too, and its 403 comes from the
+	// policy rather than from a user it hasn't synced yet.
+	expect(t, http.MethodPost, "/signup", "", fmt.Sprintf(`{"key": %q}`, newUser),
+		http.StatusCreated)
+
 	signup := fmt.Sprintf(`{"key": %q, "role": "editor"}`, newEditor)
 	expect(t, http.MethodPost, "/signup", "", signup, http.StatusCreated)
 	expect(t, http.MethodPost, "/signup", "", signup, http.StatusCreated)
 	waitForStatus(t, http.MethodPost, "/blogs", newEditor, `{"title": "by a new editor"}`,
 		http.StatusCreated)
 
-	expect(t, http.MethodPost, "/signup", "", fmt.Sprintf(`{"key": %q}`, newUser),
-		http.StatusCreated)
-	// A user without a role may do nothing. Wait for the user to reach the PDP, which answers
-	// 403 for an unknown user too, then check again.
-	time.Sleep(5 * time.Second)
 	expect(t, http.MethodGet, "/blogs", newUser, "", http.StatusForbidden)
 }
