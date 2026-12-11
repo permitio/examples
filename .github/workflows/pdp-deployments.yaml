@@ -1,0 +1,164 @@
+name: pdp-deployments
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'pdp-deployments/**'
+      - '.github/workflows/pdp-deployments.yaml'
+  pull_request:
+    paths:
+      - 'pdp-deployments/**'
+      - '.github/workflows/pdp-deployments.yaml'
+
+concurrency:
+  # A new push to a PR cancels that PR's superseded run. Pushes to main get a
+  # group per commit, so no merge's run is cancelled or replaced while queued.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+    working-directory: pdp-deployments
+
+jobs:
+  audit:
+    name: Locked dependency audit (${{ matrix.project }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # The manifest checks at the folder root, and the Pulumi program.
+        project: [., pulumi]
+    defaults:
+      run:
+        working-directory: pdp-deployments/${{ matrix.project }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.12
+          enable-cache: false
+      # Installs only pip-audit (the `audit` group), then audits every locked package by hash.
+      - name: Audit the lockfile before installing the project's dependencies
+        run: |
+          uv sync --frozen --only-group audit
+          uv export --frozen --all-groups --format requirements-txt --no-emit-project \
+            --output-file "$RUNNER_TEMP/requirements.txt"
+          uv run --frozen --no-sync pip-audit --strict --disable-pip --require-hashes \
+            --progress-spinner off --requirement "$RUNNER_TEMP/requirements.txt"
+
+  python:
+    name: Lint, types and tests (${{ matrix.project }})
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [., pulumi]
+    defaults:
+      run:
+        working-directory: pdp-deployments/${{ matrix.project }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.12
+          enable-cache: false
+      - name: Install the locked dependencies
+        run: uv sync --frozen
+      - name: Run ruff and ty
+        run: |
+          uv run --frozen --no-sync ruff format --check .
+          uv run --frozen --no-sync ruff check .
+          uv run --frozen --no-sync ty check
+      # Pulumi's tests run against its mocks: no Pulumi CLI, cluster or API key.
+      - name: Run pytest
+        run: uv run --frozen --no-sync pytest
+
+  terraform:
+    name: Terraform format, validate and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: pdp-deployments/terraform
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No cluster and no key: validate reads no state, and the tests mock the Helm provider.
+      - name: Check formatting, validate and test against the locked provider
+        run: |
+          terraform() {
+            docker run --rm --volume "$PWD:/w" --workdir /w hashicorp/terraform:1.17.3 "$@"
+          }
+          terraform fmt -check -diff -recursive
+          terraform init -backend=false -input=false -lockfile=readonly
+          terraform validate
+          terraform test
+
+  kubernetes:
+    name: Kubernetes manifests and Helm chart
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install verified kubeconform and helm binaries
+        run: |
+          curl --fail --silent --show-error --location --max-time 60 \
+            https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz \
+            --output "$RUNNER_TEMP/kubeconform.tar.gz"
+          curl --fail --silent --show-error --location --max-time 60 \
+            https://get.helm.sh/helm-v4.3.2-linux-amd64.tar.gz \
+            --output "$RUNNER_TEMP/helm.tar.gz"
+          printf '%s  %s\n' \
+            '9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883' \
+            "$RUNNER_TEMP/kubeconform.tar.gz" \
+            'd1c0278d46beab79582d7e50f5b3dc206944ba8e577cde618513fd07daa53983' \
+            "$RUNNER_TEMP/helm.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/kubeconform.tar.gz" -C "$RUNNER_TEMP" kubeconform
+          tar -xzf "$RUNNER_TEMP/helm.tar.gz" -C "$RUNNER_TEMP" --strip-components=1 linux-amd64/helm
+      - name: Validate the raw manifests against the Kubernetes schemas
+        run: '"$RUNNER_TEMP/kubeconform" -strict -summary kubernetes/'
+      # Renders the pinned chart with helm/values.yaml, so a chart or values change that breaks
+      # the README's install command fails here.
+      - name: Render the PDP chart with the example values and validate it
+        run: |
+          "$RUNNER_TEMP/helm" template pdp pdp --repo https://permitio.github.io/PDP \
+            --version 0.0.6 --namespace pdp --values helm/values.yaml \
+            --set pdp.ApiKey=ci-placeholder \
+            | "$RUNNER_TEMP/kubeconform" -strict -summary -
+
+  compose:
+    name: Docker Compose file
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: pdp-deployments/docker-compose
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate docker-compose.yml with a placeholder key
+        run: PERMIT_API_KEY=ci-placeholder docker compose config --quiet
