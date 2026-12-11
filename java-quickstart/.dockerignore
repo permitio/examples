@@ -1,0 +1,10 @@
+.gradle/
+build/
+.terraform/
+*.tfstate
+*.tfstate.backup
+.env
+.env.*
+screenshots/
+README.md
+.pre-commit-config.yaml
