@@ -1,0 +1,4 @@
+{
+  "Friend": ["card:view-personal-info", "card:view-gpg-key"],
+  "Stranger": ["card:view-personal-info"]
+}

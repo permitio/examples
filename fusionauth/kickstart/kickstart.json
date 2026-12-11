@@ -1,0 +1,103 @@
+{
+  "variables": {
+    "apiKey": "#{ENV.FUSIONAUTH_API_KEY}",
+    "applicationId": "c8a3f2a4-5d0e-4a8e-9a4c-6f1b2e7d9c01",
+    "clientSecret": "#{ENV.FUSIONAUTH_CLIENT_SECRET}",
+    "webhookSecret": "#{ENV.FUSIONAUTH_WEBHOOK_SECRET}",
+    "webhookUrl": "#{ENV.FUSIONAUTH_WEBHOOK_URL}",
+    "appUrl": "#{ENV.APP_URL}",
+    "demoPassword": "#{ENV.DEMO_USER_PASSWORD}",
+    "friendUserId": "3f0a6d1e-2b4c-4e8a-9d7f-1a2b3c4d5e01",
+    "strangerUserId": "3f0a6d1e-2b4c-4e8a-9d7f-1a2b3c4d5e02"
+  },
+  "apiKeys": [
+    {
+      "key": "#{apiKey}",
+      "description": "The Permit example's setup: reads users to sync them to Permit"
+    }
+  ],
+  "requests": [
+    {
+      "method": "PATCH",
+      "url": "/api/tenant/#{FUSIONAUTH_TENANT_ID}",
+      "body": {
+        "tenant": {
+          "eventConfiguration": {
+            "events": {
+              "user.create": { "enabled": true, "transactionType": "None" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/api/webhook",
+      "body": {
+        "webhook": {
+          "description": "Adds each new user to Permit",
+          "url": "#{webhookUrl}",
+          "global": true,
+          "eventsEnabled": { "user.create": true },
+          "headers": { "Authorization": "Bearer #{webhookSecret}" },
+          "connectTimeout": 1000,
+          "readTimeout": 5000
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/api/application/#{applicationId}",
+      "body": {
+        "application": {
+          "name": "Permit example",
+          "oauthConfiguration": {
+            "clientSecret": "#{clientSecret}",
+            "authorizedRedirectURLs": ["#{appUrl}/oauth-callback", "#{appUrl}/"],
+            "logoutURL": "#{appUrl}/",
+            "logoutBehavior": "RedirectOnly",
+            "enabledGrants": ["authorization_code"],
+            "clientAuthenticationPolicy": "Required",
+            "proofKeyForCodeExchangePolicy": "Required",
+            "requireRegistration": true
+          },
+          "registrationConfiguration": {
+            "enabled": true,
+            "type": "basic",
+            "loginIdType": "email"
+          }
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/api/user/registration/#{friendUserId}",
+      "body": {
+        "user": {
+          "email": "demo.friend@permit.io",
+          "firstName": "Demo",
+          "lastName": "Friend",
+          "password": "#{demoPassword}"
+        },
+        "registration": { "applicationId": "#{applicationId}" },
+        "skipRegistrationVerification": true,
+        "skipVerification": true
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/api/user/registration/#{strangerUserId}",
+      "body": {
+        "user": {
+          "email": "demo.stranger@example.com",
+          "firstName": "Demo",
+          "lastName": "Stranger",
+          "password": "#{demoPassword}"
+        },
+        "registration": { "applicationId": "#{applicationId}" },
+        "skipRegistrationVerification": true,
+        "skipVerification": true
+      }
+    }
+  ]
+}

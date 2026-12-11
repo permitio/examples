@@ -1,0 +1,119 @@
+name: go-quickstart
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'go-quickstart/**'
+      - '.github/workflows/go-quickstart.yaml'
+  pull_request:
+    paths:
+      - 'go-quickstart/**'
+      - '.github/workflows/go-quickstart.yaml'
+
+concurrency:
+  # A new push to a PR cancels that PR's superseded run. Pushes to main get a
+  # group per commit, so no merge's run is cancelled or replaced while queued.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+    working-directory: go-quickstart
+
+jobs:
+  vuln:
+    name: Go vulnerability check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go-quickstart/go.mod
+          cache: false
+      # `go run module@version` checks the module against the Go checksum database before running it.
+      - name: Check the code and the toolchain for known vulnerabilities it reaches
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+
+  go:
+    name: Go format, vet, build and tests
+    needs: vuln
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go-quickstart/go.mod
+          cache: false
+      - name: Check formatting
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [[ -n "$unformatted" ]]; then
+            printf 'gofmt would change:\n%s\n' "$unformatted"
+            exit 1
+          fi
+      - name: Check that go.mod and go.sum are tidy
+        run: go mod tidy -diff
+      # -tags e2e adds the end-to-end tests to the checks; they need a running stack, so CI
+      # doesn't run them.
+      - name: Vet
+        run: go vet -tags e2e ./...
+      - name: Build
+        run: go build ./...
+      - name: Staticcheck
+        run: go run honnef.co/go/tools/cmd/staticcheck@2026.2.2 -tags e2e ./...
+      - name: Test
+        run: go test -race ./...
+
+  terraform:
+    name: Terraform policy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: go-quickstart/terraform
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No credentials here: -backend=false skips the state, and validate never calls Permit.
+      - name: Check formatting and validate main.tf against the locked provider
+        run: |
+          terraform() {
+            docker run --rm --volume "$PWD:/w" --workdir /w hashicorp/terraform:1.17.3 "$@"
+          }
+          terraform fmt -check -diff
+          terraform init -backend=false -input=false -lockfile=readonly
+          terraform validate
+
+  images:
+    name: Docker images
+    needs: vuln
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build both images from the Compose file's Dockerfile
+        run: |
+          docker build --target app --tag go-quickstart/app:ci .
+          docker build --target setup --tag go-quickstart/setup:ci .
+      - name: Check the Compose file
+        run: PERMIT_API_KEY=ci docker compose config --quiet

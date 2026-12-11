@@ -1,0 +1,35 @@
+# For the browser test only (CI, and the README's "Tests"): layered on docker-compose.yml, it
+# swaps the Permit PDP for e2e/mock_pdp.py and keeps setup away from the Permit API, so the stack
+# runs without a Permit account. Start only `app` and what it depends on: the watcher would write
+# to Permit.
+#
+#   export PERMIT_API_KEY=unused
+#   docker compose -f docker-compose.yml -f e2e/compose.yml up -d --build --wait app
+services:
+  pdp:
+    image: python:3.13.18-slim-trixie
+    command: ['python', '-I', '/mock/mock_pdp.py', '/mock/pdp_fixture.json']
+    volumes:
+      - ./e2e/mock_pdp.py:/mock/mock_pdp.py:ro
+      - ./e2e/pdp_fixture.json:/mock/pdp_fixture.json:ro
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -I
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7000/healthy')"
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 2s
+
+  setup:
+    environment:
+      SKIP_PERMIT_SETUP: 'true'
+      # Nothing listens here: a Permit API call that slipped through fails at once.
+      PERMIT_API_URL: http://127.0.0.1:9
+
+  app:
+    environment:
+      PERMIT_API_URL: http://127.0.0.1:9
