@@ -6,15 +6,19 @@ when that folder changes.
 
 | Example                                                    | What it shows                                                                                             | Stack                                                                |
 | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [cognito-integration](cognito-integration)                 | Amazon Cognito sign-in, with Permit roles deciding which actions each signed-in user may take             | TypeScript, Express, aws-jwt-verify, Docker, local PDP               |
 | [fine-grained-bot-protection](fine-grained-bot-protection) | Different access for humans, good bots and bad bots, classified by Arcjet                                 | TypeScript, Express, Arcjet, Docker, local PDP                       |
 | [fleet-ops-demo](fleet-ops-demo)                           | A multi-tenant fleet app: roles down a 5-level tree, partner grants, attribute rules and tenant isolation | Go, Permit Go SDK, custom Rego, local PDP                            |
 | [galactic-health-corporation](galactic-health-corporation) | A healthcare portal with RBAC pilot groups, ReBAC caregivers and member groups, and ABAC date bounds      | Next.js, MUI, permitio, permit-fe-sdk + CASL, Better Auth, local PDP |
 | [hanko-notes](hanko-notes)                                 | Passkey sign-in with Hanko, then Permit RBAC roles and an ABAC owner rule on every note action            | TypeScript, Next.js, MUI, Hanko, Docker, local PDP                   |
 | [java-quickstart](java-quickstart)                         | A blog API whose roles, author attributes and blog-to-comment relations decide who may do what            | Java, Spring Boot, Permit Java SDK, Terraform, Docker, local PDP     |
 | [mesa-verde-banking](mesa-verde-banking)                   | A bank whose wire transfers combine RBAC, ABAC, ReBAC, a one-time code and approvals                      | Next.js, Better Auth, Permit Elements, Terraform, Docker, local PDP  |
+| [next-todo-auth0](next-todo-auth0)                         | A to-do list where Auth0 signs users in and Permit checks every task action by role                       | TypeScript, Next.js, MUI, Auth0, Docker, local PDP                   |
 | [nuxt-food-delivery](nuxt-food-delivery)                   | A multi-city food delivery app that combines RBAC, ABAC and ReBAC on the same actions                     | Nuxt, Vue, PrimeVue, Docker, local PDP                               |
 | [permit-portal-demo](permit-portal-demo)                   | A business portal whose every protected action asks Permit first, with five scenarios                     | TypeScript, Express, React, Docker, local PDP                        |
 | [pink-mobile](pink-mobile)                                 | Phone plans where RBAC, ReBAC and ABAC decide what managers, representatives and customers may do         | TypeScript, Next.js, Chakra UI, Docker, local PDP                    |
+| [python-quickstart](python-quickstart)                     | A design-sharing API: roles (RBAC), ownership attributes (ABAC) and comment relations (ReBAC)             | Python, FastAPI, SQLAlchemy, Postgres, Terraform, Docker, local PDP  |
+| [vue-food-delivery](vue-food-delivery)                     | A food delivery UI that shows or hides each control from Permit decisions, with permit-fe-sdk and CASL    | Vue, PrimeVue, permit-fe-sdk + CASL, Express, Docker, local PDP      |
 
 ## Checks
 
