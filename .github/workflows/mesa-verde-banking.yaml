@@ -196,7 +196,7 @@ jobs:
       - name: Check formatting and validate main.tf against the locked provider
         run: |
           terraform() {
-            docker run --rm --volume "$PWD:/w" --workdir /w hashicorp/terraform:1.17.1 "$@"
+            docker run --rm --volume "$PWD:/w" --workdir /w hashicorp/terraform:1.17.3 "$@"
           }
           terraform fmt -check -diff
           terraform init -backend=false -input=false -lockfile=readonly
