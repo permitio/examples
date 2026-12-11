@@ -1,0 +1,98 @@
+import { describe, expect, it, vi } from 'vitest';
+import { EXPECTED_DECISIONS } from '#src/model';
+import {
+  decisionsProbe,
+  differencesFromExpected,
+  PdpNotReadyError,
+  type PermitChecker,
+  waitUntilReady,
+} from '#src/wait-for-pdp';
+
+const EXPECTED = EXPECTED_DECISIONS.map((d) => d.allowed);
+const FAST = { timeoutMs: 50, intervalMs: 1 };
+
+function checker(...answers: (boolean[] | Error)[]) {
+  const bulkCheck = vi.fn(async () => {
+    const next = answers.length > 1 ? answers.shift() : answers[0];
+    if (next === undefined) throw new Error('no answer');
+    if (next instanceof Error) throw next;
+    return next;
+  });
+  return { bulkCheck, permit: { bulkCheck } as unknown as PermitChecker };
+}
+
+describe('differencesFromExpected', () => {
+  it('asks every expected check about a document in the default tenant', async () => {
+    const { bulkCheck, permit } = checker(EXPECTED);
+    expect(await differencesFromExpected(permit)).toEqual([]);
+    expect(bulkCheck).toHaveBeenCalledOnce();
+    const [queries] = bulkCheck.mock.calls[0] as unknown as [unknown[]];
+    expect(queries).toHaveLength(EXPECTED_DECISIONS.length);
+    expect(queries[1]).toEqual({
+      user: 'alice@example.com',
+      action: 'update',
+      resource: {
+        type: 'document',
+        tenant: 'default',
+        attributes: { status: 'draft', amount: 500 },
+      },
+    });
+  });
+
+  it('lists each answer that differs', async () => {
+    const answers = [...EXPECTED];
+    answers[5] = !answers[5];
+    const { permit } = checker(answers);
+    expect(await differencesFromExpected(permit)).toEqual([
+      'bob@example.com approve {"status":"in_review","amount":25000}: denied, expected allowed',
+    ]);
+  });
+
+  it('fails when the PDP answers fewer checks than it was asked', async () => {
+    const { permit } = checker([true]);
+    await expect(differencesFromExpected(permit)).rejects.toThrow(
+      `the PDP answered 1 of ${EXPECTED_DECISIONS.length} checks`,
+    );
+  });
+});
+
+describe('decisionsProbe', () => {
+  it('is ready when every answer is as expected', async () => {
+    expect(await decisionsProbe(checker(EXPECTED).permit)()).toBeUndefined();
+  });
+
+  it('counts the differences and names the first', async () => {
+    const { permit } = checker(EXPECTED.map(() => false));
+    expect(await decisionsProbe(permit)()).toMatch(
+      /^5 of 10 answers differ, such as alice@example\.com read .*: denied, expected allowed$/,
+    );
+  });
+});
+
+describe('waitUntilReady', () => {
+  it('returns once the PDP answers as expected, logging each problem once', async () => {
+    const stale = EXPECTED.map(() => false);
+    const { bulkCheck, permit } = checker(
+      new Error('connect ECONNREFUSED'),
+      stale,
+      stale,
+      EXPECTED,
+    );
+    const log = vi.fn();
+    await waitUntilReady(decisionsProbe(permit), log, { timeoutMs: 5_000, intervalMs: 1 });
+    expect(bulkCheck).toHaveBeenCalledTimes(4);
+    expect(log.mock.calls.map(([line]) => line)).toEqual([
+      'waiting for the PDP: connect ECONNREFUSED',
+      expect.stringMatching(/^waiting for the PDP: 5 of 10 answers differ, such as alice/),
+    ]);
+  });
+
+  it('gives up with PdpNotReadyError and the last problem', async () => {
+    const probe = vi.fn(async () => 'no generated module yet for senior_staff');
+    const wait = waitUntilReady(probe, vi.fn(), FAST);
+    await expect(wait).rejects.toBeInstanceOf(PdpNotReadyError);
+    await expect(wait).rejects.toThrow(
+      'The PDP was not ready within 0.05 s: no generated module yet for senior_staff',
+    );
+  });
+});
