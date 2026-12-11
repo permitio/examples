@@ -1,0 +1,19 @@
+# Test-only: the browser test in e2e/ runs the stack with this file on top of docker-compose.yml.
+# A mock PDP answers from e2e/pdp_decisions.json and setup writes nothing, so it needs no Permit
+# account; PERMIT_API_KEY can be any value (the mock only checks that the components send it).
+#
+#   PERMIT_API_KEY=e2e docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d --build
+services:
+  pdp:
+    image: python:3.13.18-slim-trixie
+    command: ['python', '/e2e/mock_pdp.py']
+    volumes: ['./e2e:/e2e:ro']
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:7000/healthy')
+
+  setup:
+    command: ['python', '-c', 'print("e2e: the mock PDP answers from e2e/pdp_decisions.json")']
