@@ -1,0 +1,192 @@
+name: java-quickstart
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'java-quickstart/**'
+      - '.github/workflows/java-quickstart.yaml'
+  pull_request:
+    paths:
+      - 'java-quickstart/**'
+      - '.github/workflows/java-quickstart.yaml'
+
+concurrency:
+  # A new push to a PR cancels that PR's superseded run. Pushes to main get a
+  # group per commit, so no merge's run is cancelled or replaced while queued.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+    working-directory: java-quickstart
+
+jobs:
+  audit:
+    name: Dependency vulnerability check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install verified osv-scanner binary
+        run: |
+          curl --fail --silent --show-error --location --max-time 60 \
+            https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64 \
+            --output "$RUNNER_TEMP/osv-scanner"
+          printf '%s  %s\n' \
+            'fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8' \
+            "$RUNNER_TEMP/osv-scanner" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/osv-scanner"
+      # The lockfiles hold every resolved version: the app's, the tools' and the plugins', and the
+      # end-to-end test's.
+      - name: Scan the lockfiles for known vulnerabilities
+        run: |
+          "$RUNNER_TEMP/osv-scanner" scan source \
+            --lockfile gradle.lockfile --lockfile buildscript-gradle.lockfile \
+            --lockfile e2e/pnpm-lock.yaml
+
+  java:
+    name: Format, Error Prone compile and tests
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check that gradle-wrapper.jar is an official release
+        uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Setup Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      # The wrapper checks the Gradle download against its SHA-256, and Gradle checks every
+      # dependency against gradle/verification-metadata.xml and the lockfiles.
+      - name: Check formatting, compile with Error Prone and run the tests
+        run: ./gradlew --no-daemon build
+
+  terraform:
+    name: Terraform format and validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - name: Format
+        run: terraform fmt -check -diff
+      # No credentials here: -backend=false skips the state, and validate never calls Permit.
+      - name: Init
+        run: terraform init -input=false -backend=false -lockfile=readonly
+      - name: Validate
+        run: terraform validate
+
+  shell:
+    name: Shell scripts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install verified shfmt binary
+        run: |
+          curl --fail --silent --show-error --location --max-time 60 \
+            https://github.com/mvdan/sh/releases/download/v3.14.1/shfmt_v3.14.1_linux_amd64 \
+            --output "$RUNNER_TEMP/shfmt"
+          printf '%s  %s\n' \
+            '76e77641faa025814b77f153b29796b8e6fa2fca03e0c76a691608b86c7ea7bf' \
+            "$RUNNER_TEMP/shfmt" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/shfmt"
+      - name: Run shellcheck and shfmt
+        run: |
+          shellcheck setup/setup.sh
+          "$RUNNER_TEMP/shfmt" --diff setup/setup.sh
+
+  images:
+    name: Docker images
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the app and setup images
+        run: |
+          docker build --target app --tag java-quickstart/app:ci .
+          docker build --target setup --tag java-quickstart/setup:ci .
+
+  e2e:
+    name: Swagger UI end-to-end test (mock PDP)
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: java-quickstart/e2e
+    env:
+      APP_PORT: '8080'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        env:
+          npm_config_ignore_scripts: 'true'
+        with:
+          package_json_file: java-quickstart/e2e/package.json
+          run_install: false
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: java-quickstart/e2e/.nvmrc
+          package-manager-cache: false
+      - name: Audit the lockfile before installing anything
+        run: pnpm audit --audit-level=low
+      - name: Install locked tools without lifecycle scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Run oxlint, oxfmt and tsc
+        run: pnpm lint
+      - name: Install Chromium for Playwright
+        run: pnpm exec playwright install --with-deps chromium
+      # The app's own image, with mock-pdp/server.ts in place of the PDP and the Permit API: no
+      # API key, and no setup service.
+      - name: Start the app with the mock PDP
+        run: docker compose up --build --wait --quiet-pull
+      - name: Run the Playwright test
+        run: pnpm test
+      - name: Show the app and mock PDP logs
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Upload the Playwright report, traces and screenshots
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: java-quickstart-e2e-report
+          path: |
+            java-quickstart/e2e/playwright-report/
+            java-quickstart/e2e/test-results/
+          retention-days: 7
+      - name: Stop the app
+        if: always()
+        run: docker compose down -v
