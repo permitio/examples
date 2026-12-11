@@ -1,0 +1,61 @@
+{
+  "name": "vue-food-delivery",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#e2e/*": "./e2e/*.ts",
+    "#server/*": "./server/*.ts",
+    "#setup/*": "./setup/*.ts",
+    "#shared/*": "./shared/*.ts",
+    "#test/*": "./test/*.ts",
+    "#tools/*": "./tools/*.ts"
+  },
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env server/index.ts",
+    "dev:web": "vite",
+    "build": "vite build",
+    "start": "node server/index.ts",
+    "seed": "node --env-file-if-exists=.env setup/setup.ts",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "lint": "pnpm run lint:oxlint && pnpm run lint:format && pnpm run lint:types",
+    "lint:oxlint": "oxlint --deny-warnings .",
+    "lint:format": "oxfmt --check .",
+    "lint:types": "vue-tsc --build",
+    "fix": "oxlint --fix . && oxfmt --write ."
+  },
+  "dependencies": {
+    "@casl/ability": "7.1.4",
+    "@primeuix/themes": "2.0.3",
+    "@primevue/forms": "4.5.5",
+    "express": "5.3.0",
+    "permit-fe-sdk": "1.7.2",
+    "permitio": "2.7.7",
+    "pinia": "4.1.0",
+    "primeicons": "7.0.0",
+    "primevue": "4.5.5",
+    "vue": "3.5.47",
+    "vue-router": "5.6.1",
+    "yup": "1.7.1"
+  },
+  "devDependencies": {
+    "@oxlint/plugins": "1.96.0",
+    "@playwright/test": "1.65.2",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/express": "5.0.6",
+    "@types/node": "24.19.4",
+    "@vitejs/plugin-vue": "6.1.1",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "tailwindcss": "4.3.5",
+    "tailwindcss-primeui": "0.6.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.1",
+    "vitest": "5.1.2",
+    "vue-tsc": "3.3.14"
+  },
+  "engines": {
+    "node": ">=24.15 <25"
+  },
+  "packageManager": "pnpm@12.27.0"
+}

@@ -60,6 +60,29 @@ updates:
           - '*'
   - package-ecosystem: npm
     versioning-strategy: increase
+    directory: /cognito-integration
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  - package-ecosystem: npm
+    versioning-strategy: increase
     directory: /pink-mobile
     schedule:
       interval: weekly
@@ -117,6 +140,42 @@ updates:
       - dependency-name: '@types/node'
         update-types: [version-update:semver-major]
       # vue-tsc (nuxt typecheck) needs TypeScript below 7.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      # PrimeVue 5+ is not MIT: it and its themes and icons ship under the commercial PrimeUI
+      # License, which needs a license key. The example stays on the MIT-licensed PrimeVue 4 line.
+      - dependency-name: primevue
+        update-types: [version-update:semver-major]
+      - dependency-name: '@primevue/*'
+        update-types: [version-update:semver-major]
+      - dependency-name: '@primeuix/*'
+        update-types: [version-update:semver-major]
+      - dependency-name: primeicons
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /vue-food-delivery
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+      # vue-tsc needs TypeScript below 7.
       - dependency-name: typescript
         update-types: [version-update:semver-major]
       # PrimeVue 5+ is not MIT: it and its themes and icons ship under the commercial PrimeUI
@@ -252,4 +311,167 @@ updates:
     ignore:
       # The example runs on Java 25, the current LTS.
       - dependency-name: eclipse-temurin
+        update-types: [version-update:semver-major]
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /next-todo-auth0
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from locking newer releases.
+  - package-ecosystem: uv
+    directory: /python-quickstart
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile pins the Python, uv and Terraform images.
+  - package-ecosystem: docker
+    directory: /python-quickstart
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Python 3.13 (pyproject.toml's requires-python).
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  # main.tf pins the Permit Terraform provider.
+  - package-ecosystem: terraform
+    directory: /python-quickstart/terraform
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /hanko-notes
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # docker-compose.yml pins the PDP and, for the local-hanko profile, Hanko, Postgres and Mailpit.
+  - package-ecosystem: docker-compose
+    directory: /hanko-notes
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # Hanko's database stays on the Postgres major its volume was created with.
+      - dependency-name: postgres
+        update-types: [version-update:semver-major]
+  - package-ecosystem: gomod
+    directory: /go-quickstart
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      go-dependencies:
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile pins the Go, Terraform and distroless images.
+  - package-ecosystem: docker
+    directory: /go-quickstart
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  # main.tf pins the Permit Terraform provider.
+  - package-ecosystem: terraform
+    directory: /go-quickstart/terraform
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  # uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from locking newer releases.
+  - package-ecosystem: uv
+    directory: /hasura-python
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile pins the Python and uv images.
+  - package-ecosystem: docker
+    directory: /hasura-python
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Python 3.13 (pyproject.toml's requires-python).
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  # docker-compose.yml pins the Hasura and Postgres images.
+  - package-ecosystem: docker-compose
+    directory: /hasura-python
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # Every example pins the same PDP tag; it moves for all of them at once.
+      - dependency-name: permitio/pdp-v2
+      # Hasura v3 (DDN) is a different product; the example uses v2's actions.
+      - dependency-name: hasura/graphql-engine
         update-types: [version-update:semver-major]
