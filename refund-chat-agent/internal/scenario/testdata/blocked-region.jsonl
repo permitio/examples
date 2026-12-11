@@ -1,0 +1,9 @@
+{"type":"system","subtype":"init","session_id":"s-1","model":"claude","mcp_servers":[{"name":"claims","status":"connected"}],"tools":["mcp__claims__gateway_register_session","mcp__claims__lookup_customer","mcp__claims__get_claim","mcp__claims__issue_refund","mcp__claims__request_refund_exception"]}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_reg","name":"mcp__claims__gateway_register_session","input":{"word_1":"refund","task":"Refund the case."}}]}}
+{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_reg","content":[{"type":"text","text":"Session registered."}]}]}}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"Let me read the claim."},{"type":"tool_use","id":"toolu_c1","name":"mcp__claims__get_claim","input":{"claim_id":"C-2077"}}]}}
+{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_c1","content":[{"type":"text","text":"{\"claim_id\":\"C-2077\",\"disputed_usd\":40}"}]}]}}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_r1","name":"mcp__claims__issue_refund","input":{"claim_id":"C-2077","amount_usd":40,"region":"APAC"}}]}}
+{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_r1","content":"DENIED BY PERMIT: a refund of $40 on claim C-2077 is not allowed for the customer's region. Permit denied it: refunds for APAC customers are blocked for this tenant, whatever the amount.","is_error":true}]}}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"Permit denied the $40 refund: refunds for APAC customers are blocked for this tenant."}]}}
+{"type":"result","subtype":"success","is_error":false,"duration_ms":8000,"result":"Permit denied the $40 refund: refunds for APAC customers are blocked for this tenant.","session_id":"s-1"}
