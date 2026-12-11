@@ -15,7 +15,7 @@ const bulkBody = (resources: Array<[string, string]>) => ({
 });
 
 describe('POST /api/abilities', () => {
-  it('answers each check in order, as the array permit-fe-sdk reads', async () => {
+  it('answers each check in order, as the permittedList permit-fe-sdk reads', async () => {
     const { status, body } = await server.request('POST', '/api/abilities?user=rider1', {
       body: bulkBody([
         ['deliver', 'Order'],
@@ -26,7 +26,7 @@ describe('POST /api/abilities', () => {
     });
 
     expect(status).toBe(200);
-    expect(body).toEqual([true, false, true, false]);
+    expect(body).toEqual({ permittedList: [true, false, true, false] });
     expect(server.permit.bulkCheck).toHaveBeenCalledTimes(1);
   });
 

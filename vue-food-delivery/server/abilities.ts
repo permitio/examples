@@ -46,9 +46,9 @@ export function bulkQueries(user: unknown, body: unknown): ICheckQuery[] {
 
 /**
  * The endpoint permit-fe-sdk's `loadLocalStateBulk()` calls: it asks Permit about every action and
- * resource the UI shows or hides, in one round trip, and answers a JSON array of booleans in the
- * same order (the SDK reads the body as that array). The UI then decides from those answers without
- * calling the server again.
+ * resource the UI shows or hides, in one round trip, and answers `{ permittedList }`: one boolean
+ * per check, in the order of the request (the SDK reads `permittedList` from the body). The UI then
+ * decides from those answers without calling the server again.
  *
  * It answers for any user the request names, because the demo has no sign-in. In a real app, take
  * the user from the session and ignore the `user` parameter.
@@ -65,6 +65,6 @@ export function abilitiesHandler(permit: PermitClient): RequestHandler {
       console.error(`Permit could not run ${queries.length} checks for the UI: ${reason}`);
       throw new HttpError(502, 'Permit could not check what this user may do.');
     }
-    res.json(permittedList);
+    res.json({ permittedList });
   };
 }

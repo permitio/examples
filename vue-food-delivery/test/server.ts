@@ -10,6 +10,8 @@ import { asClient, fakePermit, type FakePermit } from '#test/fake-permit';
 export interface TestServer {
   permit: FakePermit;
   store: Store;
+  /** Where the server listens, as http://127.0.0.1:<port>. */
+  baseUrl: string;
   /** Calls the server as `user` (no `user` header when it is undefined). */
   request(
     method: string,
@@ -25,7 +27,6 @@ export interface TestServer {
 export function useTestServer(staticDir?: string): TestServer {
   const server = {} as TestServer;
   let close: () => Promise<void>;
-  let baseUrl: string;
 
   beforeEach(async () => {
     server.permit = fakePermit();
@@ -38,7 +39,7 @@ export function useTestServer(staticDir?: string): TestServer {
     const listening = await new Promise<ReturnType<typeof app.listen>>((resolve) => {
       const http = app.listen(0, '127.0.0.1', () => resolve(http));
     });
-    baseUrl = `http://127.0.0.1:${(listening.address() as AddressInfo).port}`;
+    server.baseUrl = `http://127.0.0.1:${(listening.address() as AddressInfo).port}`;
     close = () => new Promise((resolve) => listening.close(() => resolve()));
   });
 
@@ -48,7 +49,7 @@ export function useTestServer(staticDir?: string): TestServer {
     const headers: Record<string, string> = { 'content-type': 'application/json' };
     if (user !== undefined) headers['user'] = user;
     const payload = rawBody ?? (body === undefined ? undefined : JSON.stringify(body));
-    const response = await fetch(`${baseUrl}${path}`, {
+    const response = await fetch(`${server.baseUrl}${path}`, {
       method,
       headers,
       ...(payload === undefined ? {} : { body: payload }),

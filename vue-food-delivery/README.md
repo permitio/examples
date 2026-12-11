@@ -65,7 +65,7 @@ In dev mode the server keeps its data in `.data/store.json`.
 
 ## How the frontend checks work
 
-`src/stores/abilities.ts` creates the `permit-fe-sdk` client with a `backendUrl` and calls `loadLocalStateBulk()` once with every action and resource the UI checks: `create`, `read` and `delete` on `Meal`, and `create`, `read`, `fulfill`, `assign-rider` and `deliver` on `Order`. The SDK posts that list to the server's `POST /api/abilities?user=<key>` (`server/abilities.ts`), which asks the PDP about all of them in one `permit.bulkCheck()` call and answers an array of booleans in the same order.
+`src/stores/abilities.ts` creates the `permit-fe-sdk` client with a `backendUrl` and calls `loadLocalStateBulk()` once with every action and resource the UI checks: `create`, `read` and `delete` on `Meal`, and `create`, `read`, `fulfill`, `assign-rider` and `deliver` on `Order`. The SDK posts that list to the server's `POST /api/abilities?user=<key>` (`server/abilities.ts`), which asks the PDP about all of them in one `permit.bulkCheck()` call and answers `{ "permittedList": [...] }`, one boolean per check in the same order. That field name is what the SDK reads.
 
 Components then read the stored answers with `permit.value.check(action, resource, {})`, which returns a boolean without calling the server. The `deliver` handler in `src/components/OrdersDisplay.vue` checks before it sends the request, and the same check hides the **Deliver** button:
 
@@ -121,7 +121,39 @@ The server keeps meals and orders in a JSON file (`server/store.ts`), standing i
 
 ## Screenshots
 
-None yet. They will be taken against a local Permit environment set up by the setup service.
+Taken against a local Permit, at 1440×900, following the walk through above. The sidebar lists what the current user may do.
+
+`customer1` fills the cart on the Customer page:
+
+![customer1's cart](screenshots/customer-cart.png)
+
+`customer1` sees the order, with no Fulfill, Deliver or Assign controls:
+
+![customer1's orders](screenshots/customer-orders.png)
+
+Switched to `rider1` on the same page, the cart is gone:
+
+![rider1 on the Customer page](screenshots/rider-cannot-order.png)
+
+`vendor1` on the Vendor page can fulfill the order, and nothing else:
+
+![vendor1's orders](screenshots/vendor-orders.png)
+
+`vendor1` creates and deletes meals:
+
+![vendor1's meals](screenshots/vendor-meals.png)
+
+`admin1` on the Admin page sees Deliver and the assign rider form (the order is fulfilled already):
+
+![admin1 assigns a rider](screenshots/admin-assign-rider.png)
+
+`rider1` on the Rider page can deliver the order:
+
+![rider1's orders](screenshots/rider-orders.png)
+
+`rider1` may not read meals, so the Vendor page's Meals tab shows neither the menu nor the form:
+
+![rider1 on the Vendor page's Meals tab](screenshots/rider-meals.png)
 
 ## Dependencies
 

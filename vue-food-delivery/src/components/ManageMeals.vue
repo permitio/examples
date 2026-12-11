@@ -11,6 +11,7 @@ import { ref } from 'vue';
 import * as yup from 'yup';
 import { useAbilitiesStore } from '@/stores/abilities';
 import { useMealsStore } from '@/stores/meals';
+import { useUserStore } from '@/stores/user';
 
 const abilities = useAbilitiesStore();
 const { permit } = storeToRefs(abilities);
@@ -27,6 +28,7 @@ const schema = yup.object({
 });
 const resolver = yupResolver(schema);
 const toast = useToast();
+const user = useUserStore();
 
 const onFormSubmit = async (e: FormSubmitEvent) => {
   if (e.valid && permit.value.check('create', 'Meal', {})) {
@@ -77,7 +79,10 @@ const onFormSubmit = async (e: FormSubmitEvent) => {
   </Form>
   <div class="mt-12 mb-8 h-0.5 bg-gray-500/10"></div>
   <h3 class="text-xl mb-4">Meals</h3>
-  <p v-if="meals.all.length == 0" class="text-center opacity-30 mt-4 mb-8">
+  <p v-if="!permit.check('read', 'Meal', {})" class="text-center opacity-50 mt-4 mb-8">
+    {{ user.current }} may not read meals.
+  </p>
+  <p v-else-if="meals.all.length == 0" class="text-center opacity-30 mt-4 mb-8">
     No Meals. Create Them.
   </p>
   <div
