@@ -198,3 +198,39 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+  # pdp-deployments: the manifest checks (folder root) and the Pulumi program each lock their own
+  # uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from locking newer releases.
+  - package-ecosystem: uv
+    directories: [/pdp-deployments, /pdp-deployments/pulumi]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # versions.tf and .terraform.lock.hcl pin the Helm provider.
+  - package-ecosystem: terraform
+    directory: /pdp-deployments/terraform
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  # The PDP image. Every other file in pdp-deployments pins the same tag, and its tests fail until
+  # they all match, so a PDP update PR also needs the Kubernetes, ECS, Cloud Run, Helm, Terraform
+  # and Pulumi pins changed.
+  - package-ecosystem: docker-compose
+    directory: /pdp-deployments/docker-compose
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

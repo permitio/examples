@@ -11,6 +11,7 @@ when that folder changes.
 | [galactic-health-corporation](galactic-health-corporation) | A healthcare portal with RBAC pilot groups, ReBAC caregivers and member groups, and ABAC date bounds      | Next.js, MUI, permitio, permit-fe-sdk + CASL, Better Auth, local PDP |
 | [mesa-verde-banking](mesa-verde-banking)                   | A bank whose wire transfers combine RBAC, ABAC, ReBAC, a one-time code and approvals                      | Next.js, Better Auth, Permit Elements, Terraform, Docker, local PDP  |
 | [nuxt-food-delivery](nuxt-food-delivery)                   | A multi-city food delivery app that combines RBAC, ABAC and ReBAC on the same actions                     | Nuxt, Vue, PrimeVue, Docker, local PDP                               |
+| [pdp-deployments](pdp-deployments)                         | Ways to run the PDP: Docker Compose, Kubernetes manifests, Helm, Terraform, Pulumi, AWS ECS, Cloud Run    | Kubernetes, Helm, Terraform, Pulumi (Python), Docker, ECS, Cloud Run |
 | [permit-portal-demo](permit-portal-demo)                   | A business portal whose every protected action asks Permit first, with five scenarios                     | TypeScript, Express, React, Docker, local PDP                        |
 | [pink-mobile](pink-mobile)                                 | Phone plans where RBAC, ReBAC and ABAC decide what managers, representatives and customers may do         | TypeScript, Next.js, Chakra UI, Docker, local PDP                    |
 
