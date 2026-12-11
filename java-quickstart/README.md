@@ -10,6 +10,8 @@ attributes), in an app with users, blogs and comments.
 Blogs and comments live in memory. Sign-in is a stand-in: the bearer token is the user key. The
 policy is Terraform ([`main.tf`](main.tf)), applied to your Permit environment by Docker Compose.
 
+[![Swagger UI for the Blog API: the blog, comment and user routes, each checked with Permit](screenshots/swagger-ui-routes.png)](screenshots/swagger-ui-routes.png)
+
 ## What it shows
 
 | Rule                                                                  | Model | How                                                                                                           |
@@ -51,9 +53,8 @@ memory, so instances from an earlier run would be stale).
 
 ## Screenshots
 
-Swagger UI lists every route; "Authorize" takes the user key:
+Swagger UI lists every route (shown above); "Authorize" takes the user key:
 
-![Swagger UI with the blog and user routes](screenshots/swagger-ui-routes.png)
 ![Authorizing as other-user](screenshots/swagger-ui-authorize.png)
 
 `other-user`, a viewer, reads blogs but may not create one:
