@@ -1,0 +1,91 @@
+name: ai-langflow
+
+services:
+  # Permit's policy decision point, connected to the environment PERMIT_API_KEY belongs to. It has
+  # to be a local PDP: the Cloud PDP does not evaluate the attribute-based (ABAC) user sets.
+  pdp:
+    image: permitio/pdp-v2:0.9.16
+    environment:
+      PDP_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['${PDP_PORT:-7766}:7000']
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthy']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  # Writes the tutorial's policy, test users and bookings to the environment, waits until the PDP
+  # answers as the policy says, then exits. Safe to run again.
+  setup:
+    build: .
+    command: ['python', '-m', 'example.setup']
+    environment:
+      PERMIT_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PERMIT_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
+      PERMIT_PDP_URL: http://pdp:7000
+    extra_hosts: ['host.docker.internal:host-gateway']
+    restart: 'no'
+    depends_on:
+      pdp: { condition: service_healthy }
+
+  # Prints a test JWT for user-001 and user-002 (`docker compose logs jwks`) and serves the JWKS
+  # that JWT Validator checks them against. The private key stays in its own volume.
+  jwks:
+    build: .
+    command:
+      - sh
+      - -c
+      - python -m example.make_test_jwt --jwks-dir /jwks --key-file /jwt-key/key.pem
+        && exec python -m http.server 8080 --directory /jwks
+    volumes: ['jwt-key:/jwt-key']
+    ports: ['127.0.0.1:${JWKS_PORT:-8080}:8080']
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/jwks.json')
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Langflow with the Permit components (components/permit/) and the three flows (flows/). It signs
+  # you in automatically, so it listens on localhost only.
+  langflow:
+    build: .
+    environment:
+      PERMIT_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      # Optional: only the tutorial's agent components need it; the shipped flows do not.
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      # The components' API Key field reads the PERMIT_API_KEY global variable. Langflow adds
+      # OPENAI_API_KEY and its other provider keys to this list itself.
+      LANGFLOW_VARIABLES_TO_GET_FROM_ENVIRONMENT: PERMIT_API_KEY
+      # Defaults of the PDP URL and JWKS URL fields in new components.
+      PERMIT_PDP_URL: http://pdp:7000
+      PERMIT_JWKS_URL: http://jwks:8080/jwks.json
+      LANGFLOW_AUTO_LOGIN: 'true'
+    volumes: ['langflow-data:/data']
+    ports: ['127.0.0.1:${APP_PORT:-7860}:7860']
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:7860/health')
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      jwks: { condition: service_healthy }
+      pdp: { condition: service_healthy }
+
+volumes:
+  # Langflow's database: your flows, messages and settings.
+  langflow-data:
+  # The key that signs the test JWTs, so they stay valid when the jwks service restarts.
+  jwt-key:
