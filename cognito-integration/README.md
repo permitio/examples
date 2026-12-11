@@ -104,6 +104,20 @@ The page before sign-in:
 
 ![The signed-out page with the Sign in with Cognito button](screenshots/signed-out.png)
 
+A `viewer` after sign-in: Permit allows `wave` and denies `say`.
+
+![A viewer's page: say denied, wave allowed](screenshots/viewer-signed-in.png)
+
+The same `viewer` after clicking both buttons: the app answers 403 to **Say hello** and 200 to **Wave hello**.
+
+![A viewer's responses: say 403, wave 200](screenshots/viewer-actions.png)
+
+A user given the `admin` role in Permit: both actions are allowed.
+
+![An admin's page: say and wave allowed](screenshots/admin-signed-in.png)
+
+![An admin's responses: say 200, wave 200](screenshots/admin-actions.png)
+
 ## Checks
 
 Lint (oxlint, oxfmt, strict TypeScript, including type checks of the browser files from their JSDoc) and test:
