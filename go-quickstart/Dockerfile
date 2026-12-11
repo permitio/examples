@@ -33,7 +33,11 @@ COPY --from=terraform --chown=65532:65532 /state /state
 COPY --from=build /out/setup /usr/local/bin/setup
 WORKDIR /app
 COPY --chown=65532:65532 terraform/main.tf terraform/.terraform.lock.hcl terraform/
-ENV TF_CLI_CONFIG_FILE=/etc/terraformrc \
+# Compose logs are not a terminal: plain Terraform output, without colour codes or hints to
+# run commands by hand.
+ENV TF_CLI_ARGS=-no-color \
+    TF_IN_AUTOMATION=1 \
+    TF_CLI_CONFIG_FILE=/etc/terraformrc \
     TERRAFORM_DIR=/app/terraform \
     TERRAFORM_STATE_PATH=/state/terraform.tfstate
 ENTRYPOINT ["/usr/local/bin/setup"]

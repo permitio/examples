@@ -146,8 +146,8 @@ terraform -chdir=terraform apply
 
 ```sh
 gofmt -l .
-go vet ./...
-go run honnef.co/go/tools/cmd/staticcheck@2026.2.2 ./...
+go vet -tags e2e ./...
+go run honnef.co/go/tools/cmd/staticcheck@2026.2.2 -tags e2e ./...
 go test -race ./...
 go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
 terraform -chdir=terraform fmt -check
@@ -155,6 +155,28 @@ terraform -chdir=terraform fmt -check
 
 The tests run the API with a fake of the SDK that answers as `main.tf` does, and with the real SDK against a stub PDP, so they need neither Permit nor Docker. `.github/workflows/go-quickstart.yaml` runs the same checks in CI, validates `main.tf` and builds both images.
 
+`e2e/` walks through every route as every demo user against a running stack, including a sign-up that reaches the PDP. With the stack up (`docker compose up --build`):
+
+```sh
+E2E_APP_URL=http://localhost:8080 go test -count=1 -tags e2e ./e2e
+```
+
 ## Screenshots
 
 The screenshots come from a run against a local Permit stack.
+
+Setup's first run applies `main.tf`; the second changes nothing:
+
+![setup's first and second run](screenshots/setup-first-and-second-run.png)
+
+RBAC: every role may read, owners and editors may create, and the blog routes need a user:
+
+![RBAC checks for reading and creating blogs](screenshots/rbac-read-and-create.png)
+
+ABAC: the editor may delete its own blog and not the owner's; the owner may delete any:
+
+![ABAC and RBAC checks for deleting blogs](screenshots/abac-delete-own-blog.png)
+
+Sign-up checks the role, creates the user in Permit with it, and the new editor may write:
+
+![signing up an editor](screenshots/signup-with-role.png)

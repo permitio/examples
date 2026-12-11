@@ -11,13 +11,13 @@ repos:
         types: [go]
       - id: go-vet
         name: go vet
-        entry: go vet ./...
+        entry: go vet -tags e2e ./...
         language: system
         pass_filenames: false
         types: [go]
       - id: staticcheck
         name: staticcheck
-        entry: go run honnef.co/go/tools/cmd/staticcheck@2026.2.2 ./...
+        entry: go run honnef.co/go/tools/cmd/staticcheck@2026.2.2 -tags e2e ./...
         language: system
         pass_filenames: false
         types: [go]
