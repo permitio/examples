@@ -154,7 +154,3 @@ pnpm test      # vitest
 The tests call the API route, the post-login page and the setup script with the Permit SDK replaced
 by a fake (`test/permit-fake.ts`), and sign in with a session cookie made by Auth0's own testing
 helper (`@auth0/nextjs-auth0/testing`), so they need no Auth0 tenant and no Permit account.
-
-## Screenshots
-
-Screenshots of the task list for each role go in `screenshots/`.
