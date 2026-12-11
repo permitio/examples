@@ -383,3 +383,29 @@ updates:
       # Hanko's database stays on the Postgres major its volume was created with.
       - dependency-name: postgres
         update-types: [version-update:semver-major]
+  - package-ecosystem: gomod
+    directory: /go-quickstart
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      go-dependencies:
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile pins the Go, Terraform and distroless images.
+  - package-ecosystem: docker
+    directory: /go-quickstart
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  # main.tf pins the Permit Terraform provider.
+  - package-ecosystem: terraform
+    directory: /go-quickstart/terraform
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
