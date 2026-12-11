@@ -1,0 +1,45 @@
+name: ai-pydantic-ai
+
+services:
+  # Permit's policy decision point, connected to the environment PERMIT_API_KEY belongs to. It has
+  # to be a local PDP: the Cloud PDP does not evaluate the attribute-based (ABAC) rules.
+  pdp:
+    image: permitio/pdp-v2:0.9.16
+    environment:
+      PDP_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['${PDP_PORT:-7766}:7000']
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthy']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  # Writes the policy and the demo users to the environment, waits until the PDP answers as the
+  # policy says, then exits. Safe to run again.
+  setup:
+    build: .
+    command: ['python', '-m', 'example.config']
+    environment:
+      PERMIT_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PERMIT_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
+      PDP_URL: http://pdp:7000
+    extra_hosts: ['host.docker.internal:host-gateway']
+    restart: 'no'
+    depends_on:
+      pdp: { condition: service_healthy }
+
+  # Asks the demo questions as every demo user, prints each answer and exits.
+  agent:
+    build: .
+    environment:
+      PERMIT_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PDP_URL: http://pdp:7000
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AGENT_MODEL: ${AGENT_MODEL:-anthropic:claude-sonnet-5-5}
+    restart: 'no'
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      pdp: { condition: service_healthy }

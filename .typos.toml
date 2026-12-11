@@ -1,7 +1,8 @@
 # Spelling checks with typos (https://github.com/crate-ci/typos), run by prek and in CI.
 [files]
-# Lockfiles hold hashes and package names, not prose.
-extend-exclude = ["pnpm-lock.yaml"]
+# Lockfiles hold hashes and package names, not prose. generated-policy/policy is Permit's generated
+# Rego as the PDP runs it, typos included, and its capabilities file lists OPA's builtins.
+extend-exclude = ["pnpm-lock.yaml", "generated-policy/policy/", "generated-policy/capabilities/"]
 
 [default]
 # Text that is right as written. Each pattern is narrow, so the same letters elsewhere are checked.

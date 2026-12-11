@@ -1,0 +1,17 @@
+# Values for the permitio PDP chart (https://permitio.github.io/PDP, chart version 0.0.6).
+# The API key is not in this file: pass it with --set pdp.ApiKey=..., or set
+# pdp.existingApiKeySecret to a Secret you created (see README.md).
+pdp:
+  image:
+    repository: permitio/pdp-v2
+    tag: 0.9.16
+    pullPolicy: IfNotPresent
+  replicas: 1
+  # The Service port. The container listens on 7000.
+  port: 7766
+resources:
+  requests:
+    cpu: 256m
+    memory: 512Mi
+  limits:
+    memory: 1Gi

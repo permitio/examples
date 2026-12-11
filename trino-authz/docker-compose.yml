@@ -1,0 +1,90 @@
+name: trino-authz
+
+x-permit-env: &permit-env
+  PERMIT_API_KEY: ${PERMIT_API_KEY:?Set PERMIT_API_KEY in .env (copy .env.example)}
+  PERMIT_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
+
+services:
+  # The demo data: the projects and tasks tables, seeded from postgres/init-db.sql.
+  postgres:
+    image: postgres:19.0-alpine
+    environment:
+      POSTGRES_DB: demo
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./postgres/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d demo']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # The Permit PDP. Trino sends its authorization requests to the PDP's /trino/* routes.
+  pdp:
+    image: permitio/pdp-v2:0.9.17
+    environment:
+      PDP_API_KEY: ${PERMIT_API_KEY:?Set PERMIT_API_KEY in .env (copy .env.example)}
+      PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
+      PDP_DEBUG: ${PDP_DEBUG:-True}
+      # Trino's OPA plugin sends no credentials, so the /trino/* routes must accept requests
+      # without an API key. Only Trino and this machine (the port is bound to 127.0.0.1) can
+      # reach this PDP.
+      PDP_ALLOW_UNAUTHENTICATED_TRINO: 'True'
+    volumes:
+      # The row filters and column masks. The PDP reads the file on startup.
+      - ./trino-authz.yaml:/app/config/trino-authz.yaml:ro
+    # Lets PERMIT_API_URL point at a Permit backend on the host: http://host.docker.internal:8000.
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['127.0.0.1:${PDP_PORT:-7766}:7000']
+    healthcheck:
+      # /healthy answers 200 once the PDP has loaded the environment's policy and data.
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthy']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  # Writes the Trino resources, the roles and the demo users to your Permit environment, then
+  # exits. Safe to run again: docker compose run --rm setup.
+  setup:
+    build: { context: ., target: setup }
+    environment: *permit-env
+    extra_hosts: ['host.docker.internal:host-gateway']
+    restart: 'no'
+
+  # Trino, with the OPA access control plugin pointed at the PDP (trino/access-control.properties).
+  trino:
+    image: trinodb/trino:484
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    volumes:
+      - ./trino/access-control.properties:/etc/trino/access-control.properties:ro
+      - ./trino/log.properties:/etc/trino/log.properties:ro
+      - ./trino/catalog:/etc/trino/catalog:ro
+    ports: ['127.0.0.1:${TRINO_PORT:-8080}:8080']
+    depends_on:
+      postgres: { condition: service_healthy }
+      pdp: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD', '/usr/lib/trino/bin/health-check']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+
+  # The project management app. It runs every query in Trino as the user picked in the UI.
+  app:
+    build: { context: ., target: app }
+    environment:
+      <<: *permit-env
+      TRINO_SERVER: http://trino:8080
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['127.0.0.1:${APP_PORT:-3000}:3000']
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      trino: { condition: service_healthy }
+
+volumes:
+  postgres-data:
