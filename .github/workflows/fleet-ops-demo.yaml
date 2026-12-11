@@ -77,7 +77,6 @@ jobs:
 
   e2e:
     name: Browser test against a mock Permit
-    needs: vuln
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
