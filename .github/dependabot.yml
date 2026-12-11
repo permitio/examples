@@ -198,3 +198,37 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /hanko-notes
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # docker-compose.yml pins the PDP and, for the local-hanko profile, Hanko, Postgres and Mailpit.
+  - package-ecosystem: docker-compose
+    directory: /hanko-notes
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # Hanko's database stays on the Postgres major its volume was created with.
+      - dependency-name: postgres
+        update-types: [version-update:semver-major]
