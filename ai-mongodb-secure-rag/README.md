@@ -74,8 +74,8 @@ either way, so you can try the example with a Permit API key only.
    | `OPENAI_API_KEY`    | Optional. Turns on OpenAI embeddings (`text-embedding-3-small`) and written answers   |
    | `OPENAI_CHAT_MODEL` | The OpenAI model that writes the answers, `gpt-6-luna` by default                     |
    | `MONGODB_URI`       | Optional. An Atlas connection string; empty uses the `mongodb` container              |
-   | `APP_PORT`          | The API's port on your machine, 8000 by default                                       |
-   | `PDP_PORT`          | The PDP's port on your machine, 7766 by default                                       |
+   | `APP_PORT`          | The API's port on your machine (bound to 127.0.0.1), 8000 by default                  |
+   | `PDP_PORT`          | The PDP's port on your machine (bound to 127.0.0.1), 7766 by default                  |
    | `MONGODB_PORT`      | The `mongodb` container's port on your machine (bound to 127.0.0.1), 27017 by default |
 
    Anyone with your environment API key can change that environment's policy through the Permit
@@ -89,7 +89,7 @@ either way, so you can try the example with a Permit API key only.
 
    | Service   | What it does                                                                                                        |
    | --------- | ------------------------------------------------------------------------------------------------------------------- |
-   | `pdp`     | The Permit PDP, connected to your environment. Port 7000 in the container is published on `localhost:7766`.         |
+   | `pdp`     | The Permit PDP, connected to your environment. Port 7000 in the container is published on `127.0.0.1:7766`.         |
    | `mongodb` | MongoDB with Atlas Vector Search                                                                                    |
    | `setup`   | Runs `scripts/setup_all.py` once and exits. See [What setup creates](#what-setup-creates).                          |
    | `watcher` | Syncs every later change in `docs/` to MongoDB and Permit                                                           |
@@ -214,6 +214,12 @@ marketing, in Permit and in the search. Delete the file and it is gone from both
 | `POST /user-permissions` | `{"user_id", "resource_types"?}`: the PDP's full answer for that user                                |
 | `GET /health`            | Whether MongoDB and the PDP answer                                                                   |
 
+The API has no login: it trusts the `user_id` in the request body, so anyone who can reach it
+can ask as any user. That keeps the example about the permission filter. In an application, take
+the user from the session or a verified token instead, and don't expose `/user-permissions`.
+Compose publishes the API, the PDP and MongoDB on 127.0.0.1 only.
+
+An OpenAI failure's message stays in the app's log; the response names only its type.
 A PDP that can't be reached or doesn't answer within 5 seconds gets 503 and nothing is searched;
 a MongoDB that can't be reached within 5 seconds, or fails the search, gets 503; an OpenAI failure
 gets 502.

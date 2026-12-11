@@ -17,7 +17,7 @@ services:
       PDP_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
       PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
     extra_hosts: ['host.docker.internal:host-gateway']
-    ports: ['${PDP_PORT:-7766}:7000']
+    ports: ['127.0.0.1:${PDP_PORT:-7766}:7000']
     healthcheck:
       test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthy']
       interval: 5s
@@ -65,11 +65,13 @@ services:
     depends_on:
       setup: { condition: service_completed_successfully }
 
+  # The API. It trusts the user_id in each request (there is no login), so its port is only
+  # published on 127.0.0.1.
   app:
     build: .
     environment: *app-env
     extra_hosts: ['host.docker.internal:host-gateway']
-    ports: ['${APP_PORT:-8000}:8000']
+    ports: ['127.0.0.1:${APP_PORT:-8000}:8000']
     restart: unless-stopped
     depends_on:
       setup: { condition: service_completed_successfully }

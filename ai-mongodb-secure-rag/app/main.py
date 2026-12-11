@@ -108,9 +108,12 @@ async def mongodb_unavailable(_: Request, error: PyMongoError) -> JSONResponse:
 
 @app.exception_handler(openai.APIError)
 async def openai_failed(_: Request, error: openai.APIError) -> JSONResponse:
-    """OpenAI refused or failed the embedding or the answer."""
+    """OpenAI refused or failed the embedding or the answer.
+
+    OpenAI's message can quote part of the API key, so it goes to the log, not to the caller.
+    """
     logger.error("OpenAI request failed: %s", error)
-    detail = f"OpenAI failed the request: {error.message}"
+    detail = f"OpenAI failed the request ({type(error).__name__}). The app's log has the details."
     return JSONResponse(status_code=status.HTTP_502_BAD_GATEWAY, content={"detail": detail})
 
 

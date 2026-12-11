@@ -141,6 +141,19 @@ def test_openai_failure_is_502(harness: Harness):
     assert response.json()["detail"].startswith("OpenAI failed the request")
 
 
+def test_openai_error_message_is_not_returned(harness: Harness):
+    request = httpx2.Request("POST", "https://api.openai.com/v1/embeddings")
+    response_401 = httpx2.Response(401, request=request)
+    message = "Incorrect API key provided: sk-proj-****abcd."
+    harness.store.search_error = openai.AuthenticationError(
+        message, response=response_401, body=None
+    )
+    response = harness.ask("user_finance_1")
+    assert response.status_code == 502
+    assert "sk-proj" not in response.json()["detail"]
+    assert "AuthenticationError" in response.json()["detail"]
+
+
 def test_user_permissions_passes_the_pdp_answer_through(harness: Harness):
     response = harness.client.post(
         "/user-permissions", json={"user_id": "user_finance_1", "resource_types": ["document"]}
