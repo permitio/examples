@@ -49,6 +49,30 @@ memory, so instances from an earlier run would be stale).
 `APP_PORT` and `PDP_PORT` in `.env` change the host ports. For a local Permit backend, set
 `PERMIT_API_URL=http://host.docker.internal:8000`. Stop it with `docker compose down -v`.
 
+## Screenshots
+
+Swagger UI lists every route; "Authorize" takes the user key:
+
+![Swagger UI with the blog and user routes](screenshots/swagger-ui-routes.png)
+![Authorizing as other-user](screenshots/swagger-ui-authorize.png)
+
+`other-user`, a viewer, reads blogs but may not create one:
+
+![A viewer reads the blogs](screenshots/viewer-reads-blogs.png)
+![Permit denies a viewer creating a blog](screenshots/viewer-create-blog-denied.png)
+
+`my-user`, an editor, creates a blog. As that blog's author, they may not change `other-user`'s
+comment on it, but may delete it:
+
+![An editor creates a blog](screenshots/editor-creates-blog.png)
+![Permit denies the blog's author updating another user's comment](screenshots/author-update-comment-denied.png)
+![The blog's author deletes the comment](screenshots/author-deletes-comment.png)
+
+`admin-user` deletes anyone's blog, and a user with no role is denied everything:
+
+![An admin deletes another user's blog](screenshots/admin-deletes-blog.png)
+![Permit denies a user with no role](screenshots/no-role-read-denied.png)
+
 ## Walkthrough
 
 Every request names its user with `Authorization: Bearer <user key>`. Blog and comment IDs count
