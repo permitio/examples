@@ -107,7 +107,7 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 
 createServer((request, response) => {
   handle(request, response).catch((error: unknown) => {
-    console.error(`${request.method} ${request.url} failed:`, error);
+    console.error('%s %s failed:', request.method, request.url, error);
     send(response, 500, { message: String(error) });
   });
 }).listen(PORT, () => {
