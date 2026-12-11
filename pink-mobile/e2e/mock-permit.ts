@@ -184,7 +184,7 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
 const port = Number(process.env['MOCK_PERMIT_PORT'] ?? '7957');
 createServer((req, res) => {
   handle(req, res).catch((error: unknown) => {
-    console.error(`mock-permit: ${req.method ?? ''} ${req.url ?? ''} failed:`, error);
+    console.error('mock-permit: %s %s failed:', req.method ?? '', req.url ?? '', error);
     reply(res, 500, { detail: String(error) });
   });
 }).listen(port, '127.0.0.1', () => {
