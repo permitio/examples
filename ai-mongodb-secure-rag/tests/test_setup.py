@@ -102,6 +102,18 @@ async def test_sync_writes_both_sides_and_removes_what_is_gone(tmp_path: Path):
     assert permit.state.tuples == {("department:finance", "parent", f"document:{first[0]}")}
 
 
+async def test_sync_without_permit_writes_mongodb_only(tmp_path: Path):
+    store = FakeStore()
+    write(tmp_path, "finance/budget.md", "# Budget")
+    gone = write(tmp_path, "marketing/old.md", "# Old")
+    first = await sync_documents(None, as_store(store), tmp_path)
+    assert store.document_ids() == set(first)
+
+    gone.unlink()
+    second = await sync_documents(None, as_store(store), tmp_path)
+    assert store.document_ids() == set(second) == {first[0]}
+
+
 def test_expected_readable_follows_the_departments():
     expected = expected_readable(EXAMPLE_DIR / "docs")
     assert expected["user_finance_1"] == ["budget_2024_986f89f7", "revenue_forecast_dc52b11f"]

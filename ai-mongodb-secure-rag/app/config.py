@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr | None = None
     openai_chat_model: str = "gpt-6-luna"
     docs_dir: Path = EXAMPLE_DIR / "docs"
+    # Only for the browser test (e2e/), which runs against a stand-in PDP and no Permit API: setup
+    # then writes nothing to Permit and fills only MongoDB.
+    skip_permit_setup: bool = False
 
     @field_validator("openai_api_key", mode="before")
     @classmethod

@@ -95,9 +95,12 @@ async def setup_all() -> None:
     """Runs every step against the settings' Permit environment and MongoDB."""
     settings = get_settings()
     permit = create_permit(settings)
-    await setup_rebac(permit)
-    await setup_departments(permit)
-    await setup_users(permit)
+    if settings.skip_permit_setup:
+        logger.warning("SKIP_PERMIT_SETUP is set: nothing is written to Permit")
+    else:
+        await setup_rebac(permit)
+        await setup_departments(permit)
+        await setup_users(permit)
 
     mongo: MongoClient[dict[str, Any]] = MongoClient(settings.mongodb_uri.get_secret_value())
     try:
@@ -105,7 +108,8 @@ async def setup_all() -> None:
         logger.info("Embedding with %s (%d dimensions)", model.name, model.dimensions)
         store = DocumentStore(documents_collection(mongo), model)
         await asyncio.to_thread(store.ensure_indexes)
-        synced = await sync_documents(permit, store, settings.docs_dir)
+        writer = None if settings.skip_permit_setup else permit
+        synced = await sync_documents(writer, store, settings.docs_dir)
         await wait_for_pdp(permit, expected_readable(settings.docs_dir), WAIT_SECONDS)
         await wait_for_search(store, synced, WAIT_SECONDS)
     finally:

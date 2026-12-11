@@ -86,8 +86,10 @@ async def permit_document_ids(permit: Permit) -> set[str]:
         page += 1
 
 
-async def sync_file(permit: Permit, store: DocumentStore, path: Path, docs_dir: Path) -> str:
+async def sync_file(permit: Permit | None, store: DocumentStore, path: Path, docs_dir: Path) -> str:
     """Syncs one file to MongoDB (text and embedding) and to Permit (instance and parent).
+
+    With `permit` None (setup's `SKIP_PERMIT_SETUP`), only to MongoDB.
 
     Returns:
         The document's ID.
@@ -97,23 +99,29 @@ async def sync_file(permit: Permit, store: DocumentStore, path: Path, docs_dir: 
     """
     document = load_document(path, docs_dir)
     embedded = await asyncio.to_thread(store.upsert, document)
-    await sync_to_permit(permit, document)
+    if permit is not None:
+        await sync_to_permit(permit, document)
     change = "stored and embedded" if embedded else "unchanged in MongoDB"
-    logger.info("%s (%s): %s, synced to Permit", document.document_id, path.name, change)
+    where = "not synced to Permit" if permit is None else "synced to Permit"
+    logger.info("%s (%s): %s, %s", document.document_id, path.name, change, where)
     return document.document_id
 
 
-async def remove_document(permit: Permit, store: DocumentStore, document_id: str) -> None:
-    """Removes a document from MongoDB and from Permit."""
+async def remove_document(permit: Permit | None, store: DocumentStore, document_id: str) -> None:
+    """Removes a document from MongoDB and, unless `permit` is None, from Permit."""
     await asyncio.to_thread(store.delete, document_id)
+    if permit is None:
+        logger.info("%s removed from MongoDB", document_id)
+        return
     await remove_from_permit(permit, document_id)
     logger.info("%s removed from MongoDB and Permit", document_id)
 
 
-async def sync_documents(permit: Permit, store: DocumentStore, docs_dir: Path) -> list[str]:
+async def sync_documents(permit: Permit | None, store: DocumentStore, docs_dir: Path) -> list[str]:
     """Syncs every file under `docs_dir`, then removes the documents whose file is gone.
 
-    A file with an unknown department is skipped and logged.
+    A file with an unknown department is skipped and logged. With `permit` None, only MongoDB is
+    synced.
 
     Returns:
         The IDs of the documents synced.
@@ -124,8 +132,10 @@ async def sync_documents(permit: Permit, store: DocumentStore, docs_dir: Path) -
             synced.append(await sync_file(permit, store, path, docs_dir))
         except DocumentError as error:
             logger.error("Skipped: %s", error)
-    stored = await asyncio.to_thread(store.document_ids)
-    for document_id in sorted((stored | await permit_document_ids(permit)) - set(synced)):
+    known = await asyncio.to_thread(store.document_ids)
+    if permit is not None:
+        known |= await permit_document_ids(permit)
+    for document_id in sorted(known - set(synced)):
         await remove_document(permit, store, document_id)
     logger.info("Synced %d documents from %s", len(synced), docs_dir)
     return synced

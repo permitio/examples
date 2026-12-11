@@ -24,8 +24,10 @@ audit = ["pip-audit==2.10.1"]
 dev = [
     { include-group = "audit" },
     "httpx2==2.18.0",
+    "playwright==1.65.3",
     "pytest==9.2.0",
     "pytest-asyncio==1.5.0",
+    "pytest-playwright==0.10.0",
     "ruff==0.17.6",
     "ty==1.1.0",
 ]
@@ -60,6 +62,7 @@ ban-relative-imports = "all"
 [tool.ruff.lint.per-file-ignores]
 # Tests: assert is how pytest checks, and the fixtures need no docstrings.
 "tests/**" = ["S101", "D", "ANN"]
+"e2e/{conftest,test_*}.py" = ["S101", "D", "ANN"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

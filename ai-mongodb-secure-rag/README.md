@@ -42,6 +42,7 @@ either way, so you can try the example with a Permit API key only.
 | `app/`               | The API (FastAPI): the Permit query, the vector search and the answer           |
 | `scripts/`           | Creates the ReBAC model, departments, users and documents in Permit and MongoDB |
 | `watcher/`           | Syncs every change in `docs/` to MongoDB and Permit                             |
+| `e2e/`               | The browser smoke test and its stand-in PDP (see [Tests](#tests))               |
 | `Dockerfile`         | One image for the API, `setup` and `watcher`                                    |
 | `docker-compose.yml` | The PDP, MongoDB, `setup`, `watcher` and the API                                |
 
@@ -340,8 +341,37 @@ uv run pytest
 
 The tests replace Permit at the SDK boundary and MongoDB at the collection with in-memory fakes,
 and cover the API's allow, deny and error paths, the setup's writes and reruns, and the watcher.
-CI runs these checks, a `pip-audit` of `uv.lock`, and the Docker build on every push and pull
-request that changes this folder (`.github/workflows/ai-mongodb-secure-rag.yaml`).
+CI runs these checks, a `pip-audit` of `uv.lock`, the Docker build and the browser test below on
+every push and pull request that changes this folder (`.github/workflows/ai-mongodb-secure-rag.yaml`).
+
+### Tests
+
+`e2e/` holds a browser smoke test (pytest-playwright, Chromium). It drives the Swagger UI as each
+demo user: `POST /query` must search only that user's department's documents, `POST
+/user-permissions` must show `member` on the department and `reader` on its documents, a user
+Permit doesn't know gets no search, and no page logs a console error or a failed request.
+
+It runs against the Compose stack with `e2e/compose.yml` on top, which needs no Permit account:
+the PDP is `e2e/mock_pdp.py`, answering from `e2e/pdp_fixture.json` (the real PDP's answers for
+this example's policy), and setup runs with `SKIP_PERMIT_SETUP=true`, so it fills only MongoDB.
+
+```bash
+uv sync
+uv run playwright install chromium
+export PERMIT_API_KEY=unused
+docker compose -f docker-compose.yml -f e2e/compose.yml up -d --build --wait app
+uv run pytest e2e --base-url http://localhost:8000 --browser chromium
+docker compose -f docker-compose.yml -f e2e/compose.yml down -v
+```
+
+To check the same pages against your own Permit environment, start the stack as in
+[Run it with Docker Compose](#run-it-with-docker-compose) and run the same `pytest e2e` command.
+On failure, `--screenshot only-on-failure --tracing retain-on-failure` keep a screenshot and a
+Playwright trace in `test-results/`; CI uploads them as the `e2e-test-results` artifact.
+
+mongot, the search process in the `mongodb` container, pauses index builds when the Docker disk is
+nearly full; setup then fails after two minutes with the index `PENDING`. Free disk space if that
+happens.
 
 `pyproject.toml` keeps `orjson` out of the lock file: every release has open advisories and none
 has a fix yet. LangSmith, which LangChain pulls in, falls back to the standard `json` module
