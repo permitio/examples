@@ -1,0 +1,166 @@
+{
+  "user_engineering_1": {
+    "department:engineering": {
+      "attributes": {
+        "name": "Engineering Department"
+      },
+      "permissions": [
+        "department:view"
+      ],
+      "roles": [
+        "member"
+      ]
+    },
+    "document:api_design_546b025f": {
+      "attributes": {
+        "author": "dave",
+        "confidential": false,
+        "department": "engineering",
+        "title": "api_design"
+      },
+      "permissions": [
+        "document:read"
+      ],
+      "roles": [
+        "reader"
+      ]
+    },
+    "document:architecture_93f97107": {
+      "attributes": {
+        "author": "charlie",
+        "confidential": true,
+        "department": "engineering",
+        "title": "architecture"
+      },
+      "permissions": [
+        "document:read"
+      ],
+      "roles": [
+        "reader"
+      ]
+    }
+  },
+  "user_engineering_2": {
+    "department:engineering": {
+      "attributes": {
+        "name": "Engineering Department"
+      },
+      "permissions": [
+        "department:view"
+      ],
+      "roles": [
+        "member"
+      ]
+    },
+    "document:api_design_546b025f": {
+      "attributes": {
+        "author": "dave",
+        "confidential": false,
+        "department": "engineering",
+        "title": "api_design"
+      },
+      "permissions": [
+        "document:read"
+      ],
+      "roles": [
+        "reader"
+      ]
+    },
+    "document:architecture_93f97107": {
+      "attributes": {
+        "author": "charlie",
+        "confidential": true,
+        "department": "engineering",
+        "title": "architecture"
+      },
+      "permissions": [
+        "document:read"
+      ],
+      "roles": [
+        "reader"
+      ]
+    }
+  },
+  "user_finance_1": {
+    "department:finance": {
+      "attributes": {
+        "name": "Finance Department"
+      },
+      "permissions": [
+        "department:view"
+      ],
+      "roles": [
+        "member"
+      ]
+    },
+    "document:budget_2024_986f89f7": {
+      "attributes": {
+        "author": "emma",
+        "confidential": true,
+        "department": "finance",
+        "title": "budget_2024"
+      },
+      "permissions": [
+        "document:read"
+      ],
+      "roles": [
+        "reader"
+      ]
+    },
+    "document:revenue_forecast_dc52b11f": {
+      "attributes": {
+        "author": "frank",
+        "confidential": false,
+        "department": "finance",
+        "title": "revenue_forecast"
+      },
+      "permissions": [
+        "document:read"
+      ],
+      "roles": [
+        "reader"
+      ]
+    }
+  },
+  "user_marketing_1": {
+    "department:marketing": {
+      "attributes": {
+        "name": "Marketing Department"
+      },
+      "permissions": [
+        "department:view"
+      ],
+      "roles": [
+        "member"
+      ]
+    },
+    "document:marketing_plan_f5230544": {
+      "attributes": {
+        "author": "daniel",
+        "confidential": false,
+        "department": "marketing",
+        "title": "marketing_plan"
+      },
+      "permissions": [
+        "document:read"
+      ],
+      "roles": [
+        "reader"
+      ]
+    },
+    "document:product_roadmap_98e953e2": {
+      "attributes": {
+        "author": "John",
+        "confidential": true,
+        "department": "marketing",
+        "title": "product_roadmap"
+      },
+      "permissions": [
+        "document:read"
+      ],
+      "roles": [
+        "reader"
+      ]
+    }
+  }
+}
