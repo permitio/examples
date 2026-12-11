@@ -38,6 +38,7 @@ from example.settings import get_settings
 
 USER_RESOURCE = '__user'
 PDP_SYNC_TIMEOUT_SECONDS = 120.0
+WRITE_ATTEMPTS = 3
 
 
 async def _create_or_update(
@@ -216,11 +217,33 @@ async def wait_for_pdp(
     print('the PDP answers as the policy says')
 
 
-async def configure(permit: Permit) -> None:
-    """Write everything, then wait for the PDP."""
+async def write_policy(permit: Permit) -> None:
+    """The schema, the ABAC rules and the users."""
     await write_schema(permit)
     await write_abac_rules(permit)
     await write_users(permit)
+
+
+async def configure(
+    permit: Permit, *, attempts: int = WRITE_ATTEMPTS, retry_delay_seconds: float = 3.0
+) -> None:
+    """Write everything, then wait for the PDP.
+
+    Every write is safe to repeat, so when the Permit API answers with a server error (5xx), the
+    whole policy is written again, up to `attempts` times.
+
+    Raises:
+        PermitApiError: On a client error (4xx), or a server error on the last attempt.
+    """
+    for attempt in range(1, attempts + 1):
+        try:
+            await write_policy(permit)
+            break
+        except PermitApiError as e:
+            if e.status_code < 500 or attempt == attempts:
+                raise
+            print(f'Permit API answered {e.status_code}, writing again ({attempt}/{attempts})')
+            await asyncio.sleep(retry_delay_seconds)
     await wait_for_pdp(permit)
 
 

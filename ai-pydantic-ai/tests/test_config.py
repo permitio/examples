@@ -1,8 +1,15 @@
 from dataclasses import dataclass, field
+from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
-from permit import Permit, PermitAlreadyExistsError, PermitConnectionError, RoleAssignmentRead
+from permit import (
+    Permit,
+    PermitAlreadyExistsError,
+    PermitApiError,
+    PermitConnectionError,
+    RoleAssignmentRead,
+)
 
 from example import config
 from example.policy import (
@@ -214,3 +221,59 @@ def test_main_reports_a_timeout(monkeypatch: pytest.MonkeyPatch, capsys: Any) ->
     assert config.main() == 1
     assert 'Setup failed: PDP never synced' in capsys.readouterr().err
     config.get_settings.cache_clear()
+
+
+def api_error(status: int) -> PermitApiError:
+    # The SDK builds it from an aiohttp response; the setup only reads its status code.
+    error = PermitApiError.__new__(PermitApiError)
+    error._response = cast('Any', SimpleNamespace(status=status))
+    return error
+
+
+@dataclass
+class FlakyWrites:
+    failures: list[PermitApiError]
+    writes: int = 0
+
+    async def __call__(self, _permit: Permit) -> None:
+        self.writes += 1
+        if self.failures:
+            raise self.failures.pop(0)
+
+
+async def no_wait(_permit: Permit) -> None:
+    return None
+
+
+async def test_configure_writes_again_after_a_server_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    writes = FlakyWrites([api_error(503)])
+    monkeypatch.setattr(config, 'write_policy', writes)
+    monkeypatch.setattr(config, 'wait_for_pdp', no_wait)
+
+    await config.configure(permit_with(FakeApi()), retry_delay_seconds=0)
+
+    assert writes.writes == 2
+
+
+async def test_configure_does_not_retry_a_client_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    writes = FlakyWrites([api_error(422)])
+    monkeypatch.setattr(config, 'write_policy', writes)
+    monkeypatch.setattr(config, 'wait_for_pdp', no_wait)
+
+    with pytest.raises(PermitApiError):
+        await config.configure(permit_with(FakeApi()), retry_delay_seconds=0)
+
+    assert writes.writes == 1
+
+
+async def test_configure_gives_up_after_the_last_attempt(monkeypatch: pytest.MonkeyPatch) -> None:
+    writes = FlakyWrites([api_error(502), api_error(503), api_error(500)])
+    monkeypatch.setattr(config, 'write_policy', writes)
+    monkeypatch.setattr(config, 'wait_for_pdp', no_wait)
+
+    with pytest.raises(PermitApiError):
+        await config.configure(permit_with(FakeApi()), attempts=3, retry_delay_seconds=0)
+
+    assert writes.writes == 3

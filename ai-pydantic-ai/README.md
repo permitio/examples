@@ -27,7 +27,8 @@ explains each perimeter. Here a setup service writes the policy for you.
 - `example/policy.py`: the policy and the demo users, as data.
 - `example/config.py`: writes them to your Permit environment, then waits until the PDP answers
   as the policy says. It creates what is missing and updates what is there, so it is safe to run
-  again.
+  again. When the Permit API answers with a server error, it writes everything again, up to 3
+  times.
 - `example/scripted_model.py`: without `ANTHROPIC_API_KEY`, a scripted stand-in calls the tools and
   answers instead of Claude. The tools, the output validator and every Permit check run the same
   way, so you can try the policy without an Anthropic account. It understands the demo questions
@@ -154,9 +155,36 @@ no model API key. They cover each perimeter's allow, deny and PDP-error paths, a
 setup builds. `.github/workflows/ai-pydantic-ai.yaml` runs them in CI with `pip-audit` and a
 Docker build.
 
+`tests/test_live.py` asks a real PDP the questions in the results table above, as every demo user,
+with the scripted model. It is skipped unless `LIVE_PERMIT=1`; run it after setup, with
+`PERMIT_API_KEY` and `PDP_URL` set:
+
+```sh
+LIVE_PERMIT=1 uv run pytest tests/test_live.py
+```
+
 ## Screenshots
 
-Screenshots of a run against a local Permit are added in `screenshots/`.
+Runs against a local Permit backend with the scripted stand-in model.
+
+`user@example.com` (premium, opted in, high clearance): advice with the disclaimer, the
+confidential document, the portfolio update.
+
+![user@example.com](screenshots/premium-opted-in-user.png)
+
+`cautious@example.com` (premium, opted out, low clearance): same role, but no advice and no
+confidential document.
+
+![cautious@example.com](screenshots/premium-opted-out-user.png)
+
+`restricted@example.com` (restricted, opted out, low clearance): no advice, no confidential
+document, the update denied.
+
+![restricted@example.com](screenshots/restricted-user.png)
+
+A second setup run updates what is there and creates nothing.
+
+![Setup run again](screenshots/setup-rerun.png)
 
 ## License
 
