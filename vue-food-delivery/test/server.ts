@@ -1,0 +1,67 @@
+import { mkdtempSync } from 'node:fs';
+import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach } from 'vitest';
+import { createApp } from '#server/app';
+import { createStore, type Store } from '#server/store';
+import { asClient, fakePermit, type FakePermit } from '#test/fake-permit';
+
+export interface TestServer {
+  permit: FakePermit;
+  store: Store;
+  /** Calls the server as `user` (no `user` header when it is undefined). */
+  request(
+    method: string,
+    path: string,
+    options?: { user?: string; body?: unknown; rawBody?: string },
+  ): Promise<{ status: number; body: unknown }>;
+}
+
+/**
+ * Serves the app in-process on a free port, with a fake Permit client and a store in a fresh
+ * temporary directory, for each test of the file that calls it.
+ */
+export function useTestServer(staticDir?: string): TestServer {
+  const server = {} as TestServer;
+  let close: () => Promise<void>;
+  let baseUrl: string;
+
+  beforeEach(async () => {
+    server.permit = fakePermit();
+    server.store = createStore(mkdtempSync(join(tmpdir(), 'vue-food-delivery-')));
+    const app = createApp({
+      permit: asClient(server.permit),
+      store: server.store,
+      ...(staticDir === undefined ? {} : { staticDir }),
+    });
+    const listening = await new Promise<ReturnType<typeof app.listen>>((resolve) => {
+      const http = app.listen(0, '127.0.0.1', () => resolve(http));
+    });
+    baseUrl = `http://127.0.0.1:${(listening.address() as AddressInfo).port}`;
+    close = () => new Promise((resolve) => listening.close(() => resolve()));
+  });
+
+  afterEach(() => close());
+
+  server.request = async (method, path, { user, body, rawBody } = {}) => {
+    const headers: Record<string, string> = { 'content-type': 'application/json' };
+    if (user !== undefined) headers['user'] = user;
+    const payload = rawBody ?? (body === undefined ? undefined : JSON.stringify(body));
+    const response = await fetch(`${baseUrl}${path}`, {
+      method,
+      headers,
+      ...(payload === undefined ? {} : { body: payload }),
+    });
+    const text = await response.text();
+    let parsed: unknown = text;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      // Not JSON (the HTML of the Vue app): the test reads it as text.
+    }
+    return { status: response.status, body: parsed };
+  };
+
+  return server;
+}
