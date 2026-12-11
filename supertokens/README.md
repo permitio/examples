@@ -126,4 +126,19 @@ pnpm test
 
 `pnpm fix` applies the fixes both tools can make. The tests call both API routes with the Permit SDK and the SuperTokens session lookup mocked, including denies, missing sessions and PDP failures; they also cover the sign-up hook, the requests setup builds, the browser's API client, and what the demo page shows for each answer.
 
-CI runs these, a dependency audit and the Docker build on every push and pull request that changes this folder (`.github/workflows/supertokens.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
+### End-to-end test
+
+`e2e/demo.spec.ts` (Playwright, Chromium) runs the app in Docker Compose and goes through it in a browser: the home page, a signed-out visit to `/demo`, then one sign-up per persona through SuperTokens' own form. A `Friend` must see the expanded card and copy the GPG key; a `Stranger` must see the card without the **Copy GPG Key** button and get a 403 from `/api/auth/gpg-key`; a user whose role was removed must see the 403 notice. A console error or a failed request fails the test, except the 403s the persona expects. On failure, Playwright saves a screenshot and a trace in `test-results/`.
+
+It needs no Permit account: `e2e/compose.e2e.yml` replaces the PDP with `e2e/mock-permit.ts`, a stand-in that answers the Permit API calls of sign-up and the PDP's `/allowed` from `e2e/permit-decisions.json` (a unit test keeps that file equal to the roles in `lib/policy.ts`), and skips `setup`. The SuperTokens core and its database are the real ones from `docker-compose.yml`.
+
+```
+pnpm exec playwright install chromium
+PERMIT_API_KEY=e2e-no-permit docker compose -f docker-compose.yml -f e2e/compose.e2e.yml up -d --build --wait
+E2E_PERMIT_STAND_IN_URL=http://localhost:7766 pnpm test:e2e
+docker compose -f docker-compose.yml -f e2e/compose.e2e.yml down -v
+```
+
+`E2E_BASE_URL` (default http://localhost:3000) must match `APP_PORT`. The same test also runs against a real Permit environment: start the stack with `docker compose up` as above, then run `pnpm test:e2e` without `E2E_PERMIT_STAND_IN_URL`; it then skips the removed-role case, which needs the stand-in.
+
+CI runs these, the end-to-end test, a dependency audit and the Docker build on every push and pull request that changes this folder (`.github/workflows/supertokens.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).

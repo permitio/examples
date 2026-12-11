@@ -5,3 +5,5 @@ screenshots
 .git
 .env
 .env.*
+e2e
+test-results

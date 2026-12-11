@@ -144,3 +144,49 @@ jobs:
       # The app and setup services share this image; building it also runs `next build`.
       - name: Build the Compose file's image
         run: docker build --file Dockerfile --tag supertokens:ci .
+
+  e2e:
+    name: End-to-end test
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # e2e/compose.e2e.yml swaps Permit for e2e/mock-permit.ts: no Permit account, no secret.
+      PERMIT_API_KEY: e2e-no-permit
+      E2E_BASE_URL: http://localhost:3000
+      E2E_PERMIT_STAND_IN_URL: http://localhost:7766
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        env:
+          npm_config_ignore_scripts: 'true'
+        with:
+          package_json_file: supertokens/package.json
+          run_install: false
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: supertokens/.nvmrc
+          package-manager-cache: false
+      - name: Install locked tools without lifecycle scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Install Chromium for Playwright
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Start the app, SuperTokens and the Permit stand-in
+        run: docker compose -f docker-compose.yml -f e2e/compose.e2e.yml up --detach --build --wait
+      - name: Run Playwright
+        run: pnpm test:e2e
+      - name: Show the stack's logs
+        if: failure()
+        run: docker compose -f docker-compose.yml -f e2e/compose.e2e.yml logs --no-color
+      - name: Upload traces and screenshots
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: supertokens-e2e-results
+          path: supertokens/test-results/
+          retention-days: 7
