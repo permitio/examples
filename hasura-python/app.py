@@ -29,6 +29,8 @@ TOKEN_LIFETIME = timedelta(hours=1)
 PDP_TIMEOUT_SECONDS = 5
 
 Password = PasswordHasher()
+# Verified against when the email is unknown, so that answer takes as long as a wrong password.
+UNKNOWN_USER_HASH = Password.hash("no user has this password")
 
 
 class SignupArgs(BaseModel):
@@ -86,7 +88,8 @@ def get_token_from_header(secret: str) -> dict[str, Any]:
     """Returns the claims of the request's `Authorization: Bearer` token.
 
     Raises:
-        AuthError: The header is missing or malformed, or the token is invalid or expired.
+        AuthError: The header is missing or malformed, or the token is invalid, expired or has
+            no email.
     """
     auth_header = request.headers.get("Authorization", "")
     if not auth_header:
@@ -95,7 +98,9 @@ def get_token_from_header(secret: str) -> dict[str, Any]:
     if scheme.lower() != "bearer" or not token:
         raise AuthError("Bearer token malformed.")
     try:
-        return jwt.decode(token, secret, algorithms=["HS256"], options={"require": ["exp"]})
+        return jwt.decode(
+            token, secret, algorithms=["HS256"], options={"require": ["exp", "email"]}
+        )
     except jwt.InvalidTokenError as error:
         raise AuthError("Invalid token") from error
 
@@ -154,11 +159,12 @@ def create_app(settings: Settings, permit: Permit, client: HasuraClient) -> Flas
     def login_handler() -> tuple[Response, int]:
         args = _action_input(LoginArgs)
         user = client.find_user_by_email(args.email)
-        if user is None:
-            return _message("Invalid credentials", 401)
+        stored_hash = UNKNOWN_USER_HASH if user is None else user["password"]
         try:
-            Password.verify(user["password"], args.password)
+            Password.verify(stored_hash, args.password)
         except (VerificationError, InvalidHashError):
+            return _message("Invalid credentials", 401)
+        if user is None:
             return _message("Invalid credentials", 401)
         if Password.check_needs_rehash(user["password"]):
             client.update_password(user["id"], Password.hash(args.password))

@@ -155,7 +155,11 @@ def test_login_returns_a_token_with_hasuras_claims_and_the_email(
 
 @pytest.mark.parametrize(
     ("email", "password"),
-    [("a@example.com", "wrong"), ("nobody@example.com", "Pass123")],
+    [
+        ("a@example.com", "wrong"),
+        ("nobody@example.com", "Pass123"),
+        ("nobody@example.com", "no user has this password"),
+    ],
 )
 def test_login_with_a_wrong_password_or_an_unknown_email_answers_401(
     client: FlaskClient, add_user: Callable[..., StoredUser], email: str, password: str
@@ -253,6 +257,12 @@ def _user() -> StoredUser:
     return {"id": 1, "email": "a@example.com", "password": "x", "animal": None}
 
 
+def _bearer_without_email() -> dict[str, str]:
+    expires = datetime.now(UTC) + timedelta(hours=1)
+    token = jwt.encode({"sub": "1", "exp": expires}, JWT_SECRET, algorithm="HS256")
+    return {"Authorization": f"Bearer {token}"}
+
+
 @pytest.mark.parametrize(
     ("headers", "message"),
     [
@@ -262,6 +272,7 @@ def _user() -> StoredUser:
         ({"Authorization": "Bearer not-a-jwt"}, "Invalid token"),
         (bearer(_user(), secret="another-secret-that-is-also-long-enough"), "Invalid token"),
         (bearer(_user(), now=datetime.now(UTC) - timedelta(hours=2)), "Invalid token"),
+        (_bearer_without_email(), "Invalid token"),
     ],
 )
 def test_animals_without_a_valid_token_answers_401_and_never_asks_permit(
