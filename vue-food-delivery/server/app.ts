@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import express, { type ErrorRequestHandler, type Express } from 'express';
 import { abilitiesHandler } from '#server/abilities';
@@ -45,9 +46,11 @@ export function createApp({ permit, store, staticDir }: AppOptions): Express {
   app.use('/api', api);
 
   if (staticDir !== undefined) {
+    // Read once at startup, so requests that fall through to the Vue router never touch the disk.
+    const indexHtml = readFileSync(join(staticDir, 'index.html'), 'utf8');
     app.use(express.static(staticDir));
     // The Vue router owns every other path (/customer, /vendor, ...).
-    app.get('/{*path}', (_req, res) => res.sendFile(join(staticDir, 'index.html')));
+    app.get('/{*path}', (_req, res) => res.type('html').send(indexHtml));
   }
 
   app.use(errorHandler);
