@@ -170,8 +170,8 @@ importers:
   .:
     dependencies:
       '@arcjet/node':
-        specifier: 1.15.0
-        version: 1.15.0
+        specifier: 1.17.0
+        version: 1.17.0
       express:
         specifier: 5.3.0
         version: 5.3.0
@@ -215,92 +215,92 @@ importers:
 
 packages:
 
-  '@arcjet/analyze-wasm@1.15.0':
-    resolution: {integrity: sha512-AbI/r96CHVZgKK1nMybhOIfEZvHziSXSUCh0P8pAkWRXpS+TDYEGEYTX9K4HFO5FW9KQDd95PHK/wXq5Y0M0ug==}
+  '@arcjet/analyze-wasm@1.17.0':
+    resolution: {integrity: sha512-2Hp3on9LMIwMOBlSfWdd9ONfnKTGCbl7GfGq1QOqx4Iv5fdzOvswfnjthsAIoQZ2wvm34AUArQxyO+zrms63AA==}
     engines: {node: '>=22.21.0 <23 || >=24.5.0'}
 
-  '@arcjet/analyze@1.15.0':
-    resolution: {integrity: sha512-dkHMpqWMArsxfxmm28mXbuUSP2H6lqnEykXJZ1lJczTqhMZ0XW/Vuj/Gc3Xu1Ic7b+JjB/trfaaomhCqMkpI9g==}
+  '@arcjet/analyze@1.17.0':
+    resolution: {integrity: sha512-HLhNHYokTGfiaGdh8LnHkc1DBrr6m2ce5ki6wIZ07s4qpZoluGWzNhZfhbEwz6fHAszL5/YGhOjos8E6RYeh9w==}
     engines: {node: '>=22.21.0 <23 || >=24.5.0'}
 
-  '@arcjet/body@1.15.0':
-    resolution: {integrity: sha512-ZXmIpqxDFEb2ZQ0LhDv4RUUu5d39m9Ou3xx6R4y9DqvCs9qxprrmRXwCZfg7nQsVZUMD0Nch+WPSYCnAUxpuMQ==}
+  '@arcjet/body@1.17.0':
+    resolution: {integrity: sha512-SsMP9t+DG5MK83XAhXobCZQX3Vl8SaYtY5jTAT3KkXExbIQYN0fUZfKoDW3awAZGNhw6v4NXlCQ08u4Tah9a3w==}
     engines: {node: '>=22.21.0 <23 || >=24.5.0'}
 
-  '@arcjet/cache@1.15.0':
-    resolution: {integrity: sha512-dkcWLZO4xMKUw9dnlleL6mKBqd0k7T5VNzluacJKeQWBumZCqIs4RAX39yit2i2G4z+o3FL250B2WzJ0PBZWxw==}
+  '@arcjet/cache@1.17.0':
+    resolution: {integrity: sha512-CxdxZvoLI5tTNcvUkUYWNVsa49k1ZjU+dV7dcslXc14hgrPmXWcZ1FmxV3ToKesCAc5P2QgSJqcyhh0FUgk6dQ==}
     engines: {node: '>=22.21.0 <23 || >=24.5.0'}
 
-  '@arcjet/duration@1.15.0':
-    resolution: {integrity: sha512-ou24AhrBGzOD8mJ4vo3cfewM2QsYAHFJu1t0BrSQ8M1CVIxcuq8b8ZdofdP+4ErOXJDGDdIDbbwWCjUydxAYwg==}
+  '@arcjet/duration@1.17.0':
+    resolution: {integrity: sha512-feCNKFQEO/iIXyc0uNWO+py2ERv8PESWhW09VxmYHZ5+cmODR48wFX+9NOckAsZklEW35lUcj9Uxc+bqOtDsaw==}
     engines: {node: '>=22.21.0 <23 || >=24.5.0'}
 
-  '@arcjet/env@1.15.0':
-    resolution: {integrity: sha512-WKCGdSYJQofgUr9o+Tb0OOv4O75YOe9KzsUc51hpuUEuLQ+kgWZwHO6/alPv6CCEyVyTnS3+4nQ1tSOYcBl5Iw==}
+  '@arcjet/env@1.17.0':
+    resolution: {integrity: sha512-jFtPo6PMIRAxRQ7pVB+0FyPtBgKODT7goLtDYGSmdN8piNa5/Kf9Sth+jTi27OgPHNGqxGlwHOrJswOycGuyLg==}
     engines: {node: '>=22.21.0 <23 || >=24.5.0'}
 
-  '@arcjet/headers@1.15.0':
-    resolution: {integrity: sha512-6Zs7BFQ507F9xN7I7dZGpqOPKAf80bogiivVS7DN7Wua+gxcthh7UsEt5C7GYvtywrCRpxyUdq6E6nfDIqi85w==}
+  '@arcjet/headers@1.17.0':
+    resolution: {integrity: sha512-We6RV34vctg9KGUPTa9+d3hHb0paCg02YmMVgMN30lTAZdYny1zeJeOisx9yYexKR7FBta7djcKDHsgc7rsc/w==}
     engines: {node: '>=22.21.0 <23 || >=24.5.0'}
 
-  '@arcjet/ip@1.15.0':
-    resolution: {integrity: sha512-OlmmfIHN8ZsUmgEbqyxpCgxjQOqZBsHYCXs7tFD64LTOrm9a4fAku6tbReEFjWvXqs59MuFoO+MyerBA0rig9g==}
+  '@arcjet/ip@1.17.0':
+    resolution: {integrity: sha512-uI8/kzERr8Kfs6XWYq2xUbbcGmc1jnuDMLNc4jNDmg15eKTaBCVGQnjZRqN5XX3dFUD/i2geDxHsKp6gQImCdw==}
     engines: {node: '>=22.21.0 <23 || >=24.5.0'}
 
-  '@arcjet/logger@1.15.0':
-    resolution: {integrity: sha512-5ENwveCMMVKhbOivBzjLA6szf/bIorTMPmqceJw/9Ddb2Af+oMtenGSxBUpP+4XgT3belxmdYUZCWAk+ExuO2Q==}
+  '@arcjet/logger@1.17.0':
+    resolution: {integrity: sha512-y1rkjnhN32xfnEBo+y5jfMRbdV8rbTvLfuDKklqk1XEyAx9dJN62FubDrM0Yz1pg9fx47Cul6+FOLDG5CBUdgA==}
     engines: {node: '>=22.21.0 <23 || >=24.5.0'}
 
-  '@arcjet/node@1.15.0':
-    resolution: {integrity: sha512-/EJRXRCoR4a/baSVlN1mYCHdy6CX9oG0H0XbrhOvuvh3tq5zcNzCR/CIOVxYtIDN8GKQNCmDsuZm0YAWw6+YEg==}
+  '@arcjet/node@1.17.0':
+    resolution: {integrity: sha512-nKYurrDtC5gUwqT5gsve3m3XORM4wvJpiAtHJQaKGodHJp5Ibv+RO4EnZcfkSADCzaTMPoK53YgZGd+jJGeMXw==}
     engines: {node: '>=22.21.0 <23 || >=24.5.0'}
 
-  '@arcjet/protocol@1.15.0':
-    resolution: {integrity: sha512-FlzZOxtvRtS4cbRRXFVpTBicV5jdZ2ne4hnHS0EUn2JPXjr7dWMRpDQ11uDjUO4UnhAdapd5vDaUg40tWzmCqA==}
+  '@arcjet/protocol@1.17.0':
+    resolution: {integrity: sha512-s8SFdyBMEXUxw84KSsuIVDyRcWuRUYYBrkXuhXl+UeZbzAu7jXDzYsYNiVKQbxC38iRuzDS1obyw82y0wja2ow==}
     engines: {node: '>=22.21.0 <23 || >=24.5.0'}
 
-  '@arcjet/runtime@1.15.0':
-    resolution: {integrity: sha512-zKlQcrmD8btv7v633MOlcLUQy9u6LqwKrFq12XXK3CPcVHj2ID2gaF5imQouqrWcIyqkLOKYthD3biCYuXK49A==}
+  '@arcjet/runtime@1.17.0':
+    resolution: {integrity: sha512-I9YahMOPKqK10wX2oN0ttCGXxtpjvtpFs4PpbBR2anLIQQhD3v7IqJ3eCe/JzOw2ppG8xOOuPXXN8hiYLjvxNQ==}
     engines: {node: '>=22.21.0 <23 || >=24.5.0'}
 
-  '@arcjet/skills@1.15.0':
-    resolution: {integrity: sha512-ceAtevxSru6Th2x9rLEZSI5JFu68DkQxuIkB2dEjkqqN4P7DBgE7ri+yAubgsrQjmaDVUtbdJvvN9jZ4shgTBw==}
+  '@arcjet/skills@1.17.0':
+    resolution: {integrity: sha512-SiSSWiVFzd4SzYLNa5DAiX+18lvA1uXiV4JggfkfBGzGMoorpuQZ3FXVASM12pnF2WJ465zN8MlSy9qfgyxihQ==}
     engines: {node: '>=22.21.0 <23 || >=24.5.0'}
 
-  '@arcjet/sprintf@1.15.0':
-    resolution: {integrity: sha512-orgPlfhwCVCFVfbXVux4fEStCYHcbFggfLYrCYOzl4KSFWJanH9sucQRuY4PqPUE5bTr80nfSXpK3OUQFtAaqw==}
+  '@arcjet/sprintf@1.17.0':
+    resolution: {integrity: sha512-w1jNUWEghs+nSk85XSD5l1sVumQVBru5s7GGhJnwged/sm2eiKbduAcXYxAgZnNy9XT3uQHCYyDFCZiNc2/wJA==}
     engines: {node: '>=22.21.0 <23 || >=24.5.0'}
 
-  '@arcjet/stable-hash@1.15.0':
-    resolution: {integrity: sha512-sZJUu02nfVmjRWg+q2J8sTapyEMP+My7cWSdJYOc0qo410PDjSbMG3twUorgpG6CzvQhno79dLBfC1MIgkG8MA==}
+  '@arcjet/stable-hash@1.17.0':
+    resolution: {integrity: sha512-1zonJV3dd5YW+Py9ADXF1LTqgxoSoTyEkKKY3F6V/TUtTmaiBlk2B3CAhXvu8cpD8C5H5bhwpVIg3yL7ihxiCw==}
     engines: {node: '>=22.21.0 <23 || >=24.5.0'}
 
-  '@arcjet/transport@1.15.0':
-    resolution: {integrity: sha512-pCZe3U8+mnt5rRIwCtZWjQZVn+scjrUGWuDAOriY8t5KyVXzY+AB2uuHzXLpequ+EGkCrYkeohBUmUFrM2o0sg==}
+  '@arcjet/transport@1.17.0':
+    resolution: {integrity: sha512-hLjnCdMwWbrooc2/vV1RSDIvxSAfb3G2iSY8HoBD+Nkr7LhG8tj/ldLtTS2uEYmDvpwZpU9Xx7216jx1IhJ/fw==}
     engines: {node: '>=22.21.0 <23 || >=24.5.0'}
 
   '@bitauth/libauth@1.19.1':
     resolution: {integrity: sha512-R524tD5VwOt3QRHr7N518nqTVR/HKgfWL4LypekcGuNQN8R4PWScvuRcRzrY39A28kLztMv+TJdiKuMNbkU1ug==}
     engines: {node: '>=8.9'}
 
-  '@bufbuild/protobuf@2.16.0':
-    resolution: {integrity: sha512-FWa0sPlqYGJgpTs6OxBRcL/AW4JT0OIO+W1ajerluoTVh8CV0B7XM1qsNCRgnkSCkRCgOICKHRQlY17jrsm0+Q==}
+  '@bufbuild/protobuf@2.17.0':
+    resolution: {integrity: sha512-hcPkSz6D7MiTU/5VBBhK+kxaYDoOdQ6yJRFJ3kS8Nydp+VZXfg1vrpABKPNod8bXMufsVCmiUJVIKFzCzta4uw==}
 
-  '@connectrpc/connect-node@2.2.0':
-    resolution: {integrity: sha512-E6uUO6e11WdynAuBjuN+0WpHjqxEM9BNDdfDIJHcn49Esg/WxSIbn2y1KFt9XL96IJi01qdBbvubcdpBz1X3Zw==}
+  '@connectrpc/connect-node@2.3.0':
+    resolution: {integrity: sha512-kcQgV4GqFIESsl0MOHInC9/wNYU4aJDvG1OfGR5Lq6/l0gqycSGqEk+fixXGcUtPLc8vJBgS4V1nTmWlh4o9gw==}
     engines: {node: '>=22'}
     peerDependencies:
       '@bufbuild/protobuf': ^2.7.0
-      '@connectrpc/connect': 2.2.0
+      '@connectrpc/connect': 2.3.0
 
-  '@connectrpc/connect-web@2.2.0':
-    resolution: {integrity: sha512-uuBUcBTYfb/r1o98LzCCZk1H90yx0vmZ5m21dpw/q4EUwsKwkCDGI8H0aEdjcZld+Q2jJ5A5ADvPqfb6lzQ/sg==}
+  '@connectrpc/connect-web@2.3.0':
+    resolution: {integrity: sha512-JPXOiWaVsj+ZwaXOQjwvhc0ORnkl0a1w36Qyl3j1WTuak6/VYyuWGl1Aq8I60gQfQRjsjLLFGr64tO0sjwstcg==}
     peerDependencies:
       '@bufbuild/protobuf': ^2.7.0
-      '@connectrpc/connect': 2.2.0
+      '@connectrpc/connect': 2.3.0
 
-  '@connectrpc/connect@2.2.0':
-    resolution: {integrity: sha512-M63OQ1ZFcPUm85CuewJ9G9CMV8LjzGR9935xOnXNQGSazAbwMb3x2W7vXBYM1zqrP7XFD8uxp/dUAhirclgwnQ==}
+  '@connectrpc/connect@2.3.0':
+    resolution: {integrity: sha512-rjAn8L9KbAZrkwiB8m1qzDsLs74hkYmwwM2iSWuxTPVOTRm/EZw31smKbQqPU50AXqJC5eKKpEnA6Uf/swQOgQ==}
     peerDependencies:
       '@bufbuild/protobuf': ^2.7.0
 
@@ -873,8 +873,8 @@ packages:
     resolution: {integrity: sha512-RZNwNclF7+MS/8bDg70amg32dyeZGZxiDuQmZxKLAlQjr3jGyLx+4Kkk58UO7D2QdgFIQCovuSuZESne6RG6XQ==}
     engines: {node: '>= 6.0.0'}
 
-  arcjet@1.15.0:
-    resolution: {integrity: sha512-rc5NBgMA9StFT7FR4ZuXczVbR8i+6JjwBevhjcEx90m85Sn8exQSNi9K2xxzjgi1KWz/JGz+NAAlrZJcw9oLNA==}
+  arcjet@1.17.0:
+    resolution: {integrity: sha512-O5ZC5p4JOuxd7roeOEa85YSDW3WNkTIHJsWvJAEdypg1vausYZi1GNiIbub9hhQVTxgAS1Ku4U+SpVUss7IZeQ==}
     engines: {node: '>=22.21.0 <23 || >=24.5.0'}
 
   asap@2.0.6:
@@ -1681,80 +1681,80 @@ packages:
 
 snapshots:
 
-  '@arcjet/analyze-wasm@1.15.0': {}
+  '@arcjet/analyze-wasm@1.17.0': {}
 
-  '@arcjet/analyze@1.15.0':
+  '@arcjet/analyze@1.17.0':
     dependencies:
-      '@arcjet/analyze-wasm': 1.15.0
-      '@arcjet/protocol': 1.15.0
+      '@arcjet/analyze-wasm': 1.17.0
+      '@arcjet/protocol': 1.17.0
 
-  '@arcjet/body@1.15.0': {}
+  '@arcjet/body@1.17.0': {}
 
-  '@arcjet/cache@1.15.0': {}
+  '@arcjet/cache@1.17.0': {}
 
-  '@arcjet/duration@1.15.0': {}
+  '@arcjet/duration@1.17.0': {}
 
-  '@arcjet/env@1.15.0': {}
+  '@arcjet/env@1.17.0': {}
 
-  '@arcjet/headers@1.15.0': {}
+  '@arcjet/headers@1.17.0': {}
 
-  '@arcjet/ip@1.15.0': {}
+  '@arcjet/ip@1.17.0': {}
 
-  '@arcjet/logger@1.15.0':
+  '@arcjet/logger@1.17.0':
     dependencies:
-      '@arcjet/sprintf': 1.15.0
+      '@arcjet/sprintf': 1.17.0
 
-  '@arcjet/node@1.15.0':
+  '@arcjet/node@1.17.0':
     dependencies:
-      '@arcjet/body': 1.15.0
-      '@arcjet/env': 1.15.0
-      '@arcjet/headers': 1.15.0
-      '@arcjet/ip': 1.15.0
-      '@arcjet/logger': 1.15.0
-      '@arcjet/protocol': 1.15.0
-      '@arcjet/transport': 1.15.0
-      arcjet: 1.15.0
+      '@arcjet/body': 1.17.0
+      '@arcjet/env': 1.17.0
+      '@arcjet/headers': 1.17.0
+      '@arcjet/ip': 1.17.0
+      '@arcjet/logger': 1.17.0
+      '@arcjet/protocol': 1.17.0
+      '@arcjet/transport': 1.17.0
+      arcjet: 1.17.0
 
-  '@arcjet/protocol@1.15.0':
+  '@arcjet/protocol@1.17.0':
     dependencies:
-      '@arcjet/cache': 1.15.0
-      '@bufbuild/protobuf': 2.16.0
-      '@connectrpc/connect': 2.2.0(@bufbuild/protobuf@2.16.0)
+      '@arcjet/cache': 1.17.0
+      '@bufbuild/protobuf': 2.17.0
+      '@connectrpc/connect': 2.3.0(@bufbuild/protobuf@2.17.0)
 
-  '@arcjet/runtime@1.15.0': {}
+  '@arcjet/runtime@1.17.0': {}
 
-  '@arcjet/skills@1.15.0': {}
+  '@arcjet/skills@1.17.0': {}
 
-  '@arcjet/sprintf@1.15.0': {}
+  '@arcjet/sprintf@1.17.0': {}
 
-  '@arcjet/stable-hash@1.15.0': {}
+  '@arcjet/stable-hash@1.17.0': {}
 
-  '@arcjet/transport@1.15.0':
+  '@arcjet/transport@1.17.0':
     dependencies:
-      '@arcjet/env': 1.15.0
-      '@arcjet/logger': 1.15.0
-      '@bufbuild/protobuf': 2.16.0
-      '@connectrpc/connect': 2.2.0(@bufbuild/protobuf@2.16.0)
-      '@connectrpc/connect-node': 2.2.0(@bufbuild/protobuf@2.16.0)(@connectrpc/connect@2.2.0(@bufbuild/protobuf@2.16.0))
-      '@connectrpc/connect-web': 2.2.0(@bufbuild/protobuf@2.16.0)(@connectrpc/connect@2.2.0(@bufbuild/protobuf@2.16.0))
+      '@arcjet/env': 1.17.0
+      '@arcjet/logger': 1.17.0
+      '@bufbuild/protobuf': 2.17.0
+      '@connectrpc/connect': 2.3.0(@bufbuild/protobuf@2.17.0)
+      '@connectrpc/connect-node': 2.3.0(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0))
+      '@connectrpc/connect-web': 2.3.0(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0))
 
   '@bitauth/libauth@1.19.1': {}
 
-  '@bufbuild/protobuf@2.16.0': {}
+  '@bufbuild/protobuf@2.17.0': {}
 
-  '@connectrpc/connect-node@2.2.0(@bufbuild/protobuf@2.16.0)(@connectrpc/connect@2.2.0(@bufbuild/protobuf@2.16.0))':
+  '@connectrpc/connect-node@2.3.0(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0))':
     dependencies:
-      '@bufbuild/protobuf': 2.16.0
-      '@connectrpc/connect': 2.2.0(@bufbuild/protobuf@2.16.0)
+      '@bufbuild/protobuf': 2.17.0
+      '@connectrpc/connect': 2.3.0(@bufbuild/protobuf@2.17.0)
 
-  '@connectrpc/connect-web@2.2.0(@bufbuild/protobuf@2.16.0)(@connectrpc/connect@2.2.0(@bufbuild/protobuf@2.16.0))':
+  '@connectrpc/connect-web@2.3.0(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0))':
     dependencies:
-      '@bufbuild/protobuf': 2.16.0
-      '@connectrpc/connect': 2.2.0(@bufbuild/protobuf@2.16.0)
+      '@bufbuild/protobuf': 2.17.0
+      '@connectrpc/connect': 2.3.0(@bufbuild/protobuf@2.17.0)
 
-  '@connectrpc/connect@2.2.0(@bufbuild/protobuf@2.16.0)':
+  '@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0)':
     dependencies:
-      '@bufbuild/protobuf': 2.16.0
+      '@bufbuild/protobuf': 2.17.0
 
   '@jridgewell/resolve-uri@3.1.2': {}
 
@@ -2092,16 +2092,16 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  arcjet@1.15.0:
+  arcjet@1.17.0:
     dependencies:
-      '@arcjet/analyze': 1.15.0
-      '@arcjet/cache': 1.15.0
-      '@arcjet/duration': 1.15.0
-      '@arcjet/headers': 1.15.0
-      '@arcjet/protocol': 1.15.0
-      '@arcjet/runtime': 1.15.0
-      '@arcjet/skills': 1.15.0
-      '@arcjet/stable-hash': 1.15.0
+      '@arcjet/analyze': 1.17.0
+      '@arcjet/cache': 1.17.0
+      '@arcjet/duration': 1.17.0
+      '@arcjet/headers': 1.17.0
+      '@arcjet/protocol': 1.17.0
+      '@arcjet/runtime': 1.17.0
+      '@arcjet/skills': 1.17.0
+      '@arcjet/stable-hash': 1.17.0
 
   asap@2.0.6: {}
 
