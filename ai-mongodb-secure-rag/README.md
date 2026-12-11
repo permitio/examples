@@ -9,6 +9,8 @@ for the RAG data protection perimeter of Permit's
 [Four-Perimeter Framework](https://docs.permit.io/ai-security/framework), and the
 [MongoDB RAG guide](https://docs.permit.io/ai-security/integrations/mongodb-rag) walks through it.
 
+[![The API's Swagger UI with its three routes: GET /health, POST /query and POST /user-permissions](screenshots/swagger-overview.png)](screenshots/swagger-overview.png)
+
 ## How it works
 
 1. Each Markdown file in `docs/` has frontmatter with `department`, `author` and `confidential`.
