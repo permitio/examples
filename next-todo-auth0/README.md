@@ -6,6 +6,8 @@ of the Permit docs pages
 [Auth0 Demo Application](https://docs.permit.io/authentication/auth0/auth0-demo-app) and
 [Auth0 and Permit Integration](https://docs.permit.io/authentication/auth0/permit-integration).
 
+[![The task list of a user with the admin role, signed in with Auth0: five tasks, each with a checkbox and a delete button, a field to add a task, and the signed-in user's name with a Log out button](screenshots/admin-tasks.png)](screenshots/admin-tasks.png)
+
 - Auth0 answers who the user is: the app reads the Auth0 session, and the task API answers 401
   without one.
 - Permit answers what the user can do: the task API calls `permit.check()` with the Auth0 user ID as
@@ -158,9 +160,9 @@ helper (`@auth0/nextjs-auth0/testing`), so they need no Auth0 tenant and no Perm
 
 ## Screenshots
 
-Taken against a local Permit environment and PDP, with one user per role. The users signed in with
-session cookies made by `@auth0/nextjs-auth0/testing`, as the tests do, and went through
-`/postLogin`, which created them in Permit with their role.
+Taken against a local Permit environment and PDP, with one user per role and sample tasks. The
+users signed in with session cookies made by `@auth0/nextjs-auth0/testing`, as the tests do, and
+went through `/postLogin`, which created them in Permit with their role.
 
 Signed out:
 
@@ -170,7 +172,7 @@ An `admin` editing a task. Admins may use every action:
 
 ![An admin editing a task](screenshots/admin-edit-task.png)
 
-The `admin`'s list after deleting a task:
+An `admin`'s task list:
 
 ![The admin's task list](screenshots/admin-tasks.png)
 
