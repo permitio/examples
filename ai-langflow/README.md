@@ -5,6 +5,8 @@ before a flow goes on, and the flight booking assistant from the tutorial
 [Secure a Langflow app with Permit.io](https://docs.permit.io/ai-security/integrations/langflow),
 ready to run with Docker Compose:
 
+[![The Flight Search flow in Langflow: Text Input and Chat Input feed JWT Validator, whose User ID goes to Permissions Check; its Allowed and Denied outputs drive an If-Else that routes to two Chat Outputs](screenshots/canvas-search.png)](screenshots/canvas-search.png)
+
 | Component         | What it does                                                                              | Permit call                                               |
 | ----------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | JWT Validator     | Verifies an RS256 JWT against a JWKS endpoint and outputs its `sub` claim as the user key | none                                                      |
@@ -275,11 +277,11 @@ The three flows in Langflow:
 
 ![The flows list](screenshots/flows-list.png)
 
-Flight Search and Flight Booking on the canvas:
+The three flows on the canvas (Flight Search is at the top of this page):
 
-![Flight Search on the canvas](screenshots/canvas-search.png)
+![Flight Information on the canvas: Permissions Check asks whether the user may info on flight](screenshots/canvas-information.png)
 
-![Flight Booking on the canvas, with Data Protection](screenshots/canvas-booking.png)
+![Flight Booking on the canvas, with Data Protection filtering booking-1001 to booking-1003](screenshots/canvas-booking.png)
 
 The Playground with the `user-001` token (premium, domestic, verified), allowed:
 
