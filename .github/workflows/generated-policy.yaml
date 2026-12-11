@@ -1,0 +1,172 @@
+name: generated-policy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'generated-policy/**'
+      - '.github/workflows/generated-policy.yaml'
+  pull_request:
+    paths:
+      - 'generated-policy/**'
+      - '.github/workflows/generated-policy.yaml'
+
+concurrency:
+  # A new push to a PR cancels that PR's superseded run. Pushes to main get a
+  # group per commit, so no merge's run is cancelled or replaced while queued.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+    working-directory: generated-policy
+
+jobs:
+  audit:
+    name: Locked dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        env:
+          npm_config_ignore_scripts: 'true'
+        with:
+          package_json_file: generated-policy/package.json
+          run_install: false
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: generated-policy/.nvmrc
+          package-manager-cache: false
+      - name: Audit the lockfile before installing anything
+        run: pnpm audit --audit-level=low
+
+  lint:
+    name: Lint and format
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        env:
+          npm_config_ignore_scripts: 'true'
+        with:
+          package_json_file: generated-policy/package.json
+          run_install: false
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: generated-policy/.nvmrc
+          package-manager-cache: false
+      - name: Install locked tools without lifecycle scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Run oxlint and oxfmt
+        run: pnpm lint:oxlint && pnpm lint:format
+
+  types:
+    name: Strict types
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        env:
+          npm_config_ignore_scripts: 'true'
+        with:
+          package_json_file: generated-policy/package.json
+          run_install: false
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: generated-policy/.nvmrc
+          package-manager-cache: false
+      - name: Install locked tools without lifecycle scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Run tsc
+        run: pnpm lint:types
+
+  test:
+    name: Tests
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        env:
+          npm_config_ignore_scripts: 'true'
+        with:
+          package_json_file: generated-policy/package.json
+          run_install: false
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: generated-policy/.nvmrc
+          package-manager-cache: false
+      - name: Install locked tools without lifecycle scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Run vitest
+        run: pnpm test
+
+  rego:
+    name: Exported policy checks and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install verified opa binary
+        run: |
+          curl --fail --silent --show-error --location --max-time 60 \
+            https://github.com/open-policy-agent/opa/releases/download/v1.23.0/opa_linux_amd64_static \
+            --output "$RUNNER_TEMP/opa"
+          printf '%s  %s\n' \
+            '5a3fe2aee94c370a5cdf59acca2101e2a48ae17d2cf911d45f0af6cdd3fe4e6a' \
+            "$RUNNER_TEMP/opa" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/opa"
+      # The generated code uses the Rego v0 syntax; the capabilities add the PDP's own builtins.
+      - name: Check and test the exported policy
+        run: |
+          "$RUNNER_TEMP/opa" check --v0-compatible --capabilities capabilities/pdp.json policy/ test/
+          "$RUNNER_TEMP/opa" test --v0-compatible --capabilities capabilities/pdp.json policy/ data/ test/
+
+  images:
+    name: Docker image
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the Compose file
+        run: PERMIT_API_KEY=compose-config-check docker compose config --quiet
+      # The setup and export services run the same image.
+      - name: Build the image the Compose file runs
+        run: docker build --tag generated-policy:ci .
