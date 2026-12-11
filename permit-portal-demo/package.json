@@ -17,16 +17,16 @@
     "test:visual": "pnpm run build:web && playwright test"
   },
   "devDependencies": {
-    "@oxlint/plugins": "1.91.0",
+    "@oxlint/plugins": "1.96.0",
     "@playwright/test": "1.65.2",
-    "@types/node": "24.19.2",
+    "@types/node": "24.19.4",
     "@types/supertest": "7.2.1",
-    "oxfmt": "0.76.0",
-    "oxlint": "1.91.0",
-    "supertest": "7.3.1",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "supertest": "7.3.2",
     "tsx": "4.23.15",
     "typescript": "7.0.2",
-    "vitest": "5.1.0"
+    "vitest": "5.1.2"
   },
   "engines": {
     "node": ">=24 <25"
