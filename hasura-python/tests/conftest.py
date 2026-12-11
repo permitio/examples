@@ -103,7 +103,7 @@ class FakeHasura:
             msg = (
                 'Uniqueness violation. duplicate key value violates unique constraint "user_email"'
             )
-            raise HasuraError(msg)
+            raise HasuraError(msg, "constraint-violation")
         user: StoredUser = {
             "id": self.next_id,
             "email": email,

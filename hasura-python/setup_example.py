@@ -114,7 +114,7 @@ def run_setup(settings: Settings) -> None:
     logger.info("Waiting for the PDP to let %s list animals", ADMIN.email)
     wait_for_pdp(permit)
     users = ", ".join(f"{demo.email} ({demo.role})" for demo in DEMO_USERS)
-    logger.info("Setup done. Demo users, password %r: %s", DEMO_PASSWORD, users)
+    logger.info("Setup done. Demo users (password in the README): %s", users)
 
 
 def main() -> None:

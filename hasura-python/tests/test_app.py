@@ -11,7 +11,7 @@ from permit import PermitConnectionError
 from werkzeug.test import TestResponse
 
 from app import SIGNUP_ROLE, generate_token
-from hasura import StoredUser
+from hasura import HasuraError, StoredUser
 from tests.conftest import JWT_SECRET, FakeHasura, FakePermit, api_error
 
 
@@ -65,7 +65,7 @@ def test_signup_keeps_the_animal_and_never_returns_the_password_hash(
     assert response.json == {"id": 1, "email": "a@example.com", "animal": "fox"}
 
 
-def test_signup_with_a_taken_email_answers_400_with_hasuras_message_and_skips_permit(
+def test_signup_with_a_taken_email_answers_400_without_the_database_details_and_skips_permit(
     client: FlaskClient, permit: FakePermit, add_user: Callable[..., StoredUser]
 ) -> None:
     add_user("a@example.com")
@@ -73,8 +73,34 @@ def test_signup_with_a_taken_email_answers_400_with_hasuras_message_and_skips_pe
     response = client.post("/signup", json=action(email="a@example.com", password="Pass123"))
 
     assert response.status_code == 400
-    assert "Uniqueness violation" in body(response)["message"]
+    assert response.json == {"message": "This email is already registered"}
     assert permit.calls == []
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "payload"),
+    [
+        ("post", "/signup", action(email="a@example.com", password="Pass123")),
+        ("post", "/login", action(email="a@example.com", password="Pass123")),
+        ("get", "/animals", None),
+    ],
+)
+def test_other_hasura_errors_answer_502_and_are_only_logged(
+    client: FlaskClient,
+    hasura: FakeHasura,
+    caplog: pytest.LogCaptureFixture,
+    method: str,
+    path: str,
+    payload: dict | None,
+) -> None:
+    hasura.error = HasuraError('field "user" not found in type: "query_root"', "validation-failed")
+    headers = bearer({"id": 1, "email": "a@example.com", "password": "x", "animal": None})
+
+    response = getattr(client, method)(path, json=payload, headers=headers)
+
+    assert response.status_code == 502
+    assert response.json == {"message": "Hasura refused the request"}
+    assert "query_root" in caplog.text
 
 
 def test_signup_removes_the_user_again_when_permit_refuses_it(

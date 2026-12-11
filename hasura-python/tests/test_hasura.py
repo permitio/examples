@@ -56,12 +56,27 @@ def test_create_user_sends_the_hash_and_the_animal() -> None:
     assert body["variables"] == {"email": "a@example.com", "password": "hash", "animal": None}
 
 
-def test_graphql_errors_raise_hasura_error_with_the_first_message() -> None:
-    errors = {"errors": [{"message": "Uniqueness violation"}, {"message": "second"}]}
+def test_graphql_errors_raise_hasura_error_with_the_first_message_and_code() -> None:
+    errors = {
+        "errors": [
+            {"message": "Uniqueness violation", "extensions": {"code": "constraint-violation"}},
+            {"message": "second"},
+        ]
+    }
     client = hasura_answering(lambda _body: httpx.Response(200, json=errors), [])
 
-    with pytest.raises(HasuraError, match=r"^Uniqueness violation$"):
+    with pytest.raises(HasuraError, match=r"^Uniqueness violation$") as raised:
         client.create_user("a@example.com", "hash", None)
+    assert raised.value.code == "constraint-violation"
+
+
+def test_a_graphql_error_without_extensions_has_no_code() -> None:
+    errors = {"errors": [{"message": "boom"}]}
+    client = hasura_answering(lambda _body: httpx.Response(200, json=errors), [])
+
+    with pytest.raises(HasuraError) as raised:
+        client.list_animals()
+    assert raised.value.code is None
 
 
 def test_an_http_error_from_hasura_raises_httpx_errors() -> None:

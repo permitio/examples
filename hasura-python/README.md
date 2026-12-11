@@ -60,7 +60,8 @@ You need Docker and a Permit account.
    docker compose up --build
    ```
 
-   `setup` prints `Setup done.` when the policy and the demo users are in place; then the app
+   `setup` prints `Setup done.` when the policy and the demo users (`admin@example.com` and
+   `member@example.com`, both with the password `permit-demo`) are in place; then the app
    starts on http://localhost:3000. Hasura's console is on http://localhost:8080 (sign in with
    `HASURA_ADMIN_SECRET`).
 

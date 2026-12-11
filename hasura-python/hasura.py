@@ -7,7 +7,16 @@ import httpx
 
 
 class HasuraError(Exception):
-    """Hasura answered the query with GraphQL errors, such as a duplicate email."""
+    """Hasura answered the query with GraphQL errors, such as a duplicate email.
+
+    Args:
+        message: The first error's message.
+        code: The first error's `extensions.code`, such as `constraint-violation`, if it has one.
+    """
+
+    def __init__(self, message: str, code: str | None = None) -> None:
+        super().__init__(message)
+        self.code = code
 
 
 class StoredUser(TypedDict):
@@ -58,7 +67,8 @@ class HasuraClient:
         response.raise_for_status()
         body = response.json()
         if body.get("errors"):
-            raise HasuraError(body["errors"][0]["message"])
+            first = body["errors"][0]
+            raise HasuraError(first["message"], first.get("extensions", {}).get("code"))
         return body["data"]
 
     def find_user_by_email(self, email: str) -> StoredUser | None:

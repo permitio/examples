@@ -130,13 +130,21 @@ def create_app(settings: Settings, permit: Permit, client: HasuraClient) -> Flas
         logger.error("Hasura request failed: %s", error)
         return _message("Hasura is unavailable", 502)
 
+    @app.errorhandler(HasuraError)
+    def hasura_refused(error: HasuraError) -> tuple[Response, int]:
+        logger.error("Hasura refused the request (%s): %s", error.code, error)
+        return _message("Hasura refused the request", 502)
+
     @app.post("/signup")
     def signup_handler() -> tuple[Response, int]:
         args = _action_input(SignupArgs)
         try:
             user = client.create_user(args.email, Password.hash(args.password), args.animal)
         except HasuraError as error:
-            return _message(str(error), 400)
+            # The `user` table's only constraint is the unique email.
+            if error.code == "constraint-violation":
+                return _message("This email is already registered", 400)
+            raise
 
         # Let Permit know of the new user. The email is the user's key (in production, a stable
         # ID is better). The role is only assigned when Permit doesn't know the user yet.
