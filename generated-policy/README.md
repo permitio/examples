@@ -117,6 +117,9 @@ Compose runs:
    the PDP's OPA holds (`GET /v1/policies` and `GET /v1/data`).
 4. `capabilities`: writes the PDP's OPA builtins to `capabilities/pdp.json`.
 
+`export` and `capabilities` write into the folder as user `1000:1000`. On a Linux host whose user
+has another id, set `HOST_UID` and `HOST_GID` in `.env` to `id -u` and `id -g`.
+
 `git diff` then shows how your Permit version's code differs from the committed one. Stop it with
 `docker compose down -v`.
 

@@ -41,6 +41,8 @@ services:
       PERMIT_PDP_URL: http://pdp:7000
       OPA_URL: http://pdp:8181
     extra_hosts: ['host.docker.internal:host-gateway']
+    # Runs as the owner of the files it replaces on a Linux host (see .env.example).
+    user: '${HOST_UID:-1000}:${HOST_GID:-1000}'
     volumes:
       - ./policy:/app/policy
       - ./data:/app/data
@@ -53,6 +55,7 @@ services:
   capabilities:
     image: permitio/pdp-v2:0.9.17
     entrypoint: ['sh', '-c', '/app/bin/opa capabilities --current > /out/pdp.json']
+    user: '${HOST_UID:-1000}:${HOST_GID:-1000}'
     volumes:
       - ./capabilities:/out
     restart: 'no'
