@@ -8,11 +8,13 @@ from typing import Annotated, Any
 
 from fastapi import Depends, HTTPException, Request, status
 from permit import Permit
+from permit.exceptions import PermitConnectionError
 
 from app.config import Settings
 from app.models import Comment, Design, User
 
 TENANT = "default"
+PDP_TIMEOUT_SECONDS = 5
 
 
 def create_permit(settings: Settings) -> Permit:
@@ -21,7 +23,7 @@ def create_permit(settings: Settings) -> Permit:
         token=settings.permit_api_key.get_secret_value(),
         pdp=settings.permit_pdp_url,
         api_url=settings.permit_api_url,
-        pdp_timeout=5,
+        pdp_timeout=PDP_TIMEOUT_SECONDS,
         api_timeout=10,
         # Writes go through the PDP, which waits until it has them before it answers. A check
         # right after a write then sees it: a new design can be deleted at once, for example.
@@ -60,8 +62,15 @@ def comment_resource(comment: Comment) -> dict[str, Any]:
 
 async def require(permit: Permit, user: User, action: str, resource: str | dict[str, Any]) -> None:
     """Asks the PDP whether `user` may do `action` on `resource`, and answers 403 if not."""
-    # Permit check: one call per request, before the app reads or changes anything.
-    if not await permit.check(user.email, action, resource):
+    try:
+        # Permit check: one call per request, before the app reads or changes anything.
+        allowed = await permit.check(user.email, action, resource)
+    except TimeoutError as error:
+        # permit 3.0 lets a PDP that is too slow raise TimeoutError; the app answers it as the
+        # PermitConnectionError of a PDP that can't be reached.
+        msg = f"The PDP did not answer within {PDP_TIMEOUT_SECONDS}s"
+        raise PermitConnectionError(msg) from error
+    if not allowed:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail=f"Permit denied {user.email} the action {action!r} on this {_kind(resource)}",

@@ -317,6 +317,18 @@ async def test_a_pdp_that_does_not_answer_is_503(
     assert "PDP" in response.json()["detail"]
 
 
+async def test_a_pdp_that_answers_too_late_is_503(
+    client: AsyncClient, permit: FakePermit, sign_in: SignIn
+) -> None:
+    headers = await sign_in(CREATOR)
+    permit.check_error = TimeoutError()
+
+    response = await client.get("/designs", headers=headers)
+
+    assert response.status_code == 503
+    assert "PDP" in response.json()["detail"]
+
+
 async def test_root_points_at_the_api_docs(client: AsyncClient) -> None:
     response = await client.get("/")
 

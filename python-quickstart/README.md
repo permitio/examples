@@ -10,7 +10,7 @@ A [FastAPI](https://fastapi.tiangolo.com) app where users share UI designs and c
 ## What's in it
 
 - **The app** (`app/`): an API at http://localhost:8000, with interactive docs (Swagger UI) at http://localhost:8000/docs.
-- **A local PDP** (`permitio/pdp-v2`), connected to your Permit environment, which makes the decisions. ABAC and ReBAC checks need a container PDP; the Cloud PDP doesn't evaluate them.
+- **A local PDP** (`permitio/pdp-v2`), connected to your Permit environment, which makes the decisions. The ABAC rules need a container PDP: the Cloud PDP doesn't evaluate them ([Cloud PDP capabilities](https://docs.permit.io/concepts/pdp/cloud-pdp-capabilities)).
 - **PostgreSQL**, for the users, designs and comments.
 - **`setup`**: a one-shot service that applies `terraform/main.tf` to your Permit environment, creates the tables, creates the demo users, a demo design and a comment on it (in the database and in Permit), then waits until the PDP answers the demo checks as the policy says. The app starts after it. It is safe to run again: Terraform keeps its state in the `terraform-state` volume, the database rows are created only when missing, and the Permit writes are upserts. It also removes the designs and comments from Permit that the database no longer has, for example after `docker compose down -v`.
 
@@ -129,7 +129,7 @@ The Swagger UI at `/docs`, signed in as each demo user, against a local PDP:
 | `PATCH /comments/{comment_id}`       | managers, and the comment's author (ABAC)                              |
 | `DELETE /comments/{comment_id}`      | managers, the comment's author (ABAC), and the design's owner (ReBAC)  |
 
-A denied check answers 403, a PDP that doesn't answer 503, and a Permit API write that fails 502, with nothing saved.
+A denied check answers 403, a PDP that doesn't answer within 5 seconds 503, and a Permit API write that fails 502, with nothing saved in the database.
 
 ## Run it in dev mode
 
@@ -159,7 +159,7 @@ git grep -n "# Permit \(check\|read\|write\):" app
 
 - `app/authz.py` creates the client (`Permit(token=..., pdp=..., api_url=...)`) and holds `require()`, the one place the app calls `permit.check()`: each route calls it once, before it reads or changes anything.
 - `app/routers/auth.py` syncs a new user to Permit and assigns their role.
-- `app/routers/designs.py` and `app/routers/comments.py` write the facts the ABAC and ReBAC rules need: a resource instance for each design and comment with its `creator` or `author`, the `owner` role on a new design, and the `parent` relation from a design to each comment on it. They write to Permit before they commit to the database, so a write that fails leaves nothing behind.
+- `app/routers/designs.py` and `app/routers/comments.py` write the facts the ABAC and ReBAC rules need: a resource instance for each design and comment with its `creator` or `author`, the `owner` role on a new design, and the `parent` relation from a design to each comment on it. They write to Permit before they commit to the database, so a Permit write that fails leaves the database unchanged. A write that fails halfway can leave a resource instance in Permit; setup removes those the next time it runs.
 - The client sends these writes through the PDP (`proxy_facts_via_pdp=True`), which answers once it has them, so a check right after a write sees it.
 - `app/setup.py` writes the demo users and data, and checks the policy with the PDP.
 
