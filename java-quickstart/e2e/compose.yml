@@ -1,0 +1,33 @@
+# The end-to-end test's stack: the app's own image, with a mock PDP (mock-pdp/server.ts) in place
+# of Permit. No API key and no setup service: the mock answers the PDP and API calls itself.
+# Run it from this folder: docker compose up --build --wait
+name: java-quickstart-e2e
+
+services:
+  pdp:
+    image: node:24.23.0-alpine3.24@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c
+    command: ['node', '/mock-pdp/server.ts']
+    user: node
+    environment:
+      PORT: '7000'
+    volumes: ['./mock-pdp:/mock-pdp:ro']
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthy']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: { context: .., target: app }
+    environment:
+      PERMIT_API_KEY: e2e-mock-no-permit
+      PERMIT_API_URL: http://pdp:7000
+      PERMIT_PDP_URL: http://pdp:7000
+    ports: ['127.0.0.1:${APP_PORT:-8080}:8080']
+    healthcheck:
+      test: ['CMD', 'bash', '-c', 'exec 3<>/dev/tcp/127.0.0.1/8080']
+      interval: 2s
+      timeout: 3s
+      retries: 60
+    depends_on:
+      pdp: { condition: service_healthy }
