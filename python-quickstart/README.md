@@ -7,6 +7,8 @@ A [FastAPI](https://fastapi.tiangolo.com) app where users share UI designs and c
 - a ReBAC (relationship-based access control) policy: the owner of a design may delete every comment on it;
 - the policy as code, applied with the Permit Terraform provider.
 
+[![The app's Swagger UI at /docs: the auth, designs and comments routes, with a lock on each route that needs a token](screenshots/swagger-routes.png)](screenshots/swagger-routes.png)
+
 ## What's in it
 
 - **The app** (`app/`): an API at http://localhost:8000, with interactive docs (Swagger UI) at http://localhost:8000/docs.
