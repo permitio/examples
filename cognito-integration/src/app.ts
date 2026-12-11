@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import express, { type ErrorRequestHandler, type Express } from 'express';
+import { rateLimit } from 'express-rate-limit';
 import { AuthError, authenticate, type TokenVerifiers } from '#src/auth';
 import type { CognitoConfig } from '#src/config';
 import { allowedActions, mayDo, PermitError, type PermitClient, syncUser } from '#src/permit';
@@ -10,6 +11,8 @@ export interface AppDeps {
   permit: PermitClient;
   cognito: Pick<CognitoConfig, 'domain' | 'clientId'>;
 }
+
+const REQUESTS_PER_MINUTE = 300;
 
 const PUBLIC_DIR = fileURLToPath(new URL('../public', import.meta.url));
 
@@ -27,6 +30,16 @@ export function createApp({ verifiers, permit, cognito }: AppDeps): Express {
     });
     next();
   });
+  // Per client IP, in front of every route: each API call verifies a token and asks Permit.
+  app.use(
+    rateLimit({
+      windowMs: 60_000,
+      limit: REQUESTS_PER_MINUTE,
+      standardHeaders: 'draft-8',
+      legacyHeaders: false,
+      message: { error: 'Too many requests' },
+    }),
+  );
   app.use(express.static(PUBLIC_DIR));
 
   // What the page needs to send the user to Cognito's login page. Neither value is a secret.

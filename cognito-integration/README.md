@@ -3,7 +3,7 @@
 An app that signs users in with [Amazon Cognito](https://aws.amazon.com/cognito/) and asks [Permit.io](https://www.permit.io) which of two actions each user may take. It is the demo app of Permit's [Cognito integration guide](https://docs.permit.io/authentication/cognito/cognito-demo-app).
 
 - Cognito handles sign-up and sign-in: the page sends the user to the user pool's login page with the authorization code flow and PKCE, and exchanges the code for tokens in the browser, without a client secret.
-- The Express backend verifies the Cognito tokens with [`aws-jwt-verify`](https://github.com/awslabs/aws-jwt-verify), syncs each user to Permit, and asks Permit before every action.
+- The Express backend verifies the Cognito tokens with [`aws-jwt-verify`](https://github.com/awslabs/aws-jwt-verify), syncs each user to Permit, and asks Permit before every action. Each client IP gets 300 requests a minute ([`express-rate-limit`](https://github.com/express-rate-limit/express-rate-limit)), past which the app answers 429.
 - Permit's policy: a resource `hello` with the actions `say` and `wave`, and two roles. `admin` may say and wave; `viewer` may only wave.
 
 It started from [sashee/cognito-auth-example](https://github.com/sashee/cognito-auth-example) and the article [How to add Cognito login to a website](https://advancedweb.hu/how-to-add-cognito-login-to-a-website/).

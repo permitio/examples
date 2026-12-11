@@ -244,3 +244,16 @@ describe('token checks on the protected routes', () => {
     expect(res.status).toBe(401);
   });
 });
+
+describe('rate limiting', () => {
+  it('answers 429 once a client passes 300 requests a minute, before asking Permit', async () => {
+    const { app } = setup();
+    const agent = request.agent(app);
+    for (let i = 0; i < 300; i++) {
+      await agent.get('/api/config').expect(200);
+    }
+    const res = await agent.post('/api/hello/say').set('Authorization', bearer(accessToken()));
+    expect(res.status).toBe(429);
+    expect(res.body).toEqual({ error: 'Too many requests' });
+  });
+});
