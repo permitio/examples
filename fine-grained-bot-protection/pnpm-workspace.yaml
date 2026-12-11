@@ -4,3 +4,8 @@ minimumReleaseAge: 10080
 pmOnFail: error
 savePrefix: ''
 autoInstallPeers: false
+overrides:
+  # permitio 2.7.7 pins pino-pretty 10.2.0, whose help-me 4 asks for glob ^8, which has an open
+  # advisory (GHSA-c6wh-w8c3-cv3g). help-me is only used by pino-pretty's CLI, never by the SDK;
+  # help-me 5 has the same API and no glob dependency.
+  pino-pretty>help-me: 5.0.0
