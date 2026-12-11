@@ -10,6 +10,8 @@ The acting organization goes into every check as its tenant. A panel beside each
 check the backend sent, with the PDP's answer and why: the relationship route, the attribute rule's
 conditions with the values evaluated, the tenant-isolation verdict and the custom policy version.
 
+[![Fleet Ops: Rachel Reyes, a region manager at Acme Freight, opens Truck HOU-01. The PDP checks panel shows the ALLOW for view, with the relationship route region manager on South, site manager on Houston terminal, site manager on Truck HOU-01, tenant isolation same_org and the custom policy version](screenshots/truck-allow-region-manager.png)](screenshots/truck-allow-region-manager.png)
+
 ## What it shows
 
 | # | Scenario | How it is built |
@@ -171,6 +173,15 @@ you are on. Steps 13 to 16 delete or move data, so they come last.
 **17. Audit**, along the way: any check's **Why**, its **PDP response**, and Permit's **Audit Log**
 filtered by user. The decision record carries `debug.acting_org` (`same_org`, `operator_org`,
 `no_acting_org`, `acting_org_mismatch`, `unknown_resource` or `not_applicable`, and its reason) and `debug.fleet_rules.policy_version`.
+
+## Screenshots
+
+| | |
+|---|---|
+| [![Rachel's fleet: the five Acme trucks in region South, from one BulkCheck](screenshots/fleet-region-manager.png)](screenshots/fleet-region-manager.png) | [![Sam, a site manager at Dallas, is denied Truck HOU-01: a site role stops at its site](screenshots/truck-deny-site-manager.png)](screenshots/truck-deny-site-manager.png) |
+| Rachel (region manager): the fleet of region South | Sam (site manager, Dallas): denied on HOU-01 |
+| [![Sam's People page: roles, certifications and the night shift's activity](screenshots/people-site-manager.png)](screenshots/people-site-manager.png) | [![Skyler, a broker, sees one shared truck from each of three organizations, each checked acting for its own organization](screenshots/fleet-broker-aggregated.png)](screenshots/fleet-broker-aggregated.png) |
+| Sam: People, with the night shift's activity | Skyler (broker): one truck from each of three organizations |
 
 ## Questions you may get
 
