@@ -25,7 +25,7 @@
         "patterns": [
           {
             "group": ["./**", "../**"],
-            "message": "Use @/ (src), #scripts/, #test/ or #tools/ imports."
+            "message": "Use @/ (src), #e2e/, #scripts/, #test/ or #tools/ imports."
           }
         ]
       }

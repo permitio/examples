@@ -131,6 +131,64 @@ jobs:
       - name: Run vitest
         run: pnpm test
 
+  e2e:
+    name: End-to-end smoke test
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # No Permit account: e2e/compose.e2e.yml swaps the PDP for a mock and skips setup, so the
+      # key is a placeholder the Compose file requires. The local Hanko signs the personas in.
+      PERMIT_API_KEY: e2e-mock-not-a-key
+      HANKO_API_URL: http://localhost:8000
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        env:
+          npm_config_ignore_scripts: 'true'
+        with:
+          package_json_file: hanko-notes/package.json
+          run_install: false
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: hanko-notes/.nvmrc
+          package-manager-cache: false
+      - name: Install locked tools without lifecycle scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Install Chromium for Playwright
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Start the app with the PDP mock and the local Hanko
+        run: >-
+          docker compose -p hanko-notes-e2e -f docker-compose.yml -f e2e/compose.e2e.yml
+          --profile local-hanko up --detach --build --wait --wait-timeout 300
+      - name: Run Playwright
+        run: pnpm test:e2e
+      - name: Show the Compose logs
+        if: failure()
+        run: >-
+          docker compose -p hanko-notes-e2e -f docker-compose.yml -f e2e/compose.e2e.yml
+          --profile local-hanko logs --no-color
+      - name: Upload the Playwright report, traces and screenshots
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hanko-notes-playwright
+          path: |
+            hanko-notes/playwright-report/
+            hanko-notes/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Stop the stack
+        if: always()
+        run: >-
+          docker compose -p hanko-notes-e2e -f docker-compose.yml -f e2e/compose.e2e.yml
+          --profile local-hanko down --volumes
+
   images:
     name: Docker image
     needs: audit

@@ -5,4 +5,7 @@
 .env.*
 hanko
 screenshots
+e2e
+test-results
+playwright-report
 README.md

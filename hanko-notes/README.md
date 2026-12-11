@@ -140,6 +140,32 @@ The tests run without Hanko or Permit: Permit is replaced at the SDK boundary
 (`test/permit-fake.ts`), and Hanko by a local server that serves a key set and signs tokens like
 Hanko's (`test/hanko-fake.ts`).
 
+## Tests
+
+`e2e/notes.spec.ts` is a Playwright smoke test of the running app, and runs in CI on every pull
+request. Alice (admin) and Bob (user) sign up through the local Hanko, with the email codes read
+from Mailpit. The test checks the login page, the notes board and the account menu, and that Bob
+may change and delete only his own notes while Alice may change and delete his. It fails on any
+console error, failed request or HTTP error but the 403s it expects.
+
+It needs no Permit account: `e2e/compose.e2e.yml` replaces the PDP with a mock
+(`e2e/pdp-mock/`) that answers from the decisions in `e2e/pdp-mock/fixture.json`, and skips
+`setup`. `pnpm test` checks that the fixture matches `scripts/policy.ts`.
+
+```
+export PERMIT_API_KEY=e2e-mock-not-a-key HANKO_API_URL=http://localhost:8000
+docker compose -p hanko-notes-e2e -f docker-compose.yml -f e2e/compose.e2e.yml \
+  --profile local-hanko up --detach --build --wait
+pnpm exec playwright install chromium   # once
+pnpm test:e2e
+docker compose -p hanko-notes-e2e -f docker-compose.yml -f e2e/compose.e2e.yml \
+  --profile local-hanko down --volumes
+```
+
+The test signs the personas up, so it needs a fresh stack: run `down --volumes` before running
+it again. With other host ports in `.env`, set `APP_PORT` and `MAILPIT_PORT` for `pnpm test:e2e`
+too. On a failure, `test-results/` holds a screenshot and a trace of the failed test.
+
 ## Screenshots
 
 Taken with a local Permit backend and PDP and the `local-hanko` profile. Alice signed up first and
