@@ -57,6 +57,30 @@ class UserApiTest extends ApiTestBase {
   }
 
   @Test
+  void assigningARoleTheUserAlreadyHasSucceeds() {
+    PERMIT.failOn("/facts/users/alice/roles", 409);
+
+    assertThat(
+            mvc.perform(
+                as(
+                    "alice",
+                    json(mvc.post().uri("/api/users/assign-role"), "{\"role\":\"viewer\"}"))))
+        .hasStatus(HttpStatus.NO_CONTENT);
+  }
+
+  @Test
+  void assignRoleReportsAPermitFailure() {
+    PERMIT.failOn("/facts/users/alice/roles", 500);
+
+    assertThat(
+            mvc.perform(
+                as(
+                    "alice",
+                    json(mvc.post().uri("/api/users/assign-role"), "{\"role\":\"viewer\"}"))))
+        .hasStatus(HttpStatus.BAD_GATEWAY);
+  }
+
+  @Test
   void assignRoleNeedsAUser() {
     assertThat(mvc.perform(json(mvc.post().uri("/api/users/assign-role"), "{\"role\":\"viewer\"}")))
         .hasStatus(HttpStatus.UNAUTHORIZED);

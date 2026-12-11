@@ -1,5 +1,7 @@
 package com.example.blog.service;
 
+import static java.net.HttpURLConnection.HTTP_CONFLICT;
+
 import com.example.blog.web.ApiErrors.BadRequestException;
 import com.example.blog.web.ApiErrors.PermitUnavailableException;
 import com.example.blog.web.ApiErrors.UnauthorizedException;
@@ -47,7 +49,10 @@ public class UserService {
     return key;
   }
 
-  /** Gives the user a top-level role in the default tenant: {@code permit.api.users.assignRole}. */
+  /**
+   * Gives the user a top-level role in the default tenant: {@code permit.api.users.assignRole}. A
+   * role the user already has is not an error, so the walkthrough can run again.
+   */
   public void assignRole(@Nullable User user, @Nullable String role) {
     if (user == null) {
       throw new UnauthorizedException();
@@ -57,7 +62,11 @@ public class UserService {
     }
     try {
       permit.api.users.assignRole(user.getKey(), role, Authorizer.TENANT);
-    } catch (IOException | PermitApiError | PermitContextError e) {
+    } catch (PermitApiError e) {
+      if (e.getResponseCode() != HTTP_CONFLICT) {
+        throw new PermitUnavailableException("permit.api.users.assignRole(" + role + ")", e);
+      }
+    } catch (IOException | PermitContextError e) {
       throw new PermitUnavailableException("permit.api.users.assignRole(" + role + ")", e);
     }
   }
