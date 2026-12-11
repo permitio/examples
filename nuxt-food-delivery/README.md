@@ -169,4 +169,20 @@ pnpm test
 
 `pnpm fix` applies the fixes both tools can make. Comments wrap at 100 columns: oxfmt rewraps JSDoc comments, and a local oxlint rule, `tools/comment-width.ts`, rewraps `//` comments.
 
-The tests serve the API routes in-process with h3 and replace the `permitio` SDK's `Permit` client with a fake, so they need neither a PDP nor a Permit account. CI runs these, a dependency audit and the Docker build on every push and pull request that changes this folder (`.github/workflows/nuxt-food-delivery.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
+The tests serve the API routes in-process with h3 and replace the `permitio` SDK's `Permit` client with a fake, so they need neither a PDP nor a Permit account.
+
+## Tests
+
+`e2e/personas.spec.ts` is a Playwright test that walks through the demo in Chromium: each persona opens its pages, places, fulfills, assigns and delivers orders, and is allowed or denied (a 403 and a "Denied by Permit" toast) as the policy says. Any browser console error or unexpected failed request fails it.
+
+It runs the built app against `e2e/fake-permit.ts`, a test-only stand-in for the PDP and Permit's API that decides from `setup/policy.ts` and the demo users in `shared/demo.ts`, so it needs no Permit account and no Docker. Playwright starts both servers on ports 4310 and 4311.
+
+```
+pnpm exec playwright install chromium
+pnpm build
+pnpm test:e2e
+```
+
+On a failure, the screenshot and trace are in `test-results/`.
+
+CI runs the tests, the browser test, a dependency audit and the Docker build on every push and pull request that changes this folder (`.github/workflows/nuxt-food-delivery.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).

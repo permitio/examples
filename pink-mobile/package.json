@@ -4,6 +4,7 @@
   "type": "module",
   "imports": {
     "#components/*": "./components/*.tsx",
+    "#e2e/*": "./e2e/*.ts",
     "#lib/*": "./lib/*.ts",
     "#pages/*": "./pages/*.ts",
     "#test/*": "./test/*.ts",
@@ -16,6 +17,7 @@
     "seed": "node --env-file-if-exists=.env scripts/setup.ts",
     "check:policy": "node --env-file-if-exists=.env scripts/check-policy.ts",
     "test": "vitest run",
+    "test:visual": "playwright test",
     "lint": "pnpm run lint:oxlint && pnpm run lint:format && pnpm run lint:types",
     "lint:oxlint": "oxlint --deny-warnings .",
     "lint:format": "oxfmt --check .",
@@ -32,6 +34,7 @@
   },
   "devDependencies": {
     "@oxlint/plugins": "1.91.0",
+    "@playwright/test": "1.65.2",
     "@types/node": "24.19.2",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",

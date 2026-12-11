@@ -1,0 +1,30 @@
+# Test only: the browser test's stand-in for Permit, layered on docker-compose.yml (see the README's
+# "Tests" section and CI). Nothing reaches Permit, so PERMIT_API_KEY can be any value.
+# Don't use it to run the example: its PDP answers from a fixture, not from your policy.
+services:
+  # The mock PDP and Permit API (e2e/mock-permit.ts), on the app's own image instead of
+  # permitio/pdp-v2.
+  pdp:
+    image: galactic-health-corporation:local
+    build: .
+    command: ['node', 'e2e/mock-permit.ts']
+    volumes: ['./e2e:/app/e2e:ro']
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:7000/healthy').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      start_period: 2s
+
+  # The real setup, with its Permit writes sent to the mock, which accepts them and changes nothing.
+  setup:
+    environment:
+      PERMIT_API_URL: http://pdp:7000
+    depends_on:
+      pdp:
+        condition: service_healthy
+
+  app:
+    environment:
+      PERMIT_API_URL: http://pdp:7000
