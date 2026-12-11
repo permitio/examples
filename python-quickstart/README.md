@@ -181,7 +181,20 @@ docker compose up -d --build
 LIVE_APP_URL=http://localhost:8000 uv run pytest tests/test_live.py
 ```
 
-CI runs the checks above, a `pip-audit` of `uv.lock`, a Terraform format and validate check, and the Docker build on every push and pull request that changes this folder (`.github/workflows/python-quickstart.yaml`).
+### Tests in the browser
+
+`tests/visual/test_swagger_ui.py` drives the Swagger UI in Chromium ([Playwright](https://playwright.dev/python/)) as each demo user: it signs in and authorizes on the page, runs the routes with **Try it out**, and checks the status and message the page shows (a 403 for each denied action). It fails on a browser console error, a failed request, or an error response other than those 403s, and is skipped unless `LIVE_APP_URL` is set. CI runs it, with `tests/test_live.py`, against a stack without Permit: `tests/visual/compose.ci.yml` replaces the PDP with `tests/visual/mock_pdp.py`, which decides from `tests/visual/pdp_policy.json` (the policy of `terraform/main.tf`), and has setup skip Terraform. To run it the same way:
+
+```
+uv run playwright install chromium
+PERMIT_API_KEY=unused docker compose -f docker-compose.yml -f tests/visual/compose.ci.yml up -d --build --wait
+LIVE_APP_URL=http://localhost:8000 uv run pytest tests/visual tests/test_live.py
+docker compose -f docker-compose.yml -f tests/visual/compose.ci.yml down -v
+```
+
+Against your own stack and Permit environment, start it with `docker compose up -d --build` and run the same `pytest` command. Add `--headed` to watch, or `--screenshot only-on-failure --tracing retain-on-failure` to keep a screenshot and a trace of each failure in `test-results/`.
+
+CI runs the checks above, the browser test, a `pip-audit` of `uv.lock`, a Terraform format and validate check, and the Docker build on every push and pull request that changes this folder (`.github/workflows/python-quickstart.yaml`).
 
 ## License
 

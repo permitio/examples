@@ -296,12 +296,17 @@ async def wait_for_pdp(
         await asyncio.sleep(interval)
 
 
-async def run_setup(settings: Settings, state_path: Path) -> None:
-    """Runs every setup step against the environment of `settings.permit_api_key`."""
+async def run_setup(settings: Settings, state_path: Path, *, skip_terraform: bool = False) -> None:
+    """Runs every setup step against the environment of `settings.permit_api_key`.
+
+    `skip_terraform` leaves out step 1, for CI's browser test, whose mock PDP holds the policy.
+    """
     permit = create_permit(settings)
 
     has_state = await asyncio.to_thread(state_path.exists)
-    if not has_state and await schema_exists(permit):
+    if skip_terraform:
+        logger.warning("SETUP_SKIP_TERRAFORM=1: not applying terraform/main.tf")
+    elif not has_state and await schema_exists(permit):
         logger.warning(
             "The policy is already in this environment, but there is no Terraform state at %s. "
             "Skipping Terraform. To apply main.tf again, use a fresh environment.",
@@ -338,8 +343,9 @@ def main() -> None:
     state_path = Path(
         os.environ.get("TERRAFORM_STATE_PATH", str(TERRAFORM_DIR / "terraform.tfstate"))
     ).resolve()
+    skip_terraform = os.environ.get("SETUP_SKIP_TERRAFORM") == "1"
     try:
-        asyncio.run(run_setup(get_settings(), state_path))
+        asyncio.run(run_setup(get_settings(), state_path, skip_terraform=skip_terraform))
     except Exception as error:
         logger.error("Setup failed: %s", error)
         raise SystemExit(1) from error

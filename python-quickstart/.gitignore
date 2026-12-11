@@ -3,6 +3,8 @@
 __pycache__/
 .pytest_cache/
 .ruff_cache/
+# Playwright's screenshots and traces of failed browser tests.
+test-results/
 # Terraform's working directory and the state the setup keeps when run from your machine.
 terraform/.terraform/
 terraform/terraform.tfstate
