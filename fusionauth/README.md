@@ -4,6 +4,8 @@ An Express and React app where [FusionAuth](https://fusionauth.io) signs users i
 
 The Permit docs describe it: [FusionAuth and Permit example](https://docs.permit.io/authentication/fusionauth). For the steps to follow in your own app, see [Connect your authentication](https://docs.permit.io/authentication/your-authentication).
 
+[![The profile card for demo.friend@permit.io, who has the friend role: Permit granted view-personal-info and view-gpg-key, so the card shows the profile and a Copy GPG key button, and the decision log lists both GRANTED answers](screenshots/friend-card.png)](screenshots/friend-card.png)
+
 ## What's in it
 
 | Path                       | What it does                                                                                                                                                                                                                                                                                                          |
@@ -108,19 +110,19 @@ git grep -n "Permit check\|Permit write" src
 
 ## Screenshots
 
-Taken against a local Permit backend.
+Taken against a local Permit backend. Click an image for the full-size file.
 
-| Signed out                                | FusionAuth's login page                               |
-| ----------------------------------------- | ----------------------------------------------------- |
-| ![Signed out](screenshots/signed-out.png) | ![FusionAuth login](screenshots/fusionauth-login.png) |
+| Signed out                                                                                                  | FusionAuth's login page                                                                          |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| [![The signed-out page with the two demo accounts](screenshots/signed-out.png)](screenshots/signed-out.png) | [![FusionAuth's login form](screenshots/fusionauth-login.png)](screenshots/fusionauth-login.png) |
 
-| `friend`: the card with the GPG key    | `stranger`: the card without it            |
-| -------------------------------------- | ------------------------------------------ |
-| ![Friend](screenshots/friend-card.png) | ![Stranger](screenshots/stranger-card.png) |
+| `friend`: the card with the GPG key                                                                           | `stranger`: the card without it                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| [![The friend's card with the Copy GPG key button](screenshots/friend-card.png)](screenshots/friend-card.png) | [![The stranger's card, with view-gpg-key denied in the decision log](screenshots/stranger-card.png)](screenshots/stranger-card.png) |
 
-| Sign-up on FusionAuth's page                              | The `403` notice when a role loses `view-personal-info` |
-| --------------------------------------------------------- | ------------------------------------------------------- |
-| ![FusionAuth sign-up](screenshots/fusionauth-sign-up.png) | ![Denied](screenshots/stranger-card-denied.png)         |
+| Sign-up on FusionAuth's page                                                                                | The `403` notice when a role loses `view-personal-info`                                                                |
+| ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| [![FusionAuth's registration form](screenshots/fusionauth-sign-up.png)](screenshots/fusionauth-sign-up.png) | [![The 403 notice on the stranger's card](screenshots/stranger-card-denied.png)](screenshots/stranger-card-denied.png) |
 
 ## Checks
 
