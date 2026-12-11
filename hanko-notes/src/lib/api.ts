@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { ConfigError } from '@/lib/config';
 import { type HankoUser, SESSION_COOKIE, verifySessionToken } from '@/lib/hanko';
 import type { Note } from '@/lib/notes';
 import { describePermitError, getPermit } from '@/lib/permit';
@@ -46,7 +47,7 @@ export interface Denial {
  * Asks the PDP whether `user` may do `action` on notes. For a single note, the PDP gets its key and
  * its `owner` attribute, which the "Owned Notes" resource set compares with the user's key. Returns
  * undefined when the action is allowed, and a 403 denial when it isn't, or a 503 one when the PDP
- * fails.
+ * fails or PERMIT_API_KEY is not set.
  */
 export async function authorize(
   user: HankoUser,
@@ -64,6 +65,10 @@ export async function authorize(
     // Permit check: the PDP evaluates the roles (RBAC) and the Owned Notes rule (ABAC).
     allowed = await getPermit().check(user.id, action, resource);
   } catch (error) {
+    if (error instanceof ConfigError) {
+      console.error(error.message);
+      return { status: 503, error: 'ConfigError', message: error.message };
+    }
     console.error(`Permit check ${action} ${NOTES} failed:`, describePermitError(error));
     return {
       status: 503,

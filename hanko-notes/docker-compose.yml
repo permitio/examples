@@ -76,7 +76,8 @@ services:
       WEBAUTHN_RELYING_PARTY_ORIGINS: http://localhost:${APP_PORT:-3000}
       CORS_ALLOW_ORIGINS: http://localhost:${APP_PORT:-3000}
     volumes: ['./hanko/config.yaml:/etc/hanko/config.yaml:ro']
-    ports: ['${HANKO_PORT:-8000}:8000']
+    # Local Hanko and Mailpit (which shows the sign-in codes) answer on this machine only.
+    ports: ['127.0.0.1:${HANKO_PORT:-8000}:8000']
     healthcheck:
       # The image has no shell or wget; Hanko's own command checks /health/ready.
       test: ['CMD', '/hanko', 'isready', '--config', '/etc/hanko/config.yaml', 'public']
@@ -91,7 +92,7 @@ services:
   mailpit:
     profiles: [local-hanko]
     image: axllent/mailpit:v1.34.1
-    ports: ['${MAILPIT_PORT:-8025}:8025']
+    ports: ['127.0.0.1:${MAILPIT_PORT:-8025}:8025']
 volumes:
   notes-data:
   hanko-db:

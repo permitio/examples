@@ -67,7 +67,8 @@ passwords and second factors, so users sign in with an email code or a passkey.
 ### Ports
 
 `APP_PORT` (3000), `PDP_PORT` (7766), `HANKO_PORT` (8000) and `MAILPIT_PORT` (8025) in `.env`
-change the host ports. With another `APP_PORT`, set the Hanko project's App URL to match.
+change the host ports. With another `APP_PORT`, set the Hanko project's App URL to match. The
+local Hanko and Mailpit listen on `127.0.0.1` only.
 
 ## The Permit policy
 

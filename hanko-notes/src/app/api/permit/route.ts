@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { errorResponse, requireUser } from '@/lib/api';
+import { ConfigError } from '@/lib/config';
 import { describePermitError, getPermit, permitStatus } from '@/lib/permit';
 import { DEFAULT_ROLE, TENANT } from '@/lib/policy-keys';
 
@@ -12,7 +13,14 @@ export async function POST(request: NextRequest) {
   const auth = await requireUser(request);
   if ('response' in auth) return auth.response;
   const { id, email } = auth.user;
-  const permit = getPermit();
+  let permit;
+  try {
+    permit = getPermit();
+  } catch (error) {
+    if (!(error instanceof ConfigError)) throw error;
+    console.error(error.message);
+    return errorResponse(503, 'ConfigError', error.message);
+  }
   try {
     // Permit API: users.get answers 404 for a user Permit doesn't know yet.
     await permit.api.users.get(id);
