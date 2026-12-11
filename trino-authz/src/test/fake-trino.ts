@@ -16,6 +16,11 @@ export const denied = (message: string): TrinoAnswer => ({
   error: { message: `Access Denied: ${message}`, errorName: 'PERMISSION_DENIED' },
 });
 
+/** Trino's answer to an INSERT or DELETE on a table that masks a column for the user. */
+export const maskedWrite = (message: string): TrinoAnswer => ({
+  error: { message: `line 1:1: ${message}`, errorName: 'NOT_SUPPORTED' },
+});
+
 export const count = (rows: number): TrinoAnswer => ({ columns: ['rows'], data: [[rows]] });
 
 /**

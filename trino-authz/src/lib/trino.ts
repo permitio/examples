@@ -56,6 +56,15 @@ export class TrinoQueryError extends Error {
   get accessDenied(): boolean {
     return this.errorName === 'PERMISSION_DENIED';
   }
+
+  /**
+   * Trino refused a write because the table masks a column for this user. Trino rejects an INSERT
+   * or DELETE on a masked table before it asks the PDP about the write itself, so for a user whose
+   * policy masks columns this error is the refusal.
+   */
+  get maskedWrite(): boolean {
+    return this.errorName === 'NOT_SUPPORTED' && /column mask/i.test(this.message);
+  }
 }
 
 async function readPage(response: Response, sql: string): Promise<TrinoPage> {

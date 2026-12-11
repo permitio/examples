@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DELETE, GET, POST, PUT } from '@/app/api/tasks/route';
-import { count, denied, fakeTrino, oneLine } from '@/test/fake-trino';
+import { count, denied, fakeTrino, maskedWrite, oneLine } from '@/test/fake-trino';
 import { apiRequest } from '@/test/http';
 
 afterEach(() => {
@@ -110,6 +110,19 @@ describe('PUT and DELETE /api/tasks', () => {
 
     expect(updated.status).toBe(200);
     expect(missing.status).toBe(404);
+  });
+
+  it('answers 403 when Trino refuses a delete from a table it masks for the user', async () => {
+    fakeTrino(() => maskedWrite('Delete from table with column mask'));
+
+    const response = await DELETE(
+      apiRequest('/api/tasks?id=1', { method: 'DELETE', user: 'alice' }),
+    );
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({
+      error: 'Permission denied: you may not delete tasks',
+    });
   });
 
   it('answers 403 when Trino refuses the delete', async () => {

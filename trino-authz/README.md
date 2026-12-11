@@ -194,14 +194,14 @@ authorization decision is Trino's request to the PDP.
 
 ## Where the code is
 
-| Path                                                                             | What                                                                  |
-| -------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| [src/lib/trino.ts](src/lib/trino.ts)                                             | A minimal client for Trino's REST protocol, which sets `X-Trino-User` |
-| [src/lib/projects.ts](src/lib/projects.ts), [src/lib/tasks.ts](src/lib/tasks.ts) | The SQL each API route sends to Trino                                 |
-| [src/lib/http.ts](src/lib/http.ts)                                               | Input checks, and Trino's `PERMISSION_DENIED` as a 403                |
-| [src/app/api](src/app/api)                                                       | `/api/projects`, `/api/tasks` (`x-user` header), `/api/users`         |
-| [src/setup/policy.ts](src/setup/policy.ts)                                       | The resources, roles and users setup writes to Permit                 |
-| [trino](trino)                                                                   | Trino's access control, log and catalog configuration                 |
+| Path                                                                             | What                                                                                            |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| [src/lib/trino.ts](src/lib/trino.ts)                                             | A minimal client for Trino's REST protocol, which sets `X-Trino-User`                           |
+| [src/lib/projects.ts](src/lib/projects.ts), [src/lib/tasks.ts](src/lib/tasks.ts) | The SQL each API route sends to Trino                                                           |
+| [src/lib/http.ts](src/lib/http.ts)                                               | Input checks; Trino's `PERMISSION_DENIED`, and its refusal to write to a masked table, as a 403 |
+| [src/app/api](src/app/api)                                                       | `/api/projects`, `/api/tasks` (`x-user` header), `/api/users`                                   |
+| [src/setup/policy.ts](src/setup/policy.ts)                                       | The resources, roles and users setup writes to Permit                                           |
+| [trino](trino)                                                                   | Trino's access control, log and catalog configuration                                           |
 
 Trino's PostgreSQL connector writes every column of an `INSERT` and only runs an `UPDATE` whose
 assignments are constants. So the app picks the next id itself and sends timestamps as literals.
@@ -228,6 +228,11 @@ pnpm test     # vitest: the API routes against a fake Trino, setup against a fak
 `alice` may not update a project; the form shows Trino's reason:
 
 ![alice update denied](screenshots/viewer-update-denied.png)
+
+Trino refuses an `INSERT` or `DELETE` on a table that masks a column for the user, so `alice`
+may not create a task either:
+
+![alice create denied](screenshots/viewer-create-denied.png)
 
 `dave` has no role, so Trino refuses his queries:
 

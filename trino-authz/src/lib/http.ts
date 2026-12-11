@@ -119,6 +119,15 @@ export function errorResponse(error: unknown, action: string): NextResponse<Erro
   if (error instanceof RequestError) {
     return NextResponse.json({ error: error.message }, { status: error.status });
   }
+  if (error instanceof TrinoQueryError && error.maskedWrite) {
+    return NextResponse.json(
+      {
+        error: `Permission denied: you may not ${action}`,
+        details: `Trino masks columns of this table for you, so it refuses the write (${error.message})`,
+      },
+      { status: 403 },
+    );
+  }
   if (error instanceof TrinoQueryError && error.accessDenied) {
     return NextResponse.json(
       { error: `Permission denied: you may not ${action}`, details: error.message },

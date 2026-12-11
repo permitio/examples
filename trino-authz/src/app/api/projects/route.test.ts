@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DELETE, GET, POST, PUT } from '@/app/api/projects/route';
-import { count, denied, fakeTrino, oneLine } from '@/test/fake-trino';
+import { count, denied, fakeTrino, maskedWrite, oneLine } from '@/test/fake-trino';
 import { apiRequest } from '@/test/http';
 
 afterEach(() => {
@@ -78,6 +78,28 @@ describe('GET /api/projects', () => {
 });
 
 describe('POST /api/projects', () => {
+  it('answers 403 when Trino refuses an insert into a table it masks for the user', async () => {
+    fakeTrino((sql) =>
+      sql.startsWith('SELECT')
+        ? { columns: ['id'], data: [[3]] }
+        : maskedWrite('Insert into table with column masks is not supported'),
+    );
+
+    const response = await POST(
+      apiRequest('/api/projects', {
+        method: 'POST',
+        user: 'alice',
+        body: { name: 'New', status: 'active' },
+      }),
+    );
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({
+      error: 'Permission denied: you may not create projects',
+      details: expect.stringContaining('masks columns of this table for you'),
+    });
+  });
+
   it('inserts with the next id and literal timestamps, as the user', async () => {
     vi.useFakeTimers({ now: new Date('2026-12-11T09:00:00.000Z'), toFake: ['Date'] });
     const calls = fakeTrino((sql) =>
