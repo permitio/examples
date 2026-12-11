@@ -13,6 +13,7 @@ when that folder changes.
 | [nuxt-food-delivery](nuxt-food-delivery)                   | A multi-city food delivery app that combines RBAC, ABAC and ReBAC on the same actions                     | Nuxt, Vue, PrimeVue, Docker, local PDP                               |
 | [permit-portal-demo](permit-portal-demo)                   | A business portal whose every protected action asks Permit first, with five scenarios                     | TypeScript, Express, React, Docker, local PDP                        |
 | [pink-mobile](pink-mobile)                                 | Phone plans where RBAC, ReBAC and ABAC decide what managers, representatives and customers may do         | TypeScript, Next.js, Chakra UI, Docker, local PDP                    |
+| [trino-authz](trino-authz)                                 | Trino asks the Permit PDP before every query: allow or deny, row filters and column masks                 | Trino, PostgreSQL, Next.js, local PDP                                |
 
 ## Checks
 
