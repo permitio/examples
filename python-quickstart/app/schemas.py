@@ -7,6 +7,12 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 Role = Literal["reader", "creator", "manager"]
 
 
+class ErrorOut(BaseModel):
+    """Why a request was refused."""
+
+    detail: str
+
+
 class SignUpRequest(BaseModel):
     """A new user, and the role they get in Permit."""
 

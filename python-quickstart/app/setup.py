@@ -138,8 +138,9 @@ async def schema_exists(permit: Permit) -> bool:
 
 
 def migrate_database() -> None:
-    """Creates or upgrades the tables with Alembic."""
-    command.upgrade(Config(str(EXAMPLE_DIR / "alembic.ini")), "head")
+    """Creates or upgrades the tables with Alembic, leaving setup's own logging as it is."""
+    config = Config(str(EXAMPLE_DIR / "alembic.ini"), attributes={"configure_logging": False})
+    command.upgrade(config, "head")
 
 
 async def _get_or_add_user(session: AsyncSession, demo: DemoUser) -> None:

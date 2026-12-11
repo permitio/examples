@@ -8,13 +8,20 @@ from app.authz import TENANT, PermitDep
 from app.config import Settings, get_settings
 from app.database import SessionDep
 from app.models import User
-from app.schemas import SignInRequest, SignUpRequest, TokenResponse, UserOut
+from app.schemas import ErrorOut, SignInRequest, SignUpRequest, TokenResponse, UserOut
 from app.security import create_token, hash_password, verify_password
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
-@router.post("/signup", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/signup",
+    status_code=status.HTTP_201_CREATED,
+    responses={
+        status.HTTP_409_CONFLICT: {"model": ErrorOut, "description": "The email has signed up"},
+        status.HTTP_502_BAD_GATEWAY: {"model": ErrorOut, "description": "A Permit write failed"},
+    },
+)
 async def sign_up(body: SignUpRequest, session: SessionDep, permit: PermitDep) -> UserOut:
     """Creates the user here and in Permit, with the chosen role in the default tenant."""
     if await session.get(User, body.email) is not None:
@@ -30,7 +37,10 @@ async def sign_up(body: SignUpRequest, session: SessionDep, permit: PermitDep) -
     return UserOut(email=body.email, name=body.name, role=body.role)
 
 
-@router.post("/signin")
+@router.post(
+    "/signin",
+    responses={status.HTTP_401_UNAUTHORIZED: {"model": ErrorOut, "description": "Wrong password"}},
+)
 async def sign_in(
     body: SignInRequest,
     session: SessionDep,

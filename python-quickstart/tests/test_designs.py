@@ -322,3 +322,15 @@ async def test_root_points_at_the_api_docs(client: AsyncClient) -> None:
 
     assert response.status_code == 200
     assert response.json()["docs"] == "/docs"
+
+
+async def test_the_api_docs_list_the_permit_errors_of_every_checked_route(
+    client: AsyncClient,
+) -> None:
+    paths = (await client.get("/openapi.json")).json()["paths"]
+
+    for path, operations in paths.items():
+        if not path.startswith(("/designs", "/comments")):
+            continue
+        for method, operation in operations.items():
+            assert {"401", "403", "502", "503"} <= operation["responses"].keys(), (method, path)

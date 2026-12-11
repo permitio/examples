@@ -12,8 +12,20 @@ from app.authz import create_permit
 from app.config import get_settings
 from app.database import create_engine, create_sessionmaker
 from app.routers import auth, comments, designs
+from app.schemas import ErrorOut
 
 logger = logging.getLogger("app")
+
+# The answers every route behind a Permit check can give, so the API docs list them.
+CHECKED_ROUTE_ERRORS: dict[int | str, dict[str, object]] = {
+    status.HTTP_401_UNAUTHORIZED: {"model": ErrorOut, "description": "No valid Bearer token"},
+    status.HTTP_403_FORBIDDEN: {"model": ErrorOut, "description": "Permit denied the action"},
+    status.HTTP_502_BAD_GATEWAY: {"model": ErrorOut, "description": "A Permit API write failed"},
+    status.HTTP_503_SERVICE_UNAVAILABLE: {
+        "model": ErrorOut,
+        "description": "The PDP didn't answer",
+    },
+}
 
 
 @asynccontextmanager
@@ -54,8 +66,8 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
     app.include_router(auth.router)
-    app.include_router(designs.router)
-    app.include_router(comments.router)
+    app.include_router(designs.router, responses=CHECKED_ROUTE_ERRORS)
+    app.include_router(comments.router, responses=CHECKED_ROUTE_ERRORS)
     app.add_exception_handler(PermitConnectionError, _pdp_unreachable)
     app.add_exception_handler(PermitApiError, _permit_api_failed)
 

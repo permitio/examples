@@ -8,7 +8,10 @@ from app.config import get_settings
 from app.database import create_engine
 from app.models import Base
 
-if context.config.config_file_name is not None:
+# The `alembic` CLI takes its logging from alembic.ini; setup keeps its own.
+if context.config.config_file_name is not None and context.config.attributes.get(
+    "configure_logging", True
+):
     fileConfig(context.config.config_file_name, disable_existing_loggers=False)
 
 

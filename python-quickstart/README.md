@@ -98,6 +98,21 @@ curl -s localhost:8000/designs -H "Authorization: Bearer $token" -H 'Content-Typ
   -d '{"title": "Checkout", "description": "First draft"}'
 ```
 
+## Screenshots
+
+The Swagger UI at `/docs`, signed in as each demo user, against a local PDP:
+
+| | |
+| --- | --- |
+| ![Every route in the Swagger UI](screenshots/swagger-routes.png) | ![The reader lists the designs: 200](screenshots/reader-list-designs.png) |
+| Every route. The lock marks the routes that need a token. | `reader`: `GET /designs`, 200. |
+| ![The reader may not create a design: 403](screenshots/reader-create-design-denied.png) | ![The creator creates a design: 201](screenshots/creator-create-design.png) |
+| `reader`: `POST /designs`, 403 (RBAC). | `creator`: `POST /designs`, 201 (RBAC). |
+| ![The creator may not edit the manager's design: 403](screenshots/creator-edit-managers-design-denied.png) | ![The manager edits the creator's design: 200](screenshots/manager-edit-any-design.png) |
+| `creator`: `PATCH` on the manager's design, 403 (ABAC). | `manager`: `PATCH` on the creator's design, 200 (RBAC). |
+| ![The creator may not edit the reader's comment: 403](screenshots/creator-edit-readers-comment-denied.png) | ![The creator deletes the reader's comment on their design: 204](screenshots/creator-delete-comment-on-own-design.png) |
+| `creator`: `PATCH` on the reader's comment on their own design, 403. | `creator`: `DELETE` on that comment, 204 (ReBAC: the design's owner moderates its comments). |
+
 ## The API
 
 | Route                                | Who may                                                                |
@@ -157,7 +172,14 @@ uv run ty check
 uv run pytest
 ```
 
-The tests run the API against SQLite in memory, with Permit replaced at the SDK boundary by a fake that records each check and write. CI runs these, a `pip-audit` of `uv.lock`, a Terraform format and validate check, and the Docker build on every push and pull request that changes this folder (`.github/workflows/python-quickstart.yaml`).
+The tests run the API against SQLite in memory, with Permit replaced at the SDK boundary by a fake that records each check and write. `tests/test_live.py` runs the [Try it](#try-it) walkthrough, every route as every demo user, against a running stack instead; it is skipped unless `LIVE_APP_URL` is set:
+
+```
+docker compose up -d --build
+LIVE_APP_URL=http://localhost:8000 uv run pytest tests/test_live.py
+```
+
+CI runs the checks above, a `pip-audit` of `uv.lock`, a Terraform format and validate check, and the Docker build on every push and pull request that changes this folder (`.github/workflows/python-quickstart.yaml`).
 
 ## License
 

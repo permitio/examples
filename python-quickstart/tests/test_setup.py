@@ -1,3 +1,4 @@
+import logging
 import re
 import subprocess
 from pathlib import Path
@@ -214,6 +215,24 @@ def test_the_migration_creates_the_tables_the_models_describe(
         differences = compare_metadata(MigrationContext.configure(connection), Base.metadata)
     engine.dispose()
     assert differences == []
+
+
+def test_the_migration_leaves_setups_logging_as_it_is(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", f"sqlite+aiosqlite:///{tmp_path / 'migrated.db'}")
+    monkeypatch.setenv("PERMIT_API_KEY", "test-api-key")
+    root = logging.getLogger()
+    level = root.level
+    monkeypatch.setattr(root, "handlers", list(root.handlers))
+    root.setLevel(logging.INFO)
+    get_settings.cache_clear()
+    try:
+        setup.migrate_database()
+        assert setup.logger.isEnabledFor(logging.INFO)
+    finally:
+        get_settings.cache_clear()
+        root.setLevel(level)
 
 
 def test_settings_need_a_permit_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
