@@ -2,12 +2,18 @@
 
 A business portal whose every protected action asks [Permit.io](https://www.permit.io) first. Great Eagle Logistics runs the portal for its business customers, Shire Freight and Riders of Rohan. A stand-in for Great Eagle's own systems sits beside it, and a local Permit PDP makes the decisions.
 
+[![The portal's Shipments page for Frodo Baggins, account admin on EAN-1001, listing the two shipments Permit lets him view, beside the Permit decisions panel with each allowed check](screenshots/portal-shipments.png)](screenshots/portal-shipments.png)
+
 ## What's in it
 
 - **`apps/portal`**: the business portal. An Express API that asks Permit before every protected action, and a React web app with a decision panel that shows each check and each change as it happens (http://localhost:3000).
 - **`apps/great-eagle-systems`**: a stand-in for the company's own systems: the request workflow, trust facts, the account master, a connector registry, a legacy billing app, and a presenter console (http://localhost:4100).
 - **A local PDP** (`permitio/pdp-v2`), connected to your Permit environment (http://localhost:7766).
 - **`bin/demo`**: one script to run, seed, reset and rehearse the demo.
+
+The presenter console stands in for Great Eagle's own systems: its trust facts, organization ownership checks, account master and cleanup job. A change there is sent to the portal, which writes it to Permit.
+
+[![The Great Eagle systems presenter console: trust facts per user, ownership checks per organization, the account master of EANs and the cleanup job](screenshots/presenter-console.png)](screenshots/presenter-console.png)
 
 The persona menu at the top of the portal stands in for sign-in. In production, the company's identity provider authenticates users; Permit only authorizes them.
 
