@@ -269,6 +269,26 @@ check that `flows/` matches `example/flows.py`, and check the setup's writes and
 The CI audit (`pip-audit`) ignores four orjson advisories (PYSEC-2026-4403 to 4406): no orjson
 release fixes them yet, and Langflow imports orjson directly.
 
+## Tests
+
+`e2e/` holds a browser test (pytest-playwright, Chromium) that CI runs on every PR. It opens the
+flows list, each flow's canvas, and each flow's Playground with the `user-001` and `user-002`
+tokens, and checks the allowed or denied answer, with no console errors or failed requests. It
+needs no Permit account: `docker-compose.e2e.yml` replaces the PDP with `e2e/mock_pdp.py`, which
+answers from `e2e/pdp_decisions.json` (a test checks that file against `example/policy.py`), and
+turns setup into a no-op.
+
+```
+export PERMIT_API_KEY=e2e COMPOSE_FILE=docker-compose.yml:docker-compose.e2e.yml
+docker compose up -d --build --wait
+uv run playwright install chromium
+uv run pytest e2e
+docker compose down -v
+```
+
+Without `COMPOSE_FILE` (and with your real key), the same test runs against the real PDP. Add
+`--headed` to watch it, or `--tracing retain-on-failure` to keep a trace of each failed test.
+
 ## Screenshots
 
 From a run against a local Permit backend with `permitio/pdp-v2:0.9.16`.

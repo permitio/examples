@@ -7,3 +7,5 @@
 .jwks/
 screenshots/
 tests/
+e2e/
+docker-compose.e2e.yml

@@ -17,6 +17,8 @@ dev = [
     { include-group = "audit" },
     "pytest==9.2.0",
     "pytest-asyncio==1.5.0",
+    # The browser test in e2e/ (see the README's Tests section).
+    "pytest-playwright==0.10.0",
     "ruff==0.17.6",
     "ty==1.1.0",
 ]
@@ -51,6 +53,7 @@ ban-relative-imports = "all"
 [tool.ruff.lint.per-file-ignores]
 # Tests: assert is how pytest checks, the fixtures need no docstrings, and the keys are fake.
 "tests/**" = ["S101", "S105", "S106", "D", "ANN"]
+"e2e/{conftest,test_*}.py" = ["S101", "D", "ANN"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
