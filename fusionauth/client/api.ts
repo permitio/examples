@@ -39,9 +39,12 @@ export async function checkPermission(action: Action): Promise<Decision> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action, resource: 'card' }),
   });
-  if (response.ok) return { kind: 'permitted' };
-  const message = await messageOf(response);
-  return response.status === 403 ? { kind: 'denied', message } : { kind: 'error', message };
+  if (!response.ok) return { kind: 'error', message: await messageOf(response) };
+  const body = (await response.json()) as { permitted?: unknown; message?: unknown };
+  if (body.permitted === true) return { kind: 'permitted' };
+  if (body.permitted === false)
+    return { kind: 'denied', message: typeof body.message === 'string' ? body.message : 'Denied.' };
+  return { kind: 'error', message: 'The server sent no decision.' };
 }
 
 /** The card's GPG key; the server sends it only when Permit allows `view-gpg-key`. */

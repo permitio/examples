@@ -21,7 +21,7 @@ The Permit docs describe it: [FusionAuth and Permit example](https://docs.permit
 
 1. **Sign-in.** `/login` keeps a PKCE verifier and a `state` value in the session and sends the browser to FusionAuth's login page. FusionAuth sends the browser back to `/oauth-callback`, where the server checks the `state`, exchanges the code with the verifier and the client secret, reads the user's ID and email from FusionAuth's user info endpoint, and keeps them in the session.
 2. **User sync.** When FusionAuth creates a user (an admin, the API, or the user on FusionAuth's sign-up page), it calls `/sync-user` with a `user.create` event. The route checks the shared secret in the `Authorization` header, then syncs the user to Permit with the FusionAuth user ID as the key and assigns the role its email gives it. Setup does the same for every user FusionAuth has already, so users created before the webhook existed are in Permit too.
-3. **Permission check.** `/permit` takes `{ "action", "resource" }` and calls `permit.check()` with the user ID from the session, the action, and the `card` resource in the `FusionAuth` tenant. It answers 200 when Permit allows the action and 403 when it denies it. The user always comes from the session, never from the request body.
+3. **Permission check.** `/permit` takes `{ "action", "resource" }` and calls `permit.check()` with the user ID from the session, the action, and the `card` resource in the `FusionAuth` tenant. It answers `{ "permitted": true }` when Permit allows the action and `{ "permitted": false }` when it denies it. `/gpg-key` answers 403 when Permit denies `view-gpg-key`. The user always comes from the session, never from the request body.
 
 ## The policy
 
@@ -115,6 +115,10 @@ Taken against a local Permit backend.
 | `friend`: the card with the GPG key    | `stranger`: the card without it            |
 | -------------------------------------- | ------------------------------------------ |
 | ![Friend](screenshots/friend-card.png) | ![Stranger](screenshots/stranger-card.png) |
+
+| Sign-up on FusionAuth's page                              | The `403` notice when a role loses `view-personal-info` |
+| --------------------------------------------------------- | ------------------------------------------------------- |
+| ![FusionAuth sign-up](screenshots/fusionauth-sign-up.png) | ![Denied](screenshots/stranger-card-denied.png)         |
 
 ## Checks
 

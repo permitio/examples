@@ -144,25 +144,26 @@ describe('GET /logout', () => {
 
 describe('POST /permit', () => {
   it.each([
-    ['friend', 'view-personal-info', 200],
-    ['friend', 'view-gpg-key', 200],
-    ['stranger', 'view-personal-info', 200],
-    ['stranger', 'view-gpg-key', 403],
-  ] as const)('%s %s: %i', async (persona, action, status) => {
+    ['friend', 'view-personal-info', true],
+    ['friend', 'view-gpg-key', true],
+    ['stranger', 'view-personal-info', true],
+    ['stranger', 'view-gpg-key', false],
+  ] as const)('%s %s: permitted %s', async (persona, action, permitted) => {
     const { agent } = setup();
     await signIn(agent, persona);
-    const res = await agent.post('/permit').send({ action, resource: 'card' }).expect(status);
-    expect(res.body.permitted).toBe(status === 200);
-    expect(res.body.message).toContain(status === 200 ? ' is PERMITTED' : ' is NOT PERMITTED');
+    const res = await agent.post('/permit').send({ action, resource: 'card' }).expect(200);
+    expect(res.body.permitted).toBe(permitted);
+    expect(res.body.message).toContain(permitted ? ' is PERMITTED' : ' is NOT PERMITTED');
   });
 
   it('checks the user in the session, whatever user the body names', async () => {
     const { agent, permit } = setup();
     await signIn(agent, 'stranger');
-    await agent
+    const res = await agent
       .post('/permit')
       .send({ action: 'view-gpg-key', resource: 'card', userData: { token: { sub: 'u-friend' } } })
-      .expect(403);
+      .expect(200);
+    expect(res.body.permitted).toBe(false);
     expect(permit.check).toHaveBeenCalledWith('u-stranger', 'view-gpg-key', {
       type: 'card',
       tenant: 'FusionAuth',

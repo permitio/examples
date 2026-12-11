@@ -169,7 +169,7 @@ export function createApp(deps: AppDeps): Express {
   });
 
   // { action, resource }: asks the PDP whether the signed-in user may do the action on the card.
-  // 200 when Permit allows it, 403 when it denies it.
+  // A deny is an answer, not a failure: 200 with `permitted: false`.
   app.post('/permit', async (req, res) => {
     const user = signedInUser(req, res);
     if (user === undefined) return;
@@ -183,7 +183,7 @@ export function createApp(deps: AppDeps): Express {
     const permitted = await mayDo(permit, user.id, action);
     const message = `${user.email} is ${permitted ? '' : 'NOT '}PERMITTED to ${action} on ${CARD}`;
     console.info(message);
-    res.status(permitted ? 200 : 403).json({ permitted, message });
+    res.json({ permitted, message });
   });
 
   // The card's GPG key, only for users Permit allows `view-gpg-key` on the card.

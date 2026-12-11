@@ -25,7 +25,7 @@ describe('the browser’s API client', () => {
   });
 
   it('tells a deny from an error', async () => {
-    stubFetch(Response.json({ message: 'NOT PERMITTED' }, { status: 403 }));
+    stubFetch(Response.json({ permitted: false, message: 'NOT PERMITTED' }));
     await expect(checkPermission('view-gpg-key')).resolves.toEqual({
       kind: 'denied',
       message: 'NOT PERMITTED',
@@ -34,6 +34,19 @@ describe('the browser’s API client', () => {
     await expect(checkPermission('view-gpg-key')).resolves.toEqual({
       kind: 'error',
       message: 'The server answered 502.',
+    });
+  });
+
+  it('treats an answer without a decision as an error', async () => {
+    stubFetch(Response.json({ message: 'odd' }));
+    await expect(checkPermission('view-gpg-key')).resolves.toEqual({
+      kind: 'error',
+      message: 'The server sent no decision.',
+    });
+    stubFetch(Response.json({ message: 'Sign in first.' }, { status: 401 }));
+    await expect(checkPermission('view-gpg-key')).resolves.toEqual({
+      kind: 'error',
+      message: 'Sign in first.',
     });
   });
 
