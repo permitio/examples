@@ -1,0 +1,51 @@
+name: elements-demo
+
+# Settings the setup and the app share.
+x-permit-env: &permit-env
+  PERMIT_API_KEY: ${PERMIT_API_KEY:?Set PERMIT_API_KEY in .env (copy .env.example)}
+  PERMIT_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
+  JWT_SIGNING_KEY_PATH: /data/jwt-signing-key.json
+
+services:
+  # Permit's policy decision point. The app's permission checks go here, and it sends its
+  # decision logs to Permit, where the Audit Logs element reads them.
+  pdp:
+    image: permitio/pdp-v2:0.9.16
+    environment:
+      PDP_API_KEY: ${PERMIT_API_KEY:?Set PERMIT_API_KEY in .env (copy .env.example)}
+      PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['${PDP_PORT:-7766}:7000']
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthy']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  # Creates the JWT signing key and publishes its JWKS to the environment, writes the policy, the
+  # tenant and the demo users, and configures the three Elements, then exits. Safe to run again.
+  setup:
+    build: { context: ., target: setup }
+    environment: *permit-env
+    extra_hosts: ['host.docker.internal:host-gateway']
+    volumes: ['signing-key:/data']
+    restart: 'no'
+
+  app:
+    build: { context: ., target: app }
+    environment:
+      <<: *permit-env
+      PERMIT_PDP_URL: http://pdp:7000
+      PERMIT_ELEMENTS_URL: ${PERMIT_ELEMENTS_URL:-https://embed.permit.io}
+      PERMIT_ELEMENTS_API_URL: ${PERMIT_ELEMENTS_API_URL:-}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    volumes: ['signing-key:/data:ro']
+    ports: ['${APP_PORT:-3000}:3000']
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      pdp: { condition: service_healthy }
+
+volumes:
+  # The private key the app signs user JWTs with. Setup creates it once and keeps it.
+  signing-key:
