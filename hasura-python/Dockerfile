@@ -1,5 +1,5 @@
 # One image for the app (the default command) and the setup service (`python setup_example.py`).
-FROM ghcr.io/astral-sh/uv:0.13.13 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.14 AS uv
 
 FROM python:3.13.18-slim-trixie
 COPY --from=uv /uv /usr/local/bin/uv
