@@ -1,3 +1,5 @@
+'use client';
+
 import Delete from '@mui/icons-material/Delete';
 import Edit from '@mui/icons-material/Edit';
 import Box from '@mui/material/Box';
@@ -6,6 +8,7 @@ import IconButton from '@mui/material/IconButton';
 import Paper from '@mui/material/Paper';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
+import { useSyncExternalStore } from 'react';
 import type { Note } from '@/lib/notes';
 
 interface NoteCardProps {
@@ -17,11 +20,26 @@ interface NoteCardProps {
 
 const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' });
 
+const subscribeNever = () => () => {};
+
+/**
+ * False on the server and while hydrating, true afterwards. The date is formatted only in the
+ * browser, so it shows in the reader's time zone, not the server's.
+ */
+function useInBrowser(): boolean {
+  return useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
+}
+
 /**
  * One note. Edit and delete are offered on every note: Permit decides whether they go through, and
  * a denied action shows Permit's answer.
  */
 export function NoteCard({ note, mine, onEdit, onDelete }: NoteCardProps) {
+  const inBrowser = useInBrowser();
   return (
     <Paper variant="outlined" sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1 }}>
       <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
@@ -51,9 +69,13 @@ export function NoteCard({ note, mine, onEdit, onDelete }: NoteCardProps) {
           color={mine ? 'primary' : 'default'}
           variant={mine ? 'filled' : 'outlined'}
         />
-        {/* The server renders in its own time zone, the browser in the reader's. */}
-        <Typography variant="caption" color="text.secondary" suppressHydrationWarning>
-          {dateFormat.format(new Date(note.createdAt))}
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          component="time"
+          dateTime={note.createdAt}
+        >
+          {inBrowser ? dateFormat.format(new Date(note.createdAt)) : null}
         </Typography>
       </Box>
     </Paper>

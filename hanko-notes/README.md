@@ -58,10 +58,11 @@ sign-in emails Hanko sends:
    `HANKO_SERVER_API_URL=http://hanko:8000` (the address the app's server reaches Hanko at inside
    Compose).
 2. Start it: `docker compose --profile local-hanko up --build`
-3. Sign up at http://localhost:3000. Hanko's emails, with the sign-in codes, show at
-   http://localhost:8025.
+3. Open http://localhost:3000 and choose **Create account**. Hanko's emails, with the sign-in
+   codes, show at http://localhost:8025.
 
-Hanko's configuration is in `hanko/config.yaml`. It is for local use only.
+Hanko's configuration is in `hanko/config.yaml`. It is for local use only. It turns off Hanko's
+passwords and second factors, so users sign in with an email code or a passkey.
 
 ### Ports
 
@@ -102,9 +103,9 @@ someone else's note off as their own.
 
 ## Check the policy
 
-1. Sign up as the first user and create two notes.
+1. Sign up (**Create account**) as the first user and create two notes.
 2. Delete one of them: allowed, because you wrote it (Owned Notes).
-3. Sign out (the account menu, top right), sign up as a second user, and create a note.
+3. Log out (the account menu, top right), sign up as a second user, and create a note.
 4. As the second user, delete the first user's note: Permit denies it, and the app shows `You are
    not allowed to access this resource.` The Permit **Audit Log** shows the denied `delete`.
 5. In the Permit dashboard, make the first user an admin. Sign in as them and delete the second
@@ -128,7 +129,7 @@ pnpm dev                     # http://localhost:3000
 
 ```
 pnpm lint    # oxlint, oxfmt, tsc
-pnpm test    # vitest: the API routes, the proxy, token verification, the store, the policy
+pnpm test    # vitest: the API routes, the proxy, token verification, the store, the policy, the note card
 pnpm audit --audit-level=low
 ```
 
@@ -138,7 +139,32 @@ Hanko's (`test/hanko-fake.ts`).
 
 ## Screenshots
 
-Screenshots are in `screenshots/`.
+Taken with a local Permit backend and PDP and the `local-hanko` profile. Alice signed up first and
+was then made an admin; Bob is a user.
+
+Hanko's sign-in element, with email codes and passkeys:
+
+![The login page](screenshots/login.png)
+
+Alice, a user, with the notes she wrote:
+
+![Alice's notes](screenshots/alice-notes.png)
+
+The account menu: Hanko's profile element (emails, passkeys, sessions) and the logout button:
+
+![The account menu](screenshots/profile.png)
+
+Bob may not delete Alice's note: Permit denies it and the app shows why:
+
+![Bob's delete denied](screenshots/user-delete-denied.png)
+
+Nor change it:
+
+![Bob's change denied](screenshots/user-edit-denied.png)
+
+Alice as an admin may change and delete every note, Bob's too:
+
+![Alice as an admin](screenshots/admin-notes.png)
 
 ## License
 

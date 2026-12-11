@@ -74,7 +74,7 @@ services:
     environment:
       # The app's address: passkeys are bound to it, and the Hanko elements call Hanko from it.
       WEBAUTHN_RELYING_PARTY_ORIGINS: http://localhost:${APP_PORT:-3000}
-      SERVER_PUBLIC_CORS_ALLOW_ORIGINS: http://localhost:${APP_PORT:-3000}
+      CORS_ALLOW_ORIGINS: http://localhost:${APP_PORT:-3000}
     volumes: ['./hanko/config.yaml:/etc/hanko/config.yaml:ro']
     ports: ['${HANKO_PORT:-8000}:8000']
     healthcheck:
