@@ -185,7 +185,23 @@ pnpm test
 
 `pnpm lint` runs oxlint, oxfmt and strict TypeScript; `pnpm fix` applies the fixes oxlint and oxfmt can make. The tests call every API route with a real Better Auth session on an in-memory database, and replace the Permit SDK with a fake (`test/permit-fake.ts`). They also cover the sign-up hook, `setup`'s policy and seed, and the helpers.
 
-CI runs these, a dependency audit, the Rego tests and the Docker build on every push and pull request that changes this folder (`.github/workflows/galactic-health-corporation.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
+## Tests
+
+The browser test (`e2e/personas.spec.ts`, Playwright and Chromium) signs in as each demo member on the sign-in page and opens My Plan, Control Access and Delegate Permissions. It checks what Permit shows and hides: the Benefits card for Rick only, the Alternative Medicine card for Bird Person only, the plan selector with Rick's dashboard for Morty only, Rick's groups, caregiver and group members, and nothing for Homer. It also checks the 403s of routes the member may not read (Rick's health plan for Bird Person, Rick's profile for Homer), and that the browser logs no errors and no request fails. It writes nothing.
+
+It needs no Permit account: `e2e/compose.e2e.yml` replaces the PDP with a mock (`e2e/mock-permit.ts`) that also stands in for Permit's API. It answers from `e2e/permit-fixture.json`, which holds the demo data `setup` creates and the decisions this example's policy gives for it; `setup` runs unchanged and its writes to the mock change nothing. A unit test checks the fixture against `scripts/seed.ts`. Use the override only for the test.
+
+```
+pnpm exec playwright install chromium
+export PERMIT_API_KEY=e2e-without-permit  # Compose wants a value; nothing uses it
+docker compose -p galactic-health-corporation-e2e -f docker-compose.yml -f e2e/compose.e2e.yml up -d --build --wait app
+pnpm test:e2e
+docker compose -p galactic-health-corporation-e2e -f docker-compose.yml -f e2e/compose.e2e.yml down -v
+```
+
+To run it against your own Permit environment instead, start the example as in [Run it with Docker Compose](#run-it-with-docker-compose) on a fresh environment (the test expects the demo data as `setup` leaves it, without the grant from [Try it](#try-it)) and run `pnpm test:e2e`. Set `E2E_APP_URL` when the app isn't on http://localhost:3000. On a failure, `playwright-report/` and `test-results/` hold the screenshots and traces.
+
+CI runs the checks above, a dependency audit, the Rego tests, the Docker build and the browser test on every push and pull request that changes this folder (`.github/workflows/galactic-health-corporation.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
 
 ## License
 

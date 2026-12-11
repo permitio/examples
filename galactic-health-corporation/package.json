@@ -13,6 +13,7 @@
     "start": "next start",
     "setup": "tsx --env-file-if-exists=.env scripts/setup.ts",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "lint": "pnpm run lint:oxlint && pnpm run lint:format && pnpm run lint:types",
     "lint:oxlint": "oxlint --deny-warnings .",
     "lint:format": "oxfmt --check .",
@@ -39,6 +40,7 @@
   },
   "devDependencies": {
     "@oxlint/plugins": "1.91.0",
+    "@playwright/test": "1.65.2",
     "@tailwindcss/postcss": "4.3.4",
     "@types/node": "24.19.2",
     "@types/react": "19.3.0",
