@@ -177,7 +177,7 @@ async function route(req: IncomingMessage, res: ServerResponse): Promise<void> {
 
 createServer((req, res) => {
   route(req, res).catch((error: unknown) => {
-    console.error(`${req.method} ${req.url} failed:`, error);
+    console.error('%s %s failed:', req.method, req.url, error);
     send(res, 500, { detail: String(error) });
   });
 }).listen(port, '0.0.0.0', () => {
