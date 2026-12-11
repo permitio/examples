@@ -30,6 +30,7 @@
     "src",
     "scripts",
     "tools",
+    "e2e",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],

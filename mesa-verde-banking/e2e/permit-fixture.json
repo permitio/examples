@@ -1,0 +1,91 @@
+{
+  "scope": {
+    "organization_id": "e2e-organization",
+    "project_id": "e2e-project",
+    "environment_id": "e2e-environment"
+  },
+  "roles": {
+    "AccountOwner": [
+      "Account:read",
+      "Account:add-members",
+      "Account:add-beneficiaries",
+      "Transaction:list",
+      "Wire_Transfer:create",
+      "Wire_Transfer:approve"
+    ],
+    "AccountBeneficiary": ["Account:read", "Account:add-members", "Transaction:list"],
+    "AccountMember": ["Account:read"]
+  },
+  "users": [
+    {
+      "key": "alice@mesaverde.example",
+      "country": "US",
+      "roles": { "alice-mesaverde-example": "AccountOwner" }
+    },
+    {
+      "key": "bob@mesaverde.example",
+      "country": "GB",
+      "roles": {
+        "bob-mesaverde-example": "AccountOwner",
+        "alice-mesaverde-example": "AccountBeneficiary"
+      }
+    },
+    {
+      "key": "carol@mesaverde.example",
+      "country": "US",
+      "roles": {
+        "carol-mesaverde-example": "AccountOwner",
+        "alice-mesaverde-example": "AccountMember"
+      }
+    },
+    {
+      "key": "dave@mesaverde.example",
+      "country": "US",
+      "roles": { "dave-mesaverde-example": "AccountOwner" }
+    }
+  ],
+  "transactions": [
+    {
+      "id": "seed-alice-1",
+      "tenant": "alice-mesaverde-example",
+      "sender": "alice@mesaverde.example",
+      "receiver": "bob@mesaverde.example",
+      "attributes": {
+        "id": "seed-alice-1",
+        "date": "2026-10-02T18:30:00.000Z",
+        "description": "Dinner",
+        "amount": 120,
+        "currency": "£",
+        "to": "bob-mesaverde-example"
+      }
+    },
+    {
+      "id": "seed-alice-2",
+      "tenant": "alice-mesaverde-example",
+      "sender": "alice@mesaverde.example",
+      "receiver": "dave@mesaverde.example",
+      "attributes": {
+        "id": "seed-alice-2",
+        "date": "2026-10-09T10:15:00.000Z",
+        "description": "Car repair",
+        "amount": 1500,
+        "currency": "£",
+        "to": "dave-mesaverde-example"
+      }
+    },
+    {
+      "id": "seed-dave-1",
+      "tenant": "dave-mesaverde-example",
+      "sender": "dave@mesaverde.example",
+      "receiver": "alice@mesaverde.example",
+      "attributes": {
+        "id": "seed-dave-1",
+        "date": "2026-10-12T20:00:00.000Z",
+        "description": "Concert tickets",
+        "amount": 80,
+        "currency": "£",
+        "to": "alice-mesaverde-example"
+      }
+    }
+  ]
+}
