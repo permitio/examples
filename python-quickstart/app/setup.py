@@ -329,7 +329,7 @@ async def run_setup(settings: Settings, state_path: Path) -> None:
     logger.info("Waiting for the PDP to answer as the policy says")
     await wait_for_pdp(permit, demo_expectations(design, comment))
     users = ", ".join(f"{demo.email} ({demo.role})" for demo in DEMO_USERS)
-    logger.info("Setup done. Demo users, password %r: %s", DEMO_PASSWORD, users)
+    logger.info("Setup done. Demo users (password in README.md): %s", users)
 
 
 def main() -> None:
