@@ -2,6 +2,8 @@
 
 A Next.js app that embeds three [Permit Elements](https://docs.permit.io/embeddable-uis/overview), Permit's embeddable access control UIs, and logs its users in to them with the `frontendOnly` method: the browser sends the user's JWT to Permit, which verifies it with the JWKS configured on the environment. No backend login route is involved. The [Embed Permit Elements](https://docs.permit.io/embeddable-uis/embedding-elements) page of the Permit docs walks through the same steps.
 
+[![The User Management element embedded in the demo app as Alice, the admin: Bob, Carol and Alice with their roles, under the iframe code it was embedded with](screenshots/admin-user-management.png)](screenshots/admin-user-management.png)
+
 ## What it shows
 
 - **User Management** (`/user-management`): the members of the tenant and their roles. Admins change editors' and viewers' roles, editors change viewers' roles (up to editor, never admin), viewers see the list. Access requests show up here: an admin picks the role to grant, then approves or denies.
@@ -88,7 +90,7 @@ Both API routes answer 400 for a user who is not a demo user. `/api/permissions`
 
 ## Screenshots
 
-Taken against a local Permit, at 1440×900.
+Taken against a local Permit, at 1440×900 with a device scale factor of 2 (2880×1800 files).
 
 The page as Alice, with her JWT and the JWKS that verifies it:
 
