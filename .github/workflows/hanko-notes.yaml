@@ -162,6 +162,18 @@ jobs:
         run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Install Chromium for Playwright
         run: pnpm exec playwright install --with-deps chromium
+      # Docker Hub's token endpoint times out now and then; retry the pulls before starting.
+      - name: Pull the images
+        run: |
+          for attempt in 1 2 3; do
+            if docker compose -p hanko-notes-e2e -f docker-compose.yml -f e2e/compose.e2e.yml \
+              --profile local-hanko pull --quiet --ignore-buildable; then
+              exit 0
+            fi
+            echo "Pull attempt $attempt failed; retrying in 15 s."
+            sleep 15
+          done
+          exit 1
       - name: Start the app with the PDP mock and the local Hanko
         run: >-
           docker compose -p hanko-notes-e2e -f docker-compose.yml -f e2e/compose.e2e.yml
