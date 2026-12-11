@@ -158,9 +158,9 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 
 const server = createServer((request, response) => {
   handle(request, response).then(
-    (status) => console.log(`${request.method} ${request.url} ${status}`),
+    (status) => console.log('%s %s %d', request.method, request.url, status),
     (error: unknown) => {
-      console.error(`${request.method} ${request.url} failed:`, error);
+      console.error('%s %s failed:', request.method, request.url, error);
       if (!response.headersSent) send(response, 500, { message: 'The mock failed' });
     },
   );
