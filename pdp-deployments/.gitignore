@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+# Terraform's working files and state: the state holds the API key.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+# Pulumi stack files hold the encrypted key and per-user settings.
+pulumi/Pulumi.*.yaml
+.env

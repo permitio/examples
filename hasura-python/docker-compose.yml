@@ -1,0 +1,96 @@
+name: hasura-python
+
+# Settings the setup and the app share.
+x-app-env: &app-env
+  PERMIT_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+  PERMIT_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
+  PERMIT_PDP_URL: http://pdp:7000
+  HASURA_GRAPHQL_URL: http://hasura:8080/v1/graphql
+  HASURA_ADMIN_SECRET: ${HASURA_ADMIN_SECRET:?set HASURA_ADMIN_SECRET in .env (see .env.example)}
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (see .env.example)}
+
+services:
+  # Permit's policy decision point, connected to the environment PERMIT_API_KEY belongs to.
+  pdp:
+    image: permitio/pdp-v2:0.9.16
+    environment:
+      PDP_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['${PDP_PORT:-7766}:7000']
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthy']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  # Postgres for Hasura's metadata and the `user` table. Local only: the password is not a secret.
+  db:
+    image: postgres:18.7-trixie
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: animals
+    volumes: ['db-data:/var/lib/postgresql']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d animals']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Hasura applies hasura/migrations (the `user` table) and hasura/metadata (the table and the
+  # `signup` and `login` actions) when it starts. Its console is on HASURA_PORT.
+  hasura:
+    image: hasura/graphql-engine:v2.50.10.cli-migrations-v3
+    environment:
+      HASURA_GRAPHQL_METADATA_DATABASE_URL: postgres://postgres:postgres@db:5432/animals
+      PG_DATABASE_URL: postgres://postgres:postgres@db:5432/animals
+      HASURA_GRAPHQL_ADMIN_SECRET: ${HASURA_ADMIN_SECRET:?set HASURA_ADMIN_SECRET in .env}
+      # Hasura accepts the app's tokens too, signed with the same key.
+      HASURA_GRAPHQL_JWT_SECRET: '{"type":"HS256","key":"${JWT_SECRET:?set JWT_SECRET in .env}"}'
+      # Requests without a token act as `anonymous`, which may only call signup and login.
+      HASURA_GRAPHQL_UNAUTHORIZED_ROLE: anonymous
+      HASURA_GRAPHQL_ENABLE_CONSOLE: 'true'
+      HASURA_GRAPHQL_ENABLE_TELEMETRY: 'false'
+      # Where Hasura sends the actions. Dev mode, with the app on your machine:
+      # http://host.docker.internal:3000
+      ACTION_BASE_URL: ${ACTION_BASE_URL:-http://app:3000}
+    volumes:
+      - ./hasura/migrations:/hasura-migrations:ro
+      - ./hasura/metadata:/hasura-metadata:ro
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['127.0.0.1:${HASURA_PORT:-8080}:8080']
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', '-o', '/dev/null', 'http://127.0.0.1:8080/healthz']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    depends_on:
+      db: { condition: service_healthy }
+
+  # Creates the policy and the demo users, waits until the PDP has them, then exits. Safe to run
+  # again.
+  setup:
+    build: .
+    command: ['python', 'setup_example.py']
+    environment: *app-env
+    extra_hosts: ['host.docker.internal:host-gateway']
+    restart: 'no'
+    depends_on:
+      pdp: { condition: service_healthy }
+      hasura: { condition: service_healthy }
+
+  app:
+    build: .
+    environment: *app-env
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['${APP_PORT:-3000}:3000']
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      pdp: { condition: service_healthy }
+      hasura: { condition: service_healthy }
+
+volumes:
+  db-data:
