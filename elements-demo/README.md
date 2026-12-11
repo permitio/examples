@@ -87,6 +87,7 @@ Both API routes answer 400 for a user who is not a demo user. `/api/permissions`
 - `src/lib/permit.ts`: the Permit SDK client and the PDP checks.
 - `src/lib/personas.ts`: the demo users, roles and permissions.
 - `src/components/ElementDemo.tsx`: one element page's steps, and the iframe.
+- `e2e/`: the browser test and the Permit stand-in it runs against (see [Tests in the browser](#tests-in-the-browser)).
 
 ## Screenshots
 
@@ -135,7 +136,15 @@ pnpm test
 
 `pnpm fix` applies the fixes both tools can make. Comments wrap at 100 columns: oxfmt rewraps JSDoc comments, and a local oxlint rule, `tools/comment-width.ts`, rewraps `//` comments.
 
-The tests sign and verify real JWTs, run each API route with the Permit SDK's client replaced by a fake, and run the setup steps against a fake HTTP client. CI runs them, a dependency audit and both Docker builds on every push and pull request that changes this folder (`.github/workflows/elements-demo.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
+The tests sign and verify real JWTs, run each API route with the Permit SDK's client replaced by a fake, and run the setup steps against a fake HTTP client.
+
+### Tests in the browser
+
+`pnpm test:e2e` builds the app, starts its standalone server on http://localhost:4310, and opens every element page as each demo user in Chromium with Playwright (`e2e/pages.spec.ts`). It needs no Permit account: `e2e/permit-stub.ts`, on port 4311, stands in for Permit and the PDP. It creates the signing key, answers the API key's environment, the frontendOnly login (verifying the JWT with that key) and the bulk check (from `e2e/fixtures/pdp-decisions.json`), and serves a placeholder for each element's iframe. Setup does not run. A page fails the test when it loses its login, its iframe URL or the PDP answers the user's role should get, or when the browser logs an error or a request fails. Install Chromium once first with `pnpm exec playwright install chromium`.
+
+The stub's iframes are placeholders, so what the Elements themselves show is not tested; check that against a Permit environment, as in [Screenshots](#screenshots).
+
+CI runs the unit tests, the browser test, a dependency audit and both Docker builds on every push and pull request that changes this folder (`.github/workflows/elements-demo.yaml`). A failed browser test uploads its report, traces and screenshots as the `elements-demo-e2e` artifact. Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
 
 ## License
 

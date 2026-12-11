@@ -22,13 +22,14 @@
     "incremental": true,
     "types": ["node"],
     "plugins": [{ "name": "next" }],
-    "paths": { "@/*": ["./src/*"] }
+    "paths": { "@/*": ["./src/*"], "@e2e/*": ["./e2e/*"] }
   },
   "include": [
     "next-env.d.ts",
     "*.ts",
     "src",
     "scripts",
+    "e2e",
     "tools",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
