@@ -1,0 +1,98 @@
+name: hanko-notes
+services:
+  pdp:
+    image: permitio/pdp-v2:0.9.17
+    environment:
+      PDP_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['${PDP_PORT:-7766}:7000']
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthy']
+      interval: 5s
+      timeout: 3s
+      retries: 60
+  # Writes the Permit policy (roles, the notes resource, the Owned Notes resource set), then
+  # exits. Safe to run again.
+  setup:
+    build: .
+    image: hanko-notes:local
+    command: ['node_modules/.bin/tsx', 'scripts/setup.ts']
+    environment:
+      PERMIT_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PERMIT_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
+    extra_hosts: ['host.docker.internal:host-gateway']
+  app:
+    build: .
+    image: hanko-notes:local
+    environment:
+      PERMIT_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PERMIT_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
+      PERMIT_PDP_URL: http://pdp:7000
+      HANKO_API_URL: ${HANKO_API_URL:?set HANKO_API_URL in .env (see .env.example)}
+      HANKO_SERVER_API_URL: ${HANKO_SERVER_API_URL:-}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    volumes: ['notes-data:/data']
+    ports: ['${APP_PORT:-3000}:3000']
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+      pdp:
+        condition: service_healthy
+      # Only with the local-hanko profile.
+      hanko:
+        condition: service_healthy
+        required: false
+
+  # The local-hanko profile runs Hanko itself, so the example works without a Hanko Cloud project.
+  # Sign-in codes go to Mailpit (http://localhost:8025) instead of a real mailbox.
+  hanko-db:
+    profiles: [local-hanko]
+    image: postgres:18.6-alpine
+    environment:
+      POSTGRES_USER: hanko
+      POSTGRES_PASSWORD: hanko
+      POSTGRES_DB: hanko
+    volumes: ['hanko-db:/var/lib/postgresql']
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'hanko', '-d', 'hanko']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  hanko-migrate:
+    profiles: [local-hanko]
+    image: ghcr.io/teamhanko/hanko:v3.2.0
+    command: ['--config', '/etc/hanko/config.yaml', 'migrate', 'up']
+    volumes: ['./hanko/config.yaml:/etc/hanko/config.yaml:ro']
+    depends_on:
+      hanko-db:
+        condition: service_healthy
+  hanko:
+    profiles: [local-hanko]
+    image: ghcr.io/teamhanko/hanko:v3.2.0
+    command: ['serve', '--config', '/etc/hanko/config.yaml', 'public']
+    environment:
+      # The app's address: passkeys are bound to it, and the Hanko elements call Hanko from it.
+      WEBAUTHN_RELYING_PARTY_ORIGINS: http://localhost:${APP_PORT:-3000}
+      CORS_ALLOW_ORIGINS: http://localhost:${APP_PORT:-3000}
+    volumes: ['./hanko/config.yaml:/etc/hanko/config.yaml:ro']
+    # Local Hanko and Mailpit (which shows the sign-in codes) answer on this machine only.
+    ports: ['127.0.0.1:${HANKO_PORT:-8000}:8000']
+    healthcheck:
+      # The image has no shell or wget; Hanko's own command checks /health/ready.
+      test: ['CMD', '/hanko', 'isready', '--config', '/etc/hanko/config.yaml', 'public']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    depends_on:
+      hanko-migrate:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_started
+  mailpit:
+    profiles: [local-hanko]
+    image: axllent/mailpit:v1.34.1
+    ports: ['127.0.0.1:${MAILPIT_PORT:-8025}:8025']
+volumes:
+  notes-data:
+  hanko-db:
