@@ -41,12 +41,15 @@ public final class ApiErrors {
     }
   }
 
-  /** 502: a call to the Permit API or the PDP failed, so the app cannot decide or record. */
+  /**
+   * 502: a call to the Permit API or the PDP failed, so the app cannot decide or record. The
+   * message names the operation only; the cause, with its upstream details, goes to the log.
+   */
   public static final class PermitUnavailableException extends RuntimeException {
     private static final long serialVersionUID = 1L;
 
     public PermitUnavailableException(String operation, Throwable cause) {
-      super("Permit request failed: " + operation + ": " + cause.getMessage(), cause);
+      super("Permit request failed: " + operation + ".", cause);
     }
   }
 }

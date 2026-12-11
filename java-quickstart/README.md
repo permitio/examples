@@ -237,8 +237,8 @@ run the PDP as in the quickstart.
 | `PUT /api/blogs/{id}/comments/{commentId}` | `update` `comment:<commentId>` with `author`  | none                                                      |
 | `DELETE /api/blogs/{id}/comments/{commentId}` | `delete` `comment:<commentId>` with `author` | delete the comment's instance                             |
 
-A missing user is 401, a denied check 403, an unknown ID 404, and a failed call to the PDP or the
-Permit API 502: the app never allows an action it couldn't check.
+A missing or malformed bearer token is 401, a denied check 403, an unknown ID 404, and a failed
+call to the PDP or the Permit API 502: the app never allows an action it couldn't check.
 
 ## Files
 

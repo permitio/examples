@@ -22,7 +22,8 @@ public class UserService {
   /** The top-level roles that main.tf defines. */
   public static final List<String> ROLES = List.of("admin", "editor", "viewer");
 
-  private static final Pattern USER_KEY = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._@-]{0,127}");
+  /** A user key: what sign-up accepts, and what the bearer token must be. */
+  public static final Pattern USER_KEY = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._@-]{0,127}");
 
   private final Permit permit;
 

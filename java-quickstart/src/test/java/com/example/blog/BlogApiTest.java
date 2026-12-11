@@ -71,7 +71,20 @@ class BlogApiTest extends ApiTestBase {
     PERMIT.failOn("/allowed", 500);
 
     assertThat(mvc.perform(as("viewer-1", mvc.get().uri("/api/blogs"))))
-        .hasStatus(HttpStatus.BAD_GATEWAY);
+        .hasStatus(HttpStatus.BAD_GATEWAY)
+        .bodyJson()
+        .extractingPath("$.detail")
+        .asString()
+        .isEqualTo("Permit request failed: permit.check(read).");
+  }
+
+  @Test
+  void aBearerTokenThatIsNotAUserKeyIsNoUser() {
+    PERMIT.allowWhen(BlogApiTest::policy);
+
+    assertThat(mvc.perform(as("viewer-1 extra", mvc.get().uri("/api/blogs"))))
+        .hasStatus(HttpStatus.UNAUTHORIZED);
+    assertThat(PERMIT.checks()).isEmpty();
   }
 
   @Test
