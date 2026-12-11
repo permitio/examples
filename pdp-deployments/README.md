@@ -1,7 +1,7 @@
 # PDP deployments
 
 Ways to run Permit's policy decision point (PDP), the container your application sends permission
-checks to. Every example runs `permitio/pdp-v2:0.9.16` and connects it to the Permit environment
+checks to. Every example runs `permitio/pdp-v2:0.9.17` and connects it to the Permit environment
 whose API key it gets.
 
 | Folder                             | Where it runs                     | What it uses                                                    |
