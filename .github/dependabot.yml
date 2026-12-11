@@ -312,3 +312,40 @@ updates:
         update-types: [minor, patch]
         patterns:
           - '*'
+  # uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from locking newer releases.
+  - package-ecosystem: uv
+    directory: /python-quickstart
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile pins the Python, uv and Terraform images.
+  - package-ecosystem: docker
+    directory: /python-quickstart
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Python 3.13 (pyproject.toml's requires-python).
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  # main.tf pins the Permit Terraform provider.
+  - package-ecosystem: terraform
+    directory: /python-quickstart/terraform
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
