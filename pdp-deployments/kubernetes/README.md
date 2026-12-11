@@ -12,7 +12,13 @@ The manifests set no namespace: `kubectl` creates them in the namespace you pass
 
 ## Deploy
 
-1. Copy this folder, or clone the repository and `cd pdp-deployments/kubernetes`.
+1. Copy this folder, or clone it:
+
+   ```bash
+   git clone https://github.com/permitio/examples
+   cd examples/pdp-deployments/kubernetes
+   ```
+
 2. In `secret.yaml`, replace `<YOUR_PERMIT_API_KEY>` with your environment API key, as plain
    text (the manifest uses `stringData`, so Kubernetes encodes it). Don't commit the edited file.
 3. Create a namespace and apply the three files:

@@ -7,9 +7,9 @@ def test_the_pdp_needs_a_key_and_defaults_to_permit_cloud() -> None:
     assert environment["PDP_CONTROL_PLANE"] == "${PERMIT_API_URL:-https://api.permit.io}"
 
 
-def test_the_pdp_port_and_health_check() -> None:
+def test_the_pdp_port_is_local_only_and_health_checked() -> None:
     pdp = load_yaml("docker-compose/docker-compose.yml")["services"]["pdp"]
-    assert pdp["ports"] == ["${PDP_PORT:-7766}:7000"]
+    assert pdp["ports"] == ["127.0.0.1:${PDP_PORT:-7766}:7000"]
     assert "http://127.0.0.1:7000/healthy" in pdp["healthcheck"]["test"]
 
 

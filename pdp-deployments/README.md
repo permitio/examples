@@ -22,7 +22,7 @@ GCP Secret Manager.
 ## The PDP's ports and health check
 
 - The PDP API, which the SDKs call, listens on container port `7000`. The Helm chart's Service
-  publishes it on `7766`, the raw Kubernetes Service on `80`, Compose on host port `7766`.
+  publishes it on `7766`, the raw Kubernetes Service on `80`, Compose on `127.0.0.1:7766`.
 - `/health`, `/healthy` and `/ready` answer `200` with `"status": "ok"` once the PDP has its policy
   and its policy engine is up, and `503` before that. They need no API key.
 - Anyone who can reach the PDP can send it permission checks, so keep it on a private network.

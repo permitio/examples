@@ -8,7 +8,7 @@ named `permitio-pdp...`.
 | File             | What it holds                                                               |
 | ---------------- | --------------------------------------------------------------------------- |
 | `Pulumi.yaml`    | The project: Python, with uv managing the virtual environment              |
-| `__main__.py`    | Reads the `apiKey` and `namespace` config values and calls `deploy_pdp`     |
+| `__main__.py`    | Reads the `apiKey`, `namespace` and `controlPlane` config values and calls `deploy_pdp` |
 | `pdp.py`         | `deploy_pdp`: the namespace and the Helm release                            |
 | `pyproject.toml` | Python 3.13, `pulumi` 3.279.0, `pulumi-kubernetes` 4.35.1, locked in `uv.lock` |
 | `tests/`         | pytest checks, run against Pulumi's mocks                                   |
