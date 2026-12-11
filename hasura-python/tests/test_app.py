@@ -105,15 +105,20 @@ def test_signup_removes_the_user_again_when_the_pdp_is_unreachable(
         action(email="a@example.com"),
         action(password="Pass123"),
         action(email="a@example.com", password=""),
+        action(email="not-an-email", password="Pass123"),
         {"input": None},
         {},
     ],
 )
-def test_signup_with_missing_arguments_answers_400(client: FlaskClient, payload: dict) -> None:
+def test_signup_with_missing_arguments_answers_400(
+    client: FlaskClient, permit: FakePermit, hasura: FakeHasura, payload: dict
+) -> None:
     response = client.post("/signup", json=payload)
 
     assert response.status_code == 400
     assert body(response)["message"].startswith("Invalid ")
+    assert hasura.users == {}
+    assert permit.calls == []
 
 
 def test_signup_answers_502_when_hasura_is_unreachable(

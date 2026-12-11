@@ -102,6 +102,17 @@ curl -s http://localhost:3000/animals -H "Authorization: Bearer $TOKEN"
 `/animals` answers 401 without a valid token, 403 when Permit denies, 503 when the PDP does not
 answer, and the list otherwise.
 
+## Screenshots
+
+The example has no front end of its own; these are Hasura's console on `HASURA_PORT`.
+
+| | |
+| --- | --- |
+| ![The signup action in Hasura's console](screenshots/hasura-signup-action.png) | ![Anonymous clients may call signup](screenshots/hasura-signup-permissions.png) |
+| The `signup` action, which Hasura sends to the app | Who may call it: `anonymous` (no token) and `admin` |
+| ![Sign-up in GraphiQL without the admin secret](screenshots/signup-as-anonymous.png) | ![Sign-in with a wrong password](screenshots/login-wrong-password.png) |
+| Sign-up without the admin secret, as a front end would | Sign-in with a wrong password: `Invalid credentials` |
+
 ## Dev mode
 
 Run Postgres, Hasura and the PDP in Docker and the app on your machine, with reload:
@@ -126,7 +137,9 @@ Run Postgres, Hasura and the PDP in Docker and the app on your machine, with rel
 
 - `app.py`, `signup_handler`: `permit.api.users.sync(...)` with `role_assignments`, so the new user
   exists in Permit with the `member` role. If Permit refuses the user, the app deletes it from
-  Hasura again and the sign-up fails, so the two never disagree.
+  Hasura again and the sign-up fails, so the two never disagree. The app answers that with a 502,
+  and Hasura passes only 4xx messages from an action on to the client, so the client sees
+  `internal error` and the app's log has the cause.
 - `app.py`, `list_animals`: `permit.check(user_key, "list", "animals")`. The app uses the blocking
   client, `permit.sync.Permit`, which suits Flask.
 - `setup_example.py`: creates the `animals` resource, the `admin` and `member` roles and the demo

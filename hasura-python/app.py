@@ -15,7 +15,7 @@ from argon2.exceptions import InvalidHashError, VerificationError
 from flask import Flask, Response, jsonify, request
 from permit import PermitApiError, PermitConnectionError
 from permit.sync import Permit
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, EmailStr, Field, ValidationError
 
 from config import Settings
 from hasura import HasuraClient, HasuraError, StoredUser
@@ -34,7 +34,7 @@ Password = PasswordHasher()
 class SignupArgs(BaseModel):
     """The `signup` action's arguments."""
 
-    email: str = Field(min_length=3)
+    email: EmailStr
     password: str = Field(min_length=1)
     animal: str | None = None
 
