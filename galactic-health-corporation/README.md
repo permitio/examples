@@ -8,6 +8,8 @@ A healthcare portal where members, their caregivers and the admins of member gro
 
 It was the `permitio/Galactic-Health-Corporation` repository.
 
+[![Rick Sanchez's dashboard in Galactic Health Corporation: the Benefits card of his pilot group, his profile, health information and health plan, each shown only after Permit allows it](screenshots/rick-dashboard.png)](screenshots/rick-dashboard.png)
+
 ## What's in it
 
 - **The app** (`src/`): Next.js 16 (App Router) with MUI and Tailwind. Sign-in is [Better Auth](https://www.better-auth.com) with email and password, stored in a SQLite file through Node's built-in `node:sqlite`.
@@ -138,15 +140,13 @@ docker run --rm --entrypoint /app/bin/opa -v "$PWD/policy:/policy:ro" permitio/p
 
 ## Screenshots
 
-Taken with the demo members against a local Permit environment.
+Taken with the demo members against a local Permit environment (1440×900 viewport at 2× scale; the dashboards are full-page).
 
 The sign-in page, with the demo members:
 
 ![The sign-in page](screenshots/sign-in.png)
 
-Rick's dashboard: his profile, health information and health plan, and the Benefits card of his pilot group:
-
-![Rick's dashboard](screenshots/rick-dashboard.png)
+Rick's dashboard, with the Benefits card of his pilot group, is at the top of this page.
 
 Morty, Rick's caregiver, viewing Rick's dashboard. The pilot-group cards are not shown there:
 

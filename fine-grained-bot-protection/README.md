@@ -4,6 +4,8 @@ An Express app that gives humans, good bots and bad bots different access to the
 
 The blog post [Introduce AI bots in your applications](https://www.permit.io/blog/introduce-ai-bots-in-applications) explains the idea and builds the same policy by hand in Permit's UI. Here a setup service writes it for you.
 
+[![The demo page sent as a human: Permit allows every action on the user's own public and private items, only read on the shared item, and nothing on the blocked item](screenshots/human.png)](screenshots/human.png)
+
 ## What's in it
 
 - **The app** (`src/`): a demo page at http://localhost:3000 and an API at `/api/items`. The API lists the items the caller may read; the page shows Permit's decision for every item and action, and lets you send the request as each kind of caller.
@@ -134,7 +136,7 @@ The app asks Permit in one place: `src/authorize.ts` sends one `bulkCheck` per r
 
 ## Screenshots
 
-Taken with a local Permit backend and PDP, without an Arcjet key.
+Taken with a local Permit backend and PDP, without an Arcjet key, at 1440×900 and 2× pixel density. Select one to open it full size.
 
 A human may do everything with its own items and read the shared one:
 
