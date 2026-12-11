@@ -29,14 +29,15 @@ services:
       PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
       PDP_DEBUG: ${PDP_DEBUG:-True}
       # Trino's OPA plugin sends no credentials, so the /trino/* routes must accept requests
-      # without an API key. Only Trino and your machine can reach this PDP.
+      # without an API key. Only Trino and this machine (the port is bound to 127.0.0.1) can
+      # reach this PDP.
       PDP_ALLOW_UNAUTHENTICATED_TRINO: 'True'
     volumes:
       # The row filters and column masks. The PDP reads the file on startup.
       - ./trino-authz.yaml:/app/config/trino-authz.yaml:ro
     # Lets PERMIT_API_URL point at a Permit backend on the host: http://host.docker.internal:8000.
     extra_hosts: ['host.docker.internal:host-gateway']
-    ports: ['${PDP_PORT:-7766}:7000']
+    ports: ['127.0.0.1:${PDP_PORT:-7766}:7000']
     healthcheck:
       # /healthy answers 200 once the PDP has loaded the environment's policy and data.
       test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthy']
@@ -62,7 +63,7 @@ services:
       - ./trino/access-control.properties:/etc/trino/access-control.properties:ro
       - ./trino/log.properties:/etc/trino/log.properties:ro
       - ./trino/catalog:/etc/trino/catalog:ro
-    ports: ['${TRINO_PORT:-8080}:8080']
+    ports: ['127.0.0.1:${TRINO_PORT:-8080}:8080']
     depends_on:
       postgres: { condition: service_healthy }
       pdp: { condition: service_healthy }
@@ -80,7 +81,7 @@ services:
       <<: *permit-env
       TRINO_SERVER: http://trino:8080
     extra_hosts: ['host.docker.internal:host-gateway']
-    ports: ['${APP_PORT:-3000}:3000']
+    ports: ['127.0.0.1:${APP_PORT:-3000}:3000']
     depends_on:
       setup: { condition: service_completed_successfully }
       trino: { condition: service_healthy }

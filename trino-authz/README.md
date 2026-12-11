@@ -81,9 +81,10 @@ Ports and the database password come from `.env` (`APP_PORT`, `PDP_PORT`, `TRINO
 `POSTGRES_PASSWORD`). With a Permit backend running on your machine, set
 `PERMIT_API_URL=http://host.docker.internal:8000`.
 
-The PDP's Trino routes take requests without an API key, because Trino's OPA plugin sends none.
-Here only Trino and your machine can reach the PDP; in production, keep it on a private network
-that only the Trino coordinator can reach.
+The PDP's Trino routes take requests without an API key, because Trino's OPA plugin sends none,
+and Trino and the app take any user name they are given. So Compose publishes the PDP, Trino and
+the app on `127.0.0.1` only: only Trino and your machine can reach the PDP. In production, keep
+the PDP on a private network that only the Trino coordinator can reach.
 
 Stop everything and delete the database volume with `docker compose down -v`.
 
