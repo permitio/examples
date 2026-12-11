@@ -148,14 +148,18 @@ opa test --v0-compatible --capabilities capabilities/pdp.json policy/ data/ test
 To ask one question:
 
 ```sh
-echo '{"user": {"key": "alice@example.com"}, "action": "update",
-  "resource": {"type": "document", "tenant": "default", "attributes": {"status": "draft"}}}' > input.json
-opa eval --v0-compatible --capabilities capabilities/pdp.json -d policy/ -d data/ -i input.json \
-  'data.permit.root.allow with permit_rebac.roles as {"roles": []}'
+echo '{"user": {"key": "alice@example.com"}, "action": "update", "resource":
+  {"type": "document", "tenant": "default", "attributes": {"status": "final"}}}' > input.json
+opa eval --v0-compatible --capabilities capabilities/pdp.json -d policy/ -d data/ -d test/ \
+  -i input.json 'data.permit.root.allow with permit_rebac.roles as data.permit.tests.no_rebac_roles'
 ```
 
+It answers `false`: alice's role only reads, and her ABAC rule covers drafts only. With `"draft"` it
+answers `true`.
+
 `permit_rebac.roles` is built into the PDP's OPA only, so outside the PDP a query that reaches
-`rebac.rego` replaces it, here with one that finds no ReBAC roles.
+`rebac.rego` (every check RBAC and ABAC deny) must replace it with a function. `no_rebac_roles` in
+`test/policy_test.rego` is one that finds no ReBAC roles.
 
 ## Where it asks Permit
 

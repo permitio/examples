@@ -4,6 +4,7 @@ import {
   decisionsProbe,
   differencesFromExpected,
   PdpNotReadyError,
+  PdpRejectedKeyError,
   type PermitChecker,
   waitUntilReady,
 } from '#src/wait-for-pdp';
@@ -67,6 +68,22 @@ describe('decisionsProbe', () => {
       /^5 of 10 answers differ, such as alice@example\.com read .*: denied, expected allowed$/,
     );
   });
+
+  it.each([401, 403])('reports a key the PDP refuses with HTTP %i', async (status) => {
+    const { permit } = checker(
+      new Error(`Permit SDK got error: \n Request failed with status code ${status} \n`),
+    );
+    const probe = decisionsProbe(permit)();
+    await expect(probe).rejects.toBeInstanceOf(PdpRejectedKeyError);
+    await expect(probe).rejects.toThrow(`The PDP refused the API key (HTTP ${status})`);
+  });
+
+  it('passes other errors on as they are', async () => {
+    const { permit } = checker(new Error('Request failed with status code 502'));
+    const probe = decisionsProbe(permit)();
+    await expect(probe).rejects.not.toBeInstanceOf(PdpRejectedKeyError);
+    await expect(probe).rejects.toThrow('status code 502');
+  });
 });
 
 describe('waitUntilReady', () => {
@@ -85,6 +102,16 @@ describe('waitUntilReady', () => {
       'waiting for the PDP: connect ECONNREFUSED',
       expect.stringMatching(/^waiting for the PDP: 5 of 10 answers differ, such as alice/),
     ]);
+  });
+
+  it('stops at once when the PDP refuses the key', async () => {
+    const { bulkCheck, permit } = checker(new Error('Request failed with status code 403'));
+    const wait = waitUntilReady(decisionsProbe(permit), vi.fn(), {
+      timeoutMs: 5_000,
+      intervalMs: 1,
+    });
+    await expect(wait).rejects.toBeInstanceOf(PdpRejectedKeyError);
+    expect(bulkCheck).toHaveBeenCalledOnce();
   });
 
   it('gives up with PdpNotReadyError and the last problem', async () => {

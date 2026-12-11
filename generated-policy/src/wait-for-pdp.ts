@@ -9,6 +9,14 @@ export class PdpNotReadyError extends Error {
   override name = 'PdpNotReadyError';
 }
 
+/** The PDP answered 401 or 403: its API key is not this one, and waiting will not change that. */
+export class PdpRejectedKeyError extends Error {
+  override name = 'PdpRejectedKeyError';
+}
+
+// The SDK keeps only axios's message, such as "Request failed with status code 403".
+const REFUSED_KEY_STATUS = /status code (401|403)\b/;
+
 export interface WaitOptions {
   timeoutMs: number;
   intervalMs: number;
@@ -22,13 +30,22 @@ const DEFAULT_WAIT: WaitOptions = { timeoutMs: 180_000, intervalMs: 2_000 };
  * denied`.
  */
 export async function differencesFromExpected(permit: PermitChecker): Promise<string[]> {
-  const answers = await permit.bulkCheck(
-    EXPECTED_DECISIONS.map(({ user, action, document }) => ({
-      user,
-      action,
-      resource: { type: RESOURCE_KEY, tenant: TENANT, attributes: { ...document } },
-    })),
-  );
+  const answers = await permit
+    .bulkCheck(
+      EXPECTED_DECISIONS.map(({ user, action, document }) => ({
+        user,
+        action,
+        resource: { type: RESOURCE_KEY, tenant: TENANT, attributes: { ...document } },
+      })),
+    )
+    .catch((err: unknown) => {
+      const status = err instanceof Error ? REFUSED_KEY_STATUS.exec(err.message)?.[1] : undefined;
+      if (status === undefined) throw err;
+      throw new PdpRejectedKeyError(
+        `The PDP refused the API key (HTTP ${status}). Give the PDP and the export the same ` +
+          `environment's key.`,
+      );
+    });
   if (answers.length !== EXPECTED_DECISIONS.length)
     throw new Error(`the PDP answered ${answers.length} of ${EXPECTED_DECISIONS.length} checks`);
   const word = (allowed: boolean) => (allowed ? 'allowed' : 'denied');
@@ -71,6 +88,7 @@ export async function waitUntilReady(
       problem = await probe();
       if (problem === undefined) return;
     } catch (err) {
+      if (err instanceof PdpRejectedKeyError) throw err;
       problem = err instanceof Error ? err.message : String(err);
     }
     if (Date.now() >= deadline)

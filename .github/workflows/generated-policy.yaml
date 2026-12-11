@@ -154,6 +154,16 @@ jobs:
         run: |
           "$RUNNER_TEMP/opa" check --v0-compatible --capabilities capabilities/pdp.json policy/ test/
           "$RUNNER_TEMP/opa" test --v0-compatible --capabilities capabilities/pdp.json policy/ data/ test/
+      # The README's single-question command, on a check that reaches rebac.rego.
+      - name: Evaluate one denied check as the README shows
+        run: |
+          printf '%s' '{"user": {"key": "alice@example.com"}, "action": "update", "resource":
+            {"type": "document", "tenant": "default", "attributes": {"status": "final"}}}' \
+            > "$RUNNER_TEMP/input.json"
+          decision="$("$RUNNER_TEMP/opa" eval --v0-compatible --capabilities capabilities/pdp.json \
+            -d policy/ -d data/ -d test/ -i "$RUNNER_TEMP/input.json" --format raw \
+            'data.permit.root.allow with permit_rebac.roles as data.permit.tests.no_rebac_roles')"
+          test "$decision" = false
 
   images:
     name: Docker image
