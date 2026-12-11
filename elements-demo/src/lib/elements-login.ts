@@ -57,19 +57,31 @@ export function loginError(error: unknown): string {
   return error instanceof Error ? error.message : 'Permit Elements login failed';
 }
 
+/** The demo user whose Elements session this page holds, if any. */
+let sessionUser: string | undefined;
+
 /**
- * Logs the user in to Permit Elements with the frontendOnly method: permit-js sends the user's JWT
- * to Permit, which verifies it with the environment's JWKS. Any earlier session (another demo
- * user's) ends first. permit-js is loaded only here, in the browser.
+ * Logs `user` in to Permit Elements with the frontendOnly method: permit-js sends the user's JWT to
+ * Permit, which verifies it with the environment's JWKS. A page that holds `user`'s session already
+ * keeps it, and another user's session ends first. Logging out only when needed matters: permit-js
+ * waits for its logout iframe to load, and Chromium fires no load event for the logout's 204
+ * answer, so `logout()` resolves only after its 10-second fallback. permit-js is loaded only here,
+ * in the browser.
  */
-export async function loginToElements(login: FrontendOnlyLogin): Promise<void> {
+export async function loginToElements(user: string, login: FrontendOnlyLogin): Promise<void> {
+  if (sessionUser === user) return;
   const { default: permit, LoginMethod } = await import('@permitio/permit-js');
-  await permit.elements.logout();
+  if (sessionUser !== undefined) {
+    sessionUser = undefined;
+    await permit.elements.logout();
+  }
   await permit.elements.login({ loginMethod: LoginMethod.frontendOnly, ...login });
+  sessionUser = user;
 }
 
 /** Ends the Elements session, as your sign-out code would. */
 export async function logoutOfElements(): Promise<void> {
+  sessionUser = undefined;
   const { default: permit } = await import('@permitio/permit-js');
   await permit.elements.logout();
 }

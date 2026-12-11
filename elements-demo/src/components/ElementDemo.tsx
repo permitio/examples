@@ -89,7 +89,7 @@ export function ElementDemo({
     fetchUserJwt(user)
       .then(async (userJwt) => {
         token = userJwt;
-        await loginToElements({ userJwt, tenant, envId, permitApiUrl: apiUrl });
+        await loginToElements(user, { userJwt, tenant, envId, permitApiUrl: apiUrl });
         return userJwt;
       })
       .then(
@@ -106,9 +106,11 @@ export function ElementDemo({
     };
   }, [user, tenant, envId, apiUrl, loginKey]);
 
+  // The element goes first, so it sends no request once its session has ended.
   const signOut = (token: string) => {
-    void logoutOfElements().finally(() => {
-      setLogin({ key: loginKey, state: { status: 'signed-out', token } });
+    setLogin({ key: loginKey, state: { status: 'signed-out', token } });
+    logoutOfElements().catch((error: unknown) => {
+      setLogin({ key: loginKey, state: { status: 'failed', error: loginError(error), token } });
     });
   };
 
@@ -123,7 +125,13 @@ export function ElementDemo({
 
   const state: Login = login?.key === loginKey ? login.state : { status: 'loading' };
   const token = state.status === 'loading' ? undefined : state.token;
-  const src = elementUrl(embedUrl, element, envId, resolvedTheme === 'dark');
+  const src = elementUrl({
+    embedUrl,
+    element,
+    envId,
+    tenant,
+    darkMode: resolvedTheme === 'dark',
+  });
 
   return (
     <>
@@ -159,17 +167,18 @@ export function ElementDemo({
             {state.status === 'loading' && 'Logging in…'}
             {state.status === 'ready' && 'Logged in to Permit Elements.'}
             {state.status === 'signed-out' &&
-              'Logged out: permit.elements.logout() ended the session.'}
+              'Logged out: permit.elements.logout() ends the session.'}
             {state.status === 'failed' && 'The login failed.'}
           </span>
-          <button
-            type="button"
-            onClick={() => setAttempt((count) => count + 1)}
-            disabled={state.status === 'loading'}
-            className="rounded-md bg-violet-600 px-3 py-1.5 text-sm text-white hover:bg-violet-700 disabled:opacity-50"
-          >
-            Log in again
-          </button>
+          {state.status === 'failed' || state.status === 'signed-out' ? (
+            <button
+              type="button"
+              onClick={() => setAttempt((count) => count + 1)}
+              className="rounded-md bg-violet-600 px-3 py-1.5 text-sm text-white hover:bg-violet-700"
+            >
+              Log in again
+            </button>
+          ) : null}
           {state.status === 'ready' ? (
             <button
               type="button"

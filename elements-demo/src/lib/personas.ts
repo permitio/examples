@@ -31,7 +31,7 @@ export const PERSONAS: readonly Persona[] = [
     firstName: 'Bob',
     lastName: 'Editor',
     role: 'editor',
-    summary: 'Manages viewers',
+    summary: "Changes viewers' roles, up to editor",
   },
   {
     key: 'carol@example.com',

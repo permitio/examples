@@ -4,9 +4,9 @@ A Next.js app that embeds three [Permit Elements](https://docs.permit.io/embedda
 
 ## What it shows
 
-- **User Management** (`/user-management`): the members of the tenant and their roles. Admins manage editors and viewers, editors manage viewers, viewers see the list. Access requests show up here for an admin to approve or deny.
+- **User Management** (`/user-management`): the members of the tenant and their roles. Admins change editors' and viewers' roles, editors change viewers' roles (up to editor, never admin), viewers see the list. Access requests show up here: an admin picks the role to grant, then approves or denies.
 - **Audit Logs** (`/audit-logs`): the PDP's decisions in the tenant. Only admins may read it.
-- **Access Request** (`/access-request`): a user asks for a role; the request goes to the User Management element.
+- **Access Request** (`/access-request`): a user asks for more access; the request goes to the User Management element.
 - **Checks with the local PDP**: each page asks the PDP what the demo user may do to a `document`. Change a user's role in User Management and check again, and the answer changes; each check is a decision the Audit Logs element lists.
 
 Each page follows the steps of the docs page:
@@ -15,10 +15,10 @@ Each page follows the steps of the docs page:
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1. Configure JWKS                    | Setup creates an RSA signing key and sets its public half as the environment's JWKS, with the issuer and audience pinned (`src/setup/jwks.ts`, `src/lib/jwt.ts`). |
 | 2-4. Create and customize elements   | Setup creates the three elements through the Elements API, with their permission levels (`src/setup/elements.ts`).                                                |
-| 5. Add the iframe                    | `src/components/ElementDemo.tsx` embeds `<embed URL>/<element>?envId=…&darkMode=…` (`src/lib/elements.ts`).                                                       |
+| 5. Add the iframe                    | `src/components/ElementDemo.tsx` embeds `<embed URL>/<element>?envId=…&darkMode=…`, plus `&tenantKey=…` for the Access Request (`src/lib/elements.ts`).           |
 | 6. Install permit-js                 | `@permitio/permit-js` in `package.json`.                                                                                                                          |
 | 7. Log the user in with frontendOnly | `loginToElements` in `src/lib/elements-login.ts` calls `permit.elements.login()` with `LoginMethod.frontendOnly`, the user's JWT, the tenant and the `envId`.     |
-| 8. Log the user out                  | The **Log out** button calls `permit.elements.logout()`; switching demo users logs out first.                                                                     |
+| 8. Log the user out                  | The **Log out** button calls `permit.elements.logout()`.                                                                                                          |
 
 In your app the user's JWT comes from your identity provider. Here, `POST /api/auth/jwt` stands in for one: it signs a JWT for a demo user with the key setup created.
 
@@ -29,10 +29,12 @@ All three are in the `default` tenant. Pick one at the top of each element page.
 | User                | Role   | What to try                                                                                    |
 | ------------------- | ------ | ---------------------------------------------------------------------------------------------- |
 | `alice@example.com` | admin  | Change Bob's or Carol's role in User Management; approve Carol's request; read the Audit Logs. |
-| `bob@example.com`   | editor | Manage viewers in User Management. The Audit Logs element refuses him.                         |
-| `carol@example.com` | viewer | See the members; ask for the editor role in Access Request, then approve it as Alice.          |
+| `bob@example.com`   | editor | Make Carol an editor in User Management (not an admin). The Audit Logs element refuses him.    |
+| `carol@example.com` | viewer | See the members; ask for access in Access Request, then approve it as Alice, as an editor.     |
 
 The policy: `admin` may `read`, `update` and `delete` a `document`, `editor` may `read` and `update` it, `viewer` may `read` it.
+
+Picking a demo user loads a new page, which has no Elements session yet. On the same page, a new user could log in only after `permit.elements.logout()` ends the previous session, and permit-js 0.7.0 takes 10 seconds to do that in Chromium: it waits for its logout iframe to load, and Chromium fires no load event for the logout's empty (204) answer. For the same reason, **Log in again** right after **Log out** can take up to 10 seconds. Moving between the element pages as the same user keeps the session (`loginToElements` in `src/lib/elements-login.ts`).
 
 ## Run it with Docker Compose
 
@@ -86,7 +88,39 @@ Both API routes answer 400 for a user who is not a demo user. `/api/permissions`
 
 ## Screenshots
 
-Taken against a local Permit, at 1440×900. They come with the live check of this example.
+Taken against a local Permit, at 1440×900.
+
+The page as Alice, with her JWT and the JWKS that verifies it:
+
+![The User Management page as Alice: the demo user picker, and her JWT's header and claims](screenshots/admin-login-steps.png)
+
+User Management as Alice, who may change Bob's and Carol's roles but not her own:
+
+![The User Management element as Alice](screenshots/admin-user-management.png)
+
+User Management as Bob, who may change only Carol's role:
+
+![The User Management element as Bob, with Bob's and Alice's roles locked](screenshots/editor-user-management.png)
+
+Access Request as Carol:
+
+![The Access Request element as Carol, with its Request Access button](screenshots/viewer-access-request.png)
+
+Carol's request in User Management, as Alice reviews it with the editor role picked:
+
+![Carol's access request in the User Management element, with Approve and Deny](screenshots/admin-review-access-request.png)
+
+Audit Logs as Alice. It is empty here: the local Permit these were taken against does not run the service that stores the PDP's decision logs.
+
+![The Audit Logs element as Alice, with no events](screenshots/admin-audit-logs.png)
+
+Audit Logs as Bob, which the element refuses:
+
+![The Audit Logs element refusing Bob](screenshots/editor-audit-logs-refused.png)
+
+User Management in dark mode, which the iframe follows with `darkMode=true`:
+
+![The User Management element in dark mode](screenshots/admin-user-management-dark.png)
 
 ## Checks
 
