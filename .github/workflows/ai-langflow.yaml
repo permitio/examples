@@ -140,7 +140,7 @@ jobs:
       - name: Install Chromium for Playwright
         run: uv run --frozen --no-sync playwright install --with-deps chromium
       - name: Start the stack with the mock PDP
-        run: docker compose up --detach --build --wait --quiet-build
+        run: docker compose up --detach --build --wait
       - name: Run the browser test
         run: |
           uv run --frozen --no-sync pytest e2e --output "$RUNNER_TEMP/e2e-results" \
