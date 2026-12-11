@@ -674,3 +674,34 @@ updates:
       # The example runs on Python 3.13 (pyproject.toml's requires-python).
       - dependency-name: python
         update-types: [version-update:semver-major, version-update:semver-minor]
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /generated-policy
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # docker-compose.yml pins the PDP. After a bump, `docker compose up` re-exports policy/ and the
+  # capabilities from the new PDP.
+  - package-ecosystem: docker-compose
+    directory: /generated-policy
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
