@@ -61,7 +61,13 @@ async function forward(
   const headers: Record<string, string> = { 'content-type': 'application/json' };
   const auth = req.headers.authorization;
   if (auth !== undefined) headers['authorization'] = auth;
-  const res = await fetch(new URL(req.url ?? '/', base), {
+  // Only the path and query come from the request: it always goes to `base`, whatever the client
+  // sent.
+  const incoming = new URL(req.url ?? '/', 'http://fake-permit');
+  const target = new URL(base);
+  target.pathname = incoming.pathname;
+  target.search = incoming.search;
+  const res = await fetch(target, {
     method: req.method ?? 'GET',
     headers,
     ...(body === '' ? {} : { body }),

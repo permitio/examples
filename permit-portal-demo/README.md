@@ -95,4 +95,4 @@ set -a; source profiles/demo.env; set +a
 FAKE_PERMIT_RECORD_PDP=http://localhost:7766 FAKE_PERMIT_RECORD_API="$PERMIT_API_URL" pnpm test:visual
 ```
 
-Recording writes only the decisions and answers, never a request header, and replaces the environment's ids with placeholders. Read the fixture's diff before committing it.
+Recording writes only the decisions and answers, never a request header, and replaces the environment's ids with placeholders. Format it with `pnpm fix` and read its diff before committing it.
