@@ -174,7 +174,7 @@ async function route(request: IncomingMessage, response: ServerResponse) {
 
 createServer((request, response) => {
   route(request, response).catch((error: unknown) => {
-    console.error(`[permit-stub] ${request.method} ${request.url}:`, error);
+    console.error('[permit-stub] %s %s:', request.method, request.url, error);
     if (!response.headersSent) sendJson(response, 500, { detail: String(error) });
   });
 }).listen(STUB_PORT, '127.0.0.1', () => {
