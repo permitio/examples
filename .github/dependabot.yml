@@ -198,3 +198,46 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+  # uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from locking newer releases.
+  - package-ecosystem: uv
+    directory: /hasura-python
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile pins the Python and uv images.
+  - package-ecosystem: docker
+    directory: /hasura-python
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Python 3.13 (pyproject.toml's requires-python).
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  # docker-compose.yml pins the Hasura and Postgres images.
+  - package-ecosystem: docker-compose
+    directory: /hasura-python
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # Every example pins the same PDP tag; it moves for all of them at once.
+      - dependency-name: permitio/pdp-v2
+      # Hasura v3 (DDN) is a different product; the example uses v2's actions.
+      - dependency-name: hasura/graphql-engine
+        update-types: [version-update:semver-major]
