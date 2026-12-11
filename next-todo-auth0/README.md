@@ -123,7 +123,8 @@ Auth0 Action, then assign the role in **Directory**.
 
 - `lib/auth0.ts`: the Auth0 client. It sends users to `/postLogin` after login, and keeps the
   `my_app_name/roles` claim in the session (by default the SDK keeps only the standard profile
-  claims).
+  claims). `/auth/profile` answers 204 rather than 401 when no one is signed in, so the
+  signed-out page logs no failed request in the browser console.
 - `proxy.ts`: mounts Auth0's routes: `/auth/login`, `/auth/callback`, `/auth/logout` and
   `/auth/profile`.
 - `pages/index.tsx`: the task list. `useUser()` tells it whether someone is signed in; each button
@@ -154,3 +155,41 @@ pnpm test      # vitest
 The tests call the API route, the post-login page and the setup script with the Permit SDK replaced
 by a fake (`test/permit-fake.ts`), and sign in with a session cookie made by Auth0's own testing
 helper (`@auth0/nextjs-auth0/testing`), so they need no Auth0 tenant and no Permit account.
+
+## Screenshots
+
+Taken against a local Permit environment and PDP, with one user per role. The users signed in with
+session cookies made by `@auth0/nextjs-auth0/testing`, as the tests do, and went through
+`/postLogin`, which created them in Permit with their role.
+
+Signed out:
+
+![The signed-out page](screenshots/signed-out.png)
+
+An `admin` editing a task. Admins may use every action:
+
+![An admin editing a task](screenshots/admin-edit-task.png)
+
+The `admin`'s list after deleting a task:
+
+![The admin's task list](screenshots/admin-tasks.png)
+
+A `manager` may add, edit and tick tasks:
+
+![The manager's task list](screenshots/manager-tasks.png)
+
+but not delete them. Permit denies `delete`, the API answers 403 and the task stays:
+
+![A manager's delete denied](screenshots/manager-delete-forbidden.png)
+
+A `viewer` sees the list:
+
+![The viewer's task list](screenshots/viewer-tasks.png)
+
+and every change is denied, such as adding a task:
+
+![A viewer's new task denied](screenshots/viewer-add-forbidden.png)
+
+or deleting one:
+
+![A viewer's delete denied](screenshots/viewer-delete-forbidden.png)
