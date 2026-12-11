@@ -23,6 +23,8 @@ function newKey() {
 }
 
 const key = newKey();
+/** The user pool's JWKS: what Cognito serves at `<ISSUER>/.well-known/jwks.json`. */
+export const JWKS = { keys: [key.jwk] };
 /** Another key with the same `kid`: tokens it signs have a signature that does not verify. */
 const otherKey = newKey();
 
@@ -90,7 +92,7 @@ export function testVerifiers(): TokenVerifiers {
     clientId: CLIENT_ID,
     tokenUse: 'id',
   });
-  access.cacheJwks({ keys: [key.jwk] });
-  id.cacheJwks({ keys: [key.jwk] });
+  access.cacheJwks(JWKS);
+  id.cacheJwks(JWKS);
   return { access, id };
 }

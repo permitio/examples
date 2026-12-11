@@ -239,6 +239,13 @@ describe('token checks on the protected routes', () => {
     expect(res.status).toBe(401);
   });
 
+  it.each(routes)('%s %s answers 401 for the other kind of token', async (method, path, token) => {
+    const other = token === accessToken ? idToken() : accessToken();
+    const res = await request(setup().app)[method](path).set('Authorization', bearer(other));
+    expect(res.status).toBe(401);
+    expect(res.body.error).toMatch(/Token use not allowed/);
+  });
+
   it.each(routes)('%s %s answers 401 for a token that is not a JWT', async (method, path) => {
     const res = await request(setup().app)[method](path).set('Authorization', 'Bearer not-a-jwt');
     expect(res.status).toBe(401);
