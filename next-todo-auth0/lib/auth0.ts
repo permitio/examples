@@ -33,6 +33,9 @@ export function getAuth0(): Auth0Client {
   client ??= new Auth0Client({
     signInReturnToPath: '/postLogin',
     beforeSessionSaved: keepRolesClaim,
+    // useUser() asks /auth/profile on every page; 204 instead of 401 keeps the signed-out page
+    // free of a failed-request error in the browser console.
+    noContentProfileResponseWhenUnauthenticated: true,
   });
   return client;
 }
