@@ -4,6 +4,8 @@ A food delivery app whose Vue frontend shows or hides each control based on what
 
 Built with Vue 3, Vite, PrimeVue 4, Pinia, Tailwind CSS 4, `permit-fe-sdk` with CASL in the browser, and Express with the `permitio` SDK on the server, with a local Permit PDP in Docker Compose.
 
+[![The Customer page as customer1: a cart with two Margherita pizzas, a Caesar salad and a tiramisu, the Order Now button, the menu below, and a sidebar listing which actions customer1 may and may not do](screenshots/customer-cart.png)](screenshots/customer-cart.png)
+
 ## What it shows
 
 - **Frontend checks with permit-fe-sdk**: when the page loads, and whenever you switch users, the app asks the server once about every action and resource the UI uses. Components then read the stored answers with `permit.check(action, resource, {})`, without calling the server again, and show only the buttons and forms the user may use.
@@ -121,11 +123,11 @@ The server keeps meals and orders in a JSON file (`server/store.ts`), standing i
 
 ## Screenshots
 
-Taken against a local Permit, at 1440×900, following the walk through above. The sidebar lists what the current user may do.
+Taken against a local Permit in a 1440×900 browser at 2× pixel density, following the walk through above, and cropped to the sidebar and the page. The sidebar lists what the current user may do.
 
 `customer1` fills the cart on the Customer page:
 
-![customer1's cart](screenshots/customer-cart.png)
+![customer1's cart with four meals and the Order Now button](screenshots/customer-cart.png)
 
 `customer1` sees the order, with no Fulfill, Deliver or Assign controls:
 
@@ -137,7 +139,7 @@ Switched to `rider1` on the same page, the cart is gone:
 
 `vendor1` on the Vendor page can fulfill the order, and nothing else:
 
-![vendor1's orders](screenshots/vendor-orders.png)
+![vendor1 on the Vendor page: a new order with only the Fulfill button](screenshots/vendor-orders.png)
 
 `vendor1` creates and deletes meals:
 
@@ -145,7 +147,7 @@ Switched to `rider1` on the same page, the cart is gone:
 
 `admin1` on the Admin page sees Deliver and the assign rider form (the order is fulfilled already):
 
-![admin1 assigns a rider](screenshots/admin-assign-rider.png)
+![admin1 on the Admin page: a fulfilled order with no rider, showing Deliver, a Rider field and Assign](screenshots/admin-assign-rider.png)
 
 `rider1` on the Rider page can deliver the order:
 
