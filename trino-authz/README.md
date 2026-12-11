@@ -9,6 +9,8 @@ The example is a small project management app on PostgreSQL. The app sends every
 the user you pick, so the same `SELECT * FROM projects` returns all rows, filtered and masked rows,
 or an access denied error, depending on that user's Permit role.
 
+[![The app queried as Ada Admin: all four projects and all seven tasks, with full descriptions](screenshots/admin-full-access.png)](screenshots/admin-full-access.png)
+
 It is the runnable companion to
 [Enforce Trino access control with Permit.io](https://docs.permit.io/integrations/database-access-control/trino-integration).
 
@@ -218,26 +220,24 @@ pnpm test     # vitest: the API routes against a fake Trino, setup against a fak
 
 ## Screenshots
 
-`admin` sees every project and task:
-
-![admin](screenshots/admin-full-access.png)
+`admin` sees every project and task, as in the picture at the top.
 
 `alice` sees active projects and tasks that are not to-do, with masked descriptions:
 
-![alice](screenshots/viewer-filtered-and-masked.png)
+![Alice Viewer sees two active projects and no to-do tasks, with descriptions cut to 10 characters](screenshots/viewer-filtered-and-masked.png)
 
 `alice` may not update a project; the form shows Trino's reason:
 
-![alice update denied](screenshots/viewer-update-denied.png)
+![The Edit project form for Alice Viewer shows Access Denied: Cannot update columns of postgresql.public.projects](screenshots/viewer-update-denied.png)
 
 Trino refuses an `INSERT` or `DELETE` on a table that masks a column for the user, so `alice`
 may not create a task either:
 
-![alice create denied](screenshots/viewer-create-denied.png)
+![The New task form for Alice Viewer shows that Trino refuses an insert into a table with column masks](screenshots/viewer-create-denied.png)
 
 `dave` has no role, so Trino refuses his queries:
 
-![dave](screenshots/no-role-denied.png)
+![Dave No Role gets Access Denied: Cannot execute query on both the projects and the tasks table](screenshots/no-role-denied.png)
 
 ## License
 
