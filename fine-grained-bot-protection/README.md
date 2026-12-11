@@ -165,7 +165,18 @@ pnpm lint
 pnpm test
 ```
 
-`pnpm fix` applies the fixes both tools can make. CI runs these, a dependency audit and the Docker build on every push and pull request that changes this folder (`.github/workflows/fine-grained-bot-protection.yaml`).
+`pnpm fix` applies the fixes both tools can make. CI runs these, the browser test below, a dependency audit and the Docker build on every push and pull request that changes this folder (`.github/workflows/fine-grained-bot-protection.yaml`).
+
+## Tests
+
+The browser test (`e2e/`, Playwright with Chromium) opens the page as each caller and checks the caller's bot type and user set, every Allow and Deny in the decisions table, the persona links, what `/api/items` lists for each caller, and that the browser logs no errors and no request fails. It needs no Permit environment: Playwright starts `e2e/mock-pdp.ts`, a stand-in PDP that answers the app's checks from `e2e/pdp-decisions.json` (the policy above, written out by hand), and the app in front of it, with no Permit key and no Arcjet key. Setup does not run.
+
+```
+pnpm exec playwright install chromium   # once
+pnpm test:e2e
+```
+
+To run the same test against a real Permit environment, start the example with `docker compose up --build` and point the test at it: `E2E_BASE_URL=http://localhost:3000 pnpm test:e2e`. On a failure, Playwright saves a screenshot and a trace under `test-results/`; CI uploads them as an artifact.
 
 ## License
 
