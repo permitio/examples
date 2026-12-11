@@ -11,7 +11,7 @@ The Permit docs walk through it: [SuperTokens and Permit example](https://docs.p
 | `config/backendConfig.ts`   | Sets up SuperTokens' email and password sign-up and sessions. After SuperTokens creates a new user, `syncNewUsersToPermit` syncs the user to Permit with the SuperTokens user ID as the user key, and assigns `Friend` to `@permit.io` and `@supertokens.com` addresses and `Stranger` to every other address, in the `SuperTokens` tenant (`lib/users.ts`). |
 | `pages/api/auth/permit.ts`  | Verifies the SuperTokens session, then calls `permit.check()` with the session's user ID, the requested action, and the `card` resource in the `SuperTokens` tenant. Answers 200 when Permit allows the action and 403 when it denies it.                                                                                                                    |
 | `pages/api/auth/gpg-key.ts` | Returns the card's (made-up) GPG key, only to users Permit allows `view-gpg-key` on `card`.                                                                                                                                                                                                                                                                  |
-| `pages/demo.tsx`            | Checks `view-personal-info` and `view-gpg-key` on `card`, and shows or hides parts of the card from the answers.                                                                                                                                                                                                                                             |
+| `pages/demo.tsx`            | Checks `view-personal-info` and `view-gpg-key` on `card` (`lib/card.ts`), and shows or hides parts of the card from the answers.                                                                                                                                                                                                                             |
 | `lib/policy.ts`             | The policy: the tenant, the resource and the roles. `scripts/setup.ts` writes it to your Permit environment, and is safe to re-run.                                                                                                                                                                                                                          |
 | `docker-compose.yml`        | The PDP (`permitio/pdp-v2`), a one-shot `setup` service, the SuperTokens core with its Postgres database, and the app.                                                                                                                                                                                                                                       |
 
@@ -95,7 +95,27 @@ Both checks answer 401 without a valid SuperTokens session. The SuperTokens fron
 
 ## Screenshots
 
-Taken against a local Permit backend.
+Taken against a local Permit backend, at 1440×900.
+
+The home page:
+
+![Home page](screenshots/home.png)
+
+SuperTokens' sign-up form at `/auth`:
+
+![Sign-up form](screenshots/sign-up.png)
+
+A `Friend` (an `@permit.io` address) after **Learn more** and **Copy GPG Key**: Permit allows both `view-personal-info` and `view-gpg-key`.
+
+![Friend: the expanded card with the GPG key](screenshots/friend-learn-more.png)
+
+A `Stranger` (an `@example.com` address) after **Learn more**: Permit allows `view-personal-info` and denies `view-gpg-key`, so there is no **Copy GPG Key** button.
+
+![Stranger: the expanded card without the key](screenshots/stranger-learn-more.png)
+
+A `Stranger` after `view-personal-info` was removed from the role in Permit: the card stays closed and the 403 notice shows.
+
+![Stranger: the 403 notice](screenshots/stranger-denied.png)
 
 ## Checks
 
@@ -106,6 +126,6 @@ pnpm lint
 pnpm test
 ```
 
-`pnpm fix` applies the fixes both tools can make. The tests call both API routes with the Permit SDK and the SuperTokens session lookup mocked, including denies, missing sessions and PDP failures; they also cover the sign-up hook, the requests setup builds, and the browser's API client.
+`pnpm fix` applies the fixes both tools can make. The tests call both API routes with the Permit SDK and the SuperTokens session lookup mocked, including denies, missing sessions and PDP failures; they also cover the sign-up hook, the requests setup builds, the browser's API client, and what the demo page shows for each answer.
 
 CI runs these, a dependency audit and the Docker build on every push and pull request that changes this folder (`.github/workflows/supertokens.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).

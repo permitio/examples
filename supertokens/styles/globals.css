@@ -212,5 +212,5 @@ body {
 
 .key {
   font-size: 0.75rem;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }

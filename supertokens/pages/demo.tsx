@@ -2,6 +2,7 @@ import Head from 'next/head';
 import { useState } from 'react';
 import { redirectToAuth } from 'supertokens-auth-react';
 import { SessionAuth, signOut, useSessionContext } from 'supertokens-auth-react/recipe/session';
+import { openCard } from '#lib/card';
 import { checkPermission, fetchGpgKey } from '#lib/client';
 
 const HOBBIES = ['Videography', 'Coding', 'Photography', 'Fishing', 'Snowboarding'];
@@ -26,19 +27,10 @@ function ProtectedDemoPage() {
     setBusy(true);
     setError(null);
     try {
-      const info = await checkPermission('view-personal-info');
-      if (info.kind === 'denied') {
-        setError('403: You are Unauthorized to do this!');
-        return;
-      }
-      if (info.kind === 'error') {
-        setError(info.message);
-        return;
-      }
-      const key = await checkPermission('view-gpg-key');
-      if (key.kind === 'error') setError(key.message);
-      setCanViewKey(key.kind === 'allowed');
-      setExpanded(true);
+      const view = await openCard(checkPermission);
+      setExpanded(view.expanded);
+      setCanViewKey(view.canViewKey);
+      setError(view.error);
     } finally {
       setBusy(false);
     }
