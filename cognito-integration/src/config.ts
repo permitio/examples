@@ -64,6 +64,12 @@ function cognito(env: NodeJS.ProcessEnv): CognitoConfig {
   const domain = url(env, 'COGNITO_DOMAIN', 'https://my-app.auth.us-east-1.amazoncognito.com');
   if (!domain.startsWith('https://'))
     throw new Error('Invalid COGNITO_DOMAIN: Cognito domains are https URLs');
+  // The domain goes into the page's Content-Security-Policy, so it may hold no path or query.
+  if (new URL(domain).origin !== domain)
+    throw new Error(
+      'Invalid COGNITO_DOMAIN: expected only the scheme and host, such as ' +
+        'https://my-app.auth.us-east-1.amazoncognito.com',
+    );
   return { userPoolId, clientId, domain };
 }
 

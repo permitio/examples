@@ -52,6 +52,11 @@ describe('loadAppConfig', () => {
     [{ COGNITO_USER_POOL_ID: 'my-pool' }, /Invalid COGNITO_USER_POOL_ID/],
     [{ COGNITO_DOMAIN: 'my-app.auth.us-east-1.amazoncognito.com' }, /Invalid COGNITO_DOMAIN/],
     [{ COGNITO_DOMAIN: 'http://my-app.example.com' }, /Cognito domains are https/],
+    [
+      { COGNITO_DOMAIN: 'https://my-app.example.com/x;script-src *' },
+      /Invalid COGNITO_DOMAIN: expected only/,
+    ],
+    [{ COGNITO_DOMAIN: 'https://my-app.example.com?a=b' }, /Invalid COGNITO_DOMAIN: expected only/],
     [{ PERMIT_PDP_URL: 'ftp://pdp' }, /Invalid PERMIT_PDP_URL/],
     [{ PORT: '0' }, /Invalid PORT/],
     [{ PORT: '3000abc' }, /Invalid PORT/],
