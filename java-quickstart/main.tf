@@ -151,26 +151,29 @@ resource "permitio_role" "admin" {
   depends_on  = [permitio_resource.blog, permitio_resource.comment]
 }
 
+# A role's users form a user set too, keyed `__autogen_<role key>`. Permit stores a rule given the
+# role's key under that key, and the provider reads a rule back by the key written here, so these
+# rules name the user set itself; with the role's key, every apply would create them again.
 resource "permitio_condition_set_rule" "allow_editors_to_update_own_blogs" {
-  user_set     = permitio_role.editor.key
+  user_set     = "__autogen_${permitio_role.editor.key}"
   resource_set = permitio_resource_set.own_blog.key
   permission   = "blog:update"
 }
 
 resource "permitio_condition_set_rule" "allow_editors_to_delete_own_blogs" {
-  user_set     = permitio_role.editor.key
+  user_set     = "__autogen_${permitio_role.editor.key}"
   resource_set = permitio_resource_set.own_blog.key
   permission   = "blog:delete"
 }
 
 resource "permitio_condition_set_rule" "allow_viewers_to_update_own_comments" {
-  user_set     = permitio_role.viewer.key
+  user_set     = "__autogen_${permitio_role.viewer.key}"
   resource_set = permitio_resource_set.own_comment.key
   permission   = "comment:update"
 }
 
 resource "permitio_condition_set_rule" "allow_viewers_to_delete_own_comments" {
-  user_set     = permitio_role.viewer.key
+  user_set     = "__autogen_${permitio_role.viewer.key}"
   resource_set = permitio_resource_set.own_comment.key
   permission   = "comment:delete"
 }
