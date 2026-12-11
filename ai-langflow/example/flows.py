@@ -24,7 +24,8 @@ from typing import Any
 from lfx.components.flow_controls.conditional_router import ConditionalRouterComponent
 from lfx.components.input_output import ChatInput, ChatOutput, TextInputComponent
 from lfx.components.models_and_agents import PromptComponent
-from lfx.graph.flow_builder import layout_flow
+from lfx.graph.flow_builder import add_connection, layout_flow
+from lfx.graph.flow_builder.layout import NODE_SPACING_Y
 from lfx.graph.graph.base import Graph
 
 from example.components import load_component_module
@@ -36,6 +37,9 @@ COMPOSE_JWKS_URL = 'http://jwks:8080/jwks.json'
 GRANTED_TEXT = 'Permission granted'
 # Stand-in for the booking IDs that the tutorial's API Request component gets back.
 BOOKING_IDS = ('booking-1001', 'booking-1002', 'booking-1003')
+# Vertical distance between two nodes of a column on the canvas. `layout_flow` leaves 350 px,
+# less than the height of Permissions Check and Data Protection, which then overlap.
+CANVAS_ROW_SPACING = 600
 
 
 @dataclass(frozen=True)
@@ -136,8 +140,38 @@ def flow_json(spec: FlowSpec) -> dict[str, Any]:
     flow: dict[str, Any] = dict(build_graph(spec).dump(spec.name, spec.description))
     flow['id'] = spec.flow_id
     _clear_connected_message_values(flow)
+    _to_canvas_format(flow)
     layout_flow(flow)
+    for node in flow['data']['nodes']:
+        node['position']['y'] *= CANVAS_ROW_SPACING / NODE_SPACING_Y
     return flow
+
+
+def _to_canvas_format(flow: dict[str, Any]) -> None:
+    """Give the nodes and edges the fields Langflow's canvas needs to draw them.
+
+    `Graph.dump()` writes what the runtime reads. The canvas also needs each node typed
+    `genericNode` (otherwise it draws an empty box) and each edge with its id and its handles as
+    strings (otherwise it drops the edge as invalid when the flow opens). `add_connection` writes
+    edges the way the canvas does. The canvas also drops an edge into an advanced input, whose
+    handle it hides, so every input an edge feeds (If-Else's Case True and Case False) is shown.
+    """
+    nodes = {node['id']: node for node in flow['data']['nodes']}
+    for node in nodes.values():
+        node['type'] = 'genericNode'
+        node['data']['showNode'] = True
+    dumped_edges = flow['data']['edges']
+    flow['data']['edges'] = []
+    for edge in dumped_edges:
+        target_field = edge['data']['targetHandle']['fieldName']
+        nodes[edge['target']]['data']['node']['template'][target_field]['advanced'] = False
+        add_connection(
+            flow,
+            edge['source'],
+            edge['data']['sourceHandle']['name'],
+            edge['target'],
+            edge['data']['targetHandle']['fieldName'],
+        )
 
 
 def _clear_connected_message_values(flow: dict[str, Any]) -> None:

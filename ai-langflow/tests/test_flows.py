@@ -1,5 +1,6 @@
 """Runs the shipped flows with lfx: a real JWKS server and real tokens, the PDP mocked."""
 
+import itertools
 import json
 from collections.abc import Callable, Iterator
 from typing import Any
@@ -149,3 +150,40 @@ def test_flow_files_match_the_code(spec: FlowSpec) -> None:
     on_disk = flows.flow_path(spec).read_text(encoding='utf-8')
 
     assert on_disk == flows.render(spec), 'Run `uv run python -m example.flows` and commit flows/'
+
+
+def handle_string(handle: dict[str, Any]) -> str:
+    """A handle as Langflow's canvas writes it: sorted keys, no spaces, `œ` for quotes."""
+    return json.dumps(handle, sort_keys=True, separators=(',', ':')).replace('"', 'œ')
+
+
+@pytest.mark.parametrize('spec', SPECS)
+def test_flow_files_open_on_the_canvas_with_every_edge(spec: FlowSpec) -> None:
+    flow = json.loads(flows.flow_path(spec).read_text(encoding='utf-8'))
+    nodes = {node['id']: node for node in flow['data']['nodes']}
+
+    assert {node['type'] for node in nodes.values()} == {'genericNode'}
+    for edge in flow['data']['edges']:
+        source, target = edge['data']['sourceHandle'], edge['data']['targetHandle']
+        assert edge['sourceHandle'] == handle_string(source)
+        assert edge['targetHandle'] == handle_string(target)
+        assert edge['id'] == (
+            f'reactflow__edge-{edge["source"]}{edge["sourceHandle"]}'
+            f'-{edge["target"]}{edge["targetHandle"]}'
+        )
+        assert source['dataType'] == nodes[edge['source']]['data']['type']
+        field = nodes[edge['target']]['data']['node']['template'][target['fieldName']]
+        assert field['advanced'] is False, f'{target["fieldName"]} is hidden on the canvas'
+
+
+@pytest.mark.parametrize('spec', SPECS)
+def test_flow_nodes_do_not_overlap_in_a_column(spec: FlowSpec) -> None:
+    flow = json.loads(flows.flow_path(spec).read_text(encoding='utf-8'))
+    columns: dict[float, list[float]] = {}
+    for node in flow['data']['nodes']:
+        columns.setdefault(node['position']['x'], []).append(node['position']['y'])
+
+    for ys in columns.values():
+        ys.sort()
+        gaps = [lower - upper for upper, lower in itertools.pairwise(ys)]
+        assert all(gap >= flows.CANVAS_ROW_SPACING for gap in gaps)

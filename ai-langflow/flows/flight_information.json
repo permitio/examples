@@ -2,6 +2,8 @@
   "data": {
     "edges": [
       {
+        "animated": false,
+        "className": "",
         "data": {
           "sourceHandle": {
             "dataType": "ConditionalRouter",
@@ -24,10 +26,16 @@
             "type": "other"
           }
         },
+        "id": "reactflow__edge-if_else{\u0153dataType\u0153:\u0153ConditionalRouter\u0153,\u0153id\u0153:\u0153if_else\u0153,\u0153name\u0153:\u0153true_result\u0153,\u0153output_types\u0153:[\u0153Message\u0153]}-allowed_output{\u0153fieldName\u0153:\u0153input_value\u0153,\u0153id\u0153:\u0153allowed_output\u0153,\u0153inputTypes\u0153:[\u0153Data\u0153,\u0153JSON\u0153,\u0153DataFrame\u0153,\u0153Table\u0153,\u0153Message\u0153],\u0153type\u0153:\u0153other\u0153}",
+        "selected": false,
         "source": "if_else",
-        "target": "allowed_output"
+        "sourceHandle": "{\u0153dataType\u0153:\u0153ConditionalRouter\u0153,\u0153id\u0153:\u0153if_else\u0153,\u0153name\u0153:\u0153true_result\u0153,\u0153output_types\u0153:[\u0153Message\u0153]}",
+        "target": "allowed_output",
+        "targetHandle": "{\u0153fieldName\u0153:\u0153input_value\u0153,\u0153id\u0153:\u0153allowed_output\u0153,\u0153inputTypes\u0153:[\u0153Data\u0153,\u0153JSON\u0153,\u0153DataFrame\u0153,\u0153Table\u0153,\u0153Message\u0153],\u0153type\u0153:\u0153other\u0153}"
       },
       {
+        "animated": false,
+        "className": "",
         "data": {
           "sourceHandle": {
             "dataType": "PermitPermissionsCheck",
@@ -46,10 +54,16 @@
             "type": "str"
           }
         },
+        "id": "reactflow__edge-permissions_check{\u0153dataType\u0153:\u0153PermitPermissionsCheck\u0153,\u0153id\u0153:\u0153permissions_check\u0153,\u0153name\u0153:\u0153allowed\u0153,\u0153output_types\u0153:[\u0153Message\u0153]}-if_else{\u0153fieldName\u0153:\u0153input_text\u0153,\u0153id\u0153:\u0153if_else\u0153,\u0153inputTypes\u0153:[\u0153Message\u0153],\u0153type\u0153:\u0153str\u0153}",
+        "selected": false,
         "source": "permissions_check",
-        "target": "if_else"
+        "sourceHandle": "{\u0153dataType\u0153:\u0153PermitPermissionsCheck\u0153,\u0153id\u0153:\u0153permissions_check\u0153,\u0153name\u0153:\u0153allowed\u0153,\u0153output_types\u0153:[\u0153Message\u0153]}",
+        "target": "if_else",
+        "targetHandle": "{\u0153fieldName\u0153:\u0153input_text\u0153,\u0153id\u0153:\u0153if_else\u0153,\u0153inputTypes\u0153:[\u0153Message\u0153],\u0153type\u0153:\u0153str\u0153}"
       },
       {
+        "animated": false,
+        "className": "",
         "data": {
           "sourceHandle": {
             "dataType": "Prompt Template",
@@ -68,10 +82,16 @@
             "type": "str"
           }
         },
+        "id": "reactflow__edge-allowed_prompt{\u0153dataType\u0153:\u0153Prompt Template\u0153,\u0153id\u0153:\u0153allowed_prompt\u0153,\u0153name\u0153:\u0153prompt\u0153,\u0153output_types\u0153:[\u0153Message\u0153]}-if_else{\u0153fieldName\u0153:\u0153true_case_message\u0153,\u0153id\u0153:\u0153if_else\u0153,\u0153inputTypes\u0153:[\u0153Message\u0153],\u0153type\u0153:\u0153str\u0153}",
+        "selected": false,
         "source": "allowed_prompt",
-        "target": "if_else"
+        "sourceHandle": "{\u0153dataType\u0153:\u0153Prompt Template\u0153,\u0153id\u0153:\u0153allowed_prompt\u0153,\u0153name\u0153:\u0153prompt\u0153,\u0153output_types\u0153:[\u0153Message\u0153]}",
+        "target": "if_else",
+        "targetHandle": "{\u0153fieldName\u0153:\u0153true_case_message\u0153,\u0153id\u0153:\u0153if_else\u0153,\u0153inputTypes\u0153:[\u0153Message\u0153],\u0153type\u0153:\u0153str\u0153}"
       },
       {
+        "animated": false,
+        "className": "",
         "data": {
           "sourceHandle": {
             "dataType": "PermitPermissionsCheck",
@@ -90,10 +110,16 @@
             "type": "str"
           }
         },
+        "id": "reactflow__edge-permissions_check{\u0153dataType\u0153:\u0153PermitPermissionsCheck\u0153,\u0153id\u0153:\u0153permissions_check\u0153,\u0153name\u0153:\u0153denied\u0153,\u0153output_types\u0153:[\u0153Message\u0153]}-if_else{\u0153fieldName\u0153:\u0153false_case_message\u0153,\u0153id\u0153:\u0153if_else\u0153,\u0153inputTypes\u0153:[\u0153Message\u0153],\u0153type\u0153:\u0153str\u0153}",
+        "selected": false,
         "source": "permissions_check",
-        "target": "if_else"
+        "sourceHandle": "{\u0153dataType\u0153:\u0153PermitPermissionsCheck\u0153,\u0153id\u0153:\u0153permissions_check\u0153,\u0153name\u0153:\u0153denied\u0153,\u0153output_types\u0153:[\u0153Message\u0153]}",
+        "target": "if_else",
+        "targetHandle": "{\u0153fieldName\u0153:\u0153false_case_message\u0153,\u0153id\u0153:\u0153if_else\u0153,\u0153inputTypes\u0153:[\u0153Message\u0153],\u0153type\u0153:\u0153str\u0153}"
       },
       {
+        "animated": false,
+        "className": "",
         "data": {
           "sourceHandle": {
             "dataType": "PermitJWTValidator",
@@ -112,10 +138,16 @@
             "type": "str"
           }
         },
+        "id": "reactflow__edge-jwt_validator{\u0153dataType\u0153:\u0153PermitJWTValidator\u0153,\u0153id\u0153:\u0153jwt_validator\u0153,\u0153name\u0153:\u0153user_id\u0153,\u0153output_types\u0153:[\u0153Message\u0153]}-permissions_check{\u0153fieldName\u0153:\u0153user_key\u0153,\u0153id\u0153:\u0153permissions_check\u0153,\u0153inputTypes\u0153:[\u0153Message\u0153],\u0153type\u0153:\u0153str\u0153}",
+        "selected": false,
         "source": "jwt_validator",
-        "target": "permissions_check"
+        "sourceHandle": "{\u0153dataType\u0153:\u0153PermitJWTValidator\u0153,\u0153id\u0153:\u0153jwt_validator\u0153,\u0153name\u0153:\u0153user_id\u0153,\u0153output_types\u0153:[\u0153Message\u0153]}",
+        "target": "permissions_check",
+        "targetHandle": "{\u0153fieldName\u0153:\u0153user_key\u0153,\u0153id\u0153:\u0153permissions_check\u0153,\u0153inputTypes\u0153:[\u0153Message\u0153],\u0153type\u0153:\u0153str\u0153}"
       },
       {
+        "animated": false,
+        "className": "",
         "data": {
           "sourceHandle": {
             "dataType": "TextInput",
@@ -134,10 +166,16 @@
             "type": "str"
           }
         },
+        "id": "reactflow__edge-jwt_input{\u0153dataType\u0153:\u0153TextInput\u0153,\u0153id\u0153:\u0153jwt_input\u0153,\u0153name\u0153:\u0153text\u0153,\u0153output_types\u0153:[\u0153Message\u0153]}-jwt_validator{\u0153fieldName\u0153:\u0153jwt_token\u0153,\u0153id\u0153:\u0153jwt_validator\u0153,\u0153inputTypes\u0153:[\u0153Message\u0153],\u0153type\u0153:\u0153str\u0153}",
+        "selected": false,
         "source": "jwt_input",
-        "target": "jwt_validator"
+        "sourceHandle": "{\u0153dataType\u0153:\u0153TextInput\u0153,\u0153id\u0153:\u0153jwt_input\u0153,\u0153name\u0153:\u0153text\u0153,\u0153output_types\u0153:[\u0153Message\u0153]}",
+        "target": "jwt_validator",
+        "targetHandle": "{\u0153fieldName\u0153:\u0153jwt_token\u0153,\u0153id\u0153:\u0153jwt_validator\u0153,\u0153inputTypes\u0153:[\u0153Message\u0153],\u0153type\u0153:\u0153str\u0153}"
       },
       {
+        "animated": false,
+        "className": "",
         "data": {
           "sourceHandle": {
             "dataType": "ChatInput",
@@ -156,10 +194,16 @@
             "type": "str"
           }
         },
+        "id": "reactflow__edge-chat_input{\u0153dataType\u0153:\u0153ChatInput\u0153,\u0153id\u0153:\u0153chat_input\u0153,\u0153name\u0153:\u0153message\u0153,\u0153output_types\u0153:[\u0153Message\u0153]}-allowed_prompt{\u0153fieldName\u0153:\u0153query\u0153,\u0153id\u0153:\u0153allowed_prompt\u0153,\u0153inputTypes\u0153:[\u0153Message\u0153],\u0153type\u0153:\u0153str\u0153}",
+        "selected": false,
         "source": "chat_input",
-        "target": "allowed_prompt"
+        "sourceHandle": "{\u0153dataType\u0153:\u0153ChatInput\u0153,\u0153id\u0153:\u0153chat_input\u0153,\u0153name\u0153:\u0153message\u0153,\u0153output_types\u0153:[\u0153Message\u0153]}",
+        "target": "allowed_prompt",
+        "targetHandle": "{\u0153fieldName\u0153:\u0153query\u0153,\u0153id\u0153:\u0153allowed_prompt\u0153,\u0153inputTypes\u0153:[\u0153Message\u0153],\u0153type\u0153:\u0153str\u0153}"
       },
       {
+        "animated": false,
+        "className": "",
         "data": {
           "sourceHandle": {
             "dataType": "ConditionalRouter",
@@ -182,8 +226,12 @@
             "type": "other"
           }
         },
+        "id": "reactflow__edge-if_else{\u0153dataType\u0153:\u0153ConditionalRouter\u0153,\u0153id\u0153:\u0153if_else\u0153,\u0153name\u0153:\u0153false_result\u0153,\u0153output_types\u0153:[\u0153Message\u0153]}-denied_output{\u0153fieldName\u0153:\u0153input_value\u0153,\u0153id\u0153:\u0153denied_output\u0153,\u0153inputTypes\u0153:[\u0153Data\u0153,\u0153JSON\u0153,\u0153DataFrame\u0153,\u0153Table\u0153,\u0153Message\u0153],\u0153type\u0153:\u0153other\u0153}",
+        "selected": false,
         "source": "if_else",
-        "target": "denied_output"
+        "sourceHandle": "{\u0153dataType\u0153:\u0153ConditionalRouter\u0153,\u0153id\u0153:\u0153if_else\u0153,\u0153name\u0153:\u0153false_result\u0153,\u0153output_types\u0153:[\u0153Message\u0153]}",
+        "target": "denied_output",
+        "targetHandle": "{\u0153fieldName\u0153:\u0153input_value\u0153,\u0153id\u0153:\u0153denied_output\u0153,\u0153inputTypes\u0153:[\u0153Data\u0153,\u0153JSON\u0153,\u0153DataFrame\u0153,\u0153Table\u0153,\u0153Message\u0153],\u0153type\u0153:\u0153other\u0153}"
       }
     ],
     "nodes": [
@@ -304,13 +352,15 @@
             },
             "tool_mode": false
           },
+          "showNode": true,
           "type": "TextInput"
         },
         "id": "jwt_input",
         "position": {
           "x": 0,
-          "y": -175.0
-        }
+          "y": -300.0
+        },
+        "type": "genericNode"
       },
       {
         "data": {
@@ -577,13 +627,15 @@
             },
             "tool_mode": false
           },
+          "showNode": true,
           "type": "ChatInput"
         },
         "id": "chat_input",
         "position": {
           "x": 0,
-          "y": 175.0
-        }
+          "y": 300.0
+        },
+        "type": "genericNode"
       },
       {
         "data": {
@@ -848,13 +900,15 @@
             },
             "tool_mode": false
           },
+          "showNode": true,
           "type": "ChatOutput"
         },
         "id": "allowed_output",
         "position": {
           "x": 1920,
-          "y": -175.0
-        }
+          "y": -300.0
+        },
+        "type": "genericNode"
       },
       {
         "data": {
@@ -980,7 +1034,7 @@
               },
               "false_case_message": {
                 "_input_type": "MessageInput",
-                "advanced": true,
+                "advanced": false,
                 "api_editable": false,
                 "display_name": "Case False",
                 "dynamic": false,
@@ -1116,7 +1170,7 @@
               },
               "true_case_message": {
                 "_input_type": "MessageInput",
-                "advanced": true,
+                "advanced": false,
                 "api_editable": false,
                 "display_name": "Case True",
                 "dynamic": false,
@@ -1143,13 +1197,15 @@
             },
             "tool_mode": false
           },
+          "showNode": true,
           "type": "ConditionalRouter"
         },
         "id": "if_else",
         "position": {
           "x": 1440,
           "y": 0.0
-        }
+        },
+        "type": "genericNode"
       },
       {
         "data": {
@@ -1377,13 +1433,15 @@
             },
             "tool_mode": false
           },
+          "showNode": true,
           "type": "PermitPermissionsCheck"
         },
         "id": "permissions_check",
         "position": {
           "x": 960,
           "y": 0.0
-        }
+        },
+        "type": "genericNode"
       },
       {
         "data": {
@@ -1499,13 +1557,15 @@
             },
             "tool_mode": false
           },
+          "showNode": true,
           "type": "PermitJWTValidator"
         },
         "id": "jwt_validator",
         "position": {
           "x": 480,
-          "y": -175.0
-        }
+          "y": -300.0
+        },
+        "type": "genericNode"
       },
       {
         "data": {
@@ -1664,13 +1724,15 @@
             },
             "tool_mode": false
           },
+          "showNode": true,
           "type": "Prompt Template"
         },
         "id": "allowed_prompt",
         "position": {
           "x": 480,
-          "y": 175.0
-        }
+          "y": 300.0
+        },
+        "type": "genericNode"
       },
       {
         "data": {
@@ -1935,13 +1997,15 @@
             },
             "tool_mode": false
           },
+          "showNode": true,
           "type": "ChatOutput"
         },
         "id": "denied_output",
         "position": {
           "x": 1920,
-          "y": 175.0
-        }
+          "y": 300.0
+        },
+        "type": "genericNode"
       }
     ]
   },

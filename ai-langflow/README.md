@@ -153,9 +153,10 @@ Each flow starts with a **Text Input** (the JWT) and a **Chat Input** (the messa
    **Operator** `contains` and **Match Text** `Permission granted`.
 4. The allowed path (here a Prompt Template that takes the Chat Input) goes to **Case True** of
    If-Else, and the **Denied** output of Permissions Check goes to **Case False**. Both are
-   advanced fields of If-Else. Without Case True, If-Else passes on its Text Input (the
-   `Permission granted ...` sentence) instead of the message; without Case False, the denied path
-   gets an empty message.
+   advanced fields of If-Else: in a new If-Else, show them with **Controls** before you connect
+   them (the shipped flows have them shown). Without Case True, If-Else passes on its Text Input
+   (the `Permission granted ...` sentence) instead of the message; without Case False, the denied
+   path gets an empty message.
 5. The **True** and **False** outputs of If-Else go to two **Chat Output** nodes. If-Else stops the
    branch it does not take, so only one of them runs.
 
@@ -264,4 +265,34 @@ release fixes them yet, and Langflow imports orjson directly.
 
 ## Screenshots
 
-Screenshots of a run against a local Permit go in `screenshots/`.
+From a run against a local Permit backend with `permitio/pdp-v2:0.9.16`.
+
+The three flows in Langflow:
+
+![The flows list](screenshots/flows-list.png)
+
+Flight Search and Flight Booking on the canvas:
+
+![Flight Search on the canvas](screenshots/canvas-search.png)
+
+![Flight Booking on the canvas, with Data Protection](screenshots/canvas-booking.png)
+
+The Playground with the `user-001` token (premium, domestic, verified), allowed:
+
+![Flight Search, user-001 allowed](screenshots/search-premium-allowed.png)
+
+![Flight Information, user-001 allowed](screenshots/information-premium-allowed.png)
+
+![Flight Booking, user-001 allowed, with the bookings Data Protection kept](screenshots/booking-premium-allowed.png)
+
+The same messages with the `user-002` token (basic, international, unverified), denied:
+
+![Flight Search, user-002 denied](screenshots/search-basic-denied.png)
+
+![Flight Information, user-002 denied](screenshots/information-basic-denied.png)
+
+![Flight Booking, user-002 denied](screenshots/booking-basic-denied.png)
+
+A token that is not a JWT stops the flow at JWT Validator:
+
+![Flight Search with an invalid token](screenshots/search-invalid-token.png)
