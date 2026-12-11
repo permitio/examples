@@ -1,0 +1,51 @@
+{
+  "name": "elements-demo",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#tools/*": "./tools/*.ts"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "demo:setup": "tsx --env-file-if-exists=.env scripts/setup.ts",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "lint": "pnpm run lint:oxlint && pnpm run lint:format && pnpm run lint:types",
+    "lint:oxlint": "oxlint --deny-warnings .",
+    "lint:format": "oxfmt --check .",
+    "lint:types": "next typegen && tsc -p tsconfig.json",
+    "fix": "oxlint --fix . && oxfmt --write ."
+  },
+  "dependencies": {
+    "@permitio/permit-js": "0.7.0",
+    "jose": "6.2.19",
+    "lucide-react": "1.87.0",
+    "next": "16.5.0",
+    "next-themes": "0.4.6",
+    "permitio": "2.7.7",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@oxlint/plugins": "1.96.0",
+    "@playwright/test": "1.65.2",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "packageManager": "pnpm@12.27.0"
+}
