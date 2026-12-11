@@ -1,0 +1,80 @@
+name: ai-mongodb-secure-rag
+
+# Settings the setup, the watcher and the API share.
+x-app-env: &app-env
+  PERMIT_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+  PERMIT_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
+  PERMIT_PDP_URL: http://pdp:7000
+  MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017/?directConnection=true}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  OPENAI_CHAT_MODEL: ${OPENAI_CHAT_MODEL:-gpt-6-luna}
+
+services:
+  # Permit's policy decision point, connected to the environment PERMIT_API_KEY belongs to.
+  pdp:
+    image: permitio/pdp-v2:0.9.16
+    environment:
+      PDP_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['${PDP_PORT:-7766}:7000']
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthy']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  # MongoDB with Atlas Vector Search, on your machine. Set MONGODB_URI to use an Atlas cluster
+  # instead.
+  mongodb:
+    image: mongodb/mongodb-atlas-local:9.0.8-20261124T121746Z
+    ports: ['127.0.0.1:${MONGODB_PORT:-27017}:27017']
+    volumes:
+      - mongodb-data:/data/db
+      - mongodb-config:/data/configdb
+    healthcheck:
+      test: ['CMD', '/usr/local/bin/runner', 'healthcheck']
+      interval: 5s
+      timeout: 30s
+      retries: 30
+      start_period: 30s
+
+  # Creates the ReBAC model, the departments and the users in Permit, the indexes in MongoDB, and
+  # syncs docs/ to both; waits until the PDP and the vector index have it all, then exits. Safe to
+  # run again.
+  setup:
+    build: .
+    command: ['python', '-m', 'scripts.setup_all']
+    environment: *app-env
+    extra_hosts: ['host.docker.internal:host-gateway']
+    volumes: ['./docs:/app/docs:ro']
+    restart: 'no'
+    depends_on:
+      pdp: { condition: service_healthy }
+      mongodb: { condition: service_healthy }
+
+  # Syncs every later change in docs/ to MongoDB and Permit.
+  watcher:
+    build: .
+    command: ['python', '-m', 'watcher.main']
+    environment: *app-env
+    extra_hosts: ['host.docker.internal:host-gateway']
+    volumes: ['./docs:/app/docs:ro']
+    restart: unless-stopped
+    depends_on:
+      setup: { condition: service_completed_successfully }
+
+  app:
+    build: .
+    environment: *app-env
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['${APP_PORT:-8000}:8000']
+    restart: unless-stopped
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      pdp: { condition: service_healthy }
+
+volumes:
+  mongodb-data:
+  mongodb-config:
