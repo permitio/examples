@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#tools/*": "./tools/*.ts"
+    "#tools/*": "./tools/*.ts",
+    "#e2e/*": "./e2e/*.ts"
   },
   "scripts": {
     "dev": "next dev",
@@ -11,6 +12,7 @@
     "start": "next start",
     "demo:setup": "tsx --env-file-if-exists=.env scripts/setup.ts",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "lint": "pnpm run lint:oxlint && pnpm run lint:format && pnpm run lint:types",
     "lint:oxlint": "oxlint --deny-warnings .",
     "lint:format": "oxfmt --check .",
@@ -30,6 +32,7 @@
   },
   "devDependencies": {
     "@oxlint/plugins": "1.96.0",
+    "@playwright/test": "1.65.2",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "24.19.4",
     "@types/react": "19.3.3",

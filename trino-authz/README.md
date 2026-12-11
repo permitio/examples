@@ -218,6 +218,26 @@ pnpm lint     # oxlint, oxfmt, tsc
 pnpm test     # vitest: the API routes against a fake Trino, setup against a fake Permit API
 ```
 
+## Tests
+
+[e2e/smoke.spec.ts](e2e/smoke.spec.ts) is a Playwright smoke test of the dashboard. For each user
+it checks the rows, the masked descriptions and the writes Trino allows or refuses, and fails on any
+console error or unexpected error response. CI runs it on every pull request without a Permit
+account: [e2e/compose.ci.yml](e2e/compose.ci.yml) replaces the PDP with a small mock
+([e2e/mock-pdp](e2e/mock-pdp)) that answers from the decisions `setup` and `trino-authz.yaml` give
+each user, and leaves `setup` out. To run it the same way:
+
+```bash
+pnpm install
+pnpm exec playwright install chromium
+PERMIT_API_KEY=ci-placeholder docker compose -f docker-compose.yml -f e2e/compose.ci.yml up -d --build --wait
+pnpm test:e2e
+docker compose -f docker-compose.yml -f e2e/compose.ci.yml down -v
+```
+
+The test writes to the database, so start from a new volume (`down -v`) before each run. Set
+`APP_URL` if the app is not on <http://127.0.0.1:3000>.
+
 ## Screenshots
 
 `admin` sees every project and task, as in the picture at the top.
