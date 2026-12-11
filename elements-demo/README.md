@@ -20,7 +20,7 @@ Each page follows the steps of the docs page:
 | 7. Log the user in with frontendOnly | `loginToElements` in `src/lib/elements-login.ts` calls `permit.elements.login()` with `LoginMethod.frontendOnly`, the user's JWT, the tenant and the `envId`.     |
 | 8. Log the user out                  | The **Log out** button calls `permit.elements.logout()`.                                                                                                          |
 
-In your app the user's JWT comes from your identity provider. Here, `POST /api/auth/jwt` stands in for one: it signs a JWT for a demo user with the key setup created.
+In your app the user's JWT comes from your identity provider. Here, `POST /api/auth/jwt` stands in for one: it signs a JWT for a demo user with the key setup created. It asks for no credentials, so anyone who reaches the app can log in to the Elements as any demo user, Alice the admin included. Compose publishes the app and the PDP on 127.0.0.1 only; don't expose the app on a network.
 
 ## The demo users
 

@@ -15,7 +15,7 @@ services:
       PDP_API_KEY: ${PERMIT_API_KEY:?Set PERMIT_API_KEY in .env (copy .env.example)}
       PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
     extra_hosts: ['host.docker.internal:host-gateway']
-    ports: ['${PDP_PORT:-7766}:7000']
+    ports: ['127.0.0.1:${PDP_PORT:-7766}:7000']
     healthcheck:
       test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthy']
       interval: 5s
@@ -41,7 +41,8 @@ services:
       PERMIT_ELEMENTS_API_URL: ${PERMIT_ELEMENTS_API_URL:-}
     extra_hosts: ['host.docker.internal:host-gateway']
     volumes: ['signing-key:/data:ro']
-    ports: ['${APP_PORT:-3000}:3000']
+    # Loopback only: POST /api/auth/jwt signs a JWT for any demo user, the admin included.
+    ports: ['127.0.0.1:${APP_PORT:-3000}:3000']
     depends_on:
       setup: { condition: service_completed_successfully }
       pdp: { condition: service_healthy }
