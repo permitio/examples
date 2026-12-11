@@ -1,0 +1,36 @@
+name: Linear issue
+
+# Every pull request names its Linear issue (CLAUDE.md). `edited` re-runs the check when the
+# title or description changes.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+jobs:
+  linear-issue:
+    name: Linear issue
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Find a Linear issue ID in the title or description
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if grep -qE '\b(PER|RDA)-[0-9]+\b' <<< "$PR_TITLE"$'\n'"$PR_BODY"; then
+            echo "Found a Linear issue ID."
+          else
+            echo "::error::Add the Linear issue (e.g. PER-12345) to the PR title or description."
+            exit 1
+          fi
