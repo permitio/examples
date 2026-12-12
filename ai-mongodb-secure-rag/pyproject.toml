@@ -6,9 +6,9 @@ license = "MIT"
 requires-python = "==3.13.*"
 dependencies = [
     "fastapi==0.165.1",
-    "langchain-core==1.9.0",
+    "langchain-core==1.9.1",
     "langchain-mongodb==0.12.1",
-    "langchain-openai==1.8.6",
+    "langchain-openai==1.8.7",
     "permit==3.0.1",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",

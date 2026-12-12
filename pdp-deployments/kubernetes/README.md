@@ -4,7 +4,7 @@ Three plain manifests, no Helm:
 
 | File              | Resource   | Name                  | What it does                                                                     |
 | ----------------- | ---------- | --------------------- | -------------------------------------------------------------------------------- |
-| `deployment.yaml` | Deployment | `permitio-pdp`        | One replica of `permitio/pdp-v2:0.9.16`, non-root (uid 1000), with startup, liveness and readiness probes on port `7000` |
+| `deployment.yaml` | Deployment | `permitio-pdp`        | One replica of `permitio/pdp-v2:0.9.17`, non-root (uid 1000), with startup, liveness and readiness probes on port `7000` |
 | `service.yaml`    | Service    | `permitio-pdp`        | Listens on port `80` and forwards to container port `7000`                       |
 | `secret.yaml`     | Secret     | `permitio-pdp-secret` | Holds the environment API key in the `PDP_API_KEY` field                         |
 

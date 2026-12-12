@@ -1,37 +1,9 @@
-import { expect, test as base, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from '@e2e/browser-test';
 import { STUB_EMBED_URL, STUB_ENV_ID } from '@e2e/stub-settings';
 import { elementUrl } from '@/lib/elements';
 import { PAGE_KEYS, PAGES } from '@/lib/pages';
 import { DOCUMENT_ACTIONS, PERSONAS, ROLE_PERMISSIONS, TENANT, type Persona } from '@/lib/personas';
-
-/**
- * Fails a test on any browser console error, uncaught page error, failed request or HTTP error
- * answer, in the page or its iframes. Screenshots of the failed page go to the test's output.
- */
-const test = base.extend<{ problems: string[] }>({
-  problems: [
-    async ({ page }, use) => {
-      const problems: string[] = [];
-      page.on('console', (message) => {
-        if (message.type() === 'error') problems.push(`console error: ${message.text()}`);
-      });
-      page.on('pageerror', (error) => problems.push(`page error: ${error.message}`));
-      page.on('requestfailed', (request) => {
-        problems.push(`request failed: ${request.url()} (${request.failure()?.errorText})`);
-      });
-      page.on('response', (response) => {
-        if (response.status() >= 400) {
-          problems.push(
-            `HTTP ${response.status()}: ${response.request().method()} ${response.url()}`,
-          );
-        }
-      });
-      await use(problems);
-      expect(problems, 'browser console errors and failed requests').toEqual([]);
-    },
-    { auto: true },
-  ],
-});
 
 function personaLink(page: Page, persona: Persona) {
   return page.getByRole('link', { name: new RegExp(`^${persona.firstName} ${persona.lastName}`) });

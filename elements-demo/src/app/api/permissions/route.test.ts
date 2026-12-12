@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fakeIdp } from '@/test/fake-idp';
 import { fakeClient } from '@/test/fake-permit';
 
 vi.mock('permitio', async (original) => ({
@@ -7,6 +8,7 @@ vi.mock('permitio', async (original) => ({
 }));
 
 const { GET } = await import('@/app/api/permissions/route');
+const idp = await fakeIdp({ issuer: 'https://permissions-route.test/' });
 
 const get = (user?: string) =>
   GET(
@@ -44,5 +46,48 @@ describe('GET /api/permissions', () => {
     expect(await response.json()).toEqual({ error: 'The PDP did not answer' });
     expect(log).toHaveBeenCalledWith(expect.stringContaining('ECONNREFUSED'));
     log.mockRestore();
+  });
+});
+
+describe('GET /api/permissions for a user signed in with OIDC', () => {
+  const getAs = (authorization: string) =>
+    GET(new Request('http://app.test/api/permissions', { headers: { authorization } }));
+
+  beforeEach(() => {
+    vi.stubGlobal('fetch', idp.fetch);
+    process.env['OIDC_ISSUER'] = idp.issuer;
+    process.env['OIDC_CLIENT_ID'] = idp.clientId;
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete process.env['OIDC_ISSUER'];
+    delete process.env['OIDC_CLIENT_ID'];
+  });
+
+  it("checks the ID token's subject", async () => {
+    fakeClient.bulkCheck.mockResolvedValue([true, false, false]);
+    const response = await getAs(`Bearer ${await idp.idToken({ sub: 'kc-user-1' })}`);
+    expect(await response.json()).toEqual({
+      user: 'kc-user-1',
+      permissions: { read: true, update: false, delete: false },
+    });
+    expect(fakeClient.bulkCheck).toHaveBeenCalledWith(
+      expect.arrayContaining([expect.objectContaining({ user: 'kc-user-1' })]),
+    );
+  });
+
+  it('refuses an ID token the provider did not issue to the app, without asking the PDP', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const response = await getAs(`Bearer ${await idp.idToken({ aud: 'another-app' })}`);
+    expect(response.status).toBe(401);
+    expect(fakeClient.bulkCheck).not.toHaveBeenCalled();
+    log.mockRestore();
+  });
+
+  it('answers 404 to a bearer token when OIDC sign-in is not configured', async () => {
+    delete process.env['OIDC_ISSUER'];
+    delete process.env['OIDC_CLIENT_ID'];
+    expect((await getAs(`Bearer ${await idp.idToken()}`)).status).toBe(404);
   });
 });

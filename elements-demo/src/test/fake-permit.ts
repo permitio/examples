@@ -16,7 +16,15 @@ export function createFakePermit() {
   return {
     bulkCheck: vi.fn<Permit['bulkCheck']>(),
     config: { apiContext: { environment: 'env-id-from-key' as string | null } },
-    api: { ensureAccessLevel: vi.fn<Permit['api']['ensureAccessLevel']>() },
+    api: {
+      ensureAccessLevel: vi.fn<Permit['api']['ensureAccessLevel']>(),
+      users: {
+        sync: vi.fn<Permit['api']['users']['sync']>(),
+        getAssignedRoles:
+          vi.fn<(params: { user: string; tenant: string }) => Promise<{ role: string }[]>>(),
+        assignRole: vi.fn<Permit['api']['users']['assignRole']>(),
+      },
+    },
   };
 }
 

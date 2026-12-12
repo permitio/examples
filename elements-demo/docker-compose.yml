@@ -5,6 +5,10 @@ x-permit-env: &permit-env
   PERMIT_API_KEY: ${PERMIT_API_KEY:?Set PERMIT_API_KEY in .env (copy .env.example)}
   PERMIT_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
   JWT_SIGNING_KEY_PATH: /data/jwt-signing-key.json
+  # Optional: sign in with an OIDC provider such as Auth0 (see the README).
+  OIDC_ISSUER: ${OIDC_ISSUER:-}
+  OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+  OIDC_JWKS_URL: ${OIDC_JWKS_URL:-}
 
 services:
   # Permit's policy decision point. The app's permission checks go here, and it sends its

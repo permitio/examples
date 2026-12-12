@@ -1,6 +1,6 @@
 # Two images from one file: `app` (the API) and `setup` (Terraform, the migrations and the seed).
 FROM hashicorp/terraform:1.17.3 AS terraform
-FROM ghcr.io/astral-sh/uv:0.13.12 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.14 AS uv
 
 FROM python:3.13.18-slim-trixie AS base
 COPY --from=uv /uv /usr/local/bin/uv

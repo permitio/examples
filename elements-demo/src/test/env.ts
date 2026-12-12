@@ -5,3 +5,6 @@ process.env['PERMIT_PDP_URL'] = 'http://pdp.test';
 delete process.env['PERMIT_ELEMENTS_URL'];
 delete process.env['PERMIT_ELEMENTS_API_URL'];
 delete process.env['JWT_SIGNING_KEY_PATH'];
+delete process.env['OIDC_ISSUER'];
+delete process.env['OIDC_CLIENT_ID'];
+delete process.env['OIDC_JWKS_URL'];

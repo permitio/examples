@@ -3,7 +3,7 @@
 [`ecs-task-definition.json`](ecs-task-definition.json) is a task definition you can register as it
 is, once the placeholders are filled in. It:
 
-- Runs `permitio/pdp-v2:0.9.16` on Fargate (ARM64) with 1 vCPU and 2 GiB of memory.
+- Runs `permitio/pdp-v2:0.9.17` on Fargate (ARM64) with 1 vCPU and 2 GiB of memory.
 - Maps container port `7000`, the PDP API that the SDKs send `permit.check()` requests to.
 - Reads `PDP_API_KEY` from AWS Secrets Manager, so the key is not in the task definition.
 - Marks the container unhealthy when `/healthy` stops answering.

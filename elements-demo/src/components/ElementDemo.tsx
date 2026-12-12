@@ -16,9 +16,12 @@ import {
 } from '@/lib/elements-login';
 import { viewJwt } from '@/lib/jwt-view';
 import { JWT_AUDIENCE, JWT_ISSUER } from '@/lib/jwt-claims';
+import { OIDC_USER, type Identity, type OidcClientSettings } from '@/lib/oidc';
+import { browserContext, readSession, signInUrl, signOutUrl } from '@/lib/oidc-browser';
 
 type Login =
   | { status: 'loading' }
+  | { status: 'needs-sign-in' }
   | { status: 'ready'; token: string }
   | { status: 'signed-out'; token: string }
   | { status: 'failed'; error: string; token?: string };
@@ -56,6 +59,35 @@ function Notice({ tone, children }: { tone: 'warning' | 'error'; children: React
 }
 
 /**
+ * The user's JWT and Permit user key: a demo user's from the app's stand-in for an identity
+ * provider, or (with no demo user) the ID token of the user signed in with OIDC. Null when that
+ * user has not signed in.
+ */
+async function userJwt(demoUser: string | null): Promise<{ token: string; user: string } | null> {
+  if (demoUser !== null) return { token: await fetchUserJwt(demoUser), user: demoUser };
+  const session = readSession(browserContext());
+  return session === null ? null : { token: session.idToken, user: session.user };
+}
+
+/** Sends the browser to the provider's sign-in, to come back to this page. */
+async function signIn(settings: OidcClientSettings): Promise<void> {
+  const returnTo = `${window.location.pathname}${window.location.search}`;
+  window.location.assign(await signInUrl(settings, returnTo, browserContext()));
+}
+
+function OidcKeysText({ settings }: { settings: OidcClientSettings }) {
+  return (
+    <p className="mb-4 text-sm">
+      Setup added the signing keys of your OIDC provider to the environment&apos;s JWKS, with its
+      issuer <code className="font-mono">{settings.issuer}</code> and the app&apos;s client ID{' '}
+      <code className="font-mono">{settings.clientId}</code> as the audience pinned. The JWT is the
+      ID token the provider issued when you signed in; its <code className="font-mono">sub</code> is
+      your Permit user key.
+    </p>
+  );
+}
+
+/**
  * One Permit Element, in the steps the docs page teaches: the JWKS that verifies the user's JWT,
  * the frontendOnly login, and the element's iframe. The login runs again when the demo user changes
  * or the visitor asks for it.
@@ -64,20 +96,21 @@ export function ElementDemo({
   context,
   element,
   title,
-  user,
+  identity,
   tenant,
 }: {
   context: ElementsContext;
   element: ElementKey;
   title: string;
-  user: string;
+  identity: Identity;
   tenant: string;
 }) {
   const { resolvedTheme } = useTheme();
   const [attempt, setAttempt] = useState(0);
   const [login, setLogin] = useState<{ key: string; state: Login } | null>(null);
   const { envId, apiUrl, embedUrl, kid } = context;
-  const loginKey = `${user}#${attempt}`;
+  const demoUser = identity.kind === 'demo' ? identity.user : null;
+  const loginKey = `${demoUser ?? OIDC_USER}#${attempt}`;
 
   useEffect(() => {
     if (envId === null) return undefined;
@@ -86,14 +119,23 @@ export function ElementDemo({
       if (!cancelled) setLogin({ key: loginKey, state });
     };
     let token: string | undefined;
-    fetchUserJwt(user)
-      .then(async (userJwt) => {
-        token = userJwt;
-        await loginToElements(user, { userJwt, tenant, envId, permitApiUrl: apiUrl });
-        return userJwt;
+    userJwt(demoUser)
+      .then(async (jwt) => {
+        if (jwt === null) return null;
+        token = jwt.token;
+        await loginToElements(jwt.user, {
+          userJwt: jwt.token,
+          tenant,
+          envId,
+          permitApiUrl: apiUrl,
+        });
+        return jwt.token;
       })
       .then(
-        (userJwt) => settle({ status: 'ready', token: userJwt }),
+        (signedIn) =>
+          settle(
+            signedIn === null ? { status: 'needs-sign-in' } : { status: 'ready', token: signedIn },
+          ),
         (error: unknown) =>
           settle({
             status: 'failed',
@@ -104,14 +146,30 @@ export function ElementDemo({
     return () => {
       cancelled = true;
     };
-  }, [user, tenant, envId, apiUrl, loginKey]);
+  }, [demoUser, tenant, envId, apiUrl, loginKey]);
 
-  // The element goes first, so it sends no request once its session has ended.
+  const fail = (error: unknown, token?: string) => {
+    const state: Login = { status: 'failed', error: loginError(error) };
+    setLogin({ key: loginKey, state: token === undefined ? state : { ...state, token } });
+  };
+
+  // The element goes first, so it sends no request once its session has ended. A user signed in
+  // with OIDC then signs out of the provider too, which sends the browser back to the home page.
   const signOut = (token: string) => {
     setLogin({ key: loginKey, state: { status: 'signed-out', token } });
-    logoutOfElements().catch((error: unknown) => {
-      setLogin({ key: loginKey, state: { status: 'failed', error: loginError(error), token } });
-    });
+    logoutOfElements()
+      .then(async () => {
+        if (identity.kind === 'demo') return;
+        const url = await signOutUrl(identity.settings, browserContext());
+        if (url === null) setAttempt((count) => count + 1);
+        else window.location.assign(url);
+      })
+      .catch((error: unknown) => fail(error, token));
+  };
+
+  const startSignIn = (settings: OidcClientSettings) => {
+    setLogin({ key: loginKey, state: { status: 'loading' } });
+    signIn(settings).catch((error: unknown) => fail(error));
   };
 
   if (envId === null) {
@@ -124,7 +182,8 @@ export function ElementDemo({
   }
 
   const state: Login = login?.key === loginKey ? login.state : { status: 'loading' };
-  const token = state.status === 'loading' ? undefined : state.token;
+  const token =
+    state.status === 'loading' || state.status === 'needs-sign-in' ? undefined : state.token;
   const src = elementUrl({
     embedUrl,
     element,
@@ -140,7 +199,9 @@ export function ElementDemo({
         title="Verify the user's JWT with a JWKS"
         description="Permit checks the JWT your frontend sends with the JWKS configured on the environment."
       >
-        {kid === null ? (
+        {identity.kind === 'oidc' ? (
+          <OidcKeysText settings={identity.settings} />
+        ) : kid === null ? (
           <Notice tone="warning">
             There is no signing key yet. Run setup: it creates the key, and publishes its public
             half as this environment&apos;s JWKS.
@@ -165,12 +226,26 @@ export function ElementDemo({
         <div className="flex flex-wrap items-center gap-3">
           <span aria-live="polite" className="text-sm">
             {state.status === 'loading' && 'Logging in…'}
+            {state.status === 'needs-sign-in' && 'Sign in with your OIDC provider first.'}
             {state.status === 'ready' && 'Logged in to Permit Elements.'}
             {state.status === 'signed-out' &&
-              'Logged out: permit.elements.logout() ends the session.'}
+              (identity.kind === 'oidc'
+                ? 'Signing out of Permit Elements and your OIDC provider…'
+                : 'Logged out: permit.elements.logout() ends the session.')}
             {state.status === 'failed' && 'The login failed.'}
           </span>
-          {state.status === 'failed' || state.status === 'signed-out' ? (
+          {identity.kind === 'oidc' &&
+          (state.status === 'needs-sign-in' || state.status === 'failed') ? (
+            <button
+              type="button"
+              onClick={() => startSignIn(identity.settings)}
+              className="rounded-md bg-violet-600 px-3 py-1.5 text-sm text-white hover:bg-violet-700"
+            >
+              Sign in with OIDC
+            </button>
+          ) : null}
+          {identity.kind === 'demo' &&
+          (state.status === 'failed' || state.status === 'signed-out') ? (
             <button
               type="button"
               onClick={() => setAttempt((count) => count + 1)}
@@ -185,7 +260,7 @@ export function ElementDemo({
               onClick={() => signOut(state.token)}
               className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
             >
-              Log out
+              {identity.kind === 'oidc' ? 'Sign out' : 'Log out'}
             </button>
           ) : null}
         </div>

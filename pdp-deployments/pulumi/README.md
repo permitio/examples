@@ -2,7 +2,7 @@
 
 A Pulumi Python program that creates a `pdp` namespace and installs Permit's PDP Helm chart (`pdp`
 `0.0.6` from `https://permitio.github.io/PDP`) into it as a release named `pdp`, with the image
-pinned to `permitio/pdp-v2:0.9.16`. The chart creates a Deployment, a Service and a Secret, all
+pinned to `permitio/pdp-v2:0.9.17`. The chart creates a Deployment, a Service and a Secret, all
 named `permitio-pdp...`.
 
 | File             | What it holds                                                               |

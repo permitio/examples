@@ -1,7 +1,7 @@
 # Deploy the PDP with Helm
 
 Installs Permit's PDP chart (`pdp`, version `0.0.6`, from `https://permitio.github.io/PDP`) with
-the values in [`values.yaml`](values.yaml): image `permitio/pdp-v2:0.9.16`, one replica, the
+the values in [`values.yaml`](values.yaml): image `permitio/pdp-v2:0.9.17`, one replica, the
 Service on port `7766`.
 
 The chart creates a Deployment, a Service and a Secret, all named `permitio-pdp...`, in the

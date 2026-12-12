@@ -49,7 +49,7 @@ def test_release_passes_the_key_and_pins_the_image() -> pulumi.Output[None]:
     def check(values: Mapping[str, Any] | None) -> None:
         assert values is not None
         assert values["pdp"]["ApiKey"] == "test-environment-key"
-        assert values["pdp"]["image"] == {"tag": "0.9.16", "pullPolicy": "IfNotPresent"}
+        assert values["pdp"]["image"] == {"tag": "0.9.17", "pullPolicy": "IfNotPresent"}
         assert values["pdp"]["port"] == 7766
         assert values["pdp"]["pdpEnvs"] == [
             {"name": "PDP_CONTROL_PLANE", "value": "https://api.permit.io"}

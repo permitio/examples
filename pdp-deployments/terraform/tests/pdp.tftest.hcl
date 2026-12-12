@@ -25,9 +25,9 @@ run "installs_the_pinned_chart_and_image" {
 
   assert {
     condition = anytrue([
-      for s in helm_release.pdp.set : s.name == "pdp.image.tag" && s.value == "0.9.16"
+      for s in helm_release.pdp.set : s.name == "pdp.image.tag" && s.value == "0.9.17"
     ])
-    error_message = "The PDP image tag must be pinned to 0.9.16."
+    error_message = "The PDP image tag must be pinned to 0.9.17."
   }
 
   assert {

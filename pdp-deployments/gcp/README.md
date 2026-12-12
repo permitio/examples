@@ -70,7 +70,7 @@ is a service file for `gcloud run services replace`. It sets what the PDP needs 
 
    ![Create Service](images/1.png)
 
-2. In **Container image URL**, enter `permitio/pdp-v2:0.9.16`. Name the service and pick a region.
+2. In **Container image URL**, enter `permitio/pdp-v2:0.9.17`. Name the service and pick a region.
 
    ![Configure the service](images/2.png)
 

@@ -13,7 +13,7 @@ dependencies = []
 audit = ["pip-audit==2.10.1"]
 dev = [
     { include-group = "audit" },
-    "botocore==1.44.18",
+    "botocore==1.44.19",
     "pytest==9.2.0",
     "pyyaml==6.0.4",
     "ruff==0.17.6",
