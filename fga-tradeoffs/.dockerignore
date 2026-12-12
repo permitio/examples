@@ -1,0 +1,12 @@
+**/node_modules
+.git
+.env
+.env.*
+screenshots
+e2e
+test
+tools
+playwright-report
+test-results
+terraform/.terraform
+terraform/*.tfstate*
