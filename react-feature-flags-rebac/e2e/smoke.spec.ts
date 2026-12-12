@@ -1,0 +1,98 @@
+// The walk through the demo, in order: each demo user sees the categories and controls their
+// roles give them, a new document follows its category's roles, and a member an admin adds gets
+// access at once. The mock Permit decides from the same policy the setup script writes.
+import { expect, type Page, test } from '@playwright/test';
+
+const errors: string[] = [];
+
+test.beforeEach(({ page }) => {
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  page.on('pageerror', (error) => errors.push(error.message));
+});
+
+test.afterEach(() => {
+  expect(errors).toEqual([]);
+  errors.length = 0;
+});
+
+async function signInAs(page: Page, user: string, path = '/') {
+  await page.goto(path);
+  await page.getByLabel('Signed in as').selectOption(user);
+}
+
+const flag = (page: Page, action: string) => page.locator(`[data-flag="${action}"]`);
+
+test('the admin lists both categories', async ({ page }) => {
+  await signInAs(page, 'admin@example.com');
+  await expect(page.getByTestId('category-card')).toHaveCount(2);
+  await expect(page.getByTestId('locked-category')).toHaveCount(0);
+  await expect(page.getByText('2 of 2 categories open to you')).toBeVisible();
+});
+
+test('a viewer reads HR documents but cannot change them, and Finance is closed', async ({
+  page,
+}) => {
+  await signInAs(page, 'emma@example.com');
+  await expect(page.getByTestId('category-card')).toHaveText(/HR Documents/);
+  await expect(page.getByTestId('locked-category')).toHaveText(/Finance Documents/);
+
+  await page.getByRole('link', { name: 'View Documents' }).click();
+  await expect(page.getByRole('heading', { name: 'HR Documents' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Read Employee Salaries' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Edit Employee Salaries' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Create Document' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Add Member' })).toHaveCount(0);
+  await expect(flag(page, 'create-document')).toHaveAttribute('data-on', 'false');
+
+  await page.getByRole('button', { name: 'Read Employee Salaries' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Salary information for every team.');
+  await page.keyboard.press('Escape');
+
+  await page.goto('/categories/finance');
+  await expect(page.getByRole('alert')).toContainText(
+    "You don't have access to view documents in this category",
+  );
+});
+
+test('an editor creates and edits documents in Finance only', async ({ page }) => {
+  await signInAs(page, 'lisa@example.com', '/categories/finance');
+  await expect(flag(page, 'create-document')).toHaveAttribute('data-on', 'true');
+  await expect(flag(page, 'manage-members')).toHaveAttribute('data-on', 'false');
+  await expect(page.getByRole('button', { name: 'Add Member' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Create Document' }).click();
+  await page.getByLabel('Name').fill('Q3 plan');
+  await page.getByLabel('Content').fill('Targets for the third quarter.');
+  await page.getByRole('button', { name: 'Create', exact: true }).click();
+  // The new document's flags come from its parent category: Lisa may edit it at once.
+  await expect(page.getByRole('button', { name: 'Edit Q3 plan' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Edit Budget Report 2024' }).click();
+  await page.getByLabel('Content').fill('Budget details, revised by Lisa.');
+  await page.getByRole('button', { name: 'Save Changes' }).click();
+  await expect(page.getByRole('cell', { name: 'Budget details, revised by Lisa.' })).toBeVisible();
+
+  await page.goto('/categories/hr');
+  await expect(page.getByRole('alert')).toContainText("You don't have access");
+});
+
+test('a newcomer sees no categories until an admin adds them', async ({ page }) => {
+  await signInAs(page, 'john@example.com');
+  await expect(page.getByTestId('locked-category')).toHaveCount(2);
+  await expect(page.getByText('0 of 2 categories open to you')).toBeVisible();
+
+  await signInAs(page, 'admin@example.com', '/categories/finance');
+  await page.getByRole('button', { name: 'Add Member' }).click();
+  await page.getByLabel('User').selectOption('john@example.com');
+  await page.getByLabel('Role').selectOption('Viewer');
+  await page.getByRole('button', { name: 'Assign role' }).click();
+  await expect(page.getByRole('status')).toHaveText('john@example.com is now Viewer of finance.');
+  await page.keyboard.press('Escape');
+
+  await signInAs(page, 'john@example.com', '/categories/finance');
+  await expect(page.getByRole('button', { name: 'Read Q3 plan' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Edit Q3 plan' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Create Document' })).toHaveCount(0);
+});
