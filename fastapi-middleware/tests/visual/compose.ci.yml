@@ -1,0 +1,22 @@
+# Test only: runs the stack without Permit, for the browser test in CI. With docker-compose.yml:
+#   PERMIT_API_KEY=unused docker compose -f docker-compose.yml -f tests/visual/compose.ci.yml up
+# The `pdp` service becomes mock_pdp.py, which answers from pdp_policy.json (a mirror of policy.py),
+# and setup does nothing, since there is no Permit API to write to. PERMIT_API_KEY can be any value.
+services:
+  pdp:
+    image: python:3.13.18-slim-trixie
+    command: ['python', '/mock/mock_pdp.py', '/mock/pdp_policy.json']
+    volumes: ['./tests/visual:/mock:ro']
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:7000/healthy')
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 2s
+
+  setup:
+    command: ['true']

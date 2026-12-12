@@ -780,3 +780,39 @@ updates:
       # The example runs on Node 24.
       - dependency-name: node
         update-types: [version-update:semver-major]
+  # uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from locking newer releases.
+  - package-ecosystem: uv
+    directory: /fastapi-middleware
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile pins the Python and uv images; docker-compose.yml pins the PDP.
+  - package-ecosystem: docker
+    directory: /fastapi-middleware
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Python 3.13 (pyproject.toml's requires-python).
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  - package-ecosystem: docker-compose
+    directory: /fastapi-middleware
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
