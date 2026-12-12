@@ -1,0 +1,75 @@
+[project]
+name = "fastapi-middleware"
+version = "0.1.0"
+description = "A FastAPI to-do API whose endpoints share one Permit.io authorization dependency"
+license = "Apache-2.0"
+requires-python = "==3.13.*"
+dependencies = [
+    "fastapi==0.165.1",
+    "permit==3.0.1",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "uvicorn==0.55.0",
+]
+
+[dependency-groups]
+# CI's audit job installs only this group, then audits the whole lock file.
+audit = ["pip-audit==2.10.1"]
+dev = [
+    { include-group = "audit" },
+    "httpx==0.29.0",
+    "playwright==1.65.3",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "pytest-playwright==0.10.0",
+    "ruff==0.17.6",
+    "ty==1.1.0",
+]
+
+[tool.uv]
+# Only releases that have been public for a week: a compromised release is usually caught sooner.
+exclude-newer = "7 days"
+package = false
+# FastAPI 0.165.1 imports opentelemetry._logs, which opentelemetry-api 1.46 deprecates with a
+# warning on import (and pytest fails on warnings). Lift this once FastAPI imports the new module.
+constraint-dependencies = ["opentelemetry-api<1.46"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "B", "UP", "SIM", "RUF", "ASYNC", "S", "PT", "RET", "C4", "PTH", "TID",
+    "FAST", "ANN", "D",
+]
+ignore = [
+    "D100", "D104", "D105", "D107",
+    "D203", "D213",
+]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.per-file-ignores]
+# Tests: assert is how pytest checks, the fixtures need no docstrings, and the API keys are fake.
+"tests/**" = ["S101", "S106", "D", "ANN"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ty.environment]
+python-version = "3.13"
+
+[tool.ty.rules]
+possibly-unresolved-reference = "error"
+redundant-cast = "error"
+unused-ignore-comment = "error"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q --strict-markers"
+filterwarnings = ["error"]
