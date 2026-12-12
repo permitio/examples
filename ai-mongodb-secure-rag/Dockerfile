@@ -1,6 +1,6 @@
 # One image for the three Python services: `app` (the API), `setup` and `watcher`. Compose picks
 # the command; `docs/` is mounted, not copied, so the watcher sees your edits.
-FROM ghcr.io/astral-sh/uv:0.13.12 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.14 AS uv
 
 FROM python:3.13.18-slim-trixie
 COPY --from=uv /uv /usr/local/bin/uv

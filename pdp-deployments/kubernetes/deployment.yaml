@@ -29,7 +29,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: permitio-pdp
-          image: permitio/pdp-v2:0.9.16
+          image: permitio/pdp-v2:0.9.17
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

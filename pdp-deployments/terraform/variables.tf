@@ -36,5 +36,5 @@ variable "namespace" {
 variable "pdp_image_tag" {
   description = "The permitio/pdp-v2 image tag."
   type        = string
-  default     = "0.9.16"
+  default     = "0.9.17"
 }

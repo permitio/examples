@@ -1,6 +1,6 @@
 # Run the PDP with Docker Compose
 
-[`docker-compose.yml`](docker-compose.yml) runs one PDP, `permitio/pdp-v2:0.9.16`, on
+[`docker-compose.yml`](docker-compose.yml) runs one PDP, `permitio/pdp-v2:0.9.17`, on
 `127.0.0.1:7766`, with a health check and a restart policy. Use it on a single host, or to try the PDP
 next to an application you run locally.
 

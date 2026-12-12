@@ -6,7 +6,7 @@ from pulumi_kubernetes.helm.v3 import Release, ReleaseArgs, RepositoryOptsArgs
 
 CHART_REPOSITORY = "https://permitio.github.io/PDP"
 CHART_VERSION = "0.0.6"
-PDP_IMAGE_TAG = "0.9.16"
+PDP_IMAGE_TAG = "0.9.17"
 SERVICE_PORT = 7766
 DEFAULT_CONTROL_PLANE = "https://api.permit.io"
 
