@@ -1,0 +1,52 @@
+name: fga-tradeoffs
+
+# Settings the app shares with the setup.
+x-permit-env: &permit-env
+  PERMIT_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+  PERMIT_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
+
+services:
+  # Permit's policy decision point, connected to the environment PERMIT_API_KEY belongs to. Its OPA
+  # (port 8181) is where the custom Rego approach loads policies/custom.rego.
+  pdp:
+    image: permitio/pdp-v2:0.9.17
+    environment:
+      PDP_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports:
+      - '127.0.0.1:${PDP_PORT:-7766}:7000'
+      - '127.0.0.1:${OPA_PORT:-8181}:8181'
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthy']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  # Applies terraform/main.tf to the environment, then exits. Safe to run again.
+  setup:
+    build: { context: ., target: setup }
+    environment: *permit-env
+    extra_hosts: ['host.docker.internal:host-gateway']
+    volumes: ['terraform-state:/state']
+    restart: 'no'
+
+  # Published on 127.0.0.1 only: anyone who reaches the port can rewrite the environment's
+  # instances, relationships and custom Rego by running an approach.
+  app:
+    build: { context: ., target: app }
+    environment:
+      <<: *permit-env
+      PERMIT_PDP_URL: http://pdp:7000
+      OPA_URL: http://pdp:8181
+      PORT: '3000'
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['127.0.0.1:${APP_PORT:-3000}:3000']
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      pdp: { condition: service_healthy }
+
+volumes:
+  # Terraform's state for terraform/main.tf, so setup can run again.
+  terraform-state:
