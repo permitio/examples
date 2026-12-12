@@ -1,0 +1,45 @@
+# prek runs these hooks from this folder, on this folder's files. The repository-wide
+# hooks (secrets, workflows, shell scripts) live in the root .pre-commit-config.yaml.
+repos:
+  - repo: local
+    hooks:
+      - id: node-lockfile
+        name: Node app frozen dependency graph
+        entry: >-
+          pnpm --dir applications/node install --lockfile-only --offline --frozen-lockfile
+          --ignore-scripts
+        language: system
+        pass_filenames: false
+        files: ^applications/node/
+      - id: node-lint
+        name: Node app oxlint, oxfmt and strict TypeScript
+        entry: pnpm --dir applications/node run lint
+        language: system
+        pass_filenames: false
+        files: ^applications/node/
+      - id: node-test
+        name: Node app vitest
+        entry: pnpm --dir applications/node test
+        language: system
+        pass_filenames: false
+        files: ^applications/node/
+      - id: python-lock
+        name: Python app uv.lock matches pyproject.toml
+        entry: uv lock --check --directory applications/python
+        language: system
+        pass_filenames: false
+        files: ^applications/python/(pyproject\.toml|uv\.lock)$
+      - id: python-lint
+        name: Python app ruff and ty
+        entry: >-
+          sh -c 'cd applications/python && uv run --frozen ruff format --check . &&
+          uv run --frozen ruff check . && uv run --frozen ty check'
+        language: system
+        pass_filenames: false
+        files: ^applications/python/
+      - id: python-test
+        name: Python app pytest
+        entry: uv run --frozen --directory applications/python pytest
+        language: system
+        pass_filenames: false
+        files: ^applications/python/
