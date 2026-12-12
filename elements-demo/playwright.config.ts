@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 import {
   APP_URL,
+  OIDC_STUB_CLIENT_ID,
+  OIDC_STUB_ISSUER,
   SIGNING_KEY_PATH,
   STUB_API_KEY,
   STUB_EMBED_URL,
@@ -11,8 +13,8 @@ const isCI = process.env['CI'] !== undefined;
 
 /**
  * The browser test: the app's production build, run against `e2e/permit-stub.ts` in place of Permit
- * and the PDP. The app reads the same variables as in Compose; only their values point at the
- * stub.
+ * and the PDP, and `e2e/oidc-stub.ts` in place of an OIDC provider such as Auth0. The app reads the
+ * same variables as in Compose; only their values point at the stubs.
  */
 export default defineConfig({
   testDir: 'e2e',
@@ -34,6 +36,12 @@ export default defineConfig({
     },
   ],
   webServer: [
+    {
+      command: 'tsx e2e/oidc-stub.ts',
+      url: `${OIDC_STUB_ISSUER}/.well-known/openid-configuration`,
+      reuseExistingServer: false,
+      stdout: 'pipe',
+    },
     {
       command: 'tsx e2e/permit-stub.ts',
       url: `${STUB_URL}/v2/api-key/scope`,
@@ -58,6 +66,10 @@ export default defineConfig({
         PERMIT_ELEMENTS_URL: STUB_EMBED_URL,
         PERMIT_ELEMENTS_API_URL: STUB_URL,
         JWT_SIGNING_KEY_PATH: SIGNING_KEY_PATH,
+        OIDC_ISSUER: OIDC_STUB_ISSUER,
+        OIDC_CLIENT_ID: OIDC_STUB_CLIENT_ID,
+        // Set, so a developer's .env (which Next also reads) can't point it elsewhere.
+        OIDC_JWKS_URL: `${OIDC_STUB_ISSUER}/jwks`,
       },
     },
   ],

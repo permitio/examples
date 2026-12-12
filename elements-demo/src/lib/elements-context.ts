@@ -1,7 +1,8 @@
 import { connection } from 'next/server';
-import { elementsSettings, signingKeyPath } from '@/lib/env';
+import { elementsSettings, oidcSettings, signingKeyPath } from '@/lib/env';
 import { describeError } from '@/lib/http';
 import { readSigningKey } from '@/lib/jwt';
+import type { OidcClientSettings } from '@/lib/oidc';
 import { getEnvironmentId } from '@/lib/permit';
 
 /** What the browser needs to log in to the Elements and load them. */
@@ -12,6 +13,13 @@ export interface ElementsContext {
   apiUrl: string;
   /** The key id of the app's signing key, or null when setup has not created it. */
   kid: string | null;
+  /** The OIDC provider users may sign in with, or null when the sign-in is not configured. */
+  oidc: OidcClientSettings | null;
+}
+
+function oidcClientSettings(): OidcClientSettings | null {
+  const settings = oidcSettings();
+  return settings === null ? null : { issuer: settings.issuer, clientId: settings.clientId };
 }
 
 async function environmentId(): Promise<string | null> {
@@ -35,5 +43,10 @@ function signingKeyId(): string | null {
 /** Read per request: the settings come from the environment, not from the build. */
 export async function loadElementsContext(): Promise<ElementsContext> {
   await connection();
-  return { envId: await environmentId(), kid: signingKeyId(), ...elementsSettings() };
+  return {
+    envId: await environmentId(),
+    kid: signingKeyId(),
+    oidc: oidcClientSettings(),
+    ...elementsSettings(),
+  };
 }

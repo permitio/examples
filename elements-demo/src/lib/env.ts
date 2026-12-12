@@ -54,6 +54,38 @@ export interface ElementsSettings {
   apiUrl: string;
 }
 
+/** The OpenID Connect provider users may sign in with, besides the demo users. */
+export interface OidcSettings {
+  /**
+   * The provider's issuer, exactly as its tokens' `iss` claim holds it (an Auth0 issuer ends in
+   * `/`). The browser reads the provider's discovery document under it.
+   */
+  issuer: string;
+  /** The app's client ID at the provider: the `aud` of the ID tokens it issues to the app. */
+  clientId: string;
+  /**
+   * Where the server fetches the provider's signing keys, when it can't reach them through the
+   * issuer's discovery document (a provider on your machine, with the app in Docker).
+   */
+  jwksUrl: string | undefined;
+}
+
+/**
+ * The OIDC sign-in settings, or null when OIDC_ISSUER and OIDC_CLIENT_ID are both unset: the
+ * sign-in is opt-in. Setting only one of them is a mistake, so it throws.
+ */
+export function oidcSettings(env: Env = process.env): OidcSettings | null {
+  const issuer = read(env, 'OIDC_ISSUER');
+  const clientId = read(env, 'OIDC_CLIENT_ID');
+  if (issuer === undefined && clientId === undefined) return null;
+  if (issuer === undefined || clientId === undefined) {
+    throw new Error(
+      'Set both OIDC_ISSUER and OIDC_CLIENT_ID to sign in with an OIDC provider, or neither.',
+    );
+  }
+  return { issuer, clientId, jwksUrl: read(env, 'OIDC_JWKS_URL') };
+}
+
 export function elementsSettings(env: Env = process.env): ElementsSettings {
   const apiUrl = read(env, 'PERMIT_ELEMENTS_API_URL') ?? read(env, 'PERMIT_API_URL');
   return {

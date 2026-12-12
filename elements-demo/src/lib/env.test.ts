@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { elementsSettings, permitSettings, required, signingKeyPath } from '@/lib/env';
+import {
+  elementsSettings,
+  oidcSettings,
+  permitSettings,
+  required,
+  signingKeyPath,
+} from '@/lib/env';
 
 describe('permitSettings', () => {
   it('reads the key and URLs, without trailing slashes', () => {
@@ -52,5 +58,35 @@ describe('signingKeyPath', () => {
   it('defaults to the data folder', () => {
     expect(signingKeyPath({})).toBe('data/jwt-signing-key.json');
     expect(signingKeyPath({ JWT_SIGNING_KEY_PATH: '/data/key.json' })).toBe('/data/key.json');
+  });
+});
+
+describe('oidcSettings', () => {
+  it('is null when neither the issuer nor the client ID is set: the sign-in is opt-in', () => {
+    expect(oidcSettings({})).toBeNull();
+    expect(oidcSettings({ OIDC_ISSUER: ' ', OIDC_CLIENT_ID: '' })).toBeNull();
+  });
+
+  it('keeps the issuer exactly as set, trailing slash included', () => {
+    expect(
+      oidcSettings({ OIDC_ISSUER: 'https://tenant.us.auth0.com/', OIDC_CLIENT_ID: 'abc' }),
+    ).toEqual({ issuer: 'https://tenant.us.auth0.com/', clientId: 'abc', jwksUrl: undefined });
+  });
+
+  it('reads the JWKS URL override', () => {
+    expect(
+      oidcSettings({
+        OIDC_ISSUER: 'http://localhost:8080/realms/demo',
+        OIDC_CLIENT_ID: 'elements-demo',
+        OIDC_JWKS_URL: 'http://keycloak:8080/realms/demo/protocol/openid-connect/certs',
+      })?.jwksUrl,
+    ).toBe('http://keycloak:8080/realms/demo/protocol/openid-connect/certs');
+  });
+
+  it('throws when only one of the issuer and the client ID is set', () => {
+    expect(() => oidcSettings({ OIDC_ISSUER: 'https://idp.test/' })).toThrow(
+      'Set both OIDC_ISSUER and OIDC_CLIENT_ID',
+    );
+    expect(() => oidcSettings({ OIDC_CLIENT_ID: 'abc' })).toThrow('Set both');
   });
 });

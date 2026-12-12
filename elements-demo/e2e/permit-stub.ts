@@ -5,7 +5,11 @@
  * - `GET /v2/api-key/scope`: the API key's environment, the `envId` of the Elements login.
  * - `POST /allowed/bulk`: the PDP's bulk check, decided from `e2e/fixtures/pdp-decisions.json`.
  * - `POST /v2/auth/<envId>/elements_fe_login_as`: the frontendOnly login. It verifies the user's JWT
- *   with the app's signing key, as Permit does with the environment's JWKS.
+ *   with the app's signing key or the keys of `e2e/oidc-stub.ts`, as Permit does with the
+ *   environment's JWKS, and logs in a user who signed in with OIDC only once the app synced them.
+ * - `PUT /v2/facts/…/users/<key>`, and `GET` and `POST /v2/facts/…/role_assignments`: the user sync
+ *   after an OIDC sign-in. The bulk check decides for a synced user from the roles given here.
+ * - `GET /e2e/users/<key>`: a synced user and their roles, for the test to check.
  * - `GET /embed/<element>`: a placeholder for each element's iframe.
  *
  * It also creates the app's signing key, the one step of setup the app needs. Setup itself never
@@ -14,10 +18,12 @@
 import { readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { join } from 'node:path';
-import { importJWK, jwtVerify } from 'jose';
+import { createRemoteJWKSet, importJWK, jwtVerify, type JWTPayload } from 'jose';
 import { z } from 'zod';
 import {
   APP_URL,
+  OIDC_STUB_CLIENT_ID,
+  OIDC_STUB_ISSUER,
   SIGNING_KEY_PATH,
   STUB_API_KEY,
   STUB_ENV_ID,
@@ -27,7 +33,13 @@ import {
 import { ELEMENTS } from '@/lib/elements';
 import { ensureSigningKey, publicJwks } from '@/lib/jwt';
 import { JWT_AUDIENCE, JWT_ISSUER } from '@/lib/jwt-claims';
-import { findPersona, TENANT } from '@/lib/personas';
+import {
+  findPersona,
+  ROLE_PERMISSIONS,
+  TENANT,
+  type DocumentAction,
+  type Role,
+} from '@/lib/personas';
 
 const decisionsSchema = z.record(
   z.string(),
@@ -45,6 +57,21 @@ const bulkCheckSchema = z.array(
   }),
 );
 const loginSchema = z.object({ tenant_id: z.string(), user_jwt: z.string() });
+const userSchema = z.object({
+  key: z.string(),
+  email: z.string().optional(),
+  first_name: z.string().optional(),
+  last_name: z.string().optional(),
+});
+const roleSchema = z.object({
+  user: z.string(),
+  role: z.enum(['admin', 'editor', 'viewer']),
+  tenant: z.string(),
+});
+
+/** The users the app synced after an OIDC sign-in, with their roles in the demo tenant. */
+const syncedUsers = new Map<string, z.infer<typeof userSchema> & { roles: Role[] }>();
+const oidcKeys = createRemoteJWKSet(new URL(`${OIDC_STUB_ISSUER}/jwks`));
 
 const signingKey = await ensureSigningKey(SIGNING_KEY_PATH);
 const [publicJwk] = publicJwks(signingKey).keys;
@@ -87,7 +114,67 @@ function hasApiKey(request: IncomingMessage): boolean {
 }
 
 function decide(user: string, action: string, type: string, tenant: string | undefined): boolean {
-  return tenant === TENANT.key && decisions[user]?.[type]?.[action] === true;
+  if (tenant !== TENANT.key) return false;
+  const synced = syncedUsers.get(user);
+  if (synced === undefined) return decisions[user]?.[type]?.[action] === true;
+  return (
+    type === 'document' &&
+    synced.roles.some((role) => ROLE_PERMISSIONS[role].includes(action as DocumentAction))
+  );
+}
+
+/** The verified claims of a demo user's JWT or of an ID token from the OIDC stub, else undefined. */
+async function verifyUserJwt(userJwt: string): Promise<JWTPayload | undefined> {
+  const demo = await jwtVerify(userJwt, verificationKey, {
+    issuer: JWT_ISSUER,
+    audience: JWT_AUDIENCE,
+  }).catch(() => undefined);
+  if (demo !== undefined) return findPersona(demo.payload.sub ?? '') ? demo.payload : undefined;
+  const oidc = await jwtVerify(userJwt, oidcKeys, {
+    issuer: OIDC_STUB_ISSUER,
+    audience: OIDC_STUB_CLIENT_ID,
+  }).catch(() => undefined);
+  const user = oidc === undefined ? undefined : syncedUsers.get(oidc.payload.sub ?? '');
+  return user !== undefined && user.roles.length > 0 ? oidc?.payload : undefined;
+}
+
+/** The user sync's calls to the Permit API, under `/v2/facts/<project>/<env>`. */
+async function facts(request: IncomingMessage, response: ServerResponse, url: URL) {
+  if (!hasApiKey(request)) return sendJson(response, 401, { detail: 'Bad API key' });
+  const path = url.pathname.split('/').slice(5).map(decodeURIComponent);
+  const [collection, key, rest] = path;
+  if (request.method === 'PUT' && collection === 'users' && key !== undefined && !rest) {
+    const user = userSchema.parse(await readBody(request));
+    if (user.key !== key) return sendJson(response, 422, { detail: 'The key does not match' });
+    syncedUsers.set(key, { ...user, roles: syncedUsers.get(key)?.roles ?? [] });
+    return sendJson(response, 200, { ...user, id: key, organization_id: 'e2e-org' });
+  }
+  if (request.method === 'GET' && collection === 'role_assignments') {
+    const user = syncedUsers.get(url.searchParams.get('user') ?? '');
+    const tenant = url.searchParams.get('tenant');
+    const roles = user === undefined || tenant !== TENANT.key ? [] : user.roles;
+    return sendJson(
+      response,
+      200,
+      roles.map((role) => ({ user: user?.key, role, tenant, id: `${user?.key}-${role}` })),
+    );
+  }
+  if (request.method === 'POST' && collection === 'role_assignments' && key === undefined) {
+    const assignment = roleSchema.parse(await readBody(request));
+    const user = syncedUsers.get(assignment.user);
+    if (user === undefined || assignment.tenant !== TENANT.key) {
+      return sendJson(response, 404, { detail: 'No such user or tenant' });
+    }
+    if (!user.roles.includes(assignment.role)) user.roles.push(assignment.role);
+    return sendJson(response, 200, { ...assignment, id: `${user.key}-${assignment.role}` });
+  }
+  return unserved(response, request.method, url.pathname);
+}
+
+/** A 404 for a call the stub does not answer, logged so a failing test names the call. */
+function unserved(response: ServerResponse, method: string | undefined, path: string) {
+  console.warn(`[permit-stub] Not served: ${method} ${path}`);
+  return sendJson(response, 404, { detail: `The stub does not serve ${method} ${path}` });
 }
 
 /** The PDP's bulk check: one `{allow}` per input, in order. */
@@ -105,12 +192,8 @@ async function login(request: IncomingMessage, response: ServerResponse) {
   response.setHeader('Access-Control-Allow-Origin', appOrigin);
   response.setHeader('Access-Control-Allow-Credentials', 'true');
   const { tenant_id: tenant, user_jwt: userJwt } = loginSchema.parse(await readBody(request));
-  const { payload } = await jwtVerify(userJwt, verificationKey, {
-    issuer: JWT_ISSUER,
-    audience: JWT_AUDIENCE,
-  }).catch(() => ({ payload: undefined }));
-  const user = payload?.sub;
-  if (user === undefined || findPersona(user) === undefined || tenant !== TENANT.key) {
+  const payload = await verifyUserJwt(userJwt);
+  if (payload === undefined || tenant !== TENANT.key) {
     return sendJson(response, 401, { detail: 'The user JWT was refused' });
   }
   return sendJson(response, 200, { redirect_url: `${STUB_URL}/e2e/logged-in` });
@@ -159,6 +242,13 @@ async function route(request: IncomingMessage, response: ServerResponse) {
   }
   if (request.method === 'POST' && pathname === loginPath) return login(request, response);
   if (request.method === 'GET' && pathname === '/e2e/logged-in') return loggedIn(response);
+  if (pathname.startsWith('/v2/facts/')) return facts(request, response, url);
+  if (request.method === 'GET' && pathname.startsWith('/e2e/users/')) {
+    const user = syncedUsers.get(decodeURIComponent(pathname.slice('/e2e/users/'.length)));
+    return user === undefined
+      ? sendJson(response, 404, { detail: 'Not synced' })
+      : sendJson(response, 200, user);
+  }
   // permit-js waits for the logout iframe's load event, which an empty 204 never fires.
   if (request.method === 'GET' && pathname === '/v2/auth/logout') {
     return send(response, 200, html('Logged out', ''), 'text/html');
@@ -167,9 +257,7 @@ async function route(request: IncomingMessage, response: ServerResponse) {
   if (request.method === 'GET' && elementKeys.includes(elementKey)) {
     return element(response, url, elementKey);
   }
-  return sendJson(response, 404, {
-    detail: `The stub does not serve ${request.method} ${pathname}`,
-  });
+  return unserved(response, request.method, pathname);
 }
 
 createServer((request, response) => {
