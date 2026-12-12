@@ -29,3 +29,10 @@ condition = "AND"
 regexTarget = "match"
 regexes = ['''Bearer (my-user|other-user|admin-user)''']
 paths = ['''^java-quickstart/README\.md$''']
+
+[[allowlists]]
+description = "The Stytch example's mock webhook secret, base64 of mock-stytch-webhook-signing-key"
+condition = "AND"
+regexTarget = "match"
+regexes = ['''whsec_bW9jay1zdHl0Y2gtd2ViaG9vay1zaWduaW5nLWtleQ==''']
+paths = ['''^stytch-integration/\.env\.example$''']

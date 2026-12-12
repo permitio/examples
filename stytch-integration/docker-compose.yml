@@ -1,0 +1,84 @@
+name: stytch-integration
+services:
+  # Permit's policy decision point, connected to the environment PERMIT_API_KEY belongs to.
+  pdp:
+    image: permitio/pdp-v2:0.9.17
+    environment:
+      PDP_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
+    # Lets PERMIT_API_URL point at a Permit backend on the host: http://host.docker.internal:8000.
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['127.0.0.1:${PDP_PORT:-7766}:7000']
+    healthcheck:
+      # /healthy answers 200 once the PDP has loaded the environment's policy and data.
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthy']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  # Writes the document resource and the roles to the environment, then exits. Safe to run again.
+  setup:
+    build: .
+    command: ['node', 'src/setup.ts']
+    environment:
+      PERMIT_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PERMIT_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    restart: 'no'
+
+  # Port 3000 takes Stytch's webhooks; port 3001 serves the dashboard, on localhost only.
+  app:
+    build: .
+    environment:
+      PORT: '3000'
+      DASHBOARD_PORT: '3001'
+      DASHBOARD_HOST: 0.0.0.0
+      PERMIT_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      # The webhooks write to Permit's API; the dashboard's checks go to the PDP.
+      PERMIT_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
+      PERMIT_PDP_URL: http://pdp:7000
+      STYTCH_PROJECT_ID: ${STYTCH_PROJECT_ID:?set STYTCH_PROJECT_ID in .env (see .env.example)}
+      STYTCH_SECRET: ${STYTCH_SECRET:?set STYTCH_SECRET in .env (see .env.example)}
+      STYTCH_WEBHOOK_SECRET: ${STYTCH_WEBHOOK_SECRET:?set STYTCH_WEBHOOK_SECRET in .env (see .env.example)}
+      # Empty: Stytch's own API, chosen by the project ID. .env.example points it at the mock.
+      STYTCH_API_URL: ${STYTCH_API_URL:-}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports:
+      - '${APP_PORT:-3000}:3000'
+      - '127.0.0.1:${DASHBOARD_PORT:-3001}:3001'
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/healthy').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+      pdp:
+        condition: service_healthy
+
+  # A stand-in for Stytch, so the example runs without a Stytch account (mock/stytch.ts). It
+  # answers the app's Stytch API calls and sends it signed webhooks: once the app is up, a create
+  # event for each of its organizations and members. Started by the mock-stytch profile, which
+  # .env.example turns on with COMPOSE_PROFILES.
+  mock-stytch:
+    profiles: [mock-stytch]
+    build: .
+    command: ['node', 'mock/server.ts']
+    environment:
+      MOCK_STYTCH_PORT: '4010'
+      MOCK_STYTCH_WEBHOOK_URL: http://app:3000/webhooks/stytch
+      STYTCH_PROJECT_ID: ${STYTCH_PROJECT_ID:?set STYTCH_PROJECT_ID in .env (see .env.example)}
+      STYTCH_SECRET: ${STYTCH_SECRET:?set STYTCH_SECRET in .env (see .env.example)}
+      STYTCH_WEBHOOK_SECRET: ${STYTCH_WEBHOOK_SECRET:?set STYTCH_WEBHOOK_SECRET in .env (see .env.example)}
+    # Its /mock/* routes change members without authentication: published on localhost only.
+    ports: ['127.0.0.1:${MOCK_STYTCH_PORT:-4010}:4010']
+    depends_on:
+      app:
+        condition: service_healthy
