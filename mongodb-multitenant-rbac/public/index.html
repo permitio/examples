@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Support desk: multi-tenant RBAC with MongoDB and Permit.io</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Support desk</h1>
+      <p class="intro">
+        Multi-tenant RBAC with MongoDB and Permit.io. Each company is a tenant: a user's role there
+        (<code>admin</code>, <code>agent</code> or <code>customer</code>) decides what it may do
+        with the company's tickets, and a customer reads only the tickets it created.
+      </p>
+      <p id="status" role="status"></p>
+
+      <section id="signed-out" hidden>
+        <h2>Sign in as a demo user</h2>
+        <p>Setup created two companies with an admin, an agent and a customer each.</p>
+        <ul class="personas" aria-label="Demo users">
+          <li>
+            <button type="button" data-email="sara@company-a.example">Sara Admin</button>
+            <span>Company A, admin</span>
+          </li>
+          <li>
+            <button type="button" data-email="mark@company-a.example">Mark Agent</button>
+            <span>Company A, agent</span>
+          </li>
+          <li>
+            <button type="button" data-email="lisa@company-a.example">Lisa Customer</button>
+            <span>Company A, customer</span>
+          </li>
+          <li>
+            <button type="button" data-email="john@company-b.example">John Admin</button>
+            <span>Company B, admin</span>
+          </li>
+          <li>
+            <button type="button" data-email="emma@company-b.example">Emma Agent</button>
+            <span>Company B, agent</span>
+          </li>
+          <li>
+            <button type="button" data-email="david@company-b.example">David Customer</button>
+            <span>Company B, customer</span>
+          </li>
+        </ul>
+
+        <div class="columns">
+          <form id="login-form">
+            <h2>Sign in</h2>
+            <label
+              >Email <input name="email" type="email" autocomplete="username" required
+            /></label>
+            <label
+              >Password
+              <input name="password" type="password" autocomplete="current-password" required
+            /></label>
+            <button type="submit">Sign in</button>
+          </form>
+          <form id="register-form">
+            <h2>Sign up</h2>
+            <label>Username <input name="username" minlength="3" required /></label>
+            <label>Email <input name="email" type="email" autocomplete="email" required /></label>
+            <label
+              >Password
+              <input
+                name="password"
+                type="password"
+                autocomplete="new-password"
+                minlength="8"
+                required
+            /></label>
+            <button type="submit">Sign up</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="signed-in" hidden>
+        <div class="bar">
+          <p>Signed in as <strong id="username"></strong> (<span id="email"></span>)</p>
+          <button id="sign-out" type="button" class="secondary">Sign out</button>
+        </div>
+
+        <h2>Your companies</h2>
+        <ul id="companies" class="companies" aria-label="Your companies"></ul>
+
+        <h2>Tickets Permit lets you read</h2>
+        <div class="bar">
+          <label
+            >Filter
+            <select id="filter">
+              <option value="query">Information graph query (getUserPermissions)</option>
+              <option value="bulk-check">Bulk check (bulkCheck)</option>
+            </select>
+          </label>
+          <button id="refresh" type="button" class="secondary">Refresh</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Subject</th>
+              <th scope="col">Company</th>
+              <th scope="col">Created by</th>
+              <th scope="col">Status</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tickets"></tbody>
+        </table>
+        <p id="no-tickets" hidden>No tickets you may read.</p>
+        <p>
+          The buttons always call the API, whatever your role: the app asks Permit and answers 200
+          or 403.
+        </p>
+        <h2>Responses</h2>
+        <ol id="log" class="log" aria-label="Responses"></ol>
+
+        <div class="columns">
+          <form id="ticket-form">
+            <h2>New ticket</h2>
+            <label
+              >Company
+              <select name="companyId" required></select
+            ></label>
+            <label>Subject <input name="subject" maxlength="200" required /></label>
+            <label
+              >Description <textarea name="description" maxlength="5000" required></textarea>
+            </label>
+            <button type="submit">Create ticket</button>
+          </form>
+          <form id="member-form">
+            <h2>Add a member</h2>
+            <label
+              >Company
+              <select name="companyId" required></select
+            ></label>
+            <label>Email <input name="email" type="email" required /></label>
+            <label
+              >Role
+              <select name="role">
+                <option value="customer">customer</option>
+                <option value="agent">agent</option>
+              </select>
+            </label>
+            <button type="submit">Add member</button>
+          </form>
+          <form id="company-form">
+            <h2>New company</h2>
+            <label>Name <input name="name" maxlength="100" required /></label>
+            <button type="submit">Create company</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
