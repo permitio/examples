@@ -780,3 +780,47 @@ updates:
       # The example runs on Node 24.
       - dependency-name: node
         update-types: [version-update:semver-major]
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /astro-rbac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+      # @astrojs/check 0.9 supports TypeScript 5 and 6 only.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # docker-compose.yml pins the PDP.
+  - package-ecosystem: docker-compose
+    directory: /astro-rbac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  # The Dockerfile's Node image.
+  - package-ecosystem: docker
+    directory: /astro-rbac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Node 24.
+      - dependency-name: node
+        update-types: [version-update:semver-major]

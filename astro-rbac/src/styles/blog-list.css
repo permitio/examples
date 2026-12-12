@@ -1,0 +1,145 @@
+/* The list page's look: dark cards with blue action buttons, as in the original example. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+  font-family: system-ui, sans-serif;
+  background: #f5f5f8;
+  color: #111;
+}
+
+.page-title {
+  margin: 0 0 4px;
+  text-align: center;
+}
+
+.signed-in {
+  margin: 0 0 16px;
+  text-align: center;
+  color: #444;
+}
+
+.notice {
+  max-width: 760px;
+  margin: 0 auto 16px;
+  padding: 10px 14px;
+  border-radius: 5px;
+  text-align: center;
+}
+
+.notice.done {
+  background: #e3f6e8;
+  color: #135c2a;
+}
+
+.notice.denied,
+.notice.error {
+  background: #fde8e8;
+  color: #8a1c1c;
+}
+
+.blog-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+}
+
+.blog-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 330px;
+  min-height: 400px;
+  padding: 20px;
+  border-radius: 5px;
+  background: #040406;
+  color: #fff;
+}
+
+.blog-card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+.blog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 8px 0;
+  line-height: 1.5;
+}
+
+.blog-body h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.blog-body p {
+  margin: 0;
+}
+
+.author {
+  color: #ada9b5;
+  font-size: 13px;
+}
+
+.title-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+
+.title-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.title-form input {
+  padding: 8px;
+  font: inherit;
+}
+
+.title-form button {
+  padding: 8px 12px;
+}
+
+.blog-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.action {
+  flex: auto;
+  padding: 10px 8px;
+  text-align: center;
+  border: 0;
+  border-radius: 5px;
+  background: #343c9b;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.action:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.empty {
+  text-align: center;
+}

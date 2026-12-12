@@ -1,0 +1,10 @@
+---
+import BlogList from '@/components/BlogList';
+import Layout from '@/layouts/Layout.astro';
+---
+
+<Layout title="Blog Application">
+  <main>
+    <BlogList client:only="react" />
+  </main>
+</Layout>

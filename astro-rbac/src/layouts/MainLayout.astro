@@ -1,0 +1,21 @@
+---
+import MainHead from '@/layouts/MainHead.astro';
+import '@/styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = 'My Astro Blog', description = 'My musings about the Astro framework' } =
+  Astro.props;
+---
+
+<html lang="en">
+  <MainHead {title} {description} />
+  <body>
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>

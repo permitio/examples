@@ -1,0 +1,22 @@
+---
+import { formatDate } from '@/lib/format';
+
+interface Props {
+  category: string;
+  title: string;
+  author: string;
+  date: Date | string;
+  image: { src: string; alt: string };
+}
+
+const { category, title, author, date, image } = Astro.props;
+---
+
+<header>
+  <div class="container">
+    <small><span class="badge">{category}</span></small>
+    <h1 class="h2">{title}</h1>
+    <p>by {author} • {formatDate(date)}</p>
+  </div>
+  <img src={image.src} alt={image.alt} width="1200" height="600" class="hero-image" />
+</header>

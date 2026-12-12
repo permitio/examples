@@ -1,0 +1,50 @@
+{
+  "name": "astro-rbac",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#e2e/*": "./e2e/*.ts",
+    "#scripts/*": "./scripts/*.ts",
+    "#test/*": "./test/*.ts",
+    "#tools/*": "./tools/*.ts"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env node_modules/astro/bin/astro.mjs dev",
+    "build": "astro build",
+    "start": "node dist/server/entry.mjs",
+    "setup": "tsx --env-file-if-exists=.env scripts/setup.ts",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "lint": "pnpm run lint:oxlint && pnpm run lint:format && pnpm run lint:types",
+    "lint:oxlint": "oxlint --deny-warnings .",
+    "lint:format": "oxfmt --check .",
+    "lint:types": "astro check --minimumFailingSeverity hint",
+    "fix": "oxlint --fix . && oxfmt --write ."
+  },
+  "dependencies": {
+    "@astrojs/node": "11.1.15",
+    "@astrojs/react": "7.1.9",
+    "astro": "7.4.14",
+    "permitio": "2.7.7",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@oxlint/plugins": "1.96.0",
+    "@playwright/test": "1.65.2",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "packageManager": "pnpm@12.27.0"
+}
