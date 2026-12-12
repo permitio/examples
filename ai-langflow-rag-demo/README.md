@@ -226,6 +226,19 @@ It then asks the PDP `view` on every diagnosis for every user, and finishes once
 matches `example/policy.py`. If they don't match within two minutes, it fails and lists the checks
 that differ.
 
+### The policy in the Permit console
+
+After setup, the environment's **Policy** and **Directory** pages show what it wrote:
+
+| Screenshot | What it shows |
+| --- | --- |
+| ![Policy > Resources: Visit, Medical Center and Diagnosis, with their relations and instance roles](screenshots/console-resources.png) | The three resource types, their relations and instance roles |
+| ![Edit Resource for Diagnosis: its Doctor and Patient roles, and the relation Visit is parent of Diagnosis](screenshots/console-resource-relations.png) | Diagnosis's roles and its `parent` relation: a Visit is the parent of a Diagnosis |
+| ![Edit Role for Visit#Patient: it derives Diagnosis#Patient when a Visit is the parent of a Diagnosis](screenshots/console-role-derivation.png) | A role derivation: a `Patient` of a visit is a `Patient` of that visit's diagnosis |
+| ![Policy Editor table: which actions each instance role grants on each resource](screenshots/console-policy-editor.png) | The policy table: `Diagnosis#Doctor` may `create` and `view` a diagnosis, `Diagnosis#Patient` may `view` it |
+| ![Directory > Users: Bartosz is Doctor of Medical_Center:Warsaw; Gabriel is Patient of the morning and evening visits; Olga of the afternoon visit](screenshots/console-users.png) | The three users and the one role each is assigned on an instance |
+| ![Directory > Instances: the two medical centers, three visits and three diagnoses with their relationships](screenshots/console-instances.png) | The eight resource instances and their `parent` relationships |
+
 ## Checks
 
 ```bash
