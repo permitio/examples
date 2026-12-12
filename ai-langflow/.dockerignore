@@ -3,9 +3,6 @@
 **/__pycache__/
 .pytest_cache/
 .ruff_cache/
-.jwt-key.pem
-.jwks/
 screenshots/
 tests/
 e2e/
-docker-compose.e2e.yml

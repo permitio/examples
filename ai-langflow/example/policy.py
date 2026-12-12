@@ -1,130 +1,163 @@
-"""The policy and the test users from the Langflow tutorial, as data. `example.setup` writes them.
+"""The healthcare ReBAC policy of the demo, as data. `example.setup` writes it to Permit.
 
-- Resources: `flight` (search, info, viewprice, viewavailability) and `booking` (create, modify,
-  cancel, view), each with the `type` and `sensitivity` attributes.
-- User attributes: `verified`, `membership_tier` (array) and `region`.
-- ABAC user sets: `membership_tier_access` (verified users), `regional_restrictions` (domestic
-  users) and `sensitive_data_access` (premium members), each granted the actions in `GRANTS`.
-- `user-001` (premium, domestic, verified) is in the first two sets; `user-002` (basic,
-  international, unverified) is in none, so the PDP denies every check for it.
+- Resources: `Medical_Center` -> parent of `Visit` -> parent of `Diagnosis`.
+- Roles: `Doctor` on each of the three, `Patient` on `Visit` and `Diagnosis`.
+- Derivations: a `Doctor` of a medical center is a `Doctor` of its visits, and a `Doctor` or
+  `Patient` of a visit is the same on its diagnoses. `Diagnosis#Doctor` and `Diagnosis#Patient`
+  grant `view`, the action the chat flow's Permit Filter checks.
+- Instances: Warsaw holds the afternoon and evening visits, Tel-Aviv the morning visit; each visit
+  has one diagnosis.
+- Users: Dr Bartosz is a doctor at Warsaw; Gabriel is the patient of the morning and evening
+  visits; Olga of the afternoon visit.
+
+`viewable(user)` evaluates the same rules locally, so the tests, the mock PDP's answers and
+setup's check of the real PDP all come from this one file.
 """
 
-from permit import (
-    ActionBlockEditable,
-    AttributeBlockEditable,
-    AttributeType,
-    ConditionSetCreate,
-    ConditionSetRuleCreate,
-    ConditionSetType,
-    ResourceAttributeCreate,
-    ResourceCreate,
-    UserCreate,
-)
+from dataclasses import dataclass
 
 TENANT = 'default'
+PARENT = 'parent'
+DOCTOR = 'Doctor'
+PATIENT = 'Patient'
+MEDICAL_CENTER = 'Medical_Center'
+VISIT = 'Visit'
+DIAGNOSIS = 'Diagnosis'
+VIEW = 'view'
 
 
-def _resource(key: str, actions: dict[str, str]) -> ResourceCreate:
-    return ResourceCreate(
-        key=key,
-        name=key,
-        actions={action: ActionBlockEditable(description=text) for action, text in actions.items()},
-        attributes={
-            'type': AttributeBlockEditable(
-                type=AttributeType.string, description=f'The {key} operation type'
-            ),
-            'sensitivity': AttributeBlockEditable(
-                type=AttributeType.string, description='public, protected or private'
-            ),
-        },
-    )
+@dataclass(frozen=True)
+class Resource:
+    """A resource type with its actions, and the resource type that is its parent (if any)."""
+
+    key: str
+    name: str
+    actions: tuple[str, ...]
+    parent: str | None = None
 
 
-RESOURCES: tuple[ResourceCreate, ...] = (
-    _resource(
-        'flight',
-        {
-            'search': 'Search for available flights',
-            'info': 'Read flight details and policy information',
-            'viewprice': 'Read pricing information',
-            'viewavailability': 'Read seat availability',
-        },
-    ),
-    _resource(
-        'booking',
-        {
-            'create': 'Create a booking',
-            'modify': 'Change an existing booking',
-            'cancel': 'Cancel a booking',
-            'view': 'Read booking details',
-        },
-    ),
+@dataclass(frozen=True)
+class Role:
+    """A role on a resource type, what it grants, and the parent's role it is derived from."""
+
+    resource: str
+    key: str
+    permissions: tuple[str, ...]
+    derived_from: str | None = None
+
+
+@dataclass(frozen=True)
+class Instance:
+    """A resource instance and its parent instance (`<type>:<key>`)."""
+
+    resource: str
+    key: str
+    parent: str | None = None
+
+    @property
+    def ref(self) -> str:
+        """`<type>:<key>`, how Permit names an instance."""
+        return f'{self.resource}:{self.key}'
+
+
+@dataclass(frozen=True)
+class User:
+    """A user and their roles on instances (`(role, '<type>:<key>')`)."""
+
+    key: str
+    first_name: str
+    roles: tuple[tuple[str, str], ...]
+
+
+RESOURCES: tuple[Resource, ...] = (
+    Resource(MEDICAL_CENTER, 'Medical Center', ('view-details', 'assign-room')),
+    Resource(VISIT, 'Visit', ('view', 'edit'), parent=MEDICAL_CENTER),
+    Resource(DIAGNOSIS, 'Diagnosis', ('create', 'view'), parent=VISIT),
 )
 
-USER_ATTRIBUTES: tuple[ResourceAttributeCreate, ...] = (
-    ResourceAttributeCreate(
-        key='verified', type=AttributeType.bool, description="The user's identity is confirmed"
-    ),
-    ResourceAttributeCreate(
-        key='membership_tier', type=AttributeType.array, description='For example ["premium"]'
-    ),
-    ResourceAttributeCreate(
-        key='region', type=AttributeType.string, description='domestic or international'
-    ),
+ROLES: tuple[Role, ...] = (
+    Role(MEDICAL_CENTER, DOCTOR, ('view-details', 'assign-room')),
+    Role(VISIT, DOCTOR, ('view', 'edit'), derived_from=DOCTOR),
+    Role(VISIT, PATIENT, ('view',)),
+    Role(DIAGNOSIS, DOCTOR, ('create', 'view'), derived_from=DOCTOR),
+    Role(DIAGNOSIS, PATIENT, ('view',), derived_from=PATIENT),
 )
 
-USER_SETS: tuple[ConditionSetCreate, ...] = (
-    ConditionSetCreate(
-        key='membership_tier_access',
-        name='membership tier access',
-        type=ConditionSetType.userset,
-        conditions={'allOf': [{'user.verified': {'equals': True}}]},
-    ),
-    ConditionSetCreate(
-        key='regional_restrictions',
-        name='regional restrictions',
-        type=ConditionSetType.userset,
-        conditions={'allOf': [{'user.region': {'equals': 'domestic'}}]},
-    ),
-    # membership_tier is an array, so the condition is array_contains: `equals` would compare the
-    # whole array with a string and never match.
-    ConditionSetCreate(
-        key='sensitive_data_access',
-        name='sensitive data access',
-        type=ConditionSetType.userset,
-        conditions={'allOf': [{'user.membership_tier': {'array_contains': 'premium'}}]},
-    ),
+INSTANCES: tuple[Instance, ...] = (
+    Instance(MEDICAL_CENTER, 'Warsaw'),
+    Instance(MEDICAL_CENTER, 'Tel-Aviv'),
+    Instance(VISIT, 'Morning-Visit', parent=f'{MEDICAL_CENTER}:Tel-Aviv'),
+    Instance(VISIT, 'Afternoon-Visit', parent=f'{MEDICAL_CENTER}:Warsaw'),
+    Instance(VISIT, 'Evening-Visit', parent=f'{MEDICAL_CENTER}:Warsaw'),
+    Instance(DIAGNOSIS, 'Diabetes', parent=f'{VISIT}:Morning-Visit'),
+    Instance(DIAGNOSIS, 'Virus', parent=f'{VISIT}:Afternoon-Visit'),
+    Instance(DIAGNOSIS, 'Headache', parent=f'{VISIT}:Evening-Visit'),
 )
 
-# The Policy Editor grid of the tutorial: user set -> the actions it is granted.
-GRANTS: dict[str, tuple[str, ...]] = {
-    'membership_tier_access': (
-        'booking:create',
-        'booking:modify',
-        'booking:cancel',
-        'booking:view',
-        'flight:viewavailability',
-        'flight:viewprice',
+USERS: tuple[User, ...] = (
+    User('bartosz@health.app', 'Bartosz', ((DOCTOR, f'{MEDICAL_CENTER}:Warsaw'),)),
+    User(
+        'gabriel@health.app',
+        'Gabriel',
+        ((PATIENT, f'{VISIT}:Morning-Visit'), (PATIENT, f'{VISIT}:Evening-Visit')),
     ),
-    'regional_restrictions': ('booking:create', 'flight:search', 'flight:info'),
-    'sensitive_data_access': ('booking:create', 'booking:modify', 'flight:viewprice'),
+    User('olga@health.app', 'Olga', ((PATIENT, f'{VISIT}:Afternoon-Visit'),)),
+)
+
+# The text of each diagnosis, as the ingestion flow stores it in the vector store.
+DIAGNOSIS_TEXTS: dict[str, str] = {
+    'Diabetes': 'Potential diabetes, need sugar test',
+    'Headache': 'Seasonal Migraine',
+    'Virus': 'Flu virus with high fever',
 }
 
-CONDITION_SET_RULES: tuple[ConditionSetRuleCreate, ...] = tuple(
-    ConditionSetRuleCreate(
-        user_set=user_set, permission=permission, resource_set=permission.split(':')[0]
-    )
-    for user_set, permissions in GRANTS.items()
-    for permission in permissions
-)
 
-USERS: tuple[UserCreate, ...] = (
-    UserCreate(
-        key='user-001',
-        attributes={'membership_tier': ['premium'], 'region': 'domestic', 'verified': True},
-    ),
-    UserCreate(
-        key='user-002',
-        attributes={'membership_tier': ['basic'], 'region': 'international', 'verified': False},
-    ),
-)
+def _parents() -> dict[str, str]:
+    return {i.ref: i.parent for i in INSTANCES if i.parent is not None}
+
+
+def roles_of(user: User) -> set[tuple[str, str]]:
+    """Every `(role, instance)` the user has, assigned or derived through `parent`."""
+    parents = _parents()
+    roles = set(user.roles)
+    pending = list(roles)
+    while pending:
+        role, instance = pending.pop()
+        for child, parent in parents.items():
+            if parent != instance:
+                continue
+            child_type = child.split(':', 1)[0]
+            for rule in ROLES:
+                derived = (rule.key, child)
+                if (
+                    rule.resource == child_type
+                    and rule.derived_from == role
+                    and derived not in roles
+                ):
+                    roles.add(derived)
+                    pending.append(derived)
+    return roles
+
+
+def is_allowed(user: User, action: str, instance: str) -> bool:
+    """Whether the policy grants `action` on `instance` (`<type>:<key>`) to `user`."""
+    resource = instance.split(':', 1)[0]
+    granting = {r.key for r in ROLES if r.resource == resource and action in r.permissions}
+    return any(role in granting and on == instance for role, on in roles_of(user))
+
+
+def viewable(user: User) -> set[str]:
+    """The diagnosis keys the user may `view`."""
+    return {key for key in DIAGNOSIS_TEXTS if is_allowed(user, VIEW, f'{DIAGNOSIS}:{key}')}
+
+
+def user(key: str) -> User:
+    """The demo user with this key.
+
+    Raises:
+        KeyError: When there is no such user.
+    """
+    for candidate in USERS:
+        if candidate.key == key:
+            return candidate
+    raise KeyError(key)

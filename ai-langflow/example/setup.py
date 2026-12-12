@@ -1,7 +1,7 @@
-"""Write the tutorial's policy and test users (`example/policy.py`) to a Permit environment.
+"""Write the demo's ReBAC policy (`example/policy.py`) to a Permit environment.
 
 Creates what is missing and updates what is there, so it is safe to run again. Then it waits until
-the PDP answers as the policy says, so the flows never run against a half-synced PDP.
+the PDP answers as the policy says, so the chat never runs against a half-synced PDP.
 
     uv run python -m example.setup
 """
@@ -9,28 +9,17 @@ the PDP answers as the policy says, so the flows never run against a half-synced
 import asyncio
 import sys
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
 
 from permit import (
-    ConditionSetUpdate,
     Permit,
     PermitAlreadyExistsError,
     PermitApiError,
     PermitConnectionError,
-    ResourceAttributeUpdate,
-    ResourceUpdate,
 )
 
-from example.policy import (
-    CONDITION_SET_RULES,
-    RESOURCES,
-    USER_ATTRIBUTES,
-    USER_SETS,
-    USERS,
-)
+from example import policy
 from example.settings import get_settings
 
-USER_RESOURCE = '__user'
 PDP_SYNC_TIMEOUT_SECONDS = 120.0
 WRITE_ATTEMPTS = 3
 
@@ -38,11 +27,14 @@ WRITE_ATTEMPTS = 3
 async def _create_or_update(
     label: str,
     create: Callable[[], Awaitable[object]],
-    update: Callable[[], Awaitable[object]],
+    update: Callable[[], Awaitable[object]] | None = None,
 ) -> None:
     try:
         await create()
     except PermitAlreadyExistsError:
+        if update is None:
+            print(f'kept {label}')
+            return
         await update()
         print(f'updated {label}')
     else:
@@ -50,90 +42,108 @@ async def _create_or_update(
 
 
 async def write_schema(permit: Permit) -> None:
-    """Resources and user attributes."""
-    for resource in RESOURCES:
-        update = ResourceUpdate(
-            name=resource.name, actions=resource.actions, attributes=resource.attributes
-        )
+    """Resource types, their `parent` relations, and their roles with the derivations."""
+    for resource in policy.RESOURCES:
+        body = {
+            'name': resource.name,
+            'actions': {action: {'name': action} for action in resource.actions},
+        }
         await _create_or_update(
             f'resource {resource.key}',
-            lambda r=resource: permit.api.resources.create(r),
-            lambda r=resource, u=update: permit.api.resources.update(r.key, u),
+            lambda r=resource, b=body: permit.api.resources.create({'key': r.key, **b}),
+            lambda r=resource, b=body: permit.api.resources.update(r.key, b),
         )
-    for attribute in USER_ATTRIBUTES:
-        update = ResourceAttributeUpdate(description=attribute.description)
+    for resource in policy.RESOURCES:
+        if resource.parent is None:
+            continue
+        relation = {'key': policy.PARENT, 'name': 'Parent', 'subject_resource': resource.parent}
         await _create_or_update(
-            f'user attribute {attribute.key}',
-            lambda a=attribute: permit.api.resource_attributes.create(USER_RESOURCE, a),
-            lambda a=attribute, u=update: permit.api.resource_attributes.update(
-                USER_RESOURCE, a.key, u
+            f'relation {resource.parent} is {policy.PARENT} of {resource.key}',
+            lambda r=resource, b=relation: permit.api.resource_relations.create(r.key, b),
+        )
+    parent_of = {r.key: r.parent for r in policy.RESOURCES}
+    for role in policy.ROLES:
+        body: dict[str, object] = {'name': role.key, 'permissions': list(role.permissions)}
+        if role.derived_from is not None:
+            body['granted_to'] = {
+                'users_with_role': [
+                    {
+                        'role': role.derived_from,
+                        'on_resource': parent_of[role.resource],
+                        'linked_by_relation': policy.PARENT,
+                    }
+                ]
+            }
+        await _create_or_update(
+            f'role {role.resource}#{role.key}',
+            lambda r=role, b=body: permit.api.resource_roles.create(
+                r.resource, {'key': r.key, **b}
             ),
+            lambda r=role, b=body: permit.api.resource_roles.update(r.resource, r.key, b),
         )
 
 
-async def write_abac_rules(permit: Permit) -> None:
-    """The user sets, and the rules that grant each user set its actions."""
-    for user_set in USER_SETS:
-        update = ConditionSetUpdate(name=user_set.name, conditions=user_set.conditions)
+async def write_instances(permit: Permit) -> None:
+    """The medical centers, visits and diagnoses, and the `parent` tuple of each child."""
+    for instance in policy.INSTANCES:
+        body = {'key': instance.key, 'resource': instance.resource, 'tenant': policy.TENANT}
         await _create_or_update(
-            f'user set {user_set.key}',
-            lambda c=user_set: permit.api.condition_sets.create(c),
-            lambda c=user_set, u=update: permit.api.condition_sets.update(c.key, u),
+            f'instance {instance.ref}',
+            lambda b=body: permit.api.resource_instances.create(b),
         )
-    for rule in CONDITION_SET_RULES:
-        label = f'rule {rule.user_set} -> {rule.permission}'
-        try:
-            await permit.api.condition_set_rules.create(rule)
-        except PermitAlreadyExistsError:
-            print(f'kept {label}')
-        else:
-            print(f'created {label}')
+    for instance in policy.INSTANCES:
+        if instance.parent is None:
+            continue
+        body = {
+            'subject': instance.parent,
+            'relation': policy.PARENT,
+            'object': instance.ref,
+            'tenant': policy.TENANT,
+        }
+        await _create_or_update(
+            f'tuple {instance.parent} {policy.PARENT} {instance.ref}',
+            lambda b=body: permit.api.relationship_tuples.create(b),
+        )
 
 
 async def write_users(permit: Permit) -> None:
-    """The test users with their attributes. The user sets give them their permissions."""
-    for user in USERS:
-        await permit.api.users.sync(user)
+    """The demo users and their instance roles."""
+    for user in policy.USERS:
+        await permit.api.users.sync(
+            {'key': user.key, 'email': user.key, 'first_name': user.first_name}
+        )
         print(f'synced user {user.key}')
+        for role, instance in user.roles:
+            body = {
+                'user': user.key,
+                'role': role,
+                'resource_instance': instance,
+                'tenant': policy.TENANT,
+            }
+            await _create_or_update(
+                f'role {role} on {instance} for {user.key}',
+                lambda b=body: permit.api.role_assignments.assign(b),
+            )
 
 
-@dataclass(frozen=True)
-class Probe:
-    """A check whose answer shows that the PDP has the policy and the users."""
-
-    user: str
-    action: str
-    resource: str
-    expected: bool
+async def write_policy(permit: Permit) -> None:
+    """The schema, the instances and the users."""
+    await write_schema(permit)
+    await write_instances(permit)
+    await write_users(permit)
 
 
-PROBES: tuple[Probe, ...] = (
-    Probe('user-001', 'search', 'flight', expected=True),
-    Probe('user-001', 'info', 'flight', expected=True),
-    Probe('user-001', 'create', 'booking', expected=True),
-    Probe('user-001', 'cancel', 'booking', expected=True),
-    Probe('user-002', 'search', 'flight', expected=False),
-    Probe('user-002', 'create', 'booking', expected=False),
-)
-
-
-async def pdp_matches_policy(permit: Permit) -> bool:
-    """Whether every probe gets the expected answer from the PDP."""
-    for probe in PROBES:
-        allowed = await permit.check(probe.user, probe.action, probe.resource)
-        if allowed != probe.expected:
-            return False
-    return True
-
-
-async def _poll_pdp(permit: Permit, interval_seconds: float) -> None:
-    while True:
-        try:
-            if await pdp_matches_policy(permit):
-                return
-        except (PermitConnectionError, TimeoutError) as e:
-            print(f'waiting for the PDP: {e}')
-        await asyncio.sleep(interval_seconds)
+async def pdp_mismatches(permit: Permit) -> list[str]:
+    """Each `view` check on a diagnosis whose PDP answer differs from the policy's."""
+    mismatches: list[str] = []
+    for user in policy.USERS:
+        expected = policy.viewable(user)
+        for key in policy.DIAGNOSIS_TEXTS:
+            resource = {'type': policy.DIAGNOSIS, 'key': key, 'tenant': policy.TENANT}
+            allowed = await permit.check(user.key, policy.VIEW, resource)
+            if allowed != (key in expected):
+                mismatches.append(f'{user.key} view {policy.DIAGNOSIS}:{key} -> {allowed}')
+    return mismatches
 
 
 async def wait_for_pdp(
@@ -142,28 +152,30 @@ async def wait_for_pdp(
     limit_seconds: float = PDP_SYNC_TIMEOUT_SECONDS,
     interval_seconds: float = 2.0,
 ) -> None:
-    """Wait until the PDP answers as the policy says.
+    """Wait until the PDP answers every diagnosis check as the policy says.
 
     Raises:
         TimeoutError: When it still does not after `limit_seconds`.
     """
+    mismatches = ['no answer from the PDP yet']
     try:
         async with asyncio.timeout(limit_seconds):
-            await _poll_pdp(permit, interval_seconds)
+            while True:
+                try:
+                    mismatches = await pdp_mismatches(permit)
+                except (PermitConnectionError, TimeoutError) as e:
+                    mismatches = [f'waiting for the PDP: {e}']
+                if not mismatches:
+                    break
+                await asyncio.sleep(interval_seconds)
     except TimeoutError:
         msg = (
-            f'The PDP does not answer as the policy says after {limit_seconds:.0f} s. Check that '
-            'it runs with the same PERMIT_API_KEY and is connected to PERMIT_API_URL.'
+            f'The PDP does not answer as the policy says after {limit_seconds:.0f} s '
+            f'({"; ".join(mismatches)}). Check that it runs with the same PERMIT_API_KEY and is '
+            'connected to PERMIT_API_URL.'
         )
         raise TimeoutError(msg) from None
     print('the PDP answers as the policy says')
-
-
-async def write_policy(permit: Permit) -> None:
-    """The schema, the ABAC rules and the users."""
-    await write_schema(permit)
-    await write_abac_rules(permit)
-    await write_users(permit)
 
 
 async def configure(

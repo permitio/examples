@@ -1,83 +1,93 @@
-"""Runs the shipped flows with lfx: a real JWKS server and real tokens, the PDP mocked."""
+"""Runs the shipped flows with lfx, as Langflow would.
 
-import itertools
+PostgreSQL is replaced at PGVector's class by an in-memory vector store; the PDP and Ollama are the
+browser test's mock servers, reached over HTTP.
+"""
+
 import json
-from collections.abc import Callable, Iterator
 from typing import Any
-from unittest.mock import AsyncMock, patch
 
 import pytest
+from langchain_community.vectorstores.pgvector import PGVector
+from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
+from langchain_core.vectorstores import InMemoryVectorStore
 from lfx.graph.graph.base import Graph
-from permit import Permit
 
-from example import flows
-from example.flows import FLIGHT_BOOKING, FLIGHT_INFORMATION, FLIGHT_SEARCH, SPECS, FlowSpec
-from tests.conftest import JwksServer
-
-# What the mocked PDP allows: the tutorial's policy for its two test users.
-ALLOWED = {
-    ('user-001', 'search', 'flight'),
-    ('user-001', 'info', 'flight'),
-    ('user-001', 'create', 'booking'),
-}
-# The one booking the mocked PDP refuses, so the flow shows that Data Protection filters.
-REFUSED_BOOKING = 'booking-1002'
+from e2e.mock_ollama import NO_CONTEXT_ANSWER
+from example import flows, policy
+from tests.conftest import API_KEY
 
 
-API_KEY = 'test-environment-key'
+class Store:
+    """The vector store both flows share, and what was written to it."""
 
+    def __init__(self) -> None:
+        self.store: InMemoryVectorStore | None = None
+        self.collections: set[str] = set()
 
-def assert_connected(permit: Permit) -> None:
-    """The client the flow built: the key from the global variable, the PDP from the flow."""
-    assert (permit.config.token, permit.config.pdp) == (API_KEY, flows.COMPOSE_PDP_URL)
+    def from_documents(
+        self, embedding: Embeddings, documents: list[Document], collection_name: str, **_: Any
+    ) -> InMemoryVectorStore:
+        self.collections.add(collection_name)
+        self.store = InMemoryVectorStore(embedding=embedding)
+        self.store.add_documents(documents)
+        return self.store
 
-
-async def fake_check(permit: Permit, user: str, action: str, resource: dict[str, str]) -> bool:
-    assert_connected(permit)
-    return (user, action, resource['type']) in ALLOWED
-
-
-async def fake_bulk_check(permit: Permit, checks: list[dict[str, Any]]) -> list[bool]:
-    assert_connected(permit)
-    return [
-        (check['user'], check['action'], check['resource']['type']) in ALLOWED
-        and check['resource']['key'] != REFUSED_BOOKING
-        for check in checks
-    ]
+    def from_existing_index(
+        self, embedding: Embeddings, collection_name: str, **_: Any
+    ) -> InMemoryVectorStore:
+        self.collections.add(collection_name)
+        assert self.store is not None, 'search before ingestion'
+        return self.store
 
 
 @pytest.fixture
-def pdp() -> Iterator[None]:
-    with (
-        patch.object(Permit, 'check', fake_check),
-        patch.object(Permit, 'bulk_check', fake_bulk_check),
-    ):
-        yield
+def store(monkeypatch: pytest.MonkeyPatch) -> Store:
+    state = Store()
+    monkeypatch.setattr(PGVector, 'from_documents', state.from_documents)
+    monkeypatch.setattr(PGVector, 'from_existing_index', state.from_existing_index)
+    return state
 
 
 @pytest.fixture(autouse=True)
-def permit_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The global variable the components' API Key field names."""
+def environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The global variables the flows name, and the mock servers allowed past SSRF protection."""
     monkeypatch.setenv('PERMIT_API_KEY', API_KEY)
+    # PGVector's SSRF check resolves the host before the (replaced) store is built.
+    monkeypatch.setenv('PGVECTOR_URL', 'postgresql+psycopg://langflow@127.0.0.1:5432/diagnoses')
+    monkeypatch.setenv('LANGFLOW_SSRF_ALLOWED_HOSTS', '127.0.0.1')
 
 
-def graph_from_json(spec: FlowSpec, jwks_url: str) -> Graph:
-    """The flow as Langflow loads it from flows/, pointed at the test JWKS server."""
+def load(spec: flows.FlowSpec, values: dict[tuple[str, str], Any]) -> Graph:
+    """The flow from flows/, with some field values replaced (node ID, field) -> value."""
     flow = json.loads(flows.flow_path(spec).read_text(encoding='utf-8'))
     for node in flow['data']['nodes']:
-        if node['id'] == 'jwt_validator':
-            node['data']['node']['template']['jwks_url']['value'] = jwks_url
+        template = node['data']['node']['template']
+        for (node_id, field), value in values.items():
+            if node['id'] == node_id:
+                template[field]['value'] = value
     return Graph.from_payload(flow['data'], flow_id=spec.flow_id, flow_name=spec.name)
 
 
-def graph_from_code(spec: FlowSpec, jwks_url: str) -> Graph:
-    return flows.build_graph(spec, jwks_url=jwks_url)
+async def ingest(ollama_url: str) -> None:
+    graph = load(flows.INGESTION, {('ingest_embeddings', 'base_url'): ollama_url})
+    async for _ in graph.async_start(fallback_to_env_vars=True):
+        pass
 
 
-async def run(graph: Graph, token: str, message: str) -> dict[str, str]:
-    """Run the flow and return the text of each Chat Output that ran."""
-    graph.get_vertex('jwt_input').update_raw_params({'input_value': token}, overwrite=True)
-    graph.get_vertex('chat_input').update_raw_params({'input_value': message}, overwrite=True)
+async def chat(pdp_url: str, ollama_url: str, user: str, question: str) -> dict[str, str]:
+    """Run the chat flow and return the text of each Chat Output."""
+    graph = load(
+        flows.CHAT,
+        {
+            ('search_embeddings', 'base_url'): ollama_url,
+            ('chat_model', 'base_url'): ollama_url,
+            ('permit_filter', 'pdp_url'): pdp_url,
+            ('permit_filter', 'user'): user,
+        },
+    )
+    graph.get_vertex('chat_input').update_raw_params({'input_value': question}, overwrite=True)
     texts: dict[str, str] = {}
     async for result in graph.async_start(fallback_to_env_vars=True):
         vertex = getattr(result, 'vertex', None)
@@ -86,104 +96,54 @@ async def run(graph: Graph, token: str, message: str) -> dict[str, str]:
     return texts
 
 
-BUILDERS = pytest.mark.parametrize('build', [graph_from_code, graph_from_json])
-
-
-@BUILDERS
-@pytest.mark.parametrize(
-    ('spec', 'answer'),
-    [
-        (FLIGHT_SEARCH, 'Searching flights for: Flights from NYC to LA'),
-        (FLIGHT_INFORMATION, 'Looking up the flight policy for: Flights from NYC to LA'),
-        (
-            FLIGHT_BOOKING,
-            'Booking request: Flights from NYC to LA\n'
-            'Bookings you may create: booking-1001,booking-1003',
-        ),
-    ],
-)
-async def test_allowed_user_gets_the_allowed_path(
-    pdp: None,
-    jwks_server: JwksServer,
-    make_token: Callable[..., str],
-    build: Callable[[FlowSpec, str], Graph],
-    spec: FlowSpec,
-    answer: str,
-) -> None:
-    texts = await run(build(spec, jwks_server.url), make_token(), 'Flights from NYC to LA')
-
-    assert texts == {'allowed_output': answer}
-
-
-@BUILDERS
-@pytest.mark.parametrize('spec', SPECS)
-async def test_denied_user_gets_the_denial(
-    pdp: None,
-    jwks_server: JwksServer,
-    make_token: Callable[..., str],
-    build: Callable[[FlowSpec, str], Graph],
-    spec: FlowSpec,
-) -> None:
-    token = make_token({'sub': 'user-002'})
-
-    texts = await run(build(spec, jwks_server.url), token, 'Book a ticket')
-
-    assert texts == {
-        'denied_output': f'Permission denied for user-002 to {spec.action} on {spec.resource}'
-    }
-
-
-async def test_an_invalid_token_stops_the_flow_before_the_pdp(
-    jwks_server: JwksServer, make_token: Callable[..., str]
-) -> None:
-    graph = graph_from_code(FLIGHT_SEARCH, jwks_server.url)
-    check = AsyncMock()
-
-    with patch.object(Permit, 'check', check), pytest.raises(Exception, match='JWT'):
-        await run(graph, 'not-a-jwt', 'Flights from NYC to LA')
-
-    check.assert_not_awaited()
-
-
-@pytest.mark.parametrize('spec', SPECS)
-def test_flow_files_match_the_code(spec: FlowSpec) -> None:
-    on_disk = flows.flow_path(spec).read_text(encoding='utf-8')
-
-    assert on_disk == flows.render(spec), 'Run `uv run python -m example.flows` and commit flows/'
-
-
-def handle_string(handle: dict[str, Any]) -> str:
-    """A handle as Langflow's canvas writes it: sorted keys, no spaces, `œ` for quotes."""
-    return json.dumps(handle, sort_keys=True, separators=(',', ':')).replace('"', 'œ')
-
-
-@pytest.mark.parametrize('spec', SPECS)
-def test_flow_files_open_on_the_canvas_with_every_edge(spec: FlowSpec) -> None:
-    flow = json.loads(flows.flow_path(spec).read_text(encoding='utf-8'))
-    nodes = {node['id']: node for node in flow['data']['nodes']}
-
-    assert {node['type'] for node in nodes.values()} == {'genericNode'}
-    for edge in flow['data']['edges']:
-        source, target = edge['data']['sourceHandle'], edge['data']['targetHandle']
-        assert edge['sourceHandle'] == handle_string(source)
-        assert edge['targetHandle'] == handle_string(target)
-        assert edge['id'] == (
-            f'reactflow__edge-{edge["source"]}{edge["sourceHandle"]}'
-            f'-{edge["target"]}{edge["targetHandle"]}'
+def test_the_shipped_flows_match_the_code():
+    for spec in flows.SPECS:
+        assert flows.flow_path(spec).read_text(encoding='utf-8') == flows.render(spec), (
+            f'{flows.flow_path(spec).name} is out of date: run `uv run python -m example.flows`'
         )
-        assert source['dataType'] == nodes[edge['source']]['data']['type']
-        field = nodes[edge['target']]['data']['node']['template'][target['fieldName']]
-        assert field['advanced'] is False, f'{target["fieldName"]} is hidden on the canvas'
 
 
-@pytest.mark.parametrize('spec', SPECS)
-def test_flow_nodes_do_not_overlap_in_a_column(spec: FlowSpec) -> None:
-    flow = json.loads(flows.flow_path(spec).read_text(encoding='utf-8'))
-    columns: dict[float, list[float]] = {}
-    for node in flow['data']['nodes']:
-        columns.setdefault(node['position']['x'], []).append(node['position']['y'])
+async def test_ingestion_stores_each_diagnosis_with_its_id(store, ollama_url):
+    await ingest(ollama_url)
 
-    for ys in columns.values():
-        ys.sort()
-        gaps = [lower - upper for upper, lower in itertools.pairwise(ys)]
-        assert all(gap >= flows.CANVAS_ROW_SPACING for gap in gaps)
+    assert store.collections == {flows.COLLECTION}
+    assert store.store is not None
+    documents = sorted(store.store.store.values(), key=lambda d: d['metadata']['diagnosis_id'])
+    assert [(d['metadata']['diagnosis_id'], d['text']) for d in documents] == sorted(
+        policy.DIAGNOSIS_TEXTS.items()
+    )
+
+
+@pytest.mark.parametrize('user', [u.key for u in policy.USERS])
+async def test_chat_context_holds_only_the_diagnoses_the_user_may_view(
+    store, pdp_url, ollama_url, user
+):
+    await ingest(ollama_url)
+
+    texts = await chat(pdp_url, ollama_url, user, 'list all the recent diagnoses')
+
+    viewable = policy.viewable(policy.user(user))
+    expected = {f'- {text}' for key, text in policy.DIAGNOSIS_TEXTS.items() if key in viewable}
+    assert set(texts['context_output'].splitlines()) == expected
+    for key, text in policy.DIAGNOSIS_TEXTS.items():
+        assert (text in texts['answer_output']) == (key in viewable)
+
+
+async def test_chat_for_an_unknown_user_gets_no_diagnoses(store, pdp_url, ollama_url):
+    await ingest(ollama_url)
+
+    texts = await chat(pdp_url, ollama_url, 'nobody@health.app', 'any diabetes?')
+
+    assert texts['context_output'] == ''
+    assert texts['answer_output'] == NO_CONTEXT_ANSWER
+
+
+async def test_chat_with_an_allow_all_pdp_leaks_every_diagnosis(
+    store, allow_all_pdp_url, ollama_url
+):
+    """What the browser test's deliberate break relies on: without the filter, all three show."""
+    await ingest(ollama_url)
+
+    texts = await chat(allow_all_pdp_url, ollama_url, 'olga@health.app', 'any diabetes?')
+
+    assert len(texts['context_output'].splitlines()) == len(policy.DIAGNOSIS_TEXTS)

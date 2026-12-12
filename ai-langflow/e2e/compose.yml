@@ -1,0 +1,54 @@
+# For the browser test only (CI, and the README's "Tests"): layered on docker-compose.yml, it swaps
+# the Permit PDP for e2e/mock_pdp.py and Ollama for e2e/mock_ollama.py, and setup writes nothing,
+# so the stack runs without a Permit account or a model download. PERMIT_API_KEY can be any value:
+# the mock PDP only checks that Permit Filter sends it.
+#
+#   export PERMIT_API_KEY=e2e
+#   docker compose -f docker-compose.yml -f e2e/compose.yml up -d --build --wait
+#
+# MOCK_PDP_ALLOW_ALL=true makes the mock PDP allow every check; CI uses it to show that the
+# browser test fails when the filter lets every diagnosis through.
+services:
+  pdp:
+    image: python:3.13.18-slim-trixie
+    command: ['python', '-I', '/mock/mock_pdp.py']
+    environment:
+      MOCK_PDP_ALLOW_ALL: ${MOCK_PDP_ALLOW_ALL:-false}
+    volumes:
+      - ./e2e/mock_pdp.py:/mock/mock_pdp.py:ro
+      - ./e2e/pdp_decisions.json:/mock/pdp_decisions.json:ro
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -I
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:7000/healthy')
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 2s
+
+  setup:
+    command: ['python', '-c', 'print("e2e: the mock PDP answers from e2e/pdp_decisions.json")']
+
+  ollama:
+    image: python:3.13.18-slim-trixie
+    command: ['python', '-I', '/mock/mock_ollama.py']
+    volumes: ['./e2e/mock_ollama.py:/mock/mock_ollama.py:ro']
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -I
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:11434/api/tags')
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 2s
+
+  ollama-pull:
+    image: python:3.13.18-slim-trixie
+    entrypoint: ['python', '-c']
+    command: ['print("e2e: the mock Ollama needs no models")']

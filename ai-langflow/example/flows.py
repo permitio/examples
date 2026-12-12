@@ -1,16 +1,10 @@
-"""The three flows of the Langflow tutorial, built from components, and their export to JSON.
+"""The demo's two flows, built from components, and their export to the JSON Langflow loads.
 
-Each flow takes a JWT (Text Input) and a message (Chat Input), turns the JWT into a user key with
-JWT Validator, asks the PDP with Permissions Check, and routes the message with If-Else:
-
-- Flight Search: `search` on `flight`.
-- Flight Information: `info` on `flight`.
-- Flight Booking: `create` on `booking`, plus Data Protection, which keeps the bookings (of the
-  ones a booking API would return, `BOOKING_IDS` here) that the user may create.
-
-Where the tutorial puts an agent, Astra DB, URL or API Request component on the allowed path,
-these flows put a Prompt Template, so they run with no model and no other account. Add those
-components on the If-Else True path in Langflow to get the full tutorial flows.
+- Diagnoses Ingestion: Create Records turns `<id>:<text>` lines into records, Ollama Embeddings
+  embeds them, and PGVector stores them with the ID as metadata.
+- Medical RAG Chat: the question searches PGVector; Permit Filter keeps the diagnoses the user may
+  `view`; Parser turns them into the prompt's context; Ollama answers from that context only.
+  A second Chat Output shows the context, so you can see what Permit let through.
 
     uv run python -m example.flows   # writes flows/*.json, which Langflow loads at start
 """
@@ -21,118 +15,176 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from lfx.components.flow_controls.conditional_router import ConditionalRouterComponent
-from lfx.components.input_output import ChatInput, ChatOutput, TextInputComponent
+from lfx.components.input_output import ChatInput, ChatOutput
 from lfx.components.models_and_agents import PromptComponent
-from lfx.graph.flow_builder import add_connection, layout_flow
-from lfx.graph.flow_builder.layout import NODE_SPACING_Y
+from lfx.components.processing.parser import ParserComponent
+from lfx.graph.flow_builder import add_connection
 from lfx.graph.graph.base import Graph
+from lfx_bundles.pgvector import PGVectorStoreComponent
+from lfx_ollama.components.ollama import ChatOllamaComponent, OllamaEmbeddingsComponent
 
+from example import policy
 from example.components import load_component_module
 
 FLOWS_DIR = Path(__file__).resolve().parent.parent / 'flows'
-# The addresses of the PDP and the JWKS server inside the Compose network.
+# The addresses of the services inside the Compose network.
 COMPOSE_PDP_URL = 'http://pdp:7000'
-COMPOSE_JWKS_URL = 'http://jwks:8080/jwks.json'
-GRANTED_TEXT = 'Permission granted'
-# Stand-in for the booking IDs that the tutorial's API Request component gets back.
-BOOKING_IDS = ('booking-1001', 'booking-1002', 'booking-1003')
-# Vertical distance between two nodes of a column on the canvas. `layout_flow` leaves 350 px,
-# less than the height of Permissions Check and Data Protection, which then overlap.
-CANVAS_ROW_SPACING = 600
+COMPOSE_OLLAMA_URL = 'http://ollama:11434'
+# Global variables (Langflow reads them from the environment) that hold the secrets.
+PERMIT_API_KEY_VARIABLE = 'PERMIT_API_KEY'
+PGVECTOR_URL_VARIABLE = 'PGVECTOR_URL'
+# The Ollama models docker-compose.yml pulls.
+EMBEDDING_MODEL = 'all-minilm:22m'
+CHAT_MODEL = 'qwen2.5:1.5b'
+COLLECTION = 'diagnoses'
+ID_FIELD = 'diagnosis_id'
+DEFAULT_USER = 'bartosz@health.app'
+CONTEXT_SENDER = 'Permit Filter'
+# More than the number of diagnoses: the search finds them all, and Permit decides.
+SEARCH_RESULTS = 10
+PROMPT_TEMPLATE = """{context}
+
+---
+You are a doctor's assistant and help to retrieve information about patients' diagnoses.
+Given the patients' diagnoses above, answer the question as best as possible.
+Use only the diagnoses above. The retrieved diagnoses may belong to multiple patients.
+
+Question: {question}
+
+Answer: """
 
 
 @dataclass(frozen=True)
 class FlowSpec:
-    """One flow: its name, what it checks, and the template of its allowed answer."""
+    """One flow: its ID, name and description."""
 
     flow_id: str
     name: str
     description: str
-    action: str
-    resource: str
-    allowed_template: str
 
 
-FLIGHT_SEARCH = FlowSpec(
-    flow_id='6f1b3f1e-1a6e-4d0b-9a51-5d0f6c7a0001',
-    name='Flight Search',
-    description='Prompt filtering: only users allowed to search on flight reach the search.',
-    action='search',
-    resource='flight',
-    allowed_template='Searching flights for: {query}',
+INGESTION = FlowSpec(
+    flow_id='0c5b7e9a-4f0e-4d8e-9a3c-7b1d2e3f4a01',
+    name='Diagnoses Ingestion',
+    description='Stores the diagnoses in PGVector, each with its diagnosis_id as metadata.',
 )
-FLIGHT_INFORMATION = FlowSpec(
-    flow_id='6f1b3f1e-1a6e-4d0b-9a51-5d0f6c7a0002',
-    name='Flight Information',
-    description='Secure external access: only users allowed info on flight get policy answers.',
-    action='info',
-    resource='flight',
-    allowed_template='Looking up the flight policy for: {query}',
+CHAT = FlowSpec(
+    flow_id='0c5b7e9a-4f0e-4d8e-9a3c-7b1d2e3f4a02',
+    name='Medical RAG Chat',
+    description='Answers from the diagnoses Permit lets the user view (ReBAC).',
 )
-FLIGHT_BOOKING = FlowSpec(
-    flow_id='6f1b3f1e-1a6e-4d0b-9a51-5d0f6c7a0003',
-    name='Flight Booking',
-    description='Secure external access and response enforcement on booking.',
-    action='create',
-    resource='booking',
-    allowed_template='Booking request: {query}\nBookings you may create: {allowed_ids}',
-)
-SPECS: tuple[FlowSpec, ...] = (FLIGHT_SEARCH, FLIGHT_INFORMATION, FLIGHT_BOOKING)
+SPECS: tuple[FlowSpec, ...] = (INGESTION, CHAT)
 
 
-def build_graph(
-    spec: FlowSpec, *, pdp_url: str = COMPOSE_PDP_URL, jwks_url: str = COMPOSE_JWKS_URL
+def diagnosis_lines() -> list[str]:
+    """`<id>:<text>` for each diagnosis of the policy."""
+    return [f'{key}:{text}' for key, text in policy.DIAGNOSIS_TEXTS.items()]
+
+
+def _embeddings(component_id: str, ollama_url: str) -> OllamaEmbeddingsComponent:
+    # lfx declares this component on LCModelComponent, whose abstract build_model it does not
+    # implement (it builds embeddings). Python does not enforce the abstract method here.
+    embeddings = OllamaEmbeddingsComponent(_id=component_id)  # ty: ignore[abstract-class-instantiation]
+    embeddings.set(model_name=EMBEDDING_MODEL, base_url=ollama_url)
+    return embeddings
+
+
+def build_ingestion(*, ollama_url: str = COMPOSE_OLLAMA_URL) -> Graph:
+    """Create Records -> PGVector, with Ollama Embeddings."""
+    create_records = load_component_module('create_records')
+    records = create_records.CreateRecordsComponent(_id='create_records')
+    records.set(lines=diagnosis_lines(), id_field=ID_FIELD)
+    store = PGVectorStoreComponent(_id='ingest_store')
+    store.set(
+        pg_server_url=PGVECTOR_URL_VARIABLE,
+        collection_name=COLLECTION,
+        ingest_data=records.create_records,
+        embedding=_embeddings('ingest_embeddings', ollama_url).build_embeddings,
+    )
+    graph = Graph(flow_id=INGESTION.flow_id, flow_name=INGESTION.name)
+    graph.add_component(store)
+    graph.prepare()
+    return graph
+
+
+def build_chat(
+    *,
+    pdp_url: str = COMPOSE_PDP_URL,
+    ollama_url: str = COMPOSE_OLLAMA_URL,
+    user: str = DEFAULT_USER,
 ) -> Graph:
-    """The flow as a graph that lfx can run and Langflow can load."""
-    jwt_validator = load_component_module('jwt_validator')
-    permissions_check = load_component_module('permissions_check')
+    """Chat Input -> PGVector -> Permit Filter -> Parser -> Prompt -> Ollama -> Chat Output."""
+    permit_filter_module = load_component_module('permit_filter')
 
-    token = TextInputComponent(_id='jwt_input')
-    message = ChatInput(_id='chat_input')
-    validator = jwt_validator.JWTValidatorComponent(_id='jwt_validator')
-    validator.set(jwt_token=token.text_response, jwks_url=jwks_url)
-    check = permissions_check.PermissionsCheckComponent(_id='permissions_check')
-    check.set(
-        user_key=validator.validate_auth,
-        action=spec.action,
-        resource=spec.resource,
+    question = ChatInput(_id='chat_input')
+    store = PGVectorStoreComponent(_id='search_store')
+    store.set(
+        pg_server_url=PGVECTOR_URL_VARIABLE,
+        collection_name=COLLECTION,
+        search_query=question.message_response,
+        embedding=_embeddings('search_embeddings', ollama_url).build_embeddings,
+        number_of_results=SEARCH_RESULTS,
+    )
+    permit_filter = permit_filter_module.PermitFilterComponent(_id='permit_filter')
+    permit_filter.set(
+        records=store.search_documents,
+        user=user,
+        action=policy.VIEW,
+        resource_type=policy.DIAGNOSIS,
+        id_field=ID_FIELD,
         pdp_url=pdp_url,
+        api_key=PERMIT_API_KEY_VARIABLE,
     )
-
-    prompt = PromptComponent(_id='allowed_prompt')
-    prompt_values: dict[str, Any] = {'query': message.message_response}
-    if spec is FLIGHT_BOOKING:
-        data_protection = load_component_module('data_protection')
-        protection = data_protection.DataProtectionComponent(_id='data_protection')
-        protection.set(
-            user_key=validator.validate_auth,
-            action=spec.action,
-            resource_type=spec.resource,
-            filter_ids=list(BOOKING_IDS),
-            pdp_url=pdp_url,
-        )
-        prompt_values['allowed_ids'] = protection.validate_auth
-    prompt.set(template=spec.allowed_template, **prompt_values)
-
-    router = ConditionalRouterComponent(_id='if_else')
-    router.set(
-        input_text=check.allowed_result,
-        operator='contains',
-        match_text=GRANTED_TEXT,
-        true_case_message=prompt.build_prompt,
-        false_case_message=check.denied_result,
+    parser = ParserComponent(_id='context_parser')
+    parser.set(input_data=permit_filter.filter_records, pattern='- {text}')
+    prompt = PromptComponent(_id='prompt')
+    prompt.set(
+        template=PROMPT_TEMPLATE,
+        context=parser.parse_combined_text,
+        question=question.message_response,
     )
-    allowed = ChatOutput(_id='allowed_output')
-    allowed.set(input_value=router.true_response)
-    denied = ChatOutput(_id='denied_output')
-    denied.set(input_value=router.false_response)
+    model = ChatOllamaComponent(_id='chat_model')
+    model.set(
+        input_value=prompt.build_prompt, base_url=ollama_url, model_name=CHAT_MODEL, temperature=0.1
+    )
+    answer = ChatOutput(_id='answer_output')
+    answer.set(input_value=model.text_response)
+    context = ChatOutput(_id='context_output')
+    context.set(input_value=parser.parse_combined_text, sender_name=CONTEXT_SENDER)
 
-    graph = Graph(flow_id=spec.flow_id, flow_name=spec.name)
-    for component in (token, message, allowed, denied):
+    graph = Graph(flow_id=CHAT.flow_id, flow_name=CHAT.name)
+    for component in (question, answer, context):
         graph.add_component(component)
     graph.prepare()
     return graph
+
+
+def build_graph(spec: FlowSpec) -> Graph:
+    """The flow as a graph that lfx can run and Langflow can load."""
+    return build_ingestion() if spec is INGESTION else build_chat()
+
+
+# Where each node sits on the canvas: columns 400 apart (nodes are 320 wide), and a node under
+# another one 60 below it. lfx's `layout_flow` stacks nodes 350 apart, so tall ones overlap.
+_POSITIONS: dict[str, tuple[int, int]] = {
+    'ingest_embeddings': (0, 0),
+    'create_records': (0, 350),
+    'ingest_store': (400, 140),
+    'chat_input': (0, 0),
+    'search_embeddings': (0, 270),
+    'search_store': (400, 0),
+    'permit_filter': (800, 0),
+    'context_parser': (1200, 0),
+    'prompt': (1600, 0),
+    'context_output': (1600, 500),
+    'chat_model': (2000, 0),
+    'answer_output': (2400, 0),
+}
+
+
+# The secret inputs that name a global variable rather than hold a value.
+_VARIABLE_FIELDS = {('ingest_store', 'pg_server_url'), ('search_store', 'pg_server_url')}
+_VARIABLE_FIELDS |= {('permit_filter', 'api_key')}
 
 
 def flow_json(spec: FlowSpec) -> dict[str, Any]:
@@ -141,9 +193,13 @@ def flow_json(spec: FlowSpec) -> dict[str, Any]:
     flow['id'] = spec.flow_id
     _clear_connected_message_values(flow)
     _to_canvas_format(flow)
-    layout_flow(flow)
     for node in flow['data']['nodes']:
-        node['position']['y'] *= CANVAS_ROW_SPACING / NODE_SPACING_Y
+        for name, field in node['data']['node']['template'].items():
+            if isinstance(field, dict) and 'load_from_db' in field:
+                field['load_from_db'] = (node['id'], name) in _VARIABLE_FIELDS
+    for node in flow['data']['nodes']:
+        x, y = _POSITIONS[node['id']]
+        node['position'] = {'x': x, 'y': y}
     return flow
 
 
@@ -154,7 +210,7 @@ def _to_canvas_format(flow: dict[str, Any]) -> None:
     `genericNode` (otherwise it draws an empty box) and each edge with its id and its handles as
     strings (otherwise it drops the edge as invalid when the flow opens). `add_connection` writes
     edges the way the canvas does. The canvas also drops an edge into an advanced input, whose
-    handle it hides, so every input an edge feeds (If-Else's Case True and Case False) is shown.
+    handle it hides, so every input an edge feeds is shown.
     """
     nodes = {node['id']: node for node in flow['data']['nodes']}
     for node in nodes.values():
@@ -170,7 +226,7 @@ def _to_canvas_format(flow: dict[str, Any]) -> None:
             edge['source'],
             edge['data']['sourceHandle']['name'],
             edge['target'],
-            edge['data']['targetHandle']['fieldName'],
+            target_field,
         )
 
 

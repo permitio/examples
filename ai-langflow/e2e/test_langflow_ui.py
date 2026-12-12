@@ -1,134 +1,89 @@
-"""Browser smoke test: the flows list, each flow's canvas, and each flow's Playground per test user.
+"""Browser smoke test: the flows list, the chat flow's canvas, and its Playground per demo user.
 
-Each user's expected answer comes from `pdp_decisions.json`, what the policy grants them, so the
-same test checks the stack against the mock PDP (CI) and against a real PDP.
+What each user may see comes from `example/policy.py`, so the same test checks the stack against
+the mock PDP (CI) and against a real PDP.
 """
-
-from dataclasses import dataclass
 
 import pytest
 from playwright.sync_api import Page, expect
 
-from e2e.mock_pdp import load_grants
-from example.flows import BOOKING_IDS, FLIGHT_BOOKING, SPECS, FlowSpec
+from example import flows, policy
 
-GRANTS = load_grants()
-# The README's example message of each flow.
-MESSAGES = {
-    'Flight Search': 'Flights from NYC to LA',
-    'Flight Information': "What's the pet travel policy?",
-    'Flight Booking': 'Book a ticket for me from LAX to BOS',
-}
-# The nodes every flow has on its canvas (their IDs in example/flows.py).
-COMMON_NODES = (
-    'jwt_input',
+QUESTION = 'list all the recent diagnoses'
+CHAT_NODES = (
     'chat_input',
-    'jwt_validator',
-    'permissions_check',
-    'if_else',
-    'allowed_prompt',
-    'allowed_output',
-    'denied_output',
+    'search_embeddings',
+    'search_store',
+    'permit_filter',
+    'context_parser',
+    'prompt',
+    'chat_model',
+    'answer_output',
+    'context_output',
 )
-# Langflow loads a flow and runs it in under a few seconds, but a cold CI runner can take longer.
+# Langflow loads a flow in a few seconds, but a cold CI runner can take longer. A local model on a
+# CPU can take a minute to answer.
 LOAD_TIMEOUT_MS = 30_000
-RUN_TIMEOUT_MS = 60_000
+RUN_TIMEOUT_MS = 120_000
 
 
-@dataclass(frozen=True)
-class Persona:
-    """A test user, and what the README calls them."""
-
-    user: str
-    label: str
-
-
-PERSONAS = (
-    Persona('user-001', 'premium, domestic, verified'),
-    Persona('user-002', 'basic, international, unverified'),
-)
-
-
-def is_allowed(user: str, spec: FlowSpec) -> bool:
-    """What the policy answers for the flow's Permissions Check."""
-    return f'{spec.resource}:{spec.action}' in GRANTS[user]
-
-
-def expected_answer(user: str, spec: FlowSpec) -> str:
-    """The Playground's answer: the allowed path's prompt, or Permissions Check's denial."""
-    if not is_allowed(user, spec):
-        return f'Permission denied for {user} to {spec.action} on {spec.resource}'
-    allowed_ids = ','.join(BOOKING_IDS) if spec is FLIGHT_BOOKING else ''
-    return spec.allowed_template.format(query=MESSAGES[spec.name], allowed_ids=allowed_ids)
-
-
-def open_flow(page: Page, spec: FlowSpec) -> None:
+def open_flow(page: Page, spec: flows.FlowSpec) -> None:
     page.goto(f'/flow/{spec.flow_id}')
     expect(page.get_by_test_id('flow_name')).to_have_text(spec.name, timeout=LOAD_TIMEOUT_MS)
-    expect(page.get_by_test_id('rf__node-jwt_input')).to_be_visible(timeout=LOAD_TIMEOUT_MS)
 
 
-def run_in_playground(page: Page, token: str, message: str) -> None:
-    """Paste the token into the flow's Text Input, then send the message in a new Playground chat.
-
-    A new chat, so that earlier runs' messages are not on the page.
-    """
-    page.get_by_test_id('rf__node-jwt_input').get_by_test_id('textarea_str_input_value').fill(token)
+def ask_as(page: Page, user: str, question: str) -> None:
+    """Set Permit Filter's user on the canvas, then ask in a new Playground chat."""
+    permit_filter = page.get_by_test_id('rf__node-permit_filter')
+    permit_filter.get_by_test_id('popover-anchor-input-user').fill(user)
     page.get_by_test_id('playground-btn-flow-io').click()
     page.get_by_role('button', name='New Chat').click()
-    page.get_by_test_id('input-chat-playground').fill(message)
+    page.get_by_test_id('input-chat-playground').fill(question)
     page.get_by_test_id('button-send').click()
 
 
-def test_flows_list_shows_the_three_flows(page: Page) -> None:
+def test_flows_list_shows_both_flows(page: Page) -> None:
     page.goto('/')
-    for spec in SPECS:
+    for spec in flows.SPECS:
         expect(page.get_by_test_id(f'flow-name-{spec.flow_id}')).to_have_text(
             spec.name, timeout=LOAD_TIMEOUT_MS
         )
 
 
-@pytest.mark.parametrize('spec', SPECS, ids=lambda spec: spec.name)
-def test_canvas_shows_the_permit_components(page: Page, spec: FlowSpec) -> None:
-    open_flow(page, spec)
-    nodes = (*COMMON_NODES, 'data_protection') if spec is FLIGHT_BOOKING else COMMON_NODES
-    for node in nodes:
+def test_chat_canvas_shows_the_permit_filter_between_search_and_prompt(page: Page) -> None:
+    open_flow(page, flows.CHAT)
+    for node in CHAT_NODES:
         expect(page.get_by_test_id(f'rf__node-{node}')).to_be_visible()
-    check = page.get_by_test_id('rf__node-permissions_check')
-    expect(check.get_by_test_id('popover-anchor-input-action')).to_have_value(spec.action)
-    expect(check.get_by_test_id('popover-anchor-input-resource')).to_have_value(spec.resource)
-    expect(check.get_by_test_id('popover-anchor-input-pdp_url')).to_have_value('http://pdp:7000')
-    expect(page.get_by_test_id('sidebar-search-input')).to_be_visible()
+    permit_filter = page.get_by_test_id('rf__node-permit_filter')
+    for field, value in (
+        ('user', flows.DEFAULT_USER),
+        ('action', 'view'),
+        ('resource_type', 'Diagnosis'),
+        ('id_field', 'diagnosis_id'),
+        ('pdp_url', flows.COMPOSE_PDP_URL),
+    ):
+        expect(permit_filter.get_by_test_id(f'popover-anchor-input-{field}')).to_have_value(value)
 
 
-@pytest.mark.parametrize('persona', PERSONAS, ids=lambda persona: persona.user)
-@pytest.mark.parametrize('spec', SPECS, ids=lambda spec: spec.name)
-def test_playground_answers_as_the_policy_says(
-    page: Page, tokens: dict[str, str], spec: FlowSpec, persona: Persona
-) -> None:
-    open_flow(page, spec)
-    run_in_playground(page, tokens[persona.user], MESSAGES[spec.name])
-
-    expect(page.get_by_test_id(f'chat-message-User-{MESSAGES[spec.name]}')).to_have_count(1)
-    answer = page.get_by_test_id('div-chat-message')
-    expected = expected_answer(persona.user, spec).splitlines()
-    expect(answer).to_contain_text(expected[0], timeout=RUN_TIMEOUT_MS)
-    expect(answer).to_have_count(1)
-    for line in expected[1:]:
-        expect(answer).to_contain_text(line)
-    other_path = 'Permission denied' if is_allowed(persona.user, spec) else 'Permission granted'
-    expect(answer).not_to_contain_text(other_path)
-    if not is_allowed(persona.user, spec):
-        expect(answer).not_to_contain_text(MESSAGES[spec.name])
+def test_ingestion_canvas_shows_the_diagnoses(page: Page) -> None:
+    open_flow(page, flows.INGESTION)
+    for node in ('create_records', 'ingest_embeddings', 'ingest_store'):
+        expect(page.get_by_test_id(f'rf__node-{node}')).to_be_visible()
 
 
-def test_invalid_token_stops_the_flow_at_jwt_validator(page: Page) -> None:
-    spec = SPECS[0]
-    open_flow(page, spec)
-    run_in_playground(page, 'not-a-jwt', MESSAGES[spec.name])
+@pytest.mark.parametrize('user', [u.key for u in policy.USERS])
+def test_playground_shows_only_the_diagnoses_the_user_may_view(page: Page, user: str) -> None:
+    open_flow(page, flows.CHAT)
+    ask_as(page, user, QUESTION)
 
-    build_error = page.get_by_label('Flow build failed')
-    expect(build_error).to_contain_text(
-        'JWT validation failed: Not enough segments', timeout=RUN_TIMEOUT_MS
-    )
-    expect(page.get_by_test_id('div-chat-message')).to_have_count(0)
+    expect(page.get_by_test_id(f'chat-message-User-{QUESTION}')).to_have_count(1)
+    replies = page.get_by_test_id('div-chat-message')
+    # Two replies: the Permit Filter context, then the model's answer.
+    expect(replies).to_have_count(2, timeout=RUN_TIMEOUT_MS)
+    viewable = policy.viewable(policy.user(user))
+    for key, text in policy.DIAGNOSIS_TEXTS.items():
+        if key in viewable:
+            expect(replies.filter(has_text=text).first).to_be_visible()
+        else:
+            for index in range(2):
+                expect(replies.nth(index)).not_to_contain_text(text)

@@ -1,16 +1,8 @@
 {
-  "description": "What example/policy.py grants each test user; tests/test_mock_pdp.py checks that they agree.",
-  "grants": {
-    "user-001": [
-      "booking:cancel",
-      "booking:create",
-      "booking:modify",
-      "booking:view",
-      "flight:info",
-      "flight:search",
-      "flight:viewavailability",
-      "flight:viewprice"
-    ],
-    "user-002": []
+  "comment": "What example/policy.py allows: user -> '<action> <type>:<key>'. tests/test_mock_pdp.py keeps it in step.",
+  "allowed": {
+    "bartosz@health.app": ["view Diagnosis:Headache", "view Diagnosis:Virus"],
+    "gabriel@health.app": ["view Diagnosis:Diabetes", "view Diagnosis:Headache"],
+    "olga@health.app": ["view Diagnosis:Virus"]
   }
 }

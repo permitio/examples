@@ -1,13 +1,15 @@
 [project]
 name = "ai-langflow"
 version = "0.1.0"
-description = "Permit.io components for Langflow: JWT Validator, Permissions Check and Data Protection"
-license = "MIT"
+description = "A Langflow RAG chat whose retrieved documents Permit.io filters per user with ReBAC"
+license = "Apache-2.0"
 requires-python = "==3.13.*"
 dependencies = [
     "langflow==1.13.5",
+    # Langflow's PGVector component (lfx-bundles 1.2.x matches Langflow 1.13) and its driver.
+    "lfx-bundles[pgvector]==1.2.13",
     "permit==3.0.1",
-    "pyjwt[crypto]==2.15.1",
+    "psycopg[binary]==3.3.9",
 ]
 
 [dependency-groups]
@@ -69,13 +71,6 @@ possibly-unresolved-reference = "error"
 redundant-cast = "error"
 unused-ignore-comment = "error"
 
-# Langflow's Message takes `text` through a model validator, which ty does not see.
-[[tool.ty.overrides]]
-include = ["components/**"]
-
-[tool.ty.overrides.rules]
-pydantic-discarded-extra-argument = "ignore"
-
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
@@ -85,6 +80,9 @@ filterwarnings = [
     "error",
     # Raised while Langflow's own dependencies import, not by this example's code.
     "ignore::DeprecationWarning:langchain_classic.*",
+    "ignore:The opentelemetry\\.(sdk\\.)?_logs module is deprecated:DeprecationWarning",
+    # Langflow's PGVector component is built on langchain-community.
+    "ignore:`langchain-community` is being sunset:DeprecationWarning",
     "ignore::pydantic.warnings.PydanticDeprecatedSince20",
     "ignore::pydantic.warnings.PydanticDeprecatedSince212",
 ]

@@ -1,6 +1,6 @@
-# One image for the three Compose services: `langflow` (the editor with the Permit components and
-# the flows), `setup` (python -m example.setup) and `jwks` (the test JWTs and their JWKS).
-FROM ghcr.io/astral-sh/uv:0.13.12 AS uv
+# One image for three Compose services: `langflow` (the editor with the demo's components and
+# flows), `setup` (python -m example.setup) and `ingest` (python -m example.ingest).
+FROM ghcr.io/astral-sh/uv:0.13.14 AS uv
 
 FROM python:3.13.18-slim-trixie
 COPY --from=uv /uv /usr/local/bin/uv
@@ -12,8 +12,8 @@ ENV UV_COMPILE_BYTECODE=1 \
     PYTHONUNBUFFERED=1
 WORKDIR /app
 RUN useradd --create-home --uid 10001 app \
-  && mkdir /data /jwks /jwt-key \
-  && chown app:app /data /jwks /jwt-key
+  && mkdir /data \
+  && chown app:app /data
 # uv checks every package against the hashes in uv.lock.
 COPY pyproject.toml uv.lock .python-version ./
 RUN uv sync --frozen --no-dev --no-install-project

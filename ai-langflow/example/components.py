@@ -1,4 +1,4 @@
-"""Loads the Permit components from `components/permit/`, the folder Langflow reads them from.
+"""Loads the demo's components from `components/permit/`, the folder Langflow reads them from.
 
 Langflow loads each component file by path, not as a package, so the flows and the tests do the
 same. Each module is registered in `sys.modules` because Langflow reads a component's source
@@ -19,7 +19,7 @@ def load_component_module(name: str) -> ModuleType:
     Raises:
         FileNotFoundError: When the component file does not exist.
     """
-    module_name = f'permit_langflow_{name}'
+    module_name = f'permit_langflow_demo_{name}'
     if module := sys.modules.get(module_name):
         return module
     path = COMPONENTS_DIR / f'{name}.py'

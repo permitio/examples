@@ -1,12 +1,10 @@
-"""Fixtures of the browser test: where Langflow runs, the test JWTs, and the browser error guard.
+"""Fixtures of the browser test: where Langflow runs, and the browser error guard.
 
-The stack runs in Docker Compose (see the README's Tests section). `APP_PORT` and
-`COMPOSE_PROJECT_NAME` are read the way Compose reads them.
+The stack runs in Docker Compose (see the README's Tests section). `APP_PORT` is read the way
+Compose reads it.
 """
 
 import os
-import re
-import subprocess
 from collections.abc import Iterator
 from typing import Any
 
@@ -24,32 +22,6 @@ def base_url() -> str:
 @pytest.fixture(scope='session')
 def browser_context_args(browser_context_args: dict[str, Any]) -> dict[str, Any]:
     return {**browser_context_args, 'viewport': VIEWPORT, 'reduced_motion': 'reduce'}
-
-
-class Tokens(dict[str, str]):
-    """User key -> test JWT. Its repr names only the users, to keep tokens out of test reports."""
-
-    def __repr__(self) -> str:
-        return f'Tokens({sorted(self)})'
-
-
-@pytest.fixture(scope='session')
-def tokens() -> Tokens:
-    """User key -> the test JWT that the stack's `jwks` service printed for that user."""
-    project = os.environ.get('COMPOSE_PROJECT_NAME', 'ai-langflow')
-    container = f'{project}-jwks-1'
-    result = subprocess.run(  # noqa: S603 (fixed arguments, no shell)
-        ['docker', 'logs', container],  # noqa: S607 (docker from PATH, like Compose itself)
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode != 0:
-        pytest.fail(
-            f'Could not read the test JWTs from {container}: {result.stderr.strip()}. Start the '
-            'stack first, and set COMPOSE_PROJECT_NAME if it is not ai-langflow.'
-        )
-    return Tokens(re.findall(r'^(user-\d+): (\S+)$', result.stdout, re.MULTILINE))
 
 
 @pytest.fixture(autouse=True)

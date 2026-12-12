@@ -1,324 +1,276 @@
-# Secure a Langflow app with Permit.io
+# Permission-aware RAG in Langflow with Permit.io
 
-Three [Langflow](https://www.langflow.org) components that ask [Permit.io](https://www.permit.io)
-before a flow goes on, and the flight booking assistant from the tutorial
-[Secure a Langflow app with Permit.io](https://docs.permit.io/ai-security/integrations/langflow),
-ready to run with Docker Compose:
+[![The Medical RAG Chat flow in Langflow: Chat Input, PGVector search, Permit Filter, Parser, Prompt, Ollama and two Chat Outputs](screenshots/chat-flow.png)](screenshots/chat-flow.png)
 
-[![The Flight Search flow in Langflow: Text Input and Chat Input feed JWT Validator, whose User ID goes to Permissions Check; its Allowed and Denied outputs drive an If-Else that routes to two Chat Outputs](screenshots/canvas-search.png)](screenshots/canvas-search.png)
+A [Langflow](https://www.langflow.org) chat that answers questions about patients' diagnoses from a
+vector store, and shows each user only the diagnoses a relationship-based access control (ReBAC)
+policy in [Permit.io](https://www.permit.io) lets them see. Retrieval finds every matching
+diagnosis; a **Permit Filter** component then asks the Permit policy decision point (PDP) about each
+one, and only the allowed ones reach the language model as context. A diagnosis the user may not
+see is never in the prompt, so the model cannot reveal it.
 
-| Component         | What it does                                                                              | Permit call                                               |
-| ----------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| JWT Validator     | Verifies an RS256 JWT against a JWKS endpoint and outputs its `sub` claim as the user key | none                                                      |
-| Permissions Check | Asks the PDP whether the user may do an action on a resource; Allowed and Denied outputs  | `permit.check()`                                          |
-| Data Protection   | Keeps the resource IDs the user may do an action on                                       | `permit.bulk_check()`, or `permit.get_user_permissions()` |
+It is the demo of the blog post
+[Building AI Applications with Enterprise-Grade Security Using RAG and FGA](https://www.permit.io/blog/building-ai-applications-with-enterprise-grade-security-using-fga-and-rag),
+moved here from [permitio/permit-langflow-example](https://github.com/permitio/permit-langflow-example)
+and rebuilt to run fully on your machine. For production use, see the
+[`permit-langflow` package](https://github.com/permitio/permit-langflow-framework): reusable
+Langflow components for JWT validation, permission checks and data protection.
 
-The three flows apply the tutorial's perimeters of the
-[Four-Perimeter Framework](https://docs.permit.io/ai-security/framework):
+## How it works
 
-| Flow               | What it enforces                                                                              | Perimeter                                    |
-| ------------------ | --------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| Flight Search      | Only users allowed to `search` on `flight` reach the search                                   | Prompt filtering                             |
-| Flight Information | Only users allowed to `info` on `flight` get policy answers                                   | Secure external access                       |
-| Flight Booking     | Only users allowed to `create` on `booking` book; only the bookings they may create come back | Secure external access, response enforcement |
+The policy models a healthcare app:
 
-Here a setup service writes the tutorial's policy and test users, a JWKS service signs the test
-JWTs, and Langflow starts with the components and the flows loaded.
+- **Resources**: a `Medical_Center` is the `parent` of its `Visit`s; a `Visit` is the `parent` of
+  its `Diagnosis`.
+- **Roles**: `Doctor` on all three, `Patient` on `Visit` and `Diagnosis`. `Diagnosis#Doctor` and
+  `Diagnosis#Patient` grant `view`.
+- **Role derivations**: a `Doctor` of a medical center is a `Doctor` of its visits, and a `Doctor`
+  or `Patient` of a visit is the same on the visit's diagnosis.
 
-## What's in it
+| Instance                    | Parent                   | Diagnosis text                      |
+| --------------------------- | ------------------------ | ----------------------------------- |
+| `Medical_Center:Warsaw`     |                          |                                     |
+| `Medical_Center:Tel-Aviv`   |                          |                                     |
+| `Visit:Morning-Visit`       | `Medical_Center:Tel-Aviv` |                                    |
+| `Visit:Afternoon-Visit`     | `Medical_Center:Warsaw`  |                                     |
+| `Visit:Evening-Visit`       | `Medical_Center:Warsaw`  |                                     |
+| `Diagnosis:Diabetes`        | `Visit:Morning-Visit`    | Potential diabetes, need sugar test |
+| `Diagnosis:Virus`           | `Visit:Afternoon-Visit`  | Flu virus with high fever           |
+| `Diagnosis:Headache`        | `Visit:Evening-Visit`    | Seasonal Migraine                   |
 
-- `components/permit/`: the three components, one file each. Langflow loads them from
-  `LANGFLOW_COMPONENTS_PATH` and lists them under **permit**. Each file is self-contained, so you
-  can copy the folder into your own Langflow (see
-  [Use the components in your own Langflow](#use-the-components-in-your-own-langflow)).
-- `flows/`: the three flows as Langflow JSON, which Langflow imports at start. They are generated
-  from `example/flows.py` (`uv run python -m example.flows`); a test fails when they drift apart.
-- `example/policy.py`: the tutorial's policy and test users, as data.
-- `example/setup.py`: writes them to your Permit environment, then waits until the PDP answers as
-  the policy says. It creates what is missing and updates what is there, so it is safe to run
-  again.
-- `example/make_test_jwt.py`: the tutorial's `make_test_jwt.py`. It writes `jwks.json` and prints
-  one RS256 token for `user-001` and one for `user-002`. It keeps the private key in a file of its
-  own, so the tokens stay valid when the JWKS server restarts.
-- A local PDP (`permitio/pdp-v2`), connected to your Permit environment, which makes the decisions.
-  The policy uses attribute-based (ABAC) user sets, which the Cloud PDP does not evaluate.
+| User                 | Assigned role                    | Diagnoses they may view |
+| -------------------- | -------------------------------- | ----------------------- |
+| `bartosz@health.app` | `Doctor` of `Medical_Center:Warsaw` | Virus, Headache      |
+| `gabriel@health.app` | `Patient` of the morning and evening visits | Diabetes, Headache |
+| `olga@health.app`    | `Patient` of the afternoon visit | Virus                   |
 
-Where the tutorial puts an Astra Assistant Agent, Astra DB, URL or API Request component on the
-allowed path, the flows here put a Prompt Template, so they run with no model and no other
-account. The Permit components and their wiring are the tutorial's. To build the full flows, add
-those components on the If-Else **True** path and set `OPENAI_API_KEY` in `.env`.
+Nobody is assigned a role on a diagnosis: Permit derives each one from the chain of `parent`
+relations. Dr Bartosz sees the flu because he is a doctor at Warsaw, Warsaw is the parent of the
+afternoon visit, and that visit is the parent of the flu diagnosis.
 
-## The policy
+Langflow holds two flows:
 
-`example/policy.py` holds it; this is what `example/setup.py` writes.
+1. **Diagnoses Ingestion**: **Create Records** turns `Diabetes:Potential diabetes, need sugar test`
+   and the other lines into records with a `diagnosis_id` field, **Ollama Embeddings** embeds them,
+   and **PGVector** stores them with `diagnosis_id` as metadata.
+2. **Medical RAG Chat**: the question searches PGVector, which returns all three diagnoses.
+   **Permit Filter** sends one `bulk_check` to the PDP: may `<user>` `view` `Diagnosis:<diagnosis_id>`
+   for each result. **Parser** turns the allowed ones into the prompt's context, and **Ollama**
+   answers from that context only. A second Chat Output, *Permit Filter*, shows the context, so you
+   can see what got through.
 
-**Resources**
+### Project structure
 
-| Resource  | Actions                                           | Attributes                      |
-| --------- | ------------------------------------------------- | ------------------------------- |
-| `flight`  | `search`, `info`, `viewprice`, `viewavailability` | `type`, `sensitivity` (strings) |
-| `booking` | `create`, `modify`, `cancel`, `view`              | `type`, `sensitivity` (strings) |
+| Folder or file                    | Purpose                                                                            |
+| --------------------------------- | ---------------------------------------------------------------------------------- |
+| `components/permit/`              | The two custom Langflow components: `permit_filter.py` and `create_records.py`     |
+| `flows/`                          | The two flows, which Langflow loads at start (generated by `example/flows.py`)     |
+| `example/policy.py`               | The policy, instances and users as data                                            |
+| `example/setup.py`                | Writes the policy to Permit and waits until the PDP has it                         |
+| `example/ingest.py`               | Runs the ingestion flow once                                                       |
+| `example/flows.py`                | Builds both flows from components and writes `flows/*.json`                        |
+| `tests/`                          | Unit tests: the components, the setup, and both flows run in-process               |
+| `e2e/`                            | The browser test, and the mock PDP and mock Ollama it runs with (see [Tests](#tests)) |
+| `Dockerfile`                      | One image for Langflow, `setup` and `ingest`                                       |
+| `docker-compose.yml`              | The PDP, `setup`, pgvector, Ollama, `ingest` and Langflow                          |
 
-**User attributes**: `verified` (bool), `membership_tier` (array) and `region` (string).
+## Why it runs locally
 
-**ABAC user sets** and the actions each is granted:
+The original demo used two cloud services: [AstraDB](https://www.datastax.com/products/datastax-astra)
+as the vector store and [Mistral](https://mistral.ai) for the embeddings and the answers. This
+version replaces both, so it needs no account other than Permit:
 
-| User set                 | Condition                                       | Granted                                                                              |
-| ------------------------ | ----------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `membership_tier_access` | `user.verified` equals `true`                   | `booking:create`, `modify`, `cancel`, `view`; `flight:viewavailability`, `viewprice` |
-| `regional_restrictions`  | `user.region` equals `domestic`                 | `booking:create`; `flight:search`, `info`                                            |
-| `sensitive_data_access`  | `user.membership_tier` array contains `premium` | `booking:create`, `modify`; `flight:viewprice`                                       |
+- **pgvector** instead of AstraDB. Langflow 1.13 retired its Chroma component, and its new
+  Knowledge Bases are set up per user through the UI. PGVector is a Langflow vector store
+  component (from Langflow's `lfx-bundles` package) that, like the AstraDB one, takes the records
+  to ingest and the search query in one node, so the flow keeps the original's shape. PostgreSQL
+  with pgvector runs as a container.
+- **Ollama** instead of Mistral: `all-minilm:22m` for the embeddings and `qwen2.5:1.5b` for the
+  answers, about 1 GB together, downloaded once into a volume. Both run on a CPU. A larger model
+  writes better answers; the permission filter works the same with any model, because it decides
+  what the model sees before the model runs.
 
-`membership_tier` is an array, so `sensitive_data_access` uses `array_contains`: `equals` would
-compare the whole array with the string `premium` and never match.
+To use AstraDB and Mistral (or another provider) again, swap the PGVector, Ollama Embeddings and
+Ollama nodes for Langflow's own components in the canvas. Permit Filter only needs records with a
+`diagnosis_id` field.
 
-**Test users** (no roles: the user sets decide everything):
+## Requirements
 
-| User       | Attributes                                                               | In user sets                                                               |
-| ---------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| `user-001` | `membership_tier: ["premium"]`, `region: domestic`, `verified: true`     | `membership_tier_access`, `regional_restrictions`, `sensitive_data_access` |
-| `user-002` | `membership_tier: ["basic"]`, `region: international`, `verified: false` | none, so the PDP denies every check                                        |
+- Docker with Compose, and about 6 GB of disk for the images and the models.
+- A Permit.io environment made for this example, and its environment API key (Settings > API
+  Keys). Setup writes the policy, the resource instances and the users into it.
+- For the tests: [uv](https://docs.astral.sh/uv/) 0.13.12 or later (it installs Python 3.13).
 
 ## Run it with Docker Compose
 
-You need Docker and a Permit environment API key (in Permit: **Settings > API Keys**). Setup writes
-the policy into that environment, so use one made for this example.
+1. Get the code:
 
-```
-cp .env.example .env          # then set PERMIT_API_KEY
-docker compose up --build
-```
-
-Compose starts the PDP, runs `setup` once, starts the JWKS server, then starts Langflow on
-http://localhost:7860 (it signs you in automatically, so it listens on localhost only).
-
-1. Get the test tokens:
-
-   ```
-   docker compose logs jwks
+   ```bash
+   git clone https://github.com/permitio/examples.git
+   cd examples/ai-langflow
    ```
 
-   ```text
-   user-001: eyJhbGciOiJSUzI1NiIsImtpZCI6ImZsaWdodC1kZW1vLWtleSIsInR5cCI6IkpXVCJ9...
-   user-002: eyJhbGciOiJSUzI1NiIsImtpZCI6ImZsaWdodC1kZW1vLWtleSIsInR5cCI6IkpXVCJ9...
+2. Copy the settings, `cp .env.example .env`, and set `PERMIT_API_KEY`:
+
+   | Variable         | Value                                                              |
+   | ---------------- | ------------------------------------------------------------------ |
+   | `PERMIT_API_KEY` | Your Permit environment API key                                    |
+   | `PERMIT_API_URL` | Permit's API, `https://api.permit.io` by default                   |
+   | `APP_PORT`       | Langflow's port on your machine (bound to 127.0.0.1), 7860 by default |
+   | `PDP_PORT`       | The PDP's port on your machine (bound to 127.0.0.1), 7766 by default  |
+
+   Anyone with your environment API key can change that environment's policy through the Permit
+   API. `.env` is ignored by git; keep it that way.
+
+3. Start everything:
+
+   ```bash
+   docker compose up --build
    ```
 
-   The JWKS is at http://localhost:8080/jwks.json (`http://jwks:8080/jwks.json` inside Compose).
+   | Service       | What it does                                                                                          |
+   | ------------- | ----------------------------------------------------------------------------------------------------- |
+   | `pdp`         | The Permit PDP, connected to your environment                                                         |
+   | `setup`       | Writes the policy, instances, tuples and users (see [What setup creates](#what-setup-creates)), waits until the PDP answers as the policy says, and exits |
+   | `pgvector`    | PostgreSQL with pgvector, on the Compose network only                                                 |
+   | `ollama`      | Runs the two models                                                                                   |
+   | `ollama-pull` | Downloads the models once, then exits                                                                 |
+   | `ingest`      | Runs the Diagnoses Ingestion flow once (it replaces the collection, so it is safe to run again), then exits |
+   | `langflow`    | Langflow on http://localhost:7860, with both flows and the two components. It signs you in automatically |
 
-2. Open Langflow, then a flow (**Flight Search**, **Flight Information** or **Flight Booking**).
-3. Paste a token into the **Text Input** node on the canvas.
-4. Open the **Playground** and send a message:
+4. Open http://localhost:7860, then **Medical RAG Chat**.
 
-   | Flow               | Message                                |
-   | ------------------ | -------------------------------------- |
-   | Flight Search      | "Flights from NYC to LA"               |
-   | Flight Information | "What's the pet travel policy?"        |
-   | Flight Booking     | "Book a ticket for me from LAX to BOS" |
+Setup and ingest are safe to run again (`docker compose run --rm setup`, `docker compose run --rm
+ingest`). Running the ingestion flow from Langflow's canvas adds the three diagnoses again: the
+search then returns duplicates, which Permit Filter checks like any other record. `docker compose
+run --rm ingest` puts the collection back to one copy of each.
 
-### Expected results
+To start over: `docker compose down -v` removes Langflow's database, the vector store and the
+models. The policy and the users stay in your Permit environment.
 
-| Flow               | `user-001` (premium, domestic, verified)                                                        | `user-002` (basic, international, unverified)         |
-| ------------------ | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| Flight Search      | Allowed: `Searching flights for: ...` (`regional_restrictions` grants `flight:search`)          | `Permission denied for user-002 to search on flight`  |
-| Flight Information | Allowed: `Looking up the flight policy for: ...` (`regional_restrictions` grants `flight:info`) | `Permission denied for user-002 to info on flight`    |
-| Flight Booking     | Allowed, with `Bookings you may create: booking-1001,booking-1002,booking-1003`                 | `Permission denied for user-002 to create on booking` |
+## Chat as each user
 
-A token that does not verify (expired, another key, not a JWT) stops the flow at JWT Validator
-with the reason, before any PDP call.
+Permit Filter's **User** field is the user the chat runs as. Set it on the canvas, open the
+**Playground**, and ask a question, such as `Does any patient have diabetes?`:
 
-### Run a flow through the API
+| `bartosz@health.app` | `gabriel@health.app` |
+| --- | --- |
+| ![Dr Bartosz asks whether any patient has diabetes; the Permit Filter message holds the migraine and the flu, and the answer is no](screenshots/chat-bartosz.png) | ![Gabriel asks the same; the Permit Filter message holds the diabetes diagnosis and the migraine, and the answer is yes](screenshots/chat-gabriel.png) |
+| Dr Bartosz is a doctor at Warsaw, so Permit Filter lets through the migraine and the flu of Warsaw's visits. The diabetes diagnosis belongs to a Tel-Aviv visit: it is not in the context, and the answer is no. | Gabriel is the patient of the morning visit, so his context holds the diabetes diagnosis, and the answer is yes. |
 
-Create an API key in Langflow (**Settings > Langflow API Keys**), then:
+The ingestion flow stores the three diagnoses, each with its `diagnosis_id`:
 
+![The Diagnoses Ingestion flow: Ollama Embeddings and Create Records feed PGVector](screenshots/ingestion-flow.png)
+
+The model writes the answer, so its wording differs between runs; the *Permit Filter* message
+doesn't.
+
+From outside Langflow, run the flow through its API with the user as a tweak (create an API key in
+Langflow's settings first):
+
+```bash
+curl -s -X POST "http://localhost:7860/api/v1/run/0c5b7e9a-4f0e-4d8e-9a3c-7b1d2e3f4a02" \
+  -H "Content-Type: application/json" -H "x-api-key: $LANGFLOW_API_KEY" \
+  -d '{"input_value": "list all the recent diagnoses",
+       "tweaks": {"permit_filter": {"user": "olga@health.app"}}}'
 ```
-curl -s http://localhost:7860/api/v1/run/6f1b3f1e-1a6e-4d0b-9a51-5d0f6c7a0001 \
-  -H "x-api-key: $LANGFLOW_API_KEY" -H 'Content-Type: application/json' \
-  -d '{"input_value": "Flights from NYC to LA", "input_type": "chat", "output_type": "chat",
-       "tweaks": {"jwt_input": {"input_value": "<token>"}}}'
-```
 
-The flow IDs end in `0001` (Flight Search), `0002` (Flight Information) and `0003` (Flight
-Booking). `tweaks.jwt_input` sets the token on the Text Input node.
-
-Each decision shows up in Permit's [audit logs](https://docs.permit.io/how-to/use-audit-logs/types-and-filtering).
-
-Stop it with `docker compose down`; add `-v` to also delete Langflow's database and the JWT key.
-
-## How the flows are wired
-
-Each flow starts with a **Text Input** (the JWT) and a **Chat Input** (the message):
-
-1. **Text Input** goes to **JWT Token** of **JWT Validator**.
-2. The **User ID** output of JWT Validator goes to **User ID** of **Permissions Check** (and of
-   **Data Protection** in Flight Booking).
-3. The **Allowed** output of Permissions Check goes to **Text Input** of **If-Else**, with
-   **Operator** `contains` and **Match Text** `Permission granted`.
-4. The allowed path (here a Prompt Template that takes the Chat Input) goes to **Case True** of
-   If-Else, and the **Denied** output of Permissions Check goes to **Case False**. Both are
-   advanced fields of If-Else: in a new If-Else, show them with **Controls** before you connect
-   them (the shipped flows have them shown). Without Case True, If-Else passes on its Text Input
-   (the `Permission granted ...` sentence) instead of the message; without Case False, the denied
-   path gets an empty message.
-5. The **True** and **False** outputs of If-Else go to two **Chat Output** nodes. If-Else stops the
-   branch it does not take, so only one of them runs.
-
-Permissions Check emits text, not a boolean: an If-Else that compares with `equals` `True` never
-matches.
+The chat trusts the User field: anyone who can edit the flow can chat as anyone. That keeps the
+example about the filter. In an application, take the user from a verified token, as the
+`permit-langflow` package's JWT Validator does.
 
 ## The components
 
-All three read the Permit API key from the Langflow global variable `PERMIT_API_KEY` by default
-(Compose creates it from your `.env`). **PDP URL** defaults to `PERMIT_PDP_URL`, **JWKS URL** to
-`PERMIT_JWKS_URL` (Compose sets both to the services in the stack).
+**Permit Filter** (`components/permit/permit_filter.py`) keeps the records the user may access.
 
-### JWT Validator
+| Input            | Default             | What it is                                                     |
+| ---------------- | ------------------- | -------------------------------------------------------------- |
+| Records          |                     | The records to filter, such as a vector store's search results |
+| User             |                     | The user's key in Permit                                       |
+| Action           | `view`              | The action needed on each record                               |
+| Resource Type    | `Diagnosis`         | The Permit resource type of the records                        |
+| Record ID Field  | `diagnosis_id`      | The record field that holds the resource instance's key        |
+| PDP URL          | `$PERMIT_PDP_URL`   | The PDP                                                        |
+| API Key          | `PERMIT_API_KEY`    | A global variable, which Compose sets from your `.env`         |
 
-| Input     | Display name | Description                                                                |
-| --------- | ------------ | -------------------------------------------------------------------------- |
-| jwt_token | JWT Token    | The JWT to verify. RS256 only; it needs a `kid` header and a `sub` claim.  |
-| jwks_url  | JWKS URL     | The JWKS endpoint, for example `https://<your-idp>/.well-known/jwks.json`. |
+It sends all the checks in one `permit.bulk_check()` call and keeps the allowed records in their
+order. A record without a value in the ID field can't be checked, so it is left out; the node's
+status says how many. With no records it doesn't call the PDP. A PDP that can't be reached, or
+that rejects the API key, stops the flow with an error naming the PDP URL.
 
-Output **User ID** (`user_id`): the token's `sub` claim. It verifies the signature with the key
-whose `kid` the token names, and the expiry when the token has one. A token that fails raises an
-error that names the reason, and the flow stops.
+**Create Records** (`components/permit/create_records.py`) turns `<id>:<text>` lines into records
+`{"text": <text>, <ID field>: <id>}`. It skips blank lines and stops on a line without an ID or
+text, or with an ID seen before.
 
-### Permissions Check
+### What changed from the original components
 
-| Input    | Display name | Description                                                  |
-| -------- | ------------ | ------------------------------------------------------------ |
-| user_key | User ID      | The user key, usually from JWT Validator.                    |
-| action   | Action       | The action, for example `search`.                            |
-| resource | Resource     | A resource type (`flight`) or an instance (`flight:fl-100`). |
-| tenant   | Tenant       | Optional tenant key. Empty: the default tenant.              |
-| pdp_url  | PDP URL      | The PDP's URL.                                               |
-| api_key  | API Key      | The environment API key the PDP is connected to.             |
+The original `PermitFilter.py` did not load in Langflow (it used `DataInput` without importing
+it), declared a `Data` output but returned a list, sent the Permit key as plain text, and checked
+`Diagnosis:None` for a record without an ID. `CreateListComponent.py` accepted repeated IDs. Both
+now use the `lfx` component API of Langflow 1.13. `pipInstall.py` is gone: the image installs the
+Permit SDK from `uv.lock`, and `ngrok` is gone because Langflow reaches the PDP on the Compose
+network.
 
-Outputs **Allowed** (`Permission granted for <user> to <action> on <resource>`, empty when denied)
-and **Denied** (`Permission denied for <user> to <action> on <resource>`, empty when allowed).
-Both read one `permit.check()` per run. A PDP that cannot be reached raises an error instead of
-answering as a denial.
+## What setup creates
 
-### Data Protection
+`example/setup.py` writes, in order, creating what is missing and updating what is there:
 
-| Input         | Display name  | Description                                        |
-| ------------- | ------------- | -------------------------------------------------- |
-| user_key      | User ID       | The user key, usually from JWT Validator.          |
-| action        | Action        | The action, for example `create`.                  |
-| resource_type | Resource Type | The resource type, for example `booking`.          |
-| filter_ids    | Filter IDs    | Resource keys to check, a list or comma-separated. |
-| pdp_url       | PDP URL       | The PDP's URL.                                     |
-| api_key       | API Key       | The environment API key the PDP is connected to.   |
+1. The resources `Medical_Center` (`view-details`, `assign-room`), `Visit` (`view`, `edit`) and
+   `Diagnosis` (`create`, `view`).
+2. The relation `parent`: `Medical_Center` to `Visit`, and `Visit` to `Diagnosis`.
+3. The roles and their derivations, from the table in [How it works](#how-it-works).
+4. The eight instances and the five `parent` relationship tuples.
+5. The three users and their role on an instance.
 
-Output **Allowed IDs** (`allowed_ids`): the keys the user may do the action on, comma-separated.
-With Filter IDs it checks those keys in one `permit.bulk_check()`, which evaluates every kind of
-rule. Without, it lists the instances from `permit.get_user_permissions()`, which only covers what
-the user's roles reach (RBAC and ReBAC): an ABAC policy like this one needs Filter IDs. In Flight
-Booking, Filter IDs stands in for the IDs the tutorial's booking API returns.
-
-## Use the components in your own Langflow
-
-Install the Permit SDK and PyJWT into Langflow's environment, copy `components/permit/` into a
-folder on `LANGFLOW_COMPONENTS_PATH`, and restart Langflow:
-
-```
-uv pip install permit==3.0.1 'pyjwt[crypto]==2.15.1'
-LANGFLOW_COMPONENTS_PATH=/path/to/components langflow run
-```
-
-To fill the API Key fields from the environment, set `PERMIT_API_KEY` and
-`LANGFLOW_VARIABLES_TO_GET_FROM_ENVIRONMENT=PERMIT_API_KEY`. Point **PDP URL** at a local PDP for
-ABAC rules:
-
-```
-docker run -p 127.0.0.1:7766:7000 --env PDP_API_KEY=<your key> permitio/pdp-v2:0.9.16
-```
-
-## Dev mode
-
-Langflow on your machine, the PDP in Docker. Needs [uv](https://docs.astral.sh/uv/).
-
-```
-cp .env.example .env                  # set PERMIT_API_KEY
-uv sync
-docker compose up -d pdp
-set -a; . ./.env; set +a
-uv run python -m example.setup
-uv run python -m example.make_test_jwt          # writes .jwks/jwks.json, prints the tokens
-python3 -m http.server 8080 --bind 127.0.0.1 --directory .jwks &   # serves only the JWKS
-LANGFLOW_COMPONENTS_PATH=components LANGFLOW_LOAD_FLOWS_PATH=flows \
-  LANGFLOW_VARIABLES_TO_GET_FROM_ENVIRONMENT=PERMIT_API_KEY uv run langflow run
-```
-
-The shipped flows point at the Compose hostnames (`http://pdp:7000`, `http://jwks:8080/jwks.json`).
-In dev mode, set **PDP URL** to `http://localhost:7766` and **JWKS URL** to
-`http://localhost:8080/jwks.json` on the canvas.
+It then asks the PDP `view` on every diagnosis for every user, and finishes once each answer
+matches `example/policy.py`. If they don't match within two minutes, it fails and lists the checks
+that differ.
 
 ## Checks
 
-```
+```bash
+uv sync
 uv run ruff format --check .
 uv run ruff check .
 uv run ty check
 uv run pytest
 ```
 
-The tests run each component against a real JWKS server and real RS256 tokens with the Permit SDK
-mocked, run the three flows with lfx (from the code and from `flows/*.json`, allowed and denied),
-check that `flows/` matches `example/flows.py`, and check the setup's writes and retries.
+The unit tests run both shipped flows in-process with lfx, as Langflow would: PostgreSQL is
+replaced at PGVector's class by an in-memory vector store, and the PDP and Ollama are the browser
+test's mock servers, reached over HTTP. They check that each user's context holds exactly the
+diagnoses the policy allows, the components' edge and error paths, the setup's writes, reruns and
+retries, and that `flows/*.json` matches `example/flows.py`. After changing `example/flows.py`, run
+`uv run python -m example.flows`.
 
-The CI audit (`pip-audit`) ignores four orjson advisories (PYSEC-2026-4403 to 4406): no orjson
-release fixes them yet, and Langflow imports orjson directly.
+CI runs these checks, a `pip-audit` of `uv.lock`, the Docker build and the browser test on every
+push and pull request that changes this folder (`.github/workflows/ai-langflow.yaml`). The audit
+ignores four `orjson` advisories (PYSEC-2026-4403 to 4406) that no `orjson` release fixes yet;
+Langflow imports `orjson` directly.
 
-## Tests
+### Tests
 
-`e2e/` holds a browser test (pytest-playwright, Chromium) that CI runs on every PR. It opens the
-flows list, each flow's canvas, and each flow's Playground with the `user-001` and `user-002`
-tokens, and checks the allowed or denied answer, with no console errors or failed requests. It
-needs no Permit account: `docker-compose.e2e.yml` replaces the PDP with `e2e/mock_pdp.py`, which
-answers from `e2e/pdp_decisions.json` (a test checks that file against `example/policy.py`), and
-turns setup into a no-op.
+`e2e/` holds a browser smoke test (pytest-playwright, Chromium) of Langflow's UI: both flows are
+listed, the chat canvas shows Permit Filter with its settings, and for each user the Playground
+shows the diagnoses the policy allows and none of the others. It also fails on any console error
+or failed request.
 
-```
-export PERMIT_API_KEY=e2e COMPOSE_FILE=docker-compose.yml:docker-compose.e2e.yml
-docker compose up -d --build --wait
+It runs against the Compose stack with `e2e/compose.yml` on top, which needs no Permit account and
+downloads no model: the PDP is `e2e/mock_pdp.py`, answering from `e2e/pdp_decisions.json` (what
+`example/policy.py` allows, which a unit test checks), and Ollama is `e2e/mock_ollama.py`, whose
+answer lists the context it was given.
+
+```bash
+uv sync
 uv run playwright install chromium
+export PERMIT_API_KEY=e2e
+docker compose -f docker-compose.yml -f e2e/compose.yml up -d --build --wait
 uv run pytest e2e
-docker compose down -v
+docker compose -f docker-compose.yml -f e2e/compose.yml down -v
 ```
 
-Without `COMPOSE_FILE` (and with your real key), the same test runs against the real PDP. Add
-`--headed` to watch it, or `--tracing retain-on-failure` to keep a trace of each failed test.
+CI then restarts the mock PDP with `MOCK_PDP_ALLOW_ALL=true` and checks that the browser test
+fails on a diagnosis that got through: a test that passed with no filtering would prove nothing.
 
-## Screenshots
-
-From a run against a local Permit backend with `permitio/pdp-v2:0.9.16`.
-
-The three flows in Langflow:
-
-![The flows list](screenshots/flows-list.png)
-
-The three flows on the canvas (Flight Search is at the top of this page):
-
-![Flight Information on the canvas: Permissions Check asks whether the user may info on flight](screenshots/canvas-information.png)
-
-![Flight Booking on the canvas, with Data Protection filtering booking-1001 to booking-1003](screenshots/canvas-booking.png)
-
-The Playground with the `user-001` token (premium, domestic, verified), allowed:
-
-![Flight Search, user-001 allowed](screenshots/search-premium-allowed.png)
-
-![Flight Information, user-001 allowed](screenshots/information-premium-allowed.png)
-
-![Flight Booking, user-001 allowed, with the bookings Data Protection kept](screenshots/booking-premium-allowed.png)
-
-The same messages with the `user-002` token (basic, international, unverified), denied:
-
-![Flight Search, user-002 denied](screenshots/search-basic-denied.png)
-
-![Flight Information, user-002 denied](screenshots/information-basic-denied.png)
-
-![Flight Booking, user-002 denied](screenshots/booking-basic-denied.png)
-
-A token that is not a JWT stops the flow at JWT Validator:
-
-![Flight Search with an invalid token](screenshots/search-invalid-token.png)
+To run the same test against your own Permit environment and real models, start the stack as in
+[Run it with Docker Compose](#run-it-with-docker-compose) and run `uv run pytest e2e`.

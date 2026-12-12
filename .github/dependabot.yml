@@ -681,7 +681,7 @@ updates:
         update-types: [minor, patch]
         patterns:
           - '*'
-  # The Dockerfile pins the Python and uv images; docker-compose.yml pins the PDP.
+  # The Dockerfile pins the Python and uv images.
   - package-ecosystem: docker
     directory: /ai-langflow
     schedule:
@@ -690,6 +690,21 @@ updates:
       default-days: 7
     ignore:
       # The example runs on Python 3.13 (pyproject.toml's requires-python).
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  # docker-compose.yml pins the PDP, pgvector and Ollama; e2e/compose.yml pins the Python image of
+  # the mock PDP and the mock Ollama.
+  - package-ecosystem: docker-compose
+    directories: [/ai-langflow, /ai-langflow/e2e]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      compose-images:
+        patterns:
+          - '*'
+    ignore:
       - dependency-name: python
         update-types: [version-update:semver-major, version-update:semver-minor]
   - package-ecosystem: npm
