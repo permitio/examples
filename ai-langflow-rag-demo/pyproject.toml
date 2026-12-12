@@ -1,5 +1,5 @@
 [project]
-name = "ai-langflow"
+name = "ai-langflow-rag-demo"
 version = "0.1.0"
 description = "A Langflow RAG chat whose retrieved documents Permit.io filters per user with ReBAC"
 license = "Apache-2.0"

@@ -1,15 +1,15 @@
-name: ai-langflow
+name: ai-langflow-rag-demo
 
 on:
   push:
     branches: [main]
     paths:
-      - 'ai-langflow/**'
-      - '.github/workflows/ai-langflow.yaml'
+      - 'ai-langflow-rag-demo/**'
+      - '.github/workflows/ai-langflow-rag-demo.yaml'
   pull_request:
     paths:
-      - 'ai-langflow/**'
-      - '.github/workflows/ai-langflow.yaml'
+      - 'ai-langflow-rag-demo/**'
+      - '.github/workflows/ai-langflow-rag-demo.yaml'
 
 concurrency:
   # A new push to a PR cancels that PR's superseded run. Pushes to main get a
@@ -23,7 +23,7 @@ permissions:
 defaults:
   run:
     shell: bash --noprofile --norc -euo pipefail {0}
-    working-directory: ai-langflow
+    working-directory: ai-langflow-rag-demo
 
 jobs:
   audit:
@@ -111,7 +111,7 @@ jobs:
           persist-credentials: false
       # One image for the three Compose services: Langflow, setup and ingest.
       - name: Build the image from the Compose file's Dockerfile
-        run: docker build --tag ai-langflow:ci .
+        run: docker build --tag ai-langflow-rag-demo:ci .
 
   e2e:
     name: Browser test
@@ -123,7 +123,7 @@ jobs:
       # account or model download is involved. The mock PDP only checks that Permit Filter sends
       # this value.
       PERMIT_API_KEY: e2e-mock-pdp
-      COMPOSE_PROJECT_NAME: ai-langflow-e2e
+      COMPOSE_PROJECT_NAME: ai-langflow-rag-demo-e2e
       COMPOSE_FILE: docker-compose.yml:e2e/compose.yml
     steps:
       - name: Checkout code
@@ -164,7 +164,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ai-langflow-e2e-results
+          name: ai-langflow-rag-demo-e2e-results
           path: ${{ runner.temp }}/e2e-results
           if-no-files-found: ignore
           retention-days: 7

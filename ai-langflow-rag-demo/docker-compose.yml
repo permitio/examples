@@ -1,4 +1,4 @@
-name: ai-langflow
+name: ai-langflow-rag-demo
 
 # Where the PGVector components and `ingest` find the vector store. The `pgvector` container only
 # listens on the Compose network, so it needs no password.

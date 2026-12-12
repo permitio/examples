@@ -6,7 +6,7 @@ when that folder changes.
 
 | Example                                                    | What it shows                                                                                             | Stack                                                                |
 | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| [ai-langflow](ai-langflow)                                 | A Langflow RAG chat where Permit ReBAC decides which diagnoses each user's question can retrieve          | Python, Langflow, Ollama, pgvector, Docker, local PDP                |
+| [ai-langflow-rag-demo](ai-langflow-rag-demo)               | A Langflow RAG chat where Permit ReBAC decides which diagnoses each user's question can retrieve          | Python, Langflow, Ollama, pgvector, Docker, local PDP                |
 | [ai-mongodb-secure-rag](ai-mongodb-secure-rag)             | A RAG API whose vector search only covers the documents Permit (ReBAC) lets the user read                 | Python, FastAPI, LangChain, MongoDB vector search, Docker, local PDP |
 | [ai-prompt-filtering](ai-prompt-filtering)                 | An LLM classifies chat prompts, and an ABAC policy decides which of them each user may ask                | TypeScript, OpenAI, Docker, local PDP                                |
 | [ai-pydantic-ai](ai-pydantic-ai)                           | A PydanticAI advisor agent: Permit checks prompts, documents, portfolio actions and answers               | Python, PydanticAI, Claude (optional), Docker, local PDP             |

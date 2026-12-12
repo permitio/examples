@@ -107,7 +107,7 @@ Ollama nodes for Langflow's own components in the canvas. Permit Filter only nee
 
    ```bash
    git clone https://github.com/permitio/examples.git
-   cd examples/ai-langflow
+   cd examples/ai-langflow-rag-demo
    ```
 
 2. Copy the settings, `cp .env.example .env`, and set `PERMIT_API_KEY`:
@@ -244,8 +244,8 @@ retries, and that `flows/*.json` matches `example/flows.py`. After changing `exa
 `uv run python -m example.flows`.
 
 CI runs these checks, a `pip-audit` of `uv.lock`, the Docker build and the browser test on every
-push and pull request that changes this folder (`.github/workflows/ai-langflow.yaml`). The audit
-ignores four `orjson` advisories (PYSEC-2026-4403 to 4406) that no `orjson` release fixes yet;
+push and pull request that changes this folder
+(`.github/workflows/ai-langflow-rag-demo.yaml`). The audit ignores four `orjson` advisories (PYSEC-2026-4403 to 4406) that no `orjson` release fixes yet;
 Langflow imports `orjson` directly.
 
 ### Tests

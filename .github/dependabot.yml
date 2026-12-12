@@ -664,7 +664,7 @@ updates:
       default-days: 7
   # uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from locking newer releases.
   - package-ecosystem: uv
-    directory: /ai-langflow
+    directory: /ai-langflow-rag-demo
     schedule:
       interval: weekly
     cooldown:
@@ -683,7 +683,7 @@ updates:
           - '*'
   # The Dockerfile pins the Python and uv images.
   - package-ecosystem: docker
-    directory: /ai-langflow
+    directory: /ai-langflow-rag-demo
     schedule:
       interval: weekly
     cooldown:
@@ -695,7 +695,7 @@ updates:
   # docker-compose.yml pins the PDP, pgvector and Ollama; e2e/compose.yml pins the Python image of
   # the mock PDP and the mock Ollama.
   - package-ecosystem: docker-compose
-    directories: [/ai-langflow, /ai-langflow/e2e]
+    directories: [/ai-langflow-rag-demo, /ai-langflow-rag-demo/e2e]
     schedule:
       interval: weekly
     cooldown:
