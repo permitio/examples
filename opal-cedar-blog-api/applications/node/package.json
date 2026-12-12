@@ -22,7 +22,8 @@
     "fix": "oxlint --fix . && oxfmt --write ."
   },
   "dependencies": {
-    "express": "5.3.0"
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.5"
   },
   "devDependencies": {
     "@oxlint/plugins": "1.96.0",

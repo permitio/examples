@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createApp } from '#src/app';
+import { createApp, REQUESTS_PER_MINUTE } from '#src/app';
 import { fakeAgent, POLICIES } from '#test/fake-agent';
 
 const AGENT = 'http://agent.test:8180';
@@ -112,5 +112,17 @@ describe('GET /', () => {
 
   it.each(['/app.js', '/style.css'])('serves %s', async (path) => {
     expect((await request(setup().app).get(path)).status).toBe(200);
+  });
+});
+
+describe('rate limiting', () => {
+  it('answers 429 once a client passes the limit, before asking the agent', async () => {
+    const { app, requests } = setup();
+    for (let i = 0; i < REQUESTS_PER_MINUTE; i++) {
+      await request(app).get('/article').set('user', 'user@blog.app');
+    }
+    const res = await request(app).get('/article').set('user', 'user@blog.app');
+    expect(res.status).toBe(429);
+    expect(requests).toHaveLength(REQUESTS_PER_MINUTE);
   });
 });

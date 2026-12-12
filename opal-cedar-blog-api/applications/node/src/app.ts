@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import express, { type NextFunction, type Request, type Response } from 'express';
+import { rateLimit } from 'express-rate-limit';
 import { AgentError, buildAuthorizationRequest, isAuthorized } from '#src/authorization';
 
 export interface AppOptions {
@@ -7,6 +8,9 @@ export interface AppOptions {
   agentUrl: string;
   fetchFn?: typeof fetch;
 }
+
+/** Per client IP. The page's "Run every combination" sends 16 requests. */
+export const REQUESTS_PER_MINUTE = 300;
 
 const PUBLIC_DIR = fileURLToPath(new URL('../public', import.meta.url));
 
@@ -31,6 +35,16 @@ export function createApp({ agentUrl, fetchFn = fetch }: AppOptions) {
     res.setHeader('Content-Security-Policy', CONTENT_SECURITY_POLICY);
     next();
   });
+  // In front of every route: each API request asks the Cedar agent.
+  app.use(
+    rateLimit({
+      windowMs: 60_000,
+      limit: REQUESTS_PER_MINUTE,
+      standardHeaders: 'draft-8',
+      legacyHeaders: false,
+      message: 'Too many requests',
+    }),
+  );
   app.use(express.json({ limit: '10kb' }));
   app.use(express.static(PUBLIC_DIR));
 
