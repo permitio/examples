@@ -141,7 +141,8 @@ worker and one client; to run more, give the server a broadcast channel and scal
 sidecars of your services.
 
 Both APIs fail closed: a request without a `user` header gets 401, and if the agent can't be reached
-or doesn't answer with a decision, the API answers 503 and logs why.
+or doesn't answer with a decision, the API answers 503 and logs why. The Node.js API also limits
+each client IP to 300 requests a minute.
 
 ## Tests
 
