@@ -56,6 +56,31 @@ test('a viewer reads HR documents but cannot change them, and Finance is closed'
   );
 });
 
+test('switching users while the page still loads shows the new user its own flags', async ({
+  page,
+}) => {
+  // The admin's document list arrives after the switch to Lisa, so the admin's document flags
+  // load after Lisa's flags. They must not replace them.
+  await page.route('**/api/categories/finance/documents', async (route) => {
+    if (route.request().headers()['user-id'] === 'admin@example.com') {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+    await route.continue();
+  });
+  const adminDocuments = page.waitForRequest('**/api/categories/finance/documents');
+  await page.goto('/categories/finance');
+  await expect(page.getByLabel('Signed in as')).toHaveValue('admin@example.com');
+  await adminDocuments;
+  await page.getByLabel('Signed in as').selectOption('lisa@example.com');
+
+  await expect(flag(page, 'create-document')).toHaveAttribute('data-on', 'true');
+  await expect(flag(page, 'manage-members')).toHaveAttribute('data-on', 'false');
+  await expect(page.getByRole('button', { name: 'Add Member' })).toHaveCount(0);
+  await page.waitForTimeout(1500);
+  await expect(flag(page, 'manage-members')).toHaveAttribute('data-on', 'false');
+  await expect(page.getByRole('button', { name: 'Edit Budget Report 2024' })).toBeVisible();
+});
+
 test('an editor creates and edits documents in Finance only', async ({ page }) => {
   await signInAs(page, 'lisa@example.com', '/categories/finance');
   await expect(flag(page, 'create-document')).toHaveAttribute('data-on', 'true');

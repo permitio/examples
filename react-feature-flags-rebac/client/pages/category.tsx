@@ -27,14 +27,20 @@ export default function CategoryPage() {
   const [accessError, setAccessError] = useState<string>();
   const categoryName = CATEGORIES.find(({ id }) => id === categoryId)?.name ?? categoryId;
 
-  const loadDocuments = useCallback(async () => {
-    const docs = await fetchCategoryDocuments(categoryId, user.key);
-    setDocuments(docs);
-    // The documents' own flags (read, edit) need their ids, so they load once the list is in.
-    await reload(docs.map(({ id }) => id));
-  }, [categoryId, user.key, reload]);
+  const loadDocuments = useCallback(
+    async (isCurrent: () => boolean = () => true) => {
+      const docs = await fetchCategoryDocuments(categoryId, user.key);
+      if (!isCurrent()) return;
+      setDocuments(docs);
+      // The documents' own flags (read, edit) need their ids, so they load once the list is in.
+      await reload(docs.map(({ id }) => id));
+    },
+    [categoryId, user.key, reload],
+  );
 
   useEffect(() => {
+    // Set to false when the user or category changes, so a late answer is dropped.
+    let current = true;
     const loadData = async () => {
       if (!permissionsLoaded) return;
 
@@ -50,15 +56,18 @@ export default function CategoryPage() {
       // Load documents if user has access
       setIsLoading(true);
       try {
-        await loadDocuments();
+        await loadDocuments(() => current);
       } catch (error) {
-        setAccessError(error instanceof Error ? error.message : String(error));
+        if (current) setAccessError(error instanceof Error ? error.message : String(error));
       } finally {
-        setIsLoading(false);
+        if (current) setIsLoading(false);
       }
     };
 
     void loadData();
+    return () => {
+      current = false;
+    };
   }, [categoryId, permissionsLoaded, loadDocuments]);
 
   const onCreate = async (fields: { name: string; content: string }) => {

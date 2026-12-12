@@ -31,10 +31,16 @@ export function PermissionsProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string>();
   // permit-fe-sdk keeps one set of answers for the whole page, so loads run one at a time.
   const queue = useRef(Promise.resolve());
+  const currentUser = useRef(user.key);
+  useEffect(() => {
+    currentUser.current = user.key;
+  }, [user.key]);
 
   const reload = useCallback(
     (documentIds: readonly string[] = []) => {
       const load = async () => {
+        // A load queued for the previous user must not replace the current user's flags.
+        if (user.key !== currentUser.current) return;
         try {
           await getAbility(user.key, documentIds);
           setError(undefined);

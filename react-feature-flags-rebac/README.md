@@ -154,7 +154,7 @@ The tests serve the API in-process against a fake Permit client that decides fro
 
 ### Browser tests
 
-`e2e/smoke.spec.ts` drives the built app in Chromium (1440×900) with [Playwright](https://playwright.dev): the admin sees both categories; Emma reads HR, has no create or edit button and is denied Finance; Lisa creates a document, can edit it at once and edits another; an admin adds John as a Viewer, and John can then read Finance but not edit it. Any console error or uncaught exception fails the test.
+`e2e/smoke.spec.ts` drives the built app in Chromium (1440×900) with [Playwright](https://playwright.dev): the admin sees both categories; Emma reads HR, has no create or edit button and is denied Finance; Lisa creates a document, can edit it at once and edits another; an admin adds John as a Viewer, and John can then read Finance but not edit it. Switching users while a page still loads shows the new user its own flags, not the previous user's. Any console error or uncaught exception fails the test.
 
 The tests need no Permit account and no `.env`: Playwright builds the app and starts the server against `e2e/mock-permit.ts`, which stands in for both the PDP (`/allowed`, `/allowed/bulk`) and the parts of Permit's API the server writes to (instances, relationship tuples, role assignments). It decides from `setup/policy.ts` with a small ReBAC evaluator (`e2e/rebac.ts`), so new documents and new members follow the same derivations as in Permit.
 
