@@ -780,3 +780,72 @@ updates:
       # The example runs on Node 24.
       - dependency-name: node
         update-types: [version-update:semver-major]
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /opal-cedar-blog-api/applications/node
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from locking newer releases.
+  - package-ecosystem: uv
+    directory: /opal-cedar-blog-api/applications/python
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfiles pin Node, Python, uv and Alpine; docker-compose.yml pins OPAL and nginx.
+  - package-ecosystem: docker
+    directories:
+      - /opal-cedar-blog-api/applications/node
+      - /opal-cedar-blog-api/applications/python
+      - /opal-cedar-blog-api/policy-repo
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The APIs run on Node 24 and Python 3.13 (pyproject.toml's requires-python).
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  # The OPAL server and the Cedar client share a version: update them in the same PR.
+  - package-ecosystem: docker-compose
+    directory: /opal-cedar-blog-api
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      opal:
+        patterns:
+          - 'permitio/opal-*'
