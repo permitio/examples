@@ -1,0 +1,31 @@
+# For the end-to-end and browser tests only (CI, and the README's "Tests"): layered on
+# docker-compose.yml, it swaps the PDP for e2e/mock_permit.py, which also answers the Permit API
+# calls, so the stack runs without a Permit account. The app uses the scripted model.
+#
+#   export PERMIT_API_KEY=unused
+#   docker compose -f docker-compose.yml -f e2e/compose.yml up -d --build --wait app
+services:
+  pdp:
+    image: python:3.13.18-slim-trixie
+    command: ['python', '-I', '/mock/mock_permit.py']
+    volumes: ['./e2e/mock_permit.py:/mock/mock_permit.py:ro']
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -I
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7000/healthy')"
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 2s
+
+  setup:
+    environment:
+      PERMIT_API_URL: http://pdp:7000
+
+  app:
+    environment:
+      PERMIT_API_URL: http://pdp:7000
+      MODEL_PROVIDER: scripted
