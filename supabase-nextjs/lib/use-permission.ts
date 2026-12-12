@@ -39,7 +39,7 @@ export function usePermission(operation: Operation, pollId: string | undefined):
     let live = true;
     checkPermission(createClient(), operation, pollId)
       .catch((error: unknown) => {
-        console.error(`Checking ${operation} on poll ${pollId} failed:`, error);
+        console.error('Checking %s on poll %s failed:', operation, pollId, error);
         return false;
       })
       .then((permitted) => {
