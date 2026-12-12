@@ -1,0 +1,34 @@
+{
+    "users": [
+        {
+            "assignments": [
+                {
+                    "resource": "organization:acme",
+                    "role": "viewer"
+                },
+                {
+                    "resource": "team:rnd",
+                    "role": "admin"
+                }
+            ],
+            "id": "sally"
+        },
+        {
+            "assignments": [
+                {
+                    "resource": "organization:acme",
+                    "role": "viewer"
+                },
+                {
+                    "resource": "team:marketing",
+                    "role": "viewer"
+                },
+                {
+                    "resource": "file:logo.psd",
+                    "role": "admin"
+                }
+            ],
+            "id": "tim"
+        }
+    ]
+}
