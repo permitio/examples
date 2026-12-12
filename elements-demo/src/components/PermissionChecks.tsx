@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { z } from 'zod';
+import { OIDC_USER, type Identity } from '@/lib/oidc';
+import { browserContext, readSession } from '@/lib/oidc-browser';
 import { DOCUMENT_ACTIONS } from '@/lib/personas';
 
 const answer = z.object({
@@ -14,18 +16,34 @@ type Checks =
   | { status: 'failed'; error: string };
 
 /**
- * Asks the local PDP what the demo user may do to a document. A role changed in the User Management
+ * The permission check request: a demo user by key, or the user signed in with OIDC by their ID
+ * token, which the server verifies.
+ */
+function checkRequest(identity: Identity): Request {
+  if (identity.kind === 'demo') {
+    return new Request(`/api/permissions?user=${encodeURIComponent(identity.user)}`);
+  }
+  const session = readSession(browserContext());
+  if (session === null) throw new Error('Sign in first: there is no signed-in user to check.');
+  return new Request('/api/permissions', {
+    headers: { Authorization: `Bearer ${session.idToken}` },
+  });
+}
+
+/**
+ * Asks the local PDP what the user may do to a document. A role changed in the User Management
  * element changes the answer once the PDP syncs, and each check shows up in the Audit Logs
  * element.
  */
-export function PermissionChecks({ user }: { user: string }) {
+export function PermissionChecks({ identity }: { identity: Identity }) {
+  const user = identity.kind === 'oidc' ? OIDC_USER : identity.user;
   const [checks, setChecks] = useState<{ user: string; state: Checks } | null>(null);
   const state: Checks = checks?.user === user ? checks.state : { status: 'idle' };
 
   const run = async () => {
     setChecks({ user, state: { status: 'loading' } });
     try {
-      const response = await fetch(`/api/permissions?user=${encodeURIComponent(user)}`);
+      const response = await fetch(checkRequest(identity));
       if (!response.ok) throw new Error(`The permission check failed with HTTP ${response.status}`);
       const { permissions } = answer.parse(await response.json());
       setChecks({ user, state: { status: 'done', permissions } });

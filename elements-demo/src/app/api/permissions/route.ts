@@ -1,11 +1,35 @@
+import { oidcSettings } from '@/lib/env';
 import { badRequest, describeError, json } from '@/lib/http';
+import { bearerToken, verifyIdToken } from '@/lib/oidc-server';
 import { documentPermissions } from '@/lib/permit';
 import { findPersona } from '@/lib/personas';
 
-/** What a demo user may do to a document, as the local PDP decides it now. */
+/**
+ * The user to check: the subject of the ID token a user who signed in with the OIDC provider sends
+ * as a bearer token, or else the demo user the `user` query parameter names.
+ */
+async function userToCheck(request: Request): Promise<{ user: string } | { error: Response }> {
+  const token = bearerToken(request);
+  if (token === undefined) {
+    const user = new URL(request.url).searchParams.get('user') ?? '';
+    if (findPersona(user) === undefined) return { error: badRequest(`${user} is not a demo user`) };
+    return { user };
+  }
+  const settings = oidcSettings();
+  if (settings === null) return { error: json({ error: 'OIDC sign-in is not configured' }, 404) };
+  try {
+    return { user: (await verifyIdToken(token, settings)).sub };
+  } catch (error) {
+    console.error(`[api/permissions] The ID token was refused: ${describeError(error)}`);
+    return { error: json({ error: 'The ID token was refused' }, 401) };
+  }
+}
+
+/** What a user may do to a document, as the local PDP decides it now. */
 export async function GET(request: Request): Promise<Response> {
-  const user = new URL(request.url).searchParams.get('user') ?? '';
-  if (findPersona(user) === undefined) return badRequest(`${user} is not a demo user`);
+  const checked = await userToCheck(request);
+  if ('error' in checked) return checked.error;
+  const { user } = checked;
   try {
     return json({ user, permissions: await documentPermissions(user) });
   } catch (error) {
