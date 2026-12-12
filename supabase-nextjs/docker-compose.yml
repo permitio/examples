@@ -1,0 +1,44 @@
+name: supabase-nextjs
+# The PDP, the one-shot Permit setup and the app. Supabase itself (Postgres, Auth, Realtime and the
+# Edge Functions) runs with the Supabase CLI: `supabase start` (see README.md).
+
+# The browser talks to Supabase directly, at the URL and key the image is built with.
+x-build: &build
+  context: .
+  args:
+    NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-http://127.0.0.1:54321}
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?set NEXT_PUBLIC_SUPABASE_ANON_KEY in .env (see .env.example)}
+
+services:
+  pdp:
+    image: permitio/pdp-v2:0.9.17
+    environment:
+      PDP_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    # The Edge Functions reach the PDP through this port, at host.docker.internal.
+    ports: ['${PDP_PORT:-7766}:7000']
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthy']
+      interval: 5s
+      timeout: 3s
+      retries: 60
+  # Writes the Permit policy (the polls resource, its roles and the vote rule), then exits. Safe to
+  # run again.
+  setup:
+    build: *build
+    image: supabase-nextjs:local
+    command: ['node_modules/.bin/tsx', 'scripts/setup.ts']
+    environment:
+      PERMIT_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PERMIT_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
+    extra_hosts: ['host.docker.internal:host-gateway']
+  app:
+    build: *build
+    image: supabase-nextjs:local
+    ports: ['${APP_PORT:-3000}:3000']
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+      pdp:
+        condition: service_healthy
