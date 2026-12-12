@@ -18,7 +18,7 @@
     "fix": "oxlint --fix . && oxfmt --write ."
   },
   "dependencies": {
-    "openai": "7.69.0",
+    "openai": "7.70.0",
     "permitio": "2.7.7"
   },
   "devDependencies": {
