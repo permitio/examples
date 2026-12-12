@@ -6,6 +6,7 @@ when that folder changes.
 
 | Example                                                    | What it shows                                                                                             | Stack                                                                |
 | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [ai-access-request-mcp](ai-access-request-mcp)             | A food-ordering chat agent: through Permit's MCP server, children ask parents for access and approvals    | Python, MCP, FastAPI, Gemini or Ollama, Docker, local PDP            |
 | [ai-langflow](ai-langflow)                                 | Permit components for Langflow: a JWT check, a PDP check that routes the flow, and per-record filtering   | Python, Langflow, Docker, local PDP                                  |
 | [ai-mongodb-secure-rag](ai-mongodb-secure-rag)             | A RAG API whose vector search only covers the documents Permit (ReBAC) lets the user read                 | Python, FastAPI, LangChain, MongoDB vector search, Docker, local PDP |
 | [ai-prompt-filtering](ai-prompt-filtering)                 | An LLM classifies chat prompts, and an ABAC policy decides which of them each user may ask                | TypeScript, OpenAI, Docker, local PDP                                |

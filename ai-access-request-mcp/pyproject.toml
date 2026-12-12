@@ -1,0 +1,87 @@
+[project]
+name = "ai-access-request-mcp"
+version = "0.1.0"
+description = "A family food-ordering agent whose access requests and approvals go through Permit.io"
+license = "MIT"
+requires-python = "==3.13.*"
+dependencies = [
+    "bcrypt==5.1.0",
+    "fastapi==0.165.1",
+    "google-genai==3.7.0",
+    "httpx==0.29.0",
+    # The pinned permit-mcp imports mcp.server.fastmcp, which mcp 2.0 removed: stay on 1.x.
+    "mcp==1.30.0",
+    "permit==3.0.1",
+    "permit-mcp",
+    "pydantic-settings==2.16.4",
+    "pyjwt==2.15.1",
+    "python-multipart==0.0.34",
+    "uvicorn==0.55.0",
+    "websockets==17.4",
+]
+
+[dependency-groups]
+# CI's audit job installs only this group, then audits the whole lock file.
+audit = ["pip-audit==2.10.1"]
+dev = [
+    { include-group = "audit" },
+    "playwright==1.65.3",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "pytest-playwright==0.10.0",
+    "ruff==0.17.6",
+    "ty==1.1.0",
+]
+
+[tool.uv]
+# Only releases that have been public for a week: a compromised release is usually caught sooner.
+exclude-newer = "7 days"
+package = false
+
+[tool.uv.sources]
+# The Access Request MCP server is not on PyPI: install it from its repository, at a fixed commit.
+permit-mcp = { git = "https://github.com/permitio/permit-mcp", rev = "bfe06ad28a7ec619c4f4a94bed5159bbead4290e" }
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "B", "UP", "SIM", "RUF", "ASYNC", "S", "PT", "RET", "C4", "PTH", "TID",
+    "FAST", "ANN", "D",
+]
+ignore = [
+    "D100", "D104", "D105", "D107",
+    "D203", "D213",
+]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.per-file-ignores]
+# Tests: assert is how pytest checks, the fixtures need no docstrings, and the secrets are fake.
+"tests/**" = ["S101", "S105", "S106", "D", "ANN"]
+"e2e/{conftest,test_*}.py" = ["S101", "D", "ANN"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ty.environment]
+python-version = "3.13"
+
+[tool.ty.rules]
+possibly-unresolved-reference = "error"
+redundant-cast = "error"
+unused-ignore-comment = "error"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+filterwarnings = [
+    "error",
+    # FastAPI 0.165.1 imports opentelemetry._logs, deprecated since opentelemetry-api 1.46.
+    "ignore:The opentelemetry._logs module is deprecated:DeprecationWarning",
+]

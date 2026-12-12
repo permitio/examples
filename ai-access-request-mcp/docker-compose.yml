@@ -1,0 +1,70 @@
+name: ai-access-request-mcp
+
+# Settings the setup and the app share.
+x-permit-env: &permit-env
+  PERMIT_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+  PERMIT_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
+  PERMIT_PDP_URL: http://pdp:7000
+  TENANT: ${TENANT:-default}
+
+services:
+  # Permit's policy decision point, connected to the environment PERMIT_API_KEY belongs to. It has
+  # to be a local PDP: the Cloud PDP does not evaluate ReBAC resource roles.
+  pdp:
+    image: permitio/pdp-v2:0.9.16
+    environment:
+      PDP_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['127.0.0.1:${PDP_PORT:-7766}:7000']
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthy']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  # Writes the policy, the Elements and the demo data to Permit, waits until the PDP answers as the
+  # policy says, then exits. Safe to run again.
+  setup:
+    build: .
+    command: ['python', '-m', 'scripts.setup_permit']
+    environment: *permit-env
+    extra_hosts: ['host.docker.internal:host-gateway']
+    restart: 'no'
+    depends_on:
+      pdp: { condition: service_healthy }
+
+  # The chat backend and its web page. Each chat starts its own MCP server (app.food_ordering_mcp).
+  app:
+    build: .
+    environment:
+      <<: *permit-env
+      DB_PATH: /data/food_ordering.db
+      JWT_SECRET: ${JWT_SECRET:-}
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.6-flash}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:8b}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['127.0.0.1:${APP_PORT:-8000}:8000']
+    volumes: ['data:/data']
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -I
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      pdp: { condition: service_healthy }
+
+volumes:
+  data:
