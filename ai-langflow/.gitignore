@@ -1,8 +1,0 @@
-.env
-.venv/
-__pycache__/
-.pytest_cache/
-.ruff_cache/
-# The private key and JWKS that `python -m example.make_test_jwt` writes in dev mode.
-.jwt-key.pem
-.jwks/
