@@ -1,0 +1,58 @@
+{
+  "name": "react-rbac",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#app/*": "./app/*.ts",
+    "#e2e/*": "./e2e/*.ts",
+    "#server/*": "./server/*.ts",
+    "#setup/*": "./setup/*.ts",
+    "#test/*": "./test/*.ts",
+    "#tools/*": "./tools/*.ts"
+  },
+  "scripts": {
+    "dev": "react-router dev",
+    "dev:server": "node --watch --env-file-if-exists=.env server/server.ts",
+    "build": "react-router build",
+    "start": "react-router-serve ./build/server/index.js",
+    "start:server": "node server/server.ts",
+    "seed": "node --env-file-if-exists=.env setup/setup.ts",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "lint": "pnpm run lint:oxlint && pnpm run lint:format && pnpm run lint:types",
+    "lint:oxlint": "oxlint --deny-warnings .",
+    "lint:format": "oxfmt --check .",
+    "lint:types": "react-router typegen && tsc -p tsconfig.json",
+    "fix": "oxlint --fix . && oxfmt --write ."
+  },
+  "dependencies": {
+    "@react-router/node": "8.5.3",
+    "@react-router/serve": "8.5.3",
+    "express": "5.3.0",
+    "isbot": "5.2.5",
+    "permitio": "2.7.7",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router": "8.5.3"
+  },
+  "devDependencies": {
+    "@oxlint/plugins": "1.96.0",
+    "@playwright/test": "1.65.2",
+    "@react-router/dev": "8.5.3",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/express": "5.0.6",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=24.15 <25"
+  },
+  "packageManager": "pnpm@12.27.0"
+}
