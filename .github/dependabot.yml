@@ -780,3 +780,11 @@ updates:
       # The example runs on Node 24.
       - dependency-name: node
         update-types: [version-update:semver-major]
+  # docker-compose.yml pins the OPA image. The workflow's opa binary (with its sha256) is bumped
+  # by hand to the same version.
+  - package-ecosystem: docker-compose
+    directory: /rebac-rego
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
