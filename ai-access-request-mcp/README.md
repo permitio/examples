@@ -216,7 +216,7 @@ build.
 
 ## Screenshots
 
-Taken against a local Permit backend, with the scripted model.
+Taken against a local Permit backend. The chat uses the scripted model.
 
 The sign-in page, with the demo family.
 
@@ -234,6 +234,21 @@ rose orders the Deluxe Burger: refused above $10, allowed once the approval is i
 after that one order.
 
 ![rose's Deluxe Burger orders: refused, approval requested, placed, refused again](screenshots/child-order.png)
+
+The policy that setup writes, in the Permit console. `parent` may read and manage a restaurant,
+`child-can-view` may only read it, `_Reviewer_` reviews, approves and denies dish requests, and
+`_Approved_` allows `operate`, the dish order.
+
+![The Permit policy editor: the restaurants actions against the four instance roles](screenshots/console-policy.png)
+
+The demo users in the Directory, with their roles on restaurant instances.
+
+![The Permit directory: joe and jane are parents and reviewers, henry and rose may view the children's restaurants](screenshots/console-users.png)
+
+The two approval Elements: `dish-approval` (operation approval) and `dish-requests` (approval
+management). `restaurant-requests`, the user management Element, is above them on the same page.
+
+![The Permit Elements page with the Dish approval and Dish requests elements](screenshots/console-elements.png)
 
 ## Credits
 
