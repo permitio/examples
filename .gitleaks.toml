@@ -31,6 +31,13 @@ regexes = ['''Bearer (my-user|other-user|admin-user)''']
 paths = ['''^java-quickstart/README\.md$''']
 
 [[allowlists]]
+description = "The FastAPI example's bearer token is a demo user's email, not a secret"
+condition = "AND"
+regexTarget = "match"
+regexes = ['''Bearer (admin|user)@permit-todo\.app''']
+paths = ['''^fastapi-middleware/README\.md$''']
+
+[[allowlists]]
 description = "The Stytch example's mock webhook secret, base64 of mock-stytch-webhook-signing-key"
 condition = "AND"
 regexTarget = "match"

@@ -1,0 +1,50 @@
+{
+  "name": "serverless-framework-rbac",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#src/*": "./src/*.js",
+    "#scripts/*": "./scripts/*.js",
+    "#test/*": "./test/*.js",
+    "#e2e/*": "./e2e/*.js",
+    "#tools/*": "./tools/*.ts"
+  },
+  "scripts": {
+    "offline": "serverless offline",
+    "setup-policy": "node scripts/setup-permit-policies.js",
+    "create-tables": "node scripts/create-local-tables.js",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "lint": "pnpm run lint:oxlint && pnpm run lint:format && pnpm run lint:types",
+    "lint:oxlint": "oxlint --deny-warnings .",
+    "lint:format": "oxfmt --check .",
+    "lint:types": "tsc -p tsconfig.json",
+    "fix": "oxlint --fix . && oxfmt --write ."
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "3.1185.0",
+    "@aws-sdk/lib-dynamodb": "3.1185.0",
+    "bcryptjs": "3.0.3",
+    "jsonwebtoken": "9.0.3",
+    "permitio": "2.7.7"
+  },
+  "devDependencies": {
+    "@oxlint/plugins": "1.96.0",
+    "@playwright/test": "1.65.2",
+    "@types/aws-lambda": "8.10.164",
+    "@types/json-schema": "7.0.15",
+    "@types/jsonwebtoken": "9.0.10",
+    "@types/node": "24.19.4",
+    "osls": "4.10.0",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "serverless-offline": "14.8.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "packageManager": "pnpm@12.27.0"
+}

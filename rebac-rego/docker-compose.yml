@@ -1,0 +1,22 @@
+name: rebac-rego
+services:
+  # OPA as a server, with the policy and data in this folder. Its REST API is on 127.0.0.1:8181
+  # (OPA_PORT); check.sh asks it one question at a time.
+  opa:
+    image: openpolicyagent/opa:1.23.2
+    command:
+      - run
+      - --server
+      - --addr=0.0.0.0:8181
+      - --disable-telemetry
+      - --log-level=error
+      - /policy
+      - /data
+    volumes:
+      - ./policy:/policy:ro
+      - ./data:/data:ro
+    ports:
+      - '127.0.0.1:${OPA_PORT:-8181}:8181'
+    read_only: true
+    security_opt: ['no-new-privileges:true']
+    cap_drop: [ALL]
