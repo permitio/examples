@@ -1,0 +1,28 @@
+{
+    "files": [
+        {
+            "id": "backend-readme.md",
+            "parent_id": "team:rnd"
+        },
+        {
+            "id": "frontend-readme.md",
+            "parent_id": "team:rnd"
+        },
+        {
+            "id": "gateway-config.yaml",
+            "parent_id": "team:rnd"
+        },
+        {
+            "id": "website.js",
+            "parent_id": "team:marketing"
+        },
+        {
+            "id": "blog-1.pdf",
+            "parent_id": "team:marketing"
+        },
+        {
+            "id": "logo.psd",
+            "parent_id": "team:marketing"
+        }
+    ]
+}

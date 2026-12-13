@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Express RBAC with Permit</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Blog API with Permit</h1>
+      <p>
+        Every write to <code>/post</code>, <code>/author</code> and <code>/comment</code> goes
+        through the authorization middleware, which asks Permit whether the signed-in user may take
+        the request's method on that resource. Reads are public.
+      </p>
+    </header>
+
+    <main>
+      <section aria-labelledby="matrix-heading">
+        <h2 id="matrix-heading">What the API answers each user</h2>
+        <p class="hint">
+          Each cell is a real request, sent with that user's token. A writer may create a post only
+          with <code>"published": false</code>; an approved writer may publish.
+        </p>
+        <table id="matrix" aria-describedby="matrix-heading">
+          <thead>
+            <tr>
+              <th scope="col">Request</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <section aria-labelledby="send-heading">
+        <h2 id="send-heading">Send a request</h2>
+        <form id="request-form">
+          <label>
+            User
+            <select name="user" id="user"></select>
+          </label>
+          <label>
+            Method
+            <select name="method" id="method">
+              <option>POST</option>
+              <option>PUT</option>
+              <option>DELETE</option>
+              <option>GET</option>
+            </select>
+          </label>
+          <label>
+            Path
+            <select name="path" id="path">
+              <option>/post</option>
+              <option>/post/1</option>
+              <option>/author</option>
+              <option>/author/1</option>
+              <option>/comment</option>
+              <option>/comment/1</option>
+            </select>
+          </label>
+          <label>
+            Body
+            <select name="body" id="body">
+              <option value="">none</option>
+              <option value="false">{"published": false}</option>
+              <option value="true">{"published": true}</option>
+            </select>
+          </label>
+          <button type="submit">Send</button>
+        </form>
+        <output id="result" for="request-form" hidden>
+          <span id="result-request"></span>
+          <strong id="result-status"></strong>
+          <code id="result-body"></code>
+        </output>
+      </section>
+    </main>
+  </body>
+</html>
