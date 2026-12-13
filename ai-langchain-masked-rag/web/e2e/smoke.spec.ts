@@ -102,7 +102,8 @@ test('both appearances render readable level badges', async ({ page }) => {
   await page.goto('/');
   const html = page.locator('html');
   for (const appearance of ['light', 'dark']) {
-    if ((await html.getAttribute('class'))?.includes('dark') !== (appearance === 'dark')) {
+    const isDark = await html.evaluate((element) => element.classList.contains('dark'));
+    if (isDark !== (appearance === 'dark')) {
       await page.getByTestId('appearance-toggle').click();
       await expect(page.getByTestId('appearance-toggle')).toHaveAttribute(
         'aria-label',
