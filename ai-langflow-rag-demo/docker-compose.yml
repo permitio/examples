@@ -1,0 +1,124 @@
+name: ai-langflow-rag-demo
+
+# Where the PGVector components and `ingest` find the vector store. The `pgvector` container only
+# listens on the Compose network, so it needs no password.
+x-pgvector-url: &pgvector-url postgresql+psycopg://langflow@pgvector:5432/diagnoses
+
+services:
+  # Permit's policy decision point, connected to the environment PERMIT_API_KEY belongs to. A local
+  # PDP evaluates the ReBAC role derivations from its own copy of the relationship tuples.
+  pdp:
+    image: permitio/pdp-v2:0.9.17
+    environment:
+      PDP_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['127.0.0.1:${PDP_PORT:-7766}:7000']
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthy']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  # Writes the healthcare ReBAC policy, its instances, tuples and users to the environment, waits
+  # until the PDP answers as the policy says, then exits. Safe to run again.
+  setup:
+    build: .
+    command: ['python', '-m', 'example.setup']
+    environment:
+      PERMIT_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PERMIT_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
+      PERMIT_PDP_URL: http://pdp:7000
+    extra_hosts: ['host.docker.internal:host-gateway']
+    restart: 'no'
+    depends_on:
+      pdp: { condition: service_healthy }
+
+  # PostgreSQL with the pgvector extension: the vector store of both flows.
+  pgvector:
+    image: pgvector/pgvector:0.8.7-pg18-trixie
+    environment:
+      POSTGRES_USER: langflow
+      POSTGRES_DB: diagnoses
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes: ['pgvector-data:/var/lib/postgresql']
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'langflow', '-d', 'diagnoses']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Ollama runs the embedding model and the chat model on your machine (CPU is enough).
+  ollama:
+    image: ollama/ollama:0.40.20
+    volumes: ['ollama-models:/root/.ollama']
+    healthcheck:
+      test: ['CMD', 'ollama', 'list']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Downloads the two models into the `ollama-models` volume once (about 1 GB), then exits.
+  ollama-pull:
+    image: ollama/ollama:0.40.20
+    entrypoint: ['sh', '-c']
+    command: ['ollama pull all-minilm:22m && ollama pull qwen2.5:1.5b']
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    restart: 'no'
+    depends_on:
+      ollama: { condition: service_healthy }
+
+  # Runs the Diagnoses Ingestion flow once: replaces the `diagnoses` collection with the three
+  # diagnoses and their embeddings, then exits.
+  ingest:
+    build: .
+    command: ['python', '-m', 'example.ingest']
+    environment:
+      PGVECTOR_URL: *pgvector-url
+      LANGFLOW_SSRF_ALLOWED_HOSTS: ollama,pgvector
+    restart: 'no'
+    depends_on:
+      pgvector: { condition: service_healthy }
+      ollama-pull: { condition: service_completed_successfully }
+
+  # Langflow with the Permit Filter and Create Records components (components/permit/) and the two
+  # flows (flows/). It signs you in automatically, so it listens on localhost only.
+  langflow:
+    build: .
+    environment:
+      PERMIT_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PGVECTOR_URL: *pgvector-url
+      # The API Key field of Permit Filter and the connection string field of PGVector name these
+      # global variables, which Langflow reads from the environment.
+      LANGFLOW_VARIABLES_TO_GET_FROM_ENVIRONMENT: PERMIT_API_KEY,PGVECTOR_URL
+      # The default of the PDP URL field in a new Permit Filter.
+      PERMIT_PDP_URL: http://pdp:7000
+      # Langflow blocks requests to private addresses; these are the two it needs.
+      LANGFLOW_SSRF_ALLOWED_HOSTS: ollama,pgvector
+      LANGFLOW_AUTO_LOGIN: 'true'
+    volumes: ['langflow-data:/data']
+    ports: ['127.0.0.1:${APP_PORT:-7860}:7860']
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:7860/health')
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      ingest: { condition: service_completed_successfully }
+      pdp: { condition: service_healthy }
+
+volumes:
+  # Langflow's database: your flows, messages and settings.
+  langflow-data:
+  # The vector store.
+  pgvector-data:
+  # The Ollama models, so they download once.
+  ollama-models:
