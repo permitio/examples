@@ -1,0 +1,41 @@
+# Records e2e/permit_exchanges.json (see the README's "End-to-end test"): layered on
+# docker-compose.yml, it puts e2e/permit_replay.py in record mode between the setup and the app on
+# one side and the real PDP and Permit API on the other. Use a Permit environment made for this, and
+# a fresh stack (`down -v` first), so the recording starts from an empty environment as CI does.
+services:
+  recorder:
+    image: python:3.13.18-slim-trixie
+    command: ['python', '-I', '/e2e/permit_replay.py', 'record']
+    environment:
+      UPSTREAM_PDP_URL: http://pdp:7000
+      UPSTREAM_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
+    # Writable: the recorder writes permit_exchanges.json here.
+    volumes: ['./e2e:/e2e']
+    extra_hosts: ['host.docker.internal:host-gateway']
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -I
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:7000/healthy')
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 2s
+    depends_on:
+      pdp: { condition: service_healthy }
+
+  setup:
+    environment:
+      PERMIT_PDP_URL: http://recorder:7000
+      PERMIT_API_URL: http://recorder:7000
+    depends_on:
+      recorder: { condition: service_healthy }
+
+  app:
+    environment:
+      PERMIT_PDP_URL: http://recorder:7000
+      PERMIT_API_URL: http://recorder:7000
+    depends_on:
+      recorder: { condition: service_healthy }

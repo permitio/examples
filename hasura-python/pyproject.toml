@@ -49,6 +49,8 @@ ban-relative-imports = "all"
 [tool.ruff.lint.per-file-ignores]
 # Tests: assert is how pytest checks, the fixtures need no docstrings, and the passwords are fake.
 "tests/**" = ["S101", "S105", "S106", "S107", "D", "ANN"]
+"e2e/conftest.py" = ["S101", "S105", "S106", "S107", "D", "ANN"]
+"e2e/test_*.py" = ["S101", "S105", "S106", "S107", "D", "ANN"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

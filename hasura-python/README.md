@@ -162,7 +162,49 @@ uv run pytest
 
 The tests run the Flask routes with Permit replaced at the SDK boundary and Hasura kept in memory,
 and test the GraphQL client, the setup and `util.py` against fake HTTP responses. CI also audits
-`uv.lock` with `pip-audit` and builds the Docker image.
+`uv.lock` with `pip-audit`, builds the Docker image and runs the end-to-end test.
+
+## End-to-end test
+
+`e2e/test_e2e.py` runs against the whole stack in Docker Compose: Postgres, Hasura with its
+migrations and actions, the setup and the app. It calls Hasura's GraphQL endpoint without a token,
+as a front end does, and the app's `/animals` with the token Hasura's `login` returned:
+
+- the demo admin signs in and lists the animals (allowed);
+- the demo member signs in and gets `403 Not allowed` (denied);
+- a new user signs up through Hasura, gets the `member` role in Permit, signs in, and gets `403`;
+- signing up twice with one email, a wrong password and a missing token are refused.
+
+In CI no Permit account is needed: `e2e/compose.yml` replaces the PDP and Permit's API with
+`e2e/permit_replay.py`, which answers from `e2e/permit_exchanges.json`. That file holds every
+request the setup and the app sent to a real PDP and Permit API in a recorded run of the test, with
+each answer: the policy writes, the demo users, the new user's sign-up and each `permit.check`. A
+request that does not match a recorded one (a different check, role or user) gets a 404, so the
+test fails.
+
+```sh
+export PERMIT_API_KEY=e2e HASURA_ADMIN_SECRET=e2e-admin-secret JWT_SECRET=$(openssl rand -hex 32)
+docker compose -f docker-compose.yml -f e2e/compose.yml up -d --build --wait
+uv run pytest e2e
+docker compose -f docker-compose.yml -f e2e/compose.yml down -v
+```
+
+To run it against your Permit environment instead, start the stack as in "Run it with Docker
+Compose" and run `uv run pytest e2e` (it signs up `e2e-user@example.com`, so use a fresh stack).
+
+To record `e2e/permit_exchanges.json` again after a change to what the app or the setup asks
+Permit, use an environment made for it, so the recording starts from an empty policy as CI does.
+With its `PERMIT_API_KEY` (and `PERMIT_API_URL`) in `.env`:
+
+```sh
+docker compose -f docker-compose.yml -f e2e/compose.record.yml down -v
+docker compose -f docker-compose.yml -f e2e/compose.record.yml up -d --build --wait
+uv run pytest e2e
+docker compose -f docker-compose.yml -f e2e/compose.record.yml down -v
+```
+
+`e2e/compose.record.yml` runs `e2e/permit_replay.py record` between the services and the real PDP
+and API; it writes the file as the requests go through.
 
 ## Files
 
@@ -175,6 +217,7 @@ and test the GraphQL client, the setup and `util.py` against fake HTTP responses
 | `util.py`           | The command-line client                                        |
 | `hasura/migrations` | The `user` table                                               |
 | `hasura/metadata`   | The tracked table and the `signup` and `login` actions         |
+| `e2e/`              | The end-to-end test, the stand-in PDP and its recorded exchanges |
 
 Based on Hasura's
 [Python Flask action example](https://hasura.io/docs/2.0/actions/codegen/python-flask/).

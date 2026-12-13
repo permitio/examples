@@ -1,0 +1,33 @@
+# For the end-to-end test only (CI, and the README's "End-to-end test"): layered on
+# docker-compose.yml, it swaps the Permit PDP and API for e2e/permit-replay.ts, which answers from
+# e2e/permit-exchanges.json, so the stack runs without a Permit account. The setup and the app run
+# as they do in docker-compose.yml, with the keyword classifier. PERMIT_API_KEY can be any value:
+# the stand-in only checks that the setup and the app send it.
+#
+#   PERMIT_API_KEY=e2e pnpm test:e2e
+services:
+  pdp:
+    image: node:24-slim
+    command: ['node', '/e2e/permit-replay.ts']
+    volumes:
+      - ./e2e/permit-replay.ts:/e2e/permit-replay.ts:ro
+      - ./e2e/permit-exchanges.json:/e2e/permit-exchanges.json:ro
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:7000/healthy').then((r) => process.exit(Number(!r.ok)), () => process.exit(1))
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 2s
+
+  setup:
+    environment:
+      PERMIT_API_URL: http://pdp:7000
+
+  app:
+    environment:
+      # The recording used the keyword classifier, so the stand-in knows only its classifications.
+      OPENAI_API_KEY: ''

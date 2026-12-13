@@ -176,6 +176,26 @@ The last scenario now prints `Access granted` and `Result: ALLOWED`, and the oth
 
 Checks: `pnpm lint` (oxlint, oxfmt, strict TypeScript) and `pnpm test` (vitest, with OpenAI and Permit replaced by fakes).
 
+## End-to-end test
+
+`pnpm test:e2e` (`e2e/scenarios.test.ts`) runs `docker compose run --build --rm app`: Compose builds the image, starts the PDP, runs the setup, then runs the five scenarios in the app's container. The test checks that the app exits with code 0 and prints each scenario's result as the table above says: three ALLOWED, two DENIED, each denial with its reason. The app uses the keyword classifier, so no OpenAI key is needed.
+
+In CI no Permit account is needed either: `e2e/compose.yml` replaces the PDP and Permit's API with `e2e/permit-replay.ts`, which answers from `e2e/permit-exchanges.json`. That file holds every request the setup and the app sent to a real PDP and Permit API in a recorded run, with each answer: the policy and test user writes, the setup's bulk check, and the app's five `permit.check()` calls. A request that does not match a recorded one (a different user, resource type or `rateType`) gets a 404, and the app fails.
+
+```
+PERMIT_API_KEY=e2e pnpm test:e2e
+PERMIT_API_KEY=e2e docker compose -f docker-compose.yml -f e2e/compose.yml down
+```
+
+To record `e2e/permit-exchanges.json` again after a change to what the setup or the app asks Permit, use an environment made for it, so the recording starts from an empty policy as CI does. With its key in `PERMIT_API_KEY` (and `PERMIT_API_URL` for a Permit backend on your machine):
+
+```
+COMPOSE_FILE=docker-compose.yml:e2e/compose.record.yml pnpm test:e2e
+COMPOSE_FILE=docker-compose.yml:e2e/compose.record.yml docker compose down
+```
+
+`e2e/compose.record.yml` runs `e2e/permit-replay.ts record` between the services and the real PDP and API; it writes the file as the requests go through.
+
 ## Where the application asks OpenAI and Permit
 
 Every line that calls them carries a `// OpenAI call:`, `// Permit check:`, `// Permit read:` or `// Permit write:` comment:
