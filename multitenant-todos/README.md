@@ -48,7 +48,7 @@ the list's name as its name.
    tenant (`getUserPermissions`) and answers the lists whose tenant grants `board:read`, with the
    user's role in each.
 4. **Every other route** asks Permit one question with the list's ID as the tenant, for example
-   ([`src/routes/boards.ts`](src/routes/boards.ts#L74)):
+   ([`src/routes/boards.ts`](src/routes/boards.ts#L73)):
 
    ```ts
    permit.check(activeUser(req).key, 'update', { type: 'board', tenant: boardId });

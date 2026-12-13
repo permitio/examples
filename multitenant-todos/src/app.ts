@@ -9,6 +9,7 @@ import { HttpError, PermitError } from '#src/errors';
 import { activeUser } from '#src/http';
 import type { AppPermit } from '#src/permit';
 import boards from '#src/routes/boards';
+import tasks from '#src/routes/tasks';
 import type { Store } from '#src/store';
 
 export interface AppDeps {
@@ -74,6 +75,7 @@ export function createApp(deps: AppDeps): express.Express {
   v1.get('/users/me', (req, res) => {
     res.json(activeUser(req));
   });
+  v1.use('/boards/:boardId/tasks', tasks(store, permit));
   v1.use('/boards', boards(store, permit));
   api.use('/v1', v1);
   api.use((_req, _res, next) => next(new HttpError(404, 'No such API route')));

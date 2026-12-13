@@ -4,7 +4,6 @@ import { activeUser, denied, idParam, titleOf } from '#src/http';
 import type { AppPermit } from '#src/permit';
 import { OWNER_ROLE, isShareRole } from '#src/policy';
 import type { Board, Store } from '#src/store';
-import tasks from '#src/routes/tasks';
 
 const TENANT_PREFIX = '__tenant:';
 const MAX_EMAIL = 254;
@@ -133,8 +132,6 @@ export default function boards(store: Store, permit: AppPermit): express.Router 
     }
     res.status(201).json({ email: member.email, role });
   });
-
-  router.use('/:boardId/tasks', tasks(store, permit));
 
   return router;
 }

@@ -26,6 +26,14 @@ interface PendingCode {
 const codes = new Map<string, PendingCode>();
 /** Session ID → person: the mock's own sign-in cookie, so `prompt=none` can sign in again. */
 const sessions = new Map<string, string>();
+/**
+ * Server-made IDs for the request data the mock's pages need, so no request value is ever written
+ * into HTML: an `/authorize` call's parameters for its login links, and a `prompt=none` answer.
+ */
+const logins = new Map<string, Exclude<ReturnType<typeof authorizeParams>, string>>();
+const answers = new Map<string, unknown>();
+
+const newId = () => randomBytes(16).toString('hex');
 
 function send(res: ServerResponse, status: number, body: unknown, headers = {}) {
   res.writeHead(status, { 'Content-Type': 'application/json', ...headers });
@@ -36,8 +44,6 @@ function html(res: ServerResponse, body: string, headers = {}) {
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', ...headers });
   res.end(`<!doctype html><html><body>${body}</body></html>`);
 }
-
-const escape = (value: string) => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 async function form(req: IncomingMessage): Promise<URLSearchParams> {
   let text = '';
@@ -81,8 +87,13 @@ function issueCode(person: string, params: Exclude<ReturnType<typeof authorizePa
 
 /** The page `prompt=none` loads in a hidden iframe: it posts the answer to the app's window. */
 function webMessage(res: ServerResponse, response: Record<string, string>) {
-  const message = JSON.stringify({ type: 'authorization_response', response });
-  html(res, `<script>parent.postMessage(${message}, ${JSON.stringify(APP_ORIGIN)});</script>`);
+  const id = newId();
+  answers.set(id, { type: 'authorization_response', response });
+  html(
+    res,
+    `<script>fetch('/web-message/${id}').then((r) => r.json())` +
+      `.then((m) => parent.postMessage(m, ${JSON.stringify(APP_ORIGIN)}));</script>`,
+  );
 }
 
 async function tokens(params: URLSearchParams) {
@@ -153,23 +164,31 @@ async function route(req: IncomingMessage, res: ServerResponse) {
         ? webMessage(res, { error: 'login_required', state: params.state })
         : webMessage(res, { code: issueCode(person, params), state: params.state });
     }
+    const login = newId();
+    logins.set(login, params);
     const buttons = Object.entries(PEOPLE)
-      .map(([name, person]) => {
-        const query = new URLSearchParams(url.searchParams);
-        query.set('person', name);
-        return `<p><a class="person" href="/login?${escape(query.toString())}">Sign in as ${escape(
-          person.email,
-        )}</a></p>`;
-      })
+      .map(
+        ([name, person]) =>
+          `<p><a class="person" href="/login?login=${login}&person=${name}">` +
+          `Sign in as ${person.email}</a></p>`,
+      )
       .join('');
     return html(res, `<h1>Mock Auth0</h1>${buttons}`);
   }
 
+  const answer = /^GET \/web-message\/([0-9a-f]{32})$/.exec(call)?.[1];
+  if (answer !== undefined && answers.has(answer)) {
+    const message = answers.get(answer);
+    answers.delete(answer);
+    return send(res, 200, message);
+  }
+
   if (call === 'GET /login') {
-    const params = authorizeParams(url.searchParams);
+    const params = logins.get(url.searchParams.get('login') ?? '');
     const person = url.searchParams.get('person') ?? '';
-    if (typeof params === 'string' || PEOPLE[person] === undefined)
+    if (params === undefined || PEOPLE[person] === undefined)
       return send(res, 400, { error: 'Bad sign-in' });
+    logins.delete(url.searchParams.get('login') ?? '');
     const session = randomBytes(16).toString('hex');
     sessions.set(session, person);
     const back = new URL(params.redirectUri);
@@ -201,10 +220,10 @@ async function route(req: IncomingMessage, res: ServerResponse) {
     return send(res, 200, { ...person, email_verified: true });
   }
 
+  // The app's returnTo is always its own origin, so the mock sends every logout there.
   if (call === 'GET /v2/logout') {
-    const returnTo = url.searchParams.get('returnTo') ?? APP_URL;
     res.writeHead(302, {
-      Location: URL.parse(returnTo)?.origin === APP_ORIGIN ? returnTo : APP_URL,
+      Location: APP_URL,
       'Set-Cookie': `${SESSION_COOKIE}=; Path=/; Max-Age=0`,
     });
     return res.end();
