@@ -726,9 +726,10 @@ updates:
       # The example runs on Python 3.13 (pyproject.toml's requires-python).
       - dependency-name: python
         update-types: [version-update:semver-major, version-update:semver-minor]
-  # docker-compose.yml pins the Hasura and Postgres images.
+  # docker-compose.yml pins the Hasura and Postgres images; e2e/compose.yml pins the Python image of
+  # the stand-in PDP.
   - package-ecosystem: docker-compose
-    directory: /hasura-python
+    directories: [/hasura-python, /hasura-python/e2e]
     schedule:
       interval: weekly
     cooldown:
@@ -739,6 +740,9 @@ updates:
       # Hasura v3 (DDN) is a different product; the example uses v2's actions.
       - dependency-name: hasura/graphql-engine
         update-types: [version-update:semver-major]
+      # The stand-in runs on the app's Python 3.13.
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
   - package-ecosystem: npm
     versioning-strategy: increase
     directory: /elements-demo
@@ -1674,9 +1678,9 @@ updates:
       opal:
         patterns:
           - 'permitio/opal-*'
-  # Cargo.lock; Cargo.toml pins each crate with `=`, so `increase` moves the pin with the lock.
+  # Cargo.lock; Cargo.toml pins each crate with `=`. Cargo takes only auto or lockfile-only;
+  # the default (auto) moves an exact pin with the lock.
   - package-ecosystem: cargo
-    versioning-strategy: increase
     directory: /opal-cedar-tinytodo/server
     schedule:
       interval: weekly
