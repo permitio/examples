@@ -1,0 +1,42 @@
+[
+  {
+    "user": "odalys",
+    "role": "lead",
+    "resource": "product:nettlekin-hedgehog"
+  },
+  {
+    "user": "odalys",
+    "role": "lead",
+    "resource": "product:mossby-otter"
+  },
+  {
+    "user": "odalys",
+    "role": "lead",
+    "resource": "product:humblerook"
+  },
+  {
+    "user": "sefa",
+    "role": "collaborator",
+    "resource": "product:humblerook"
+  },
+  {
+    "user": "ines",
+    "role": "owner",
+    "resource": "document:driftlark-wind-test"
+  },
+  {
+    "user": "noor",
+    "role": "full_reader",
+    "resource": "document:mossby-costing"
+  },
+  {
+    "user": "noor",
+    "role": "full_reader",
+    "resource": "document:humblerook-costing"
+  },
+  {
+    "user": "callum",
+    "role": "summary_reader",
+    "resource": "document:mossby-launch-plan"
+  }
+]

@@ -1,0 +1,3803 @@
+{
+ "states": {
+  "brief_shared_full": {
+   "decisions": {
+    "callum": {
+     "document:driftlark-wind-test": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-design-brief": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-safety-report": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": false,
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:galefinch-delta": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:kettlequarrel": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:mossby-otter": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:thistlewhist": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:wumblecrop": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     }
+    },
+    "ines": {
+     "document:driftlark-wind-test": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-design-brief": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-safety-report": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": true
+     },
+     "product:galefinch-delta": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:kettlequarrel": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:mossby-otter": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:thistlewhist": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:wumblecrop": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     }
+    },
+    "noor": {
+     "document:driftlark-wind-test": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": false,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-design-brief": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-safety-report": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": false,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": true,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:galefinch-delta": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": true,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:kettlequarrel": {
+      "view_full": true,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:mossby-otter": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:thistlewhist": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:wumblecrop": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     }
+    },
+    "odalys": {
+     "document:driftlark-wind-test": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-design-brief": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-safety-report": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:galefinch-delta": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": true
+     },
+     "product:kettlequarrel": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:mossby-otter": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:thistlewhist": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:wumblecrop": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     }
+    },
+    "sefa": {
+     "document:driftlark-wind-test": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "document:humblerook-design-brief": {
+      "share": false,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": true
+     },
+     "document:humblerook-safety-report": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:galefinch-delta": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:kettlequarrel": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:mossby-otter": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:thistlewhist": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:wumblecrop": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     }
+    }
+   },
+   "role_assignments": [
+    {
+     "resource_instance": "document:driftlark-wind-test",
+     "role": "owner",
+     "user": "ines"
+    },
+    {
+     "resource_instance": "document:humblerook-costing",
+     "role": "full_reader",
+     "user": "noor"
+    },
+    {
+     "resource_instance": "document:humblerook-design-brief",
+     "role": "full_reader",
+     "user": "sefa"
+    },
+    {
+     "resource_instance": "document:mossby-costing",
+     "role": "full_reader",
+     "user": "noor"
+    },
+    {
+     "resource_instance": "document:mossby-launch-plan",
+     "role": "summary_reader",
+     "user": "callum"
+    }
+   ],
+   "shares": [
+    [
+     "callum",
+     "summary_reader",
+     "document:mossby-launch-plan"
+    ],
+    [
+     "noor",
+     "full_reader",
+     "document:humblerook-costing"
+    ],
+    [
+     "noor",
+     "full_reader",
+     "document:mossby-costing"
+    ],
+    [
+     "sefa",
+     "full_reader",
+     "document:humblerook-design-brief"
+    ]
+   ],
+   "user_permissions": {
+    "callum": {
+     "document:mossby-launch-plan": {
+      "permissions": [
+       "document:view_masked"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "mossby-launch-plan",
+       "type": "document"
+      },
+      "roles": [
+       "summary_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    },
+    "ines": {
+     "document:driftlark-wind-test": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "driftlark-wind-test",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    },
+    "noor": {
+     "document:humblerook-costing": {
+      "permissions": [
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-costing",
+       "type": "document"
+      },
+      "roles": [
+       "full_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:mossby-costing": {
+      "permissions": [
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "mossby-costing",
+       "type": "document"
+      },
+      "roles": [
+       "full_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    },
+    "odalys": {
+     "document:humblerook-costing": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-costing",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:humblerook-design-brief": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-design-brief",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:humblerook-safety-report": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-safety-report",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:mossby-costing": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "mossby-costing",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:mossby-launch-plan": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "mossby-launch-plan",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:nettlekin-supplier-audit": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "nettlekin-supplier-audit",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    },
+    "sefa": {
+     "document:humblerook-costing": {
+      "permissions": [
+       "document:view_name"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-costing",
+       "type": "document"
+      },
+      "roles": [
+       "title_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:humblerook-design-brief": {
+      "permissions": [
+       "document:view_full",
+       "document:view_name"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-design-brief",
+       "type": "document"
+      },
+      "roles": [
+       "full_reader",
+       "title_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:humblerook-safety-report": {
+      "permissions": [
+       "document:view_name"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-safety-report",
+       "type": "document"
+      },
+      "roles": [
+       "title_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    }
+   }
+  },
+  "brief_shared_summary": {
+   "decisions": {
+    "callum": {
+     "document:driftlark-wind-test": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-design-brief": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-safety-report": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": false,
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:galefinch-delta": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:kettlequarrel": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:mossby-otter": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:thistlewhist": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:wumblecrop": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     }
+    },
+    "ines": {
+     "document:driftlark-wind-test": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-design-brief": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-safety-report": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": true
+     },
+     "product:galefinch-delta": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:kettlequarrel": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:mossby-otter": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:thistlewhist": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:wumblecrop": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     }
+    },
+    "noor": {
+     "document:driftlark-wind-test": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": false,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-design-brief": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-safety-report": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": false,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": true,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:galefinch-delta": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": true,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:kettlequarrel": {
+      "view_full": true,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:mossby-otter": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:thistlewhist": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:wumblecrop": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     }
+    },
+    "odalys": {
+     "document:driftlark-wind-test": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-design-brief": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-safety-report": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:galefinch-delta": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": true
+     },
+     "product:kettlequarrel": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:mossby-otter": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:thistlewhist": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:wumblecrop": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     }
+    },
+    "sefa": {
+     "document:driftlark-wind-test": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "document:humblerook-design-brief": {
+      "share": false,
+      "view_full": false,
+      "view_masked": true,
+      "view_name": true
+     },
+     "document:humblerook-safety-report": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:galefinch-delta": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:kettlequarrel": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:mossby-otter": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:thistlewhist": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:wumblecrop": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     }
+    }
+   },
+   "role_assignments": [
+    {
+     "resource_instance": "document:driftlark-wind-test",
+     "role": "owner",
+     "user": "ines"
+    },
+    {
+     "resource_instance": "document:humblerook-costing",
+     "role": "full_reader",
+     "user": "noor"
+    },
+    {
+     "resource_instance": "document:humblerook-design-brief",
+     "role": "summary_reader",
+     "user": "sefa"
+    },
+    {
+     "resource_instance": "document:mossby-costing",
+     "role": "full_reader",
+     "user": "noor"
+    },
+    {
+     "resource_instance": "document:mossby-launch-plan",
+     "role": "summary_reader",
+     "user": "callum"
+    }
+   ],
+   "shares": [
+    [
+     "callum",
+     "summary_reader",
+     "document:mossby-launch-plan"
+    ],
+    [
+     "noor",
+     "full_reader",
+     "document:humblerook-costing"
+    ],
+    [
+     "noor",
+     "full_reader",
+     "document:mossby-costing"
+    ],
+    [
+     "sefa",
+     "summary_reader",
+     "document:humblerook-design-brief"
+    ]
+   ],
+   "user_permissions": {
+    "callum": {
+     "document:mossby-launch-plan": {
+      "permissions": [
+       "document:view_masked"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "mossby-launch-plan",
+       "type": "document"
+      },
+      "roles": [
+       "summary_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    },
+    "ines": {
+     "document:driftlark-wind-test": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "driftlark-wind-test",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    },
+    "noor": {
+     "document:humblerook-costing": {
+      "permissions": [
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-costing",
+       "type": "document"
+      },
+      "roles": [
+       "full_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:mossby-costing": {
+      "permissions": [
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "mossby-costing",
+       "type": "document"
+      },
+      "roles": [
+       "full_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    },
+    "odalys": {
+     "document:humblerook-costing": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-costing",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:humblerook-design-brief": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-design-brief",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:humblerook-safety-report": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-safety-report",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:mossby-costing": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "mossby-costing",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:mossby-launch-plan": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "mossby-launch-plan",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:nettlekin-supplier-audit": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "nettlekin-supplier-audit",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    },
+    "sefa": {
+     "document:humblerook-costing": {
+      "permissions": [
+       "document:view_name"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-costing",
+       "type": "document"
+      },
+      "roles": [
+       "title_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:humblerook-design-brief": {
+      "permissions": [
+       "document:view_masked",
+       "document:view_name"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-design-brief",
+       "type": "document"
+      },
+      "roles": [
+       "summary_reader",
+       "title_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:humblerook-safety-report": {
+      "permissions": [
+       "document:view_name"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-safety-report",
+       "type": "document"
+      },
+      "roles": [
+       "title_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    }
+   }
+  },
+  "brief_shared_summary_and_full": {
+   "decisions": {
+    "callum": {
+     "document:driftlark-wind-test": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-design-brief": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-safety-report": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": false,
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:galefinch-delta": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:kettlequarrel": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:mossby-otter": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:thistlewhist": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:wumblecrop": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     }
+    },
+    "ines": {
+     "document:driftlark-wind-test": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-design-brief": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-safety-report": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": true
+     },
+     "product:galefinch-delta": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:kettlequarrel": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:mossby-otter": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:thistlewhist": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:wumblecrop": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     }
+    },
+    "noor": {
+     "document:driftlark-wind-test": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": false,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-design-brief": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-safety-report": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": false,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": true,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:galefinch-delta": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": true,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:kettlequarrel": {
+      "view_full": true,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:mossby-otter": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:thistlewhist": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:wumblecrop": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     }
+    },
+    "odalys": {
+     "document:driftlark-wind-test": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-design-brief": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-safety-report": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:galefinch-delta": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": true
+     },
+     "product:kettlequarrel": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:mossby-otter": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:thistlewhist": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:wumblecrop": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     }
+    },
+    "sefa": {
+     "document:driftlark-wind-test": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "document:humblerook-design-brief": {
+      "share": false,
+      "view_full": true,
+      "view_masked": true,
+      "view_name": true
+     },
+     "document:humblerook-safety-report": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:galefinch-delta": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:kettlequarrel": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:mossby-otter": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:thistlewhist": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:wumblecrop": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     }
+    }
+   },
+   "role_assignments": [
+    {
+     "resource_instance": "document:driftlark-wind-test",
+     "role": "owner",
+     "user": "ines"
+    },
+    {
+     "resource_instance": "document:humblerook-costing",
+     "role": "full_reader",
+     "user": "noor"
+    },
+    {
+     "resource_instance": "document:humblerook-design-brief",
+     "role": "full_reader",
+     "user": "sefa"
+    },
+    {
+     "resource_instance": "document:humblerook-design-brief",
+     "role": "summary_reader",
+     "user": "sefa"
+    },
+    {
+     "resource_instance": "document:mossby-costing",
+     "role": "full_reader",
+     "user": "noor"
+    },
+    {
+     "resource_instance": "document:mossby-launch-plan",
+     "role": "summary_reader",
+     "user": "callum"
+    }
+   ],
+   "shares": [
+    [
+     "callum",
+     "summary_reader",
+     "document:mossby-launch-plan"
+    ],
+    [
+     "noor",
+     "full_reader",
+     "document:humblerook-costing"
+    ],
+    [
+     "noor",
+     "full_reader",
+     "document:mossby-costing"
+    ],
+    [
+     "sefa",
+     "full_reader",
+     "document:humblerook-design-brief"
+    ],
+    [
+     "sefa",
+     "summary_reader",
+     "document:humblerook-design-brief"
+    ]
+   ],
+   "user_permissions": {
+    "callum": {
+     "document:mossby-launch-plan": {
+      "permissions": [
+       "document:view_masked"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "mossby-launch-plan",
+       "type": "document"
+      },
+      "roles": [
+       "summary_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    },
+    "ines": {
+     "document:driftlark-wind-test": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "driftlark-wind-test",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    },
+    "noor": {
+     "document:humblerook-costing": {
+      "permissions": [
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-costing",
+       "type": "document"
+      },
+      "roles": [
+       "full_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:mossby-costing": {
+      "permissions": [
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "mossby-costing",
+       "type": "document"
+      },
+      "roles": [
+       "full_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    },
+    "odalys": {
+     "document:humblerook-costing": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-costing",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:humblerook-design-brief": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-design-brief",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:humblerook-safety-report": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-safety-report",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:mossby-costing": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "mossby-costing",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:mossby-launch-plan": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "mossby-launch-plan",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:nettlekin-supplier-audit": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "nettlekin-supplier-audit",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    },
+    "sefa": {
+     "document:humblerook-costing": {
+      "permissions": [
+       "document:view_name"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-costing",
+       "type": "document"
+      },
+      "roles": [
+       "title_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:humblerook-design-brief": {
+      "permissions": [
+       "document:view_full",
+       "document:view_masked",
+       "document:view_name"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-design-brief",
+       "type": "document"
+      },
+      "roles": [
+       "full_reader",
+       "summary_reader",
+       "title_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:humblerook-safety-report": {
+      "permissions": [
+       "document:view_name"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-safety-report",
+       "type": "document"
+      },
+      "roles": [
+       "title_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    }
+   }
+  },
+  "seed": {
+   "decisions": {
+    "callum": {
+     "document:driftlark-wind-test": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-design-brief": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-safety-report": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": false,
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:galefinch-delta": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:kettlequarrel": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:mossby-otter": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:thistlewhist": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:wumblecrop": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     }
+    },
+    "ines": {
+     "document:driftlark-wind-test": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-design-brief": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-safety-report": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": true
+     },
+     "product:galefinch-delta": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:kettlequarrel": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:mossby-otter": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:thistlewhist": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:wumblecrop": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     }
+    },
+    "noor": {
+     "document:driftlark-wind-test": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": false,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-design-brief": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-safety-report": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": false,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": true,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:galefinch-delta": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": true,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:kettlequarrel": {
+      "view_full": true,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:mossby-otter": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:thistlewhist": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:wumblecrop": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     }
+    },
+    "odalys": {
+     "document:driftlark-wind-test": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-design-brief": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-safety-report": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:galefinch-delta": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": true
+     },
+     "product:kettlequarrel": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:mossby-otter": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:thistlewhist": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:wumblecrop": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     }
+    },
+    "sefa": {
+     "document:driftlark-wind-test": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "document:humblerook-design-brief": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "document:humblerook-safety-report": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:galefinch-delta": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:kettlequarrel": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:mossby-otter": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:thistlewhist": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:wumblecrop": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     }
+    }
+   },
+   "role_assignments": [
+    {
+     "resource_instance": "document:driftlark-wind-test",
+     "role": "owner",
+     "user": "ines"
+    },
+    {
+     "resource_instance": "document:humblerook-costing",
+     "role": "full_reader",
+     "user": "noor"
+    },
+    {
+     "resource_instance": "document:mossby-costing",
+     "role": "full_reader",
+     "user": "noor"
+    },
+    {
+     "resource_instance": "document:mossby-launch-plan",
+     "role": "summary_reader",
+     "user": "callum"
+    }
+   ],
+   "shares": [
+    [
+     "callum",
+     "summary_reader",
+     "document:mossby-launch-plan"
+    ],
+    [
+     "noor",
+     "full_reader",
+     "document:humblerook-costing"
+    ],
+    [
+     "noor",
+     "full_reader",
+     "document:mossby-costing"
+    ]
+   ],
+   "user_permissions": {
+    "callum": {
+     "document:mossby-launch-plan": {
+      "permissions": [
+       "document:view_masked"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "mossby-launch-plan",
+       "type": "document"
+      },
+      "roles": [
+       "summary_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    },
+    "ines": {
+     "document:driftlark-wind-test": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "driftlark-wind-test",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    },
+    "noor": {
+     "document:humblerook-costing": {
+      "permissions": [
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-costing",
+       "type": "document"
+      },
+      "roles": [
+       "full_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:mossby-costing": {
+      "permissions": [
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "mossby-costing",
+       "type": "document"
+      },
+      "roles": [
+       "full_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    },
+    "odalys": {
+     "document:humblerook-costing": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-costing",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:humblerook-design-brief": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-design-brief",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:humblerook-safety-report": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-safety-report",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:mossby-costing": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "mossby-costing",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:mossby-launch-plan": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "mossby-launch-plan",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:nettlekin-supplier-audit": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "nettlekin-supplier-audit",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    },
+    "sefa": {
+     "document:humblerook-costing": {
+      "permissions": [
+       "document:view_name"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-costing",
+       "type": "document"
+      },
+      "roles": [
+       "title_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:humblerook-design-brief": {
+      "permissions": [
+       "document:view_name"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-design-brief",
+       "type": "document"
+      },
+      "roles": [
+       "title_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:humblerook-safety-report": {
+      "permissions": [
+       "document:view_name"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-safety-report",
+       "type": "document"
+      },
+      "roles": [
+       "title_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    }
+   }
+  },
+  "wind_test_shared_summary": {
+   "decisions": {
+    "callum": {
+     "document:driftlark-wind-test": {
+      "share": false,
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-design-brief": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-safety-report": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": false,
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:galefinch-delta": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:kettlequarrel": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:mossby-otter": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:thistlewhist": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:wumblecrop": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     }
+    },
+    "ines": {
+     "document:driftlark-wind-test": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-design-brief": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-safety-report": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": true
+     },
+     "product:galefinch-delta": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:kettlequarrel": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:mossby-otter": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:thistlewhist": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:wumblecrop": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     }
+    },
+    "noor": {
+     "document:driftlark-wind-test": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": false,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-design-brief": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-safety-report": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": false,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": true,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:galefinch-delta": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": true,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:kettlequarrel": {
+      "view_full": true,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:mossby-otter": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:thistlewhist": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:wumblecrop": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     }
+    },
+    "odalys": {
+     "document:driftlark-wind-test": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-design-brief": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-safety-report": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": true,
+      "view_full": true,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:galefinch-delta": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": true
+     },
+     "product:kettlequarrel": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:mossby-otter": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": true,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:thistlewhist": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:wumblecrop": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     }
+    },
+    "sefa": {
+     "document:driftlark-wind-test": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:humblerook-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "document:humblerook-design-brief": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "document:humblerook-safety-report": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "document:kettlequarrel-playtest": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-costing": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:mossby-launch-plan": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "document:nettlekin-supplier-audit": {
+      "share": false,
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:driftlark-parafoil": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:galefinch-delta": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:humblerook": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:kettlequarrel": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": false
+     },
+     "product:mossby-otter": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:nettlekin-hedgehog": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     },
+     "product:saltwing-stunt": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:thistlewhist": {
+      "view_full": false,
+      "view_masked": false,
+      "view_name": true
+     },
+     "product:wumblecrop": {
+      "view_full": false,
+      "view_masked": true,
+      "view_name": false
+     }
+    }
+   },
+   "role_assignments": [
+    {
+     "resource_instance": "document:driftlark-wind-test",
+     "role": "summary_reader",
+     "user": "callum"
+    },
+    {
+     "resource_instance": "document:driftlark-wind-test",
+     "role": "owner",
+     "user": "ines"
+    },
+    {
+     "resource_instance": "document:humblerook-costing",
+     "role": "full_reader",
+     "user": "noor"
+    },
+    {
+     "resource_instance": "document:mossby-costing",
+     "role": "full_reader",
+     "user": "noor"
+    },
+    {
+     "resource_instance": "document:mossby-launch-plan",
+     "role": "summary_reader",
+     "user": "callum"
+    }
+   ],
+   "shares": [
+    [
+     "callum",
+     "summary_reader",
+     "document:driftlark-wind-test"
+    ],
+    [
+     "callum",
+     "summary_reader",
+     "document:mossby-launch-plan"
+    ],
+    [
+     "noor",
+     "full_reader",
+     "document:humblerook-costing"
+    ],
+    [
+     "noor",
+     "full_reader",
+     "document:mossby-costing"
+    ]
+   ],
+   "user_permissions": {
+    "callum": {
+     "document:driftlark-wind-test": {
+      "permissions": [
+       "document:view_masked"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "driftlark-wind-test",
+       "type": "document"
+      },
+      "roles": [
+       "summary_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:mossby-launch-plan": {
+      "permissions": [
+       "document:view_masked"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "mossby-launch-plan",
+       "type": "document"
+      },
+      "roles": [
+       "summary_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    },
+    "ines": {
+     "document:driftlark-wind-test": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "driftlark-wind-test",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    },
+    "noor": {
+     "document:humblerook-costing": {
+      "permissions": [
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-costing",
+       "type": "document"
+      },
+      "roles": [
+       "full_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:mossby-costing": {
+      "permissions": [
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "mossby-costing",
+       "type": "document"
+      },
+      "roles": [
+       "full_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    },
+    "odalys": {
+     "document:humblerook-costing": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-costing",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:humblerook-design-brief": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-design-brief",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:humblerook-safety-report": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-safety-report",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:mossby-costing": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "mossby-costing",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:mossby-launch-plan": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "mossby-launch-plan",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:nettlekin-supplier-audit": {
+      "permissions": [
+       "document:share",
+       "document:view_full"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "nettlekin-supplier-audit",
+       "type": "document"
+      },
+      "roles": [
+       "owner"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    },
+    "sefa": {
+     "document:humblerook-costing": {
+      "permissions": [
+       "document:view_name"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-costing",
+       "type": "document"
+      },
+      "roles": [
+       "title_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:humblerook-design-brief": {
+      "permissions": [
+       "document:view_name"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-design-brief",
+       "type": "document"
+      },
+      "roles": [
+       "title_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     },
+     "document:humblerook-safety-report": {
+      "permissions": [
+       "document:view_name"
+      ],
+      "resource": {
+       "attributes": {},
+       "key": "humblerook-safety-report",
+       "type": "document"
+      },
+      "roles": [
+       "title_reader"
+      ],
+      "tenant": {
+       "key": "default"
+      }
+     }
+    }
+   }
+  }
+ }
+}

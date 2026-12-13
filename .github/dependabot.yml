@@ -1726,3 +1726,80 @@ updates:
       opal:
         patterns:
           - 'permitio/opal-*'
+  # uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from locking newer releases.
+  - package-ecosystem: uv
+    directory: /ai-langchain-masked-rag/api
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /ai-langchain-masked-rag/web
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # api/Dockerfile pins the Python, uv and Terraform images; web/Dockerfile pins Node.
+  - package-ecosystem: docker
+    directories: [/ai-langchain-masked-rag/api, /ai-langchain-masked-rag/web]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Python 3.13 (pyproject.toml's requires-python) and Node 24.
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+  # docker-compose.yml pins the PDP and Ollama; e2e/compose.yml pins the Python image of the
+  # stand-in PDP and model.
+  - package-ecosystem: docker-compose
+    directories: [/ai-langchain-masked-rag, /ai-langchain-masked-rag/e2e]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      compose-images:
+        patterns:
+          - '*'
+    ignore:
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  # main.tf pins the Permit Terraform provider.
+  - package-ecosystem: terraform
+    directory: /ai-langchain-masked-rag/terraform
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

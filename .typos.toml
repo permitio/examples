@@ -12,4 +12,6 @@ extend-ignore-re = [
   "code: 'BRE'",  # Bree's location code in the portal demo
   "Dicta, nam\\?", # lorem ipsum in astro-rbac's sample posts
   "permit-fastify-exmple", # the original repository's name, misspelled as it is on GitHub
+  "\\b[Ii]nes\\b", # Ines, a persona in ai-langchain-masked-rag
+  "aadd_documents", # LangChain's async add_documents
 ]
