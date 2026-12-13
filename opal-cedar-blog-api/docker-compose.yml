@@ -2,7 +2,7 @@ name: opal-cedar-blog-api
 services:
   # Serves data/data.json, the Cedar entities (users, roles, actions) OPAL loads into the agent.
   data:
-    image: nginx:1.30.9-alpine
+    image: nginx:1.31.0-alpine
     volumes:
       - ./data:/usr/share/nginx/html:ro
     healthcheck:
