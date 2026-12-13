@@ -6,6 +6,7 @@ when that folder changes.
 
 | Example                                                    | What it shows                                                                                             | Stack                                                                |
 | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [ai-access-request-mcp](ai-access-request-mcp)             | A food-ordering chat agent: through Permit's MCP server, children ask parents for access and approvals    | Python, MCP, FastAPI, Gemini or Ollama, Docker, local PDP            |
 | [ai-langflow-rag-demo](ai-langflow-rag-demo)               | A Langflow RAG chat where Permit ReBAC decides which diagnoses each user's question can retrieve          | Python, Langflow, Ollama, pgvector, Docker, local PDP                |
 | [ai-langflow-tutorial](ai-langflow-tutorial)               | The Langflow docs tutorial's flight booking flows on permit-langflow; ai-langflow-rag-demo is the RAG one | Python, Langflow, permit-langflow, Docker, local PDP                 |
 | [ai-mongodb-secure-rag](ai-mongodb-secure-rag)             | A RAG API whose vector search only covers the documents Permit (ReBAC) lets the user read                 | Python, FastAPI, LangChain, MongoDB vector search, Docker, local PDP |
