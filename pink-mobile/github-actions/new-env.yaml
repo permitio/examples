@@ -1,0 +1,62 @@
+# Creates a Permit environment for a pull request labelled `permissions`, as a copy of production.
+# Copy this file into your repository's .github/workflows/ (see README.md next to it).
+name: permit-new-env
+
+on:
+  pull_request:
+    types: [opened, reopened, labeled]
+
+# One run at a time per pull request, so two events can't create the environment twice.
+concurrency:
+  group: permit-env-${{ github.event.pull_request.number }}
+
+permissions: {}
+
+env:
+  PERMIT_API_URL: https://api.permit.io
+  # The Permit project the environments live in (repository variable PERMIT_PROJECT_ID).
+  PROJECT_ID: ${{ vars.PERMIT_PROJECT_ID }}
+  # The environment each pull request starts from, and merges into.
+  SOURCE_ENV: production
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+jobs:
+  new-env:
+    name: Create the pull request's Permit environment
+    if: contains(github.event.pull_request.labels.*.name, 'permissions')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # The key is pr-<branch>, with each character Permit doesn't allow in a key replaced by `-`.
+      # GITHUB_HEAD_REF is read from the environment, never pasted into the script.
+      - name: Name the environment after the branch
+        run: printf 'ENV_KEY=pr-%s\n' "$(printf '%s' "$GITHUB_HEAD_REF" | tr -c 'A-Za-z0-9_-' '-')" >>"$GITHUB_ENV"
+
+      - name: Create the environment and copy production into it
+        env:
+          PROJECT_API_KEY: ${{ secrets.PROJECT_API_KEY }}
+        run: |
+          api() {
+            curl --fail-with-body --silent --show-error --max-time 60 \
+              -H "Authorization: Bearer $PROJECT_API_KEY" -H 'Content-Type: application/json' "$@"
+          }
+          envs_url="$PERMIT_API_URL/v2/projects/$PROJECT_ID/envs"
+          envs=$(api "$envs_url")
+
+          # A reopened pull request, or a second label, finds its environment already there. It is
+          # left as it is, so the changes made in it are kept.
+          existing=$(jq -r --arg key "$ENV_KEY" '.[] | select(.key == $key) | .id' <<<"$envs")
+          if [ -n "$existing" ]; then
+            echo "Environment $ENV_KEY exists already ($existing)."
+            exit 0
+          fi
+
+          source_id=$(jq -er --arg key "$SOURCE_ENV" '.[] | select(.key == $key) | .id' <<<"$envs")
+          new_id=$(api -X POST "$envs_url" \
+            -d "$(jq -nc --arg key "$ENV_KEY" '{key: $key, name: $key}')" | jq -er .id)
+          api -X POST "$envs_url/$source_id/copy" \
+            -d "$(jq -nc --arg id "$new_id" '{target_env: {existing: $id}}')" >/dev/null
+          echo "Created $ENV_KEY ($new_id) as a copy of $SOURCE_ENV."

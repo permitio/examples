@@ -14,6 +14,7 @@ The Permit docs explain the policy model step by step: [Teleco demo application]
 - **`lib/policy.ts`**: the policy and the demo data. `scripts/setup.ts` writes them to your Permit environment, and is safe to re-run.
 - **`scripts/check-policy.ts`**: asks a running PDP the questions the routes ask, and compares the answers with the demo's starting state.
 - **`docker-compose.yml`**: the PDP (`permitio/pdp-v2`), a one-shot `setup` service, and the app.
+- **`github-actions/`**: workflows that give each pull request its own Permit environment, test the policy in it and merge it into production. See [A Permit environment for each pull request](#a-permit-environment-for-each-pull-request).
 
 ## The policy
 
@@ -148,6 +149,10 @@ pnpm test:visual
 It needs no Permit environment: it builds and starts the app against `e2e/mock-permit.ts`, which stands in for Permit's REST API, with the demo data from `lib/policy.ts`, and for the PDP, with the answers in `e2e/decisions.ts`. A question with no answer there fails the test. To run it against your own stack, with a real PDP and the demo in its starting state (run setup first), set the app's URL: `VISUAL_BASE_URL=http://localhost:3000 pnpm test:visual`. The test changes plans and assignments and puts them back.
 
 CI runs these, the visual test, a dependency audit and the Docker build on every push and pull request that changes this folder (`.github/workflows/pink-mobile.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
+
+## A Permit environment for each pull request
+
+[`github-actions/`](github-actions) holds the workflows of the blog post [Streamline CI/CD with Custom GitHub Actions](https://www.permit.io/blog/streamline-cicd-with-custom-github-actions): one creates a Permit environment for each pull request labelled `permissions`, one writes the branch's policy into it with `pnpm seed` and checks it against a PDP with `pnpm check:policy`, and one merges it into production when the pull request is merged. They are templates to copy into your own repository's `.github/workflows/`; [their README](github-actions/README.md) has the steps. They don't run in this repository, where CI lints them with actionlint and zizmor.
 
 ## License
 

@@ -1,0 +1,95 @@
+# On each push to a pull request labelled `permissions`: writes the branch's policy into the pull
+# request's Permit environment, starts a PDP for that environment and checks the policy against it.
+# Copy this file into your repository's .github/workflows/ (see README.md next to it).
+name: permit-run-pdp-and-tests
+
+on:
+  pull_request:
+    types: [synchronize]
+
+concurrency:
+  group: permit-env-${{ github.event.pull_request.number }}
+
+permissions:
+  contents: read
+
+env:
+  PERMIT_API_URL: https://api.permit.io
+  PROJECT_ID: ${{ vars.PERMIT_PROJECT_ID }}
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+jobs:
+  run-pdp-and-tests:
+    name: Check the policy in the pull request's Permit environment
+    if: contains(github.event.pull_request.labels.*.name, 'permissions')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Name the environment after the branch
+        run: printf 'ENV_KEY=pr-%s\n' "$(printf '%s' "$GITHUB_HEAD_REF" | tr -c 'A-Za-z0-9_-' '-')" >>"$GITHUB_ENV"
+
+      # The environment's API key is masked before it reaches GITHUB_ENV, so the logs never show it.
+      - name: Fetch the API key of the pull request's environment
+        env:
+          PROJECT_API_KEY: ${{ secrets.PROJECT_API_KEY }}
+        run: |
+          api() {
+            curl --fail-with-body --silent --show-error --max-time 60 \
+              -H "Authorization: Bearer $PROJECT_API_KEY" "$@"
+          }
+          env_id=$(api "$PERMIT_API_URL/v2/projects/$PROJECT_ID/envs" |
+            jq -er --arg key "$ENV_KEY" '.[] | select(.key == $key) | .id') || {
+            echo "::error::No Permit environment $ENV_KEY. Did permit-new-env run for this pull request?"
+            exit 1
+          }
+          env_api_key=$(api "$PERMIT_API_URL/v2/api-key/$PROJECT_ID/$env_id" | jq -er .secret)
+          echo "::add-mask::$env_api_key"
+          echo "PERMIT_API_KEY=$env_api_key" >>"$GITHUB_ENV"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        env:
+          npm_config_ignore_scripts: 'true'
+        with:
+          run_install: false
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Install locked dependencies without lifecycle scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      # The copy from production holds the policy only; Permit never copies users or tenants. The
+      # seed writes this branch's policy and the demo users into the pull request's environment.
+      - name: Write the branch's policy and demo data
+        run: pnpm seed
+
+      # Started after the seed, so the PDP's first sync already holds the branch's policy.
+      - name: Start a PDP for the pull request's environment
+        run: |
+          PDP_API_KEY=$PERMIT_API_KEY PDP_CONTROL_PLANE=$PERMIT_API_URL \
+            docker run --detach --name pdp --publish 7766:7000 \
+            --env PDP_API_KEY --env PDP_CONTROL_PLANE permitio/pdp-v2:0.9.16
+          for _ in $(seq 60); do
+            if curl --silent --fail --max-time 2 http://localhost:7766/healthy >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs pdp | tail -50
+          echo '::error::The PDP did not become healthy in 2 minutes.'
+          exit 1
+
+      - name: Check the policy against the PDP
+        env:
+          PERMIT_PDP_URL: http://localhost:7766
+        run: pnpm check:policy

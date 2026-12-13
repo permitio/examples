@@ -1,0 +1,62 @@
+# When a pull request labelled `permissions` closes: if it was merged, merges its Permit
+# environment into production; either way, deletes the pull request's environment.
+# Copy this file into your repository's .github/workflows/ (see README.md next to it).
+name: permit-merging
+
+on:
+  pull_request:
+    types: [closed]
+
+concurrency:
+  group: permit-env-${{ github.event.pull_request.number }}
+
+permissions: {}
+
+env:
+  PERMIT_API_URL: https://api.permit.io
+  PROJECT_ID: ${{ vars.PERMIT_PROJECT_ID }}
+  TARGET_ENV: production
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+jobs:
+  merging:
+    name: Merge the pull request's Permit environment
+    if: contains(github.event.pull_request.labels.*.name, 'permissions')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Name the environment after the branch
+        run: printf 'ENV_KEY=pr-%s\n' "$(printf '%s' "$GITHUB_HEAD_REF" | tr -c 'A-Za-z0-9_-' '-')" >>"$GITHUB_ENV"
+
+      - name: Merge into production if merged, then delete the environment
+        env:
+          PROJECT_API_KEY: ${{ secrets.PROJECT_API_KEY }}
+          MERGED: ${{ github.event.pull_request.merged }}
+        run: |
+          api() {
+            curl --fail-with-body --silent --show-error --max-time 120 \
+              -H "Authorization: Bearer $PROJECT_API_KEY" -H 'Content-Type: application/json' "$@"
+          }
+          envs_url="$PERMIT_API_URL/v2/projects/$PROJECT_ID/envs"
+          envs=$(api "$envs_url")
+          env_id=$(jq -r --arg key "$ENV_KEY" '.[] | select(.key == $key) | .id' <<<"$envs")
+          if [ -z "$env_id" ]; then
+            echo "No Permit environment $ENV_KEY: nothing to merge or delete."
+            exit 0
+          fi
+
+          if [ "$MERGED" = true ]; then
+            target_id=$(jq -er --arg key "$TARGET_ENV" '.[] | select(.key == $key) | .id' <<<"$envs")
+            # `overwrite`: where the pull request changed an object production also has, the pull
+            # request's version wins.
+            api -X POST "$envs_url/$env_id/copy" \
+              -d "$(jq -nc --arg id "$target_id" \
+                '{target_env: {existing: $id}, conflict_strategy: "overwrite"}')" >/dev/null
+            echo "Merged $ENV_KEY into $TARGET_ENV."
+          fi
+
+          api -X DELETE "$envs_url/$env_id" >/dev/null
+          echo "Deleted $ENV_KEY."
