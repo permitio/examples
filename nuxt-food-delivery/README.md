@@ -95,6 +95,31 @@ Two choices keep the composite checks meaningful:
 - **Vendors and riders get `fulfill` and `deliver` only through instance roles.** A tenant role applies to every order in the city, so if the `vendor` role had `fulfill`, every vendor could fulfill every order. Only `admin` holds them as a tenant role.
 - **The order's `cost` goes with the checks, not onto the order's resource instance.** A check with an order's key also matches the ABAC rules against the attributes Permit stores for that order. If orders carried `cost`, the experienced-riders rule would let any rider with 500 or more rides deliver any free order, assigned to them or not. Passing `cost` only with the two checks that need it keeps the keyed `deliver` check a relationship check.
 
+## Following the multi-tenant RBAC blog post
+
+The Permit blog post
+[Implementing Multi-Tenant RBAC in Nuxt.js](https://www.permit.io/blog/implementing-multi-tenant-rbac-in-nuxtjs)
+walks through the RBAC and multitenancy part of this app, before ABAC and ReBAC were added. That
+version is commit [`d94ccbc`](https://github.com/permitio/permit-nuxt-example/tree/d94ccbc) of the
+original repo, permitio/permit-nuxt-example. Everything the post covers is still here, and the
+city switcher (`app/stores/city.ts`) and the **Manage** dialog (`app/components/UserRoleModal.vue`)
+work as the post describes. Where the post's code lives now:
+
+| In the post                                                          | In this folder                                                                                        |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `stores/`, `components/`, `pages/` at the project root               | The same files under `app/`, Nuxt 4's source folder                                                   |
+| `build.transpile` and `runtimeConfig` for Permit in `nuxt.config.ts` | Not needed: `server/utils/permit.ts` reads `PERMIT_API_KEY` and `PERMIT_PDP_URL` from the environment |
+| `PERMIT_TOKEN` and `PERMIT_PDP` in `.env`                            | `PERMIT_API_KEY` and `PERMIT_PDP_URL` (see `.env.example`)                                            |
+| `export const permit` in `server/utils/permit.ts`                    | `permit()`, which makes the client on first use                                                       |
+| `server/routes/users.post.ts`, grant or revoke on `isGrant`          | `server/routes/users/index.post.ts`, plus `index.delete.ts` to delete a user                          |
+| `server/middleware/permissions/check-role.ts`, matching on paths     | A `permit.check(user, action, { type, tenant })` in each route handler, through `authorize()`         |
+| A denied request answers 200 with `success: false`                   | A denied request answers 403                                                                          |
+| Resources, roles and policies created in the Permit UI               | Created by the `setup` service (`setup/policy.ts`)                                                    |
+| `vendor` may `fulfill` and `rider` may `deliver` as tenant roles     | Only through the order's `Vendor` and `Rider` instance roles (see the choices above)                  |
+
+The post's test works the same way: grant a user a role in California, switch the city to
+Washington, and the user's actions there are denied, because roles belong to one tenant.
+
 ## The policy
 
 `setup/policy.ts` holds the whole policy as data, and `setup/setup.ts` writes it:
