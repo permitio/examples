@@ -1,5 +1,5 @@
 /**
- * A stand-in for Permit in the Cypress run, so CI needs no Permit account. One server plays both
+ * A stand-in for Permit in the Playwright run, so CI needs no Permit account. One server plays both
  * parts the app talks to:
  *
  * - the PDP: `POST /allowed` (`permit.check()`), answered from the demo users' roles and the role

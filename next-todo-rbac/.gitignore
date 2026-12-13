@@ -7,5 +7,5 @@ next-env.d.ts
 !.env.example
 *.log
 .DS_Store
-cypress/screenshots/
-cypress/videos/
+test-results/
+playwright-report/

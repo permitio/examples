@@ -1,14 +1,15 @@
-# To-do list with role-based access and Cypress tests
+# To-do list with role-based access and Playwright tests
 
 A Next.js to-do list where you pick a user and [Permit.io](https://www.permit.io) decides, by that
 user's role, which task actions the API allows. On top of the roles, one attribute-based (ABAC) rule
-lets paid users change the tasks they added. A Cypress suite checks every user's permissions in the
-browser. It is the finished app of two Permit blog posts:
+lets paid users change the tasks they added. A Playwright suite checks every user's permissions in
+the browser. It is the finished app of two Permit blog posts:
 
 - [How to Add RBAC in Next.js](https://www.permit.io/blog/how-to-add-rbac-in-nextjs): model the
   roles in Permit and check them in the task API.
 - [Testing App Permissions with Cypress](https://www.permit.io/blog/testing-app-permissions-with-cypress):
-  test each role's permissions end to end.
+  test each role's permissions end to end. The post uses Cypress; this folder runs the same tests
+  with Playwright (see [Following the posts](#following-the-posts)).
 
 [![The task list as Donkey Editor, whose role may not delete: a red alert says forbidden above the user picker and four tasks](screenshots/editor-delete-forbidden.png)](screenshots/editor-delete-forbidden.png)
 
@@ -21,7 +22,7 @@ browser. It is the finished app of two Permit blog posts:
   takes the user from its session and never trusts a header the browser sets; see
   [next-todo-auth0](../next-todo-auth0) for that.
 
-Stack: Next.js 16 (Pages Router), React 19, MUI 9, `permitio` 2.7, Cypress 16, a local PDP
+Stack: Next.js 16 (Pages Router), React 19, MUI 9, `permitio` 2.7, Playwright 1.65, a local PDP
 (`permitio/pdp-v2`) in Docker Compose.
 
 ## The policy
@@ -121,24 +122,19 @@ It answers the role checks, but not the paid-user rule: ABAC needs the local PDP
 6. In the Permit dashboard, open **Directory** and give Donkey Editor the `admin` role. Delete the
    task again: it disappears.
 
-## Run the Cypress tests
+## Run the Playwright tests
 
-`cypress/e2e/permissions.cy.ts` is the posts' test: for each user it chooses the user, tries to add,
-edit, tick and delete a task, and checks that each allowed action changes the list and each denied
-one shows `forbidden` (the `verifyForbiddenError` command in `cypress/support/commands.ts`). Two
+`e2e/permissions.spec.ts` checks every user's permissions in the browser: for each user it chooses
+the user, tries to add, edit, tick and delete a task, and checks that each allowed action changes
+the list and each denied one shows `forbidden` (`expectForbidden`, which also closes the alert). Two
 more tests cover the paid-user rule: Penny Paid changes her own task, and Percy Paid may not. The
 tests run in order and share the server's task list.
 
-Against your Permit environment, with the app running on port 3000 (Compose or `pnpm dev`) and the
-policy unchanged:
+Playwright needs its Chromium once:
 
 ```sh
-pnpm exec cypress install   # once: pnpm skips the package's postinstall, which downloads Cypress
-pnpm cypress:open           # the Cypress app, as in the post
-pnpm cypress:run            # or headless
+pnpm exec playwright install chromium
 ```
-
-Tasks live in the server's memory, so restart the app before running the suite again.
 
 Headless against a mock Permit, as CI runs it, with no Permit account:
 
@@ -147,11 +143,20 @@ pnpm build
 pnpm test:e2e
 ```
 
-`e2e/run.ts` starts `e2e/mock-permit.ts`, which answers `permit.check()` from the policy in
-`scripts/policy.ts` (the roles and the paid-user rule) and lists the six users, then starts the
-built app on port 3100 against it and runs `cypress run` (`E2E_APP_PORT`, `E2E_PERMIT_PORT` change
-the ports). On a failure,
-`cypress/screenshots/` holds a screenshot of the failed test.
+`playwright.config.ts` starts `e2e/mock-permit.ts`, which answers `permit.check()` from the policy
+in `scripts/policy.ts` (the roles and the paid-user rule) and lists the six users, then starts the
+built app on port 3100 against it (`E2E_APP_PORT`, `E2E_PERMIT_PORT` change the ports). On a
+failure, `test-results/` holds a screenshot and a trace of the failed test
+(`pnpm exec playwright show-trace <trace.zip>` opens it).
+
+Against your Permit environment and its PDP, with the app running (Compose or `pnpm dev`) and the
+policy unchanged:
+
+```sh
+E2E_BASE_URL=http://localhost:3000 pnpm test:e2e
+```
+
+Tasks live in the server's memory, so restart the app before running the suite again.
 
 ## How it works
 
@@ -182,16 +187,21 @@ repo, [permitio/permit-next-todo-starter](https://github.com/permitio/permit-nex
 | [How to Add RBAC in Next.js](https://www.permit.io/blog/how-to-add-rbac-in-nextjs)                      | [`eb5b432`](https://github.com/permitio/permit-next-todo-starter/tree/eb5b432) (branch `next-tutorial`)    | The `Task` resource, roles and users in Permit, a local PDP, and `permit.check()` in `pages/api/tasks.ts`                                                                                          |
 | [Testing App Permissions with Cypress](https://www.permit.io/blog/testing-app-permissions-with-cypress) | [`0fdeca1`](https://github.com/permitio/permit-next-todo-starter/tree/0fdeca1) (branch `cypress-tutorial`) | The starting point already has the user picker, `/api/users` and the Cypress suite. The post walks through the tests, then adds the 401 and 403 checks to `pages/api/tasks.ts` that make them pass |
 
-To follow a post step by step, check out its starting point in the original repo. What differs
-here from the posts' code:
+To follow a post step by step, check out its starting point in the original repo. The testing post
+walks through a Cypress suite. This folder now runs the same tests with Playwright; the Cypress
+version the post walks through is kept at
+[this folder as of commit `245b0db`](https://github.com/permitio/examples/tree/245b0db89be79ab7f68196dafcb48fa6f27220fd/next-todo-rbac).
+
+What differs here from the posts' code:
 
 - The posts' SDK token variable is `PERMIT_SDK_TOKEN`; here it is `PERMIT_API_KEY`, and the PDP and
   API addresses come from `PERMIT_PDP_URL` and `PERMIT_API_URL`.
-- The RBAC post checks a fixed user. Here the user comes from the picker, as in the Cypress post.
+- The RBAC post checks a fixed user. Here the user comes from the picker, as in the testing post.
 - `pnpm run setup` creates the policy and the users that the posts create by hand in the Permit
   dashboard.
-- The Cypress tests find controls by their accessible names (`aria-label`) rather than by MUI icon
-  `data-testid`s, which MUI leaves out of production builds.
+- The Cypress post's suite is now a Playwright suite, `e2e/permissions.spec.ts`, with the same
+  tests. It finds controls by their accessible names rather than by MUI icon `data-testid`s, which
+  MUI leaves out of production builds.
 - `/api/users` uses `permit.api.users.list()`, the current SDK's call for `permit.api.listUsers()`.
 - Tasks have an `owner`, and the check sends it, for the paid-user rule. The posts' role table is
   unchanged: no role's decision depends on the owner.
@@ -216,7 +226,7 @@ here:
 - **Demo users as JWTs.** The page sent hard-coded HS256 demo JWTs (with `sub` and `paid` claims,
   never verified) in a `user` header, while the middleware read `authorization`, so every request
   ran as `admin`. Here the picker sends the user key, and `paid` lives in Permit.
-- **401 on a deny.** The branch's middleware answered a deny with 401. Here, as in the Cypress
+- **401 on a deny.** The branch's middleware answered a deny with 401. Here, as in the testing
   post, 401 means no user and a deny is 403.
 
 ## Checks
@@ -224,7 +234,7 @@ here:
 ```sh
 pnpm install --frozen-lockfile
 pnpm audit --audit-level=low
-pnpm lint      # oxlint, oxfmt, strict tsc for the app and the Cypress tests
+pnpm lint      # oxlint, oxfmt, strict tsc for the app and the Playwright tests
 pnpm test      # vitest
 ```
 
@@ -242,7 +252,7 @@ The user picker, filled from Permit's users:
 
 An `editor` may add a task:
 
-![Donkey Editor's list with the new task Learn Cypress](screenshots/editor-add-task.png)
+![Donkey Editor's list with the new task Learn Playwright](screenshots/editor-add-task.png)
 
 but not delete one. Permit denies `delete`, the API answers 403 and the task stays:
 
@@ -250,7 +260,7 @@ but not delete one. Permit denies `delete`, the API answers 403 and the task sta
 
 A `moderator` may edit a task:
 
-![Goal Moderator editing Learn Cypress to Learn Cypress and Next.js](screenshots/moderator-edit-task.png)
+![Goal Moderator editing Learn Playwright to Learn Playwright and Next.js](screenshots/moderator-edit-task.png)
 
 A `user` may only read and tick tasks, so adding one is denied:
 
