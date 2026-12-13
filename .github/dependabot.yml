@@ -1674,9 +1674,9 @@ updates:
       opal:
         patterns:
           - 'permitio/opal-*'
-  # Cargo.lock; Cargo.toml pins each crate with `=`, so `increase` moves the pin with the lock.
+  # Cargo.lock; Cargo.toml pins each crate with `=`. Cargo takes only auto or lockfile-only;
+  # the default (auto) moves an exact pin with the lock.
   - package-ecosystem: cargo
-    versioning-strategy: increase
     directory: /opal-cedar-tinytodo/server
     schedule:
       interval: weekly
