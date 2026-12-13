@@ -210,8 +210,8 @@ importers:
         specifier: 3.2.0
         version: 3.2.0
       jose:
-        specifier: 6.2.19
-        version: 6.2.19
+        specifier: 6.3.0
+        version: 6.3.0
       next:
         specifier: 16.5.0
         version: 16.5.0(@playwright/test@1.65.2)(@types/node@24.19.4)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1731,8 +1731,8 @@ packages:
     resolution: {integrity: sha512-XVm7LOeLpTW4jV19QSH38vkswxoLud8sQ57YwJVTPWdiaI9I8keEhGFpBlslyVsgdQy4Opg8QOLb8YRgsyZiQg==}
     engines: {node: '>=10'}
 
-  jose@6.2.19:
-    resolution: {integrity: sha512-NnThKzdK4dJTUQOBoMB0bF3Xmw4EtbFTo4xzeLaoBwcuOdBVDQcKB3/86DUTWjVMXkZOdaqZVo2OU6DllhS+9Q==}
+  jose@6.3.0:
+    resolution: {integrity: sha512-LlJZRLi7aBKfJWPFaikQ28HrxWWDU6a0j6zW0L/N+4rpZ5zdTWuf6QlBwGlsJufZuh/rajqt1Hx4JIZ6LaSqFg==}
 
   joycon@3.1.1:
     resolution: {integrity: sha512-34wB/Y7MW7bzjKRjUKTa46I2Z7eV62Rkhva+KkopW7Qvv/OSWBqvkSY7vusOPrNuZcUG3tApvdVgNB8POj3SPw==}
@@ -3355,7 +3355,7 @@ snapshots:
 
   is-retry-allowed@2.2.0: {}
 
-  jose@6.2.19: {}
+  jose@6.3.0: {}
 
   joycon@3.1.1: {}
 
