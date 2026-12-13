@@ -1,0 +1,39 @@
+{
+  "name": "fastify-middleware",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#src/*": "./src/*.ts",
+    "#test/*": "./test/*.ts",
+    "#e2e/*": "./e2e/*.ts"
+  },
+  "scripts": {
+    "start": "node src/server.ts",
+    "dev": "node --watch --env-file-if-exists=.env src/server.ts",
+    "setup-policy": "node --env-file-if-exists=.env src/setup.ts",
+    "test": "vitest run",
+    "test:e2e": "vitest run --config vitest.e2e.config.ts",
+    "lint": "pnpm run lint:oxlint && pnpm run lint:format && pnpm run lint:types",
+    "lint:oxlint": "oxlint --deny-warnings .",
+    "lint:format": "oxfmt --check .",
+    "lint:types": "tsc -p tsconfig.json",
+    "fix": "oxlint --fix . && oxfmt --write ."
+  },
+  "dependencies": {
+    "fastify": "5.12.9",
+    "fastify-plugin": "6.0.1",
+    "permitio": "2.7.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "packageManager": "pnpm@12.27.0"
+}

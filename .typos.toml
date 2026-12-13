@@ -11,4 +11,5 @@ extend-ignore-re = [
   "`Nd h:mm:ss`", # a duration format: N days
   "code: 'BRE'",  # Bree's location code in the portal demo
   "Dicta, nam\\?", # lorem ipsum in astro-rbac's sample posts
+  "permit-fastify-exmple", # the original repository's name, misspelled as it is on GitHub
 ]
