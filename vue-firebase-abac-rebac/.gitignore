@@ -1,0 +1,22 @@
+# The built UI and the app's local data store
+dist
+.data
+
+# Playwright's results and report (pnpm test:e2e)
+test-results
+playwright-report
+
+# The Firebase emulator's logs
+firebase-debug.log
+*-debug.log
+
+node_modules
+*.log
+*.tsbuildinfo
+.DS_Store
+
+# Local env files and Firebase service account keys
+.env
+.env.*
+!.env.example
+*service-account*.json

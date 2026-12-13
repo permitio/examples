@@ -1,0 +1,14 @@
+{
+  "name": "vue-firebase-abac-rebac-emulator",
+  "private": true,
+  "scripts": {
+    "start": "firebase emulators:start --only auth --project demo-food-delivery"
+  },
+  "dependencies": {
+    "firebase-tools": "15.38.1"
+  },
+  "engines": {
+    "node": ">=24.15 <25"
+  },
+  "packageManager": "pnpm@12.27.0"
+}

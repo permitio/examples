@@ -1,0 +1,12 @@
+**/node_modules
+dist
+.data
+emulator
+screenshots
+test-results
+playwright-report
+.git
+.env
+.env.*
+*service-account*.json
+*.log
