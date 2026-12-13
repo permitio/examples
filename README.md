@@ -49,6 +49,7 @@ when that folder changes.
 | [supertokens](supertokens)                                 | SuperTokens sign-up adds each user to Permit with a role, and Permit decides what the demo page shows     | TypeScript, Next.js, SuperTokens, Docker, local PDP                  |
 | [trino-authz](trino-authz)                                 | Trino asks the Permit PDP before every query: allow or deny, row filters and column masks                 | Trino, PostgreSQL, Next.js, local PDP                                |
 | [vue-food-delivery](vue-food-delivery)                     | A food delivery UI that shows or hides each control from Permit decisions, with permit-fe-sdk and CASL    | Vue, PrimeVue, permit-fe-sdk + CASL, Express, Docker, local PDP      |
+| [vue-rbac](vue-rbac)                                       | A food delivery app with a page per role, where Express asks Permit before every API request (RBAC)       | Vue, PrimeVue, Express, Docker, local PDP                            |
 
 ## Checks
 
