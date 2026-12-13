@@ -109,6 +109,39 @@ git grep -n "Permit check" server
 
 The abilities endpoint answers for any user the request names, because the demo has no sign-in. In a real app, take the user from the session on every route, the abilities endpoint included.
 
+## Following the RBAC blog post
+
+The Permit blog post
+[How to Implement Role-Based Access Control (RBAC) in Vue.js](https://www.permit.io/blog/how-to-implement-role-based-access-control-rbac-in-vuejs)
+walks through this app before it had frontend checks: the same pages, roles, users and server
+check, with each page's user hard-coded. That version is commit
+[`fc76c14`](https://github.com/permitio/permit-vue-example/tree/fc76c14) of the original repo,
+permitio/permit-vue-example. This folder adds permit-fe-sdk and CASL on top of it. What the post
+shows, and where it is here:
+
+| In the post                                                    | In this folder                                                                        |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `src/router/index.ts`, `src/components/AppMenu.vue`            | The same files                                                                        |
+| `src/components/OrdersDisplay.vue`, buttons chosen by props    | The same file; buttons shown from Permit's answers                                    |
+| The Express server in `backend/`, run on its own               | `server/`, which serves the API under `/api` and the built Vue app                    |
+| `checkPermissions` in `backend/src/permissions.ts`, from paths | `checkPermission(permit, action, resource)` in `server/permissions.ts`, on each route |
+| A denied request answers 401                                   | A denied request answers 403                                                          |
+| Permit's cloud PDP and `PERMIT_TOKEN` in `backend/.env`        | A local PDP in Compose and `PERMIT_API_KEY` in `.env`                                 |
+| Resources, roles and users created in the Permit UI            | Created by the `setup` service (`setup/policy.ts`)                                    |
+| `Meal` has `update`                                            | No `update`: the app has no meal editing                                              |
+| A user ID hard-coded in each view, such as `rider1`            | The sidebar's **Current User** switcher                                               |
+
+The post's test, setting the Rider page's user to `customer1` and failing to deliver, works here
+too: pick `customer1` on the Rider page. The **Deliver** button is gone, because the frontend
+checks hide it. The server still refuses the call itself, which you can see by sending it
+directly:
+
+```sh
+curl -i -X POST http://localhost:3000/api/order/1/deliver -H 'user: customer1'
+```
+
+It answers 403 with `You are not permitted to perform this action.`
+
 ## The policy
 
 `setup/policy.ts` holds the policy as data, and `setup/setup.ts` writes it:
