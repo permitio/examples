@@ -20,11 +20,12 @@ const test = base.extend<{ expectDenials: boolean; browserProblems: string[] }>(
         problems.push(`console error: ${text}`);
       });
       page.on('pageerror', (error) => problems.push(`uncaught: ${error.message}`));
-      page.on('requestfailed', (request) =>
-        problems.push(
-          `failed: ${request.method()} ${request.url()} ${request.failure()?.errorText}`,
-        ),
-      );
+      page.on('requestfailed', (request) => {
+        const errorText = request.failure()?.errorText;
+        // A navigation, such as signing out, cancels the page's pending fetches.
+        if (errorText === 'net::ERR_ABORTED') return;
+        problems.push(`failed: ${request.method()} ${request.url()} ${errorText}`);
+      });
       page.on('response', (response) => {
         if (response.status() >= 400 && !denied(response.status())) {
           problems.push(
