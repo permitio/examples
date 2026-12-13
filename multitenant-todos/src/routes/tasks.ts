@@ -1,4 +1,5 @@
 import express from 'express';
+import { rateLimit } from 'express-rate-limit';
 import { HttpError, permitCall } from '#src/errors';
 import { activeUser, denied, idParam, titleOf } from '#src/http';
 import type { AppPermit } from '#src/permit';
@@ -8,6 +9,10 @@ import type { Store } from '#src/store';
 /** The tasks of one list: `/api/v1/boards/:boardId/tasks`. */
 export default function tasks(store: Store, permit: AppPermit): express.Router {
   const router = express.Router({ mergeParams: true });
+  // 300 task calls a minute per client, within the API's limit: the page polls every 5 seconds.
+  router.use(
+    rateLimit({ windowMs: 60_000, limit: 300, standardHeaders: 'draft-8', legacyHeaders: false }),
+  );
 
   /**
    * Answers the list ID once Permit allows the user `task:<action>` in the list's tenant. The check
