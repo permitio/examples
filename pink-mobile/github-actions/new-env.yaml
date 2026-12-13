@@ -1,0 +1,65 @@
+name: demo-new-env
+
+# Creates the Permit environment pr-<pull request number>, a copy of production, when a pull
+# request with the `permissions` label opens or gets that label. Copy this file, run-pdp.yaml and
+# merging.yaml into your repository's .github/workflows; pink-mobile's README explains the setup.
+on:
+  pull_request:
+    types: [opened, reopened, labeled]
+
+# The three workflows share one queue per pull request, so they never change its environment at
+# the same time.
+concurrency:
+  group: permit-env-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  PERMIT_API_URL: ${{ vars.PERMIT_API_URL || 'https://api.permit.io' }}
+  PERMIT_PROJECT: ${{ vars.PERMIT_PROJECT }}
+  PRODUCTION_ENV: production
+  PR_ENV: pr-${{ github.event.pull_request.number }}
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+jobs:
+  demo-new-env:
+    name: Create the environment from production
+    if: contains(github.event.pull_request.labels.*.name, 'permissions')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Copy production to a new environment for this pull request
+        env:
+          PERMIT_PROJECT_API_KEY: ${{ secrets.PERMIT_PROJECT_API_KEY }}
+        run: |
+          envs="$PERMIT_API_URL/v2/projects/$PERMIT_PROJECT/envs"
+          status=$(curl --silent --show-error --max-time 60 --output /dev/null \
+            --write-out '%{http_code}' \
+            --header "Authorization: Bearer $PERMIT_PROJECT_API_KEY" \
+            "$envs/$PR_ENV")
+          case $status in
+            200)
+              echo "$PR_ENV exists already."
+              exit 0
+              ;;
+            404) ;;
+            *)
+              echo "::error::Looking up $PR_ENV returned HTTP $status."
+              exit 1
+              ;;
+          esac
+
+          body=$(jq --null-input --arg key "$PR_ENV" \
+            '{target_env: {new: {key: $key, name: $key}}}')
+          if ! response=$(curl --fail-with-body --silent --show-error --max-time 120 \
+            --header "Authorization: Bearer $PERMIT_PROJECT_API_KEY" \
+            --header 'Content-Type: application/json' \
+            --data "$body" "$envs/$PRODUCTION_ENV/copy"); then
+            echo "::error::Copying $PRODUCTION_ENV to $PR_ENV failed: $response"
+            exit 1
+          fi
+          jq --raw-output '"Created \(.key), a copy of production (id \(.id))."' <<<"$response"
