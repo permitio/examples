@@ -1,0 +1,66 @@
+name: demo-merging
+
+# When a pull request with the `permissions` label closes: if it was merged, copies its Permit
+# environment into production; either way, deletes that environment.
+on:
+  pull_request:
+    types: [closed]
+
+concurrency:
+  group: permit-env-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  PERMIT_API_URL: ${{ vars.PERMIT_API_URL || 'https://api.permit.io' }}
+  PERMIT_PROJECT: ${{ vars.PERMIT_PROJECT }}
+  PRODUCTION_ENV: production
+  PR_ENV: pr-${{ github.event.pull_request.number }}
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+jobs:
+  demo-merging:
+    name: Merge the environment into production
+    if: contains(github.event.pull_request.labels.*.name, 'permissions')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # `overwrite` lets the pull request's changes replace the objects they changed in
+      # production. Objects the pull request deleted stay in production.
+      - name: Copy this pull request's environment into production
+        if: github.event.pull_request.merged
+        env:
+          PERMIT_PROJECT_API_KEY: ${{ secrets.PERMIT_PROJECT_API_KEY }}
+        run: |
+          body=$(jq --null-input --arg target "$PRODUCTION_ENV" \
+            '{target_env: {existing: $target}, conflict_strategy: "overwrite"}')
+          if ! response=$(curl --fail-with-body --silent --show-error --max-time 120 \
+            --header "Authorization: Bearer $PERMIT_PROJECT_API_KEY" \
+            --header 'Content-Type: application/json' \
+            --data "$body" \
+            "$PERMIT_API_URL/v2/projects/$PERMIT_PROJECT/envs/$PR_ENV/copy"); then
+            echo "::error::Copying $PR_ENV into $PRODUCTION_ENV failed: $response"
+            exit 1
+          fi
+          echo "Copied $PR_ENV into $PRODUCTION_ENV."
+
+      - name: Delete this pull request's environment
+        env:
+          PERMIT_PROJECT_API_KEY: ${{ secrets.PERMIT_PROJECT_API_KEY }}
+        run: |
+          status=$(curl --silent --show-error --max-time 60 --output /dev/null \
+            --write-out '%{http_code}' --request DELETE \
+            --header "Authorization: Bearer $PERMIT_PROJECT_API_KEY" \
+            "$PERMIT_API_URL/v2/projects/$PERMIT_PROJECT/envs/$PR_ENV")
+          case $status in
+            2??) echo "Deleted $PR_ENV." ;;
+            404) echo "$PR_ENV does not exist; nothing to delete." ;;
+            *)
+              echo "::error::Deleting $PR_ENV returned HTTP $status."
+              exit 1
+              ;;
+          esac

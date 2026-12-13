@@ -1,0 +1,85 @@
+name: demo-run-pdp-and-tests
+
+# On each push to a pull request with the `permissions` label: writes the pull request's policy
+# (lib/policy.ts) to its Permit environment, starts a local PDP for that environment, and checks
+# the PDP's decisions. It expects pink-mobile at the repository root.
+on:
+  pull_request:
+    types: [synchronize]
+
+concurrency:
+  group: permit-env-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PERMIT_API_URL: ${{ vars.PERMIT_API_URL || 'https://api.permit.io' }}
+  PERMIT_PROJECT: ${{ vars.PERMIT_PROJECT }}
+  PR_ENV: pr-${{ github.event.pull_request.number }}
+  PERMIT_PDP_URL: http://localhost:7766
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+jobs:
+  demo-run-pdp-and-tests:
+    name: Check the policy against a local PDP
+    if: contains(github.event.pull_request.labels.*.name, 'permissions')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The project key stays in this step. Later steps get only the environment's own key.
+      - name: Fetch the API key of this pull request's environment
+        env:
+          PERMIT_PROJECT_API_KEY: ${{ secrets.PERMIT_PROJECT_API_KEY }}
+        run: |
+          if ! response=$(curl --fail-with-body --silent --show-error --max-time 60 \
+            --header "Authorization: Bearer $PERMIT_PROJECT_API_KEY" \
+            "$PERMIT_API_URL/v2/api-key/$PERMIT_PROJECT/$PR_ENV"); then
+            echo "::error::No API key for $PR_ENV (did demo-new-env create it?): $response"
+            exit 1
+          fi
+          env_api_key=$(jq --raw-output '.secret // empty' <<<"$response")
+          if [[ -z $env_api_key ]]; then
+            echo "::error::The API key response for $PR_ENV has no secret."
+            exit 1
+          fi
+          echo "::add-mask::$env_api_key"
+          echo "PERMIT_API_KEY=$env_api_key" >>"$GITHUB_ENV"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        env:
+          npm_config_ignore_scripts: 'true'
+        with:
+          run_install: false
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Install locked dependencies without lifecycle scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Write this pull request's policy to its environment
+        run: pnpm seed
+
+      # The PDP loads the environment's policy when it starts, and reports healthy once it has.
+      - name: Start a local PDP for this pull request's environment
+        id: pdp
+        run: docker compose up --detach --wait pdp
+
+      - name: Check the PDP's decisions
+        run: pnpm check:policy
+
+      - name: Show the PDP log
+        if: failure() && steps.pdp.outcome != 'skipped'
+        run: docker compose logs pdp

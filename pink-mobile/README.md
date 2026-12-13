@@ -125,6 +125,35 @@ Taken against a local Permit backend with the demo's starting data, at twice the
 ![Harry on the Standard plan](screenshots/customer-harry-standard.png)
 ![Hermione denied](screenshots/customer-hermione-denied.png)
 
+## CI/CD with a Permit environment per pull request
+
+`github-actions/` holds three GitHub Actions workflows that give each pull request its own Permit environment, check the policy in it, and merge it into production when the pull request merges. They are the original repository's workflows, which the posts [How Custom GitHub Actions Enabled Us to Streamline Thousands of CI/CD Pipelines](https://www.permit.io/blog/streamline-cicd-with-custom-github-actions) and [Launch Week Day 4: Intelligent Integrations](https://www.permit.io/blog/launch-week-4-integrations) walk through, brought up to date. GitHub runs only the workflows in a repository's root `.github/workflows`, so they never run here; this folder's CI lints them with actionlint and zizmor.
+
+They act only on pull requests with the `permissions` label, and name the environment after the pull request number: `pr-<number>`.
+
+| File           | Workflow                 | Runs when                                            | What it does                                                                                                                                                                                              |
+| -------------- | ------------------------ | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `new-env.yaml` | `demo-new-env`           | the pull request opens or reopens, or gets the label | Copies `production` to a new environment `pr-<number>` with the [copy environment API](https://api.permit.io/v2/redoc#tag/Environments/operation/copy_environment). Does nothing if `pr-<number>` exists. |
+| `run-pdp.yaml` | `demo-run-pdp-and-tests` | each push to the pull request                        | Fetches the API key of `pr-<number>`, writes the pull request's `lib/policy.ts` to that environment (`pnpm seed`), starts the Compose PDP with the key, and runs `pnpm check:policy` against it.          |
+| `merging.yaml` | `demo-merging`           | the pull request closes                              | If it merged, copies `pr-<number>` into `production` with `conflict_strategy: overwrite`, so the pull request's changes replace the objects they changed. Merged or not, then deletes `pr-<number>`.      |
+
+### Use them in your repository
+
+1. Put this folder at the root of your repository, as the original repository had it, and copy the three files into `.github/workflows/`. If the app sits in a subfolder instead, set `defaults.run.working-directory` in `run-pdp.yaml`, and point `node-version-file` and pnpm's `package_json_file` at the subfolder.
+2. Create a project API key with write access to the Permit project and store it as the repository secret `PERMIT_PROJECT_API_KEY`.
+3. Set the repository variable `PERMIT_PROJECT` to the project's key or ID. Set `PERMIT_API_URL` too if your Permit API is not `https://api.permit.io`.
+4. The project needs an environment with the key `production`; `PRODUCTION_ENV` in `new-env.yaml` and `merging.yaml` names another.
+5. Create the `permissions` label, and add it to the pull requests that change the policy.
+
+`run-pdp.yaml` is where your own tests go: replace `pnpm check:policy` with them, and pass `PERMIT_PDP_URL` (http://localhost:7766) to your app.
+
+Good to know:
+
+- The project API key stays in the steps that call the Permit API. Later steps, which run the pull request's code, get only the environment's own key, which the runner masks in the logs. No step prints a key.
+- `run-pdp.yaml` runs on pushes, so the first check runs on the first push after the label goes on.
+- The copy into production adds and updates objects; an object the pull request deleted stays in production. With the API's default conflict strategy, `fail`, the copy stops with 409 at the first object production already has, and an environment copied from production has them all.
+- Pull requests from forks get no secrets, so the workflows fail for them.
+
 ## Checks
 
 Lint (oxlint, oxfmt, strict TypeScript) and test:
@@ -147,7 +176,7 @@ pnpm test:visual
 
 It needs no Permit environment: it builds and starts the app against `e2e/mock-permit.ts`, which stands in for Permit's REST API, with the demo data from `lib/policy.ts`, and for the PDP, with the answers in `e2e/decisions.ts`. A question with no answer there fails the test. To run it against your own stack, with a real PDP and the demo in its starting state (run setup first), set the app's URL: `VISUAL_BASE_URL=http://localhost:3000 pnpm test:visual`. The test changes plans and assignments and puts them back.
 
-CI runs these, the visual test, a dependency audit and the Docker build on every push and pull request that changes this folder (`.github/workflows/pink-mobile.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
+CI runs these, the visual test, a dependency audit, the Docker build, and actionlint and zizmor on `github-actions/` on every push and pull request that changes this folder (`.github/workflows/pink-mobile.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
 
 ## License
 

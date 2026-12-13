@@ -11,6 +11,18 @@ updates:
       github-actions:
         patterns:
           - '*'
+  # pink-mobile's example CI/CD workflows, which GitHub doesn't run from there. Outside the root,
+  # Dependabot reads every YAML file in the directory as a workflow.
+  - package-ecosystem: github-actions
+    directory: /pink-mobile/github-actions
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      pink-mobile-github-actions:
+        patterns:
+          - '*'
   # One entry per example. permitio is vendored from a tarball, which Dependabot leaves alone.
   - package-ecosystem: npm
     versioning-strategy: increase
