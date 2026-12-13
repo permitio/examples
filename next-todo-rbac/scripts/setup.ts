@@ -1,7 +1,7 @@
 /**
- * One-shot setup, safe to re-run: writes the Permit policy (the `Task` resource and the admin,
- * editor, moderator and user roles) and one demo user per role. Run: `pnpm run setup` (or the
- * Compose `setup` service).
+ * One-shot setup, safe to re-run: writes the Permit policy (the `Task` resource, the admin, editor,
+ * moderator and user roles, and the paid-user ABAC rule) and the six demo users. Run: `pnpm run
+ * setup` (or the Compose `setup` service).
  */
 import { applyPolicy, type Log } from '#scripts/policy';
 import { permitSettings } from '@/lib/config';

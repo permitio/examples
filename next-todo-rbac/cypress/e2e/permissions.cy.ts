@@ -1,5 +1,6 @@
 // One place that checks what each demo user may do with the tasks. The tests run in order and
-// share the server's task list: the editor adds "Learn Cypress", the moderator renames it.
+// share the server's task list: the editor adds "Learn Cypress", the moderator renames it, and
+// the paid editors add and remove a task of their own.
 
 const chooseUser = (name: string) => {
   cy.visit('/');
@@ -111,6 +112,49 @@ describe('Task permissions by role', () => {
     // Try to fail in mark task
     markTask('Learn Next.js');
     cy.verifyForbiddenError();
+  });
+
+  it('lets a paid editor (Penny Paid) change only the tasks she added', () => {
+    chooseUser('Penny Paid');
+
+    // Add a task: editors may
+    addTask('Write the ABAC rule');
+    cy.contains('Write the ABAC rule').should('exist');
+
+    // Edit and mark her own task: the ABAC rule for paid users
+    editTask('Write the ABAC rule', 'Test the ABAC rule');
+    cy.contains('Test the ABAC rule').should('exist');
+    markTask('Test the ABAC rule');
+    isMarked('Test the ABAC rule', true);
+    cy.contains('forbidden').should('not.exist');
+
+    // Try to fail in delete another user's task
+    deleteTask('Learn Next.js');
+    cy.verifyForbiddenError();
+    cy.contains('Learn Next.js').should('exist');
+
+    // Try to fail in edit another user's task
+    editTask('Learn Cypress and Next.js', 'Not my task');
+    cy.verifyForbiddenError();
+    cy.get('button[aria-label="Cancel"]').click();
+    cy.contains('Not my task').should('not.exist');
+  });
+
+  it("keeps another paid editor (Percy Paid) off Penny Paid's task", () => {
+    chooseUser('Percy Paid');
+
+    // Try to fail in delete and mark a task Percy did not add
+    deleteTask('Test the ABAC rule');
+    cy.verifyForbiddenError();
+    cy.contains('Test the ABAC rule').should('exist');
+    markTask('Test the ABAC rule');
+    cy.verifyForbiddenError();
+    isMarked('Test the ABAC rule', true);
+
+    // Penny deletes her own task
+    chooseUser('Penny Paid');
+    deleteTask('Test the ABAC rule');
+    cy.contains('Test the ABAC rule').should('not.exist');
   });
 
   it('lets an admin (Thor Admin) add, edit, mark and delete tasks', () => {

@@ -22,7 +22,10 @@ export const permitFake = {
       assignRole: vi.fn(ok),
     },
     resources: { create: vi.fn(ok), update: vi.fn(ok) },
+    resourceAttributes: { create: vi.fn(ok), update: vi.fn(ok) },
     roles: { create: vi.fn(ok), update: vi.fn(ok) },
+    conditionSets: { create: vi.fn(ok), update: vi.fn(ok) },
+    conditionSetRules: { create: vi.fn(ok) },
   },
 };
 

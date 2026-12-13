@@ -28,8 +28,16 @@ const paper = { p: 2.5 } as const;
 
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
+interface TaskListProps {
+  user: string;
+  users: AppUser[];
+  onError: (error: string) => void;
+}
+
 /** The tasks as `user` sees them. Every button calls /api/tasks, where Permit decides. */
-function TaskList({ user, onError }: { user: string; onError: (error: string) => void }) {
+function TaskList({ user, users, onError }: TaskListProps) {
+  const ownerName = (owner: string) =>
+    users.find((candidate) => candidate.key === owner)?.name ?? owner;
   const [tasks, setTasks] = useState<Task[]>([]);
   const [newTask, setNewTask] = useState('');
   const [processing, setProcessing] = useState(false);
@@ -161,7 +169,10 @@ function TaskList({ user, onError }: { user: string; onError: (error: string) =>
                         }
                       />
                     ) : (
-                      <ListItemText primary={task.text} />
+                      <ListItemText
+                        primary={task.text}
+                        secondary={`Added by ${ownerName(task.owner)}`}
+                      />
                     )}
                   </ListItemButton>
                 </ListItem>
@@ -199,7 +210,8 @@ export default function Home() {
               To-do list
             </Typography>
             <Typography>
-              Choose a user. Permit.io decides which task actions the user&apos;s role allows.
+              Choose a user. Permit.io decides which task actions the user&apos;s role allows, and
+              lets paid users change the tasks they added.
             </Typography>
             <FormControl fullWidth disabled={users.length === 0}>
               <InputLabel id="user-select-label">Choose User</InputLabel>
@@ -222,7 +234,7 @@ export default function Home() {
             </FormControl>
           </Stack>
         </Paper>
-        {user === '' ? null : <TaskList key={user} user={user} onError={setError} />}
+        {user === '' ? null : <TaskList key={user} user={user} users={users} onError={setError} />}
       </Stack>
     </Container>
   );

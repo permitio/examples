@@ -3,7 +3,8 @@
  * parts the app talks to:
  *
  * - the PDP: `POST /allowed` (`permit.check()`), answered from the demo users' roles and the role
- *   permissions that setup writes (`DEMO_USERS` and `ROLES` in scripts/policy.ts);
+ *   permissions that setup writes (`DEMO_USERS` and `ROLES` in scripts/policy.ts), and from the
+ *   ABAC rule: a paid user may take the `OWNER_ACTIONS` on a task whose `owner` is that user;
  * - the API: `GET /v2/api-key/scope` and `GET /v2/facts/{project}/{env}/users`, the calls behind
  *   `permit.api.users.list()`, answered with the demo users.
  *
@@ -11,29 +12,42 @@
  */
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { PERMIT_PORT } from '#e2e/env';
-import { DEMO_USERS, ROLES } from '#scripts/policy';
+import { DEMO_USERS, OWNER_ACTIONS, RESOURCE_KEY, ROLES } from '#scripts/policy';
 import { TENANT } from '@/lib/config';
 
 interface CheckInput {
   user?: { key?: unknown };
   action?: unknown;
-  resource?: { type?: unknown; tenant?: unknown };
+  resource?: { type?: unknown; tenant?: unknown; attributes?: { owner?: unknown } };
 }
 
-/** What Permit decides for this input, given the user's role in the default tenant. */
+function isOwnerAction(action: unknown): boolean {
+  return OWNER_ACTIONS.some((ownerAction) => ownerAction === action);
+}
+
+/**
+ * What Permit decides for this input: the user's role in the default tenant, or the ABAC rule for a
+ * paid user's own task.
+ */
 export function decide(input: CheckInput): boolean {
   const user = DEMO_USERS.find((candidate) => candidate.key === input.user?.key);
   if (user === undefined) return false;
   if ((input.resource?.tenant ?? TENANT) !== TENANT) return false;
   const role = ROLES.find((candidate) => candidate.key === user.role);
   const permission = `${String(input.resource?.type)}:${String(input.action)}`;
-  return role?.permissions?.includes(permission) ?? false;
+  if (role?.permissions?.includes(permission) ?? false) return true;
+  return (
+    user.paid &&
+    input.resource?.type === RESOURCE_KEY &&
+    isOwnerAction(input.action) &&
+    input.resource.attributes?.owner === user.key
+  );
 }
 
 const SCOPE = { organization_id: 'org', project_id: 'proj', environment_id: 'env' };
 
 function usersPage() {
-  const data = DEMO_USERS.map(({ key, first_name, last_name }) => ({
+  const data = DEMO_USERS.map(({ key, first_name, last_name, paid }) => ({
     id: key,
     key,
     email: key,
@@ -44,7 +58,7 @@ function usersPage() {
     environment_id: SCOPE.environment_id,
     associated_tenants: [],
     roles: [],
-    attributes: {},
+    attributes: { paid },
     created_at: '2026-01-01T00:00:00Z',
     updated_at: '2026-01-01T00:00:00Z',
   }));

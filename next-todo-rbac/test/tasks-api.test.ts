@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { apiRequest, apiResponse } from '#test/http';
 import { permitApiError, permitFake } from '#test/permit-fake';
-import { resetTasks, type Task } from '@/lib/tasks';
+import { resetTasks, SEED_OWNER, type Task } from '@/lib/tasks';
 import tasks from '@/pages/api/tasks';
 
 const USER = 'editor@permit-todo.app';
@@ -55,11 +55,50 @@ describe('/api/tasks', () => {
         query: { id: '1' },
         body: { text: 'x', isCompleted: true },
       });
-      expect(permitFake.check).toHaveBeenCalledWith(USER, method.toLowerCase(), 'Task');
+      expect(permitFake.check).toHaveBeenCalledWith(USER, method.toLowerCase(), {
+        type: 'Task',
+        attributes: expect.any(Object),
+      });
       expect(sent.status).toBe(403);
       expect(sent.body).toEqual({ message: 'forbidden' });
     },
   );
+
+  it('sends no owner when listing the tasks', async () => {
+    await call('GET');
+    expect(permitFake.check).toHaveBeenCalledWith(USER, 'get', { type: 'Task', attributes: {} });
+  });
+
+  it('sends the user as the owner of a new task, and stores them as its owner', async () => {
+    const sent = await call('POST', { body: { text: 'Mine' } });
+    expect(permitFake.check).toHaveBeenCalledWith(USER, 'post', {
+      type: 'Task',
+      attributes: { owner: USER },
+    });
+    expect(sent.body).toMatchObject({ text: 'Mine', owner: USER });
+  });
+
+  it.each(['PUT', 'PATCH', 'DELETE'])(
+    "sends the stored task's owner on %s, not an owner from the body",
+    async (method) => {
+      await call(method, {
+        query: { id: '1' },
+        body: { text: 'x', isCompleted: true, owner: USER },
+      });
+      expect(permitFake.check).toHaveBeenCalledWith(USER, method.toLowerCase(), {
+        type: 'Task',
+        attributes: { owner: SEED_OWNER },
+      });
+    },
+  );
+
+  it('keeps the owner when a task is replaced', async () => {
+    const sent = await call('PUT', {
+      query: { id: '1' },
+      body: { text: 'x', isCompleted: true, owner: USER },
+    });
+    expect(sent.body).toMatchObject({ owner: SEED_OWNER });
+  });
 
   it('leaves the list as it was after a deny', async () => {
     permitFake.check.mockResolvedValueOnce(false);
@@ -84,16 +123,16 @@ describe('/api/tasks', () => {
     const sent = await call('GET');
     expect(sent.status).toBe(200);
     expect(sent.body).toEqual([
-      { id: 1, text: 'Learn Next.js', isCompleted: true },
-      { id: 2, text: 'Learn React.js', isCompleted: false },
-      { id: 3, text: 'Learn ReactNative', isCompleted: false },
+      { id: 1, text: 'Learn Next.js', isCompleted: true, owner: SEED_OWNER },
+      { id: 2, text: 'Learn React.js', isCompleted: false, owner: SEED_OWNER },
+      { id: 3, text: 'Learn ReactNative', isCompleted: false, owner: SEED_OWNER },
     ]);
   });
 
   it('adds a task on POST', async () => {
     const sent = await call('POST', { body: { text: '  Write tests  ', isCompleted: true } });
     expect(sent.status).toBe(201);
-    expect(sent.body).toEqual({ id: 4, text: 'Write tests', isCompleted: false });
+    expect(sent.body).toEqual({ id: 4, text: 'Write tests', isCompleted: false, owner: USER });
     expect(((await call('GET')).body as Task[]).length).toBe(4);
   });
 
@@ -112,7 +151,12 @@ describe('/api/tasks', () => {
       body: { text: 'Learn React 19', isCompleted: true },
     });
     expect(sent.status).toBe(200);
-    expect(sent.body).toEqual({ id: 2, text: 'Learn React 19', isCompleted: true });
+    expect(sent.body).toEqual({
+      id: 2,
+      text: 'Learn React 19',
+      isCompleted: true,
+      owner: SEED_OWNER,
+    });
   });
 
   it('answers 400 to PUT without a valid text or isCompleted', async () => {
@@ -125,7 +169,12 @@ describe('/api/tasks', () => {
   it('marks a task on PATCH', async () => {
     const sent = await call('PATCH', { query: { id: '3' }, body: { isCompleted: true } });
     expect(sent.status).toBe(200);
-    expect(sent.body).toEqual({ id: 3, text: 'Learn ReactNative', isCompleted: true });
+    expect(sent.body).toEqual({
+      id: 3,
+      text: 'Learn ReactNative',
+      isCompleted: true,
+      owner: SEED_OWNER,
+    });
   });
 
   it('answers 400 to PATCH when isCompleted is not a boolean', async () => {
@@ -141,10 +190,11 @@ describe('/api/tasks', () => {
   });
 
   it.each(['PUT', 'PATCH', 'DELETE'])(
-    'answers 404 to %s for a task that does not exist',
+    'answers 404 to %s for a task that does not exist, before asking Permit',
     async (m) => {
       const sent = await call(m, { query: { id: '99' }, body: { text: 'x', isCompleted: true } });
       expect(sent.status).toBe(404);
+      expect(permitFake.check).not.toHaveBeenCalled();
     },
   );
 
