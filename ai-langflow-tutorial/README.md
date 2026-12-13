@@ -52,7 +52,7 @@ The three flows apply the tutorial's perimeters of the
 | `docker-compose.yml`     | The PDP, `setup`, `jwks` and Langflow                                                        |
 | `e2e/`                   | The browser test and the mock PDP it runs against                                            |
 
-The components are not copied here: the image installs `permit-langflow==0.2.0` from PyPI, and
+The components are not copied here: the image installs `permit-langflow==0.2.1` from PyPI, and
 Langflow loads them from the folder `python -m permit_langflow` prints
 (`LANGFLOW_COMPONENTS_PATH`). Langflow lists them under **Permit**.
 
@@ -224,7 +224,7 @@ The CI audit (`pip-audit`) ignores four orjson advisories (PYSEC-2026-4403 to 44
 release fixes them yet, and Langflow imports orjson directly.
 
 `pyproject.toml` keeps uv to releases that are a week old, except for `permit-langflow`, Permit's
-own package, whose 0.2.0 this example is written for.
+own package, whose 0.2.1 this example is written for.
 
 ## Browser test
 
