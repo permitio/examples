@@ -1,0 +1,12 @@
+TinyTodo, OPAL and Cedar Agent example
+
+TinyTodo comes from the Cedar examples repository,
+https://github.com/cedar-policy/cedar-examples/tree/main/tinytodo, whose NOTICE reads:
+
+    Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+
+Permit.io adapted it to OPAL and Cedar Agent in https://github.com/permitio/tinytodo, and moved it
+into https://github.com/permitio/examples. Files that carry Amazon's copyright header and were
+changed say so in that header.
+
+Licensed under the Apache License, Version 2.0; see LICENSE.

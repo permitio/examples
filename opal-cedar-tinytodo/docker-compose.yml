@@ -1,0 +1,110 @@
+name: opal-cedar-tinytodo
+services:
+  # A local git server holding the policy/ folder. It commits again whenever a .cedar file changes.
+  policy-repo:
+    build: policy-repo
+    # tini runs as PID 1, so the watch loop and git daemon both stop cleanly.
+    init: true
+    volumes:
+      - ./policy:/policy:ro
+      # The repository's history outlives the container, so the OPAL server's clone stays valid
+      # when only this service is recreated. `docker compose down -v` starts both afresh.
+      - policy-repo:/srv/git
+    healthcheck:
+      test: ['CMD', 'git', 'ls-remote', '--exit-code', 'git://127.0.0.1/policy.git', 'main']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # Tracks the policy repository, and tells every OPAL client about new policy and new data.
+  opal_server:
+    image: permitio/opal-server:0.9.9
+    environment:
+      OPAL_POLICY_REPO_URL: git://policy-repo/policy.git
+      OPAL_POLICY_REPO_MAIN_BRANCH: main
+      # Seconds between checks for a new commit. A webhook from your git host can replace polling:
+      # https://docs.opal.ac/tutorials/track_a_git_repo
+      OPAL_POLICY_REPO_POLLING_INTERVAL: '10'
+      # Where a client fetches its initial data: TinyTodo's users, teams and lists, as Cedar
+      # entities. After a change TinyTodo posts the same URL to /data/config, and clients fetch it.
+      OPAL_DATA_CONFIG_SOURCES: >-
+        {"config":{"entries":[{"url":"http://tinytodo:8080/api/entities/get","topics":["policy_data"],"dst_path":""}]}}
+      # By default the OPAL server looks for OPA .rego files. Look for Cedar files instead.
+      OPAL_FILTER_FILE_EXTENSIONS: .cedar
+      OPAL_POLICY_REPO_POLICY_EXTENSIONS: .cedar
+      OPAL_LOG_FORMAT_INCLUDE_PID: 'true'
+      # One worker needs no broadcast channel. Several workers or servers need OPAL_BROADCAST_URI
+      # (Postgres, Redis or Kafka). See "broadcast interface" in the OPAL docs:
+      # https://docs.opal.ac/getting-started/running-opal/run-opal-server/broadcast-interface
+      UVICORN_NUM_WORKERS: '1'
+    ports: ['127.0.0.1:${OPAL_SERVER_PORT:-7002}:7002']
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7002/healthcheck']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    depends_on:
+      policy-repo:
+        condition: service_healthy
+
+  # The decision point. It loads the schema, and rejects policies and entities that don't match it.
+  cedar_agent:
+    image: permitio/cedar-agent:0.2.2
+    user: '10001:10001'
+    environment:
+      CEDAR_AGENT_ADDR: 0.0.0.0
+      CEDAR_AGENT_SCHEMA: /schema/tinytodo.cedarschema.json
+    volumes:
+      - ./server/tinytodo.cedarschema.json:/schema/tinytodo.cedarschema.json:ro
+    # The REST API: POST /v1/is_authorized, GET /v1/policies, GET /v1/data, and /rapidoc
+    ports: ['127.0.0.1:${CEDAR_AGENT_PORT:-8180}:8180']
+    healthcheck:
+      # The image has no HTTP client; bash can at least check the port takes connections.
+      test: ['CMD', 'bash', '-c', 'exec 3<>/dev/tcp/127.0.0.1/8180']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # Keeps the Cedar agent's policies and entities in sync with the OPAL server.
+  opal_client:
+    image: permitio/opal-client-standalone:0.9.9
+    environment:
+      OPAL_SERVER_URL: http://opal_server:7002
+      OPAL_POLICY_STORE_TYPE: CEDAR
+      OPAL_POLICY_STORE_URL: http://cedar_agent:8180
+      OPAL_INLINE_OPA_ENABLED: 'false'
+      OPAL_INLINE_CEDAR_ENABLED: 'false'
+      OPAL_LOG_FORMAT_INCLUDE_PID: 'true'
+    ports: ['127.0.0.1:${OPAL_CLIENT_PORT:-7766}:7000']
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthcheck']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    depends_on:
+      opal_server:
+        condition: service_healthy
+      cedar_agent:
+        condition: service_healthy
+      tinytodo:
+        condition: service_healthy
+
+  # The TinyTodo server: it asks the Cedar agent before every command.
+  tinytodo:
+    build: server
+    environment:
+      CEDAR_AGENT_URL: http://cedar_agent:8180
+      OPAL_SERVER_URL: http://opal_server:7002
+      ENTITIES_URL: http://tinytodo:8080/api/entities/get
+    ports: ['127.0.0.1:${TINYTODO_PORT:-8080}:8080']
+    healthcheck:
+      test: ['CMD', 'bash', '-c', 'exec 3<>/dev/tcp/127.0.0.1/8080']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    depends_on:
+      opal_server:
+        condition: service_healthy
+
+volumes:
+  policy-repo:

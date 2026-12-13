@@ -1515,3 +1515,51 @@ updates:
       opal:
         patterns:
           - 'permitio/opal-*'
+  # Cargo.lock; Cargo.toml pins each crate with `=`, so `increase` moves the pin with the lock.
+  - package-ecosystem: cargo
+    versioning-strategy: increase
+    directory: /opal-cedar-tinytodo/server
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      cargo-dependencies:
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from locking newer releases.
+  - package-ecosystem: uv
+    directory: /opal-cedar-tinytodo/client
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      python-dependencies:
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfiles pin Rust, Debian and Alpine.
+  - package-ecosystem: docker
+    directories:
+      - /opal-cedar-tinytodo/server
+      - /opal-cedar-tinytodo/policy-repo
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  # docker-compose.yml pins OPAL and the Cedar agent. The OPAL server and client share a version:
+  # update them in the same PR.
+  - package-ecosystem: docker-compose
+    directory: /opal-cedar-tinytodo
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      opal:
+        patterns:
+          - 'permitio/opal-*'
