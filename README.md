@@ -33,6 +33,7 @@ when that folder changes.
 | [mongodb-multitenant-rbac](mongodb-multitenant-rbac)       | A support desk where each company is a tenant, and a customer reads only the tickets it created           | TypeScript, Express, Mongoose, MongoDB, Docker, local PDP            |
 | [multitenant-todos](multitenant-todos)                     | Shared to-do lists where each list is a tenant, and a user's role differs from one list to the next       | TypeScript, Express, React, MUI, Auth0, SQLite, Docker, local PDP    |
 | [next-todo-auth0](next-todo-auth0)                         | A to-do list where Auth0 signs users in and Permit checks every task action by role                       | TypeScript, Next.js, MUI, Auth0, Docker, local PDP                   |
+| [next-todo-rbac](next-todo-rbac)                           | A to-do list where you pick a user and Permit checks each task action by role, tested with Cypress        | TypeScript, Next.js, MUI, Cypress, Docker, local PDP                 |
 | [nuxt-food-delivery](nuxt-food-delivery)                   | A multi-city food delivery app that combines RBAC, ABAC and ReBAC on the same actions                     | Nuxt, Vue, PrimeVue, Docker, local PDP                               |
 | [opal-cedar-blog-api](opal-cedar-blog-api)                 | A blog API in Node.js and Python whose Cedar policy OPAL syncs from git: change a rule, no restart        | Node.js, Express, Python, Flask, Cedar Agent, OPAL, Docker           |
 | [opal-cedar-tinytodo](opal-cedar-tinytodo)                 | Cedar's TinyTodo task-list app, with a Cedar agent that OPAL keeps in sync: policies from git, list data  | Rust, warp, Python, Cedar Agent, OPAL, Docker                        |
@@ -49,6 +50,7 @@ when that folder changes.
 | [supabase-rbac](supabase-rbac)                             | A to-do app with Admin and Employee roles, where Edge Functions ask Permit before every write             | React, Vite, Supabase CLI, Edge Functions, Docker, local PDP         |
 | [supertokens](supertokens)                                 | SuperTokens sign-up adds each user to Permit with a role, and Permit decides what the demo page shows     | TypeScript, Next.js, SuperTokens, Docker, local PDP                  |
 | [trino-authz](trino-authz)                                 | Trino asks the Permit PDP before every query: allow or deny, row filters and column masks                 | Trino, PostgreSQL, Next.js, local PDP                                |
+| [vue-firebase-abac-rebac](vue-firebase-abac-rebac)         | Firebase sign-in, then free delivery by order cost (ABAC) and fulfilment by the meal vendor (ReBAC)       | Vue, PrimeVue, Firebase Auth emulator, Express, Docker, local PDP    |
 | [vue-food-delivery](vue-food-delivery)                     | A food delivery UI that shows or hides each control from Permit decisions, with permit-fe-sdk and CASL    | Vue, PrimeVue, permit-fe-sdk + CASL, Express, Docker, local PDP      |
 
 ## Checks
