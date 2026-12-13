@@ -1,0 +1,15 @@
+{
+  "resource": "tasks",
+  "roles": {
+    "admin": ["get", "post", "put"],
+    "user": ["get"]
+  },
+  "users": {
+    "admin@permit-todo.app": "admin",
+    "user@permit-todo.app": "user"
+  },
+  "owned_and_checked": {
+    "actions": ["delete"],
+    "roles": ["admin", "user"]
+  }
+}

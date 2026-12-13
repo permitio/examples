@@ -1,0 +1,17 @@
+# The React Router build and its generated route types
+build
+.react-router
+
+# Playwright's results and report (pnpm test:e2e)
+test-results
+playwright-report
+
+node_modules
+*.log
+*.tsbuildinfo
+.DS_Store
+
+# Local env files
+.env
+.env.*
+!.env.example
