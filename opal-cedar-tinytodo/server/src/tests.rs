@@ -229,8 +229,11 @@ fn every_action_the_server_asks_about_is_in_the_schema() {
         "DeleteTask",
         "EditShare",
     ] {
-        let uid = format!(r#"Action::"{action}""#);
-        assert!(actions.contains(&uid), "{uid} is missing from {actions:?}");
+        let expected = format!(r#"Action::"{action}""#);
+        assert!(
+            actions.contains(&expected),
+            "{expected} is missing from {actions:?}"
+        );
     }
 }
 
