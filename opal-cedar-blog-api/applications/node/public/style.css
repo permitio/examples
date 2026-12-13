@@ -1,0 +1,179 @@
+:root {
+  color-scheme: light;
+  --ink: #1d1b2c;
+  --muted: #5b5872;
+  --line: #dddbe8;
+  --panel: #ffffff;
+  --page: #f5f4fa;
+  --accent: #6247aa;
+  --allow: #1f7a4d;
+  --allow-bg: #e3f4ea;
+  --deny: #b42335;
+  --deny-bg: #fbe7ea;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--ink);
+  background: var(--page);
+}
+
+body {
+  margin: 0;
+}
+
+header {
+  padding: 24px 40px 12px;
+}
+
+header p {
+  max-width: 880px;
+  color: var(--muted);
+  margin: 6px 0 0;
+}
+
+h1 {
+  margin: 0;
+  font-size: 26px;
+}
+
+h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+
+main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  padding: 12px 40px 32px;
+}
+
+section {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px 20px;
+}
+
+section:last-of-type {
+  grid-column: 1 / -1;
+}
+
+section p {
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+
+label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+select,
+button {
+  font: inherit;
+  font-size: 14px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+}
+
+button {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+
+#responses {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 0;
+  display: grid;
+  gap: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}
+
+#responses li,
+td {
+  border-radius: 6px;
+}
+
+#responses li {
+  padding: 7px 10px;
+}
+
+[data-allowed='true'] {
+  background: var(--allow-bg);
+  color: var(--allow);
+}
+
+[data-allowed='false'] {
+  background: var(--deny-bg);
+  color: var(--deny);
+}
+
+table {
+  margin-top: 14px;
+  border-collapse: separate;
+  border-spacing: 4px;
+  font-size: 13px;
+  width: 100%;
+}
+
+th {
+  text-align: left;
+  font-weight: 600;
+  padding: 4px 6px;
+}
+
+td {
+  padding: 6px 8px;
+  font-weight: 600;
+  text-align: center;
+}
+
+#policies {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+figure {
+  margin: 0;
+}
+
+figcaption {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+pre {
+  margin: 0;
+  background: #1d1b2c;
+  color: #eceaf6;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+#status {
+  grid-column: 1 / -1;
+  color: var(--deny);
+  margin: 0;
+}
+
+#status:empty {
+  display: none;
+}

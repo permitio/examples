@@ -1,0 +1,104 @@
+name: opal-cedar-blog-api
+services:
+  # Serves data/data.json, the Cedar entities (users, roles, actions) OPAL loads into the agent.
+  data:
+    image: nginx:1.30.9-alpine
+    volumes:
+      - ./data:/usr/share/nginx/html:ro
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1/data.json']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # A local git server holding the policy/ folder. It commits again whenever a .cedar file changes.
+  policy-repo:
+    build: policy-repo
+    # tini runs as PID 1, so the watch loop and git daemon both stop cleanly.
+    init: true
+    volumes:
+      - ./policy:/policy:ro
+      # The repository's history outlives the container, so the OPAL server's clone stays valid
+      # when only this service is recreated. `docker compose down -v` starts both afresh.
+      - policy-repo:/srv/git
+    healthcheck:
+      test: ['CMD', 'git', 'ls-remote', '--exit-code', 'git://127.0.0.1/policy.git', 'main']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # Tracks the policy repository and the data sources, and pushes both to every OPAL client.
+  opal_server:
+    image: permitio/opal-server:0.9.9
+    environment:
+      OPAL_POLICY_REPO_URL: git://policy-repo/policy.git
+      OPAL_POLICY_REPO_MAIN_BRANCH: main
+      # Seconds between checks for a new commit. A webhook from your git host can replace polling:
+      # https://docs.opal.ac/tutorials/track_a_git_repo
+      OPAL_POLICY_REPO_POLLING_INTERVAL: '10'
+      # Where clients fetch their initial data from, and the topic they subscribe to for updates.
+      OPAL_DATA_CONFIG_SOURCES: >-
+        {"config":{"entries":[{"url":"http://data/data.json","topics":["policy_data"],"dst_path":""}]}}
+      # By default the OPAL server looks for OPA .rego files. Look for Cedar files instead.
+      OPAL_FILTER_FILE_EXTENSIONS: .cedar
+      OPAL_POLICY_REPO_POLICY_EXTENSIONS: .cedar
+      OPAL_LOG_FORMAT_INCLUDE_PID: 'true'
+      # One worker needs no broadcast channel. Several workers or servers need OPAL_BROADCAST_URI
+      # (Postgres, Redis or Kafka). See "broadcast interface" in the OPAL docs:
+      # https://docs.opal.ac/getting-started/running-opal/run-opal-server/broadcast-interface
+      UVICORN_NUM_WORKERS: '1'
+    ports: ['127.0.0.1:${OPAL_SERVER_PORT:-7002}:7002']
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7002/healthcheck']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    depends_on:
+      data:
+        condition: service_healthy
+      policy-repo:
+        condition: service_healthy
+
+  # Runs the Cedar agent (the decision point) and keeps its policies and entities in sync.
+  opal_client:
+    image: permitio/opal-client-cedar:0.9.9
+    environment:
+      OPAL_SERVER_URL: http://opal_server:7002
+      OPAL_LOG_FORMAT_INCLUDE_PID: 'true'
+    ports:
+      - '127.0.0.1:${OPAL_CLIENT_PORT:-7766}:7000'
+      # The Cedar agent's REST API: POST /v1/is_authorized, GET /v1/policies, GET /v1/data
+      - '127.0.0.1:${CEDAR_AGENT_PORT:-8180}:8180'
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthcheck']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    depends_on:
+      opal_server:
+        condition: service_healthy
+
+  # The blog API in Node.js (Express): it asks the Cedar agent before every route.
+  node:
+    build: applications/node
+    environment:
+      PORT: '3000'
+      CEDAR_AGENT_URL: http://opal_client:8180
+    ports: ['127.0.0.1:${NODE_APP_PORT:-3000}:3000']
+    depends_on:
+      opal_client:
+        condition: service_healthy
+
+  # The same blog API in Python (Flask), enforcing the same policy through the same agent.
+  python:
+    build: applications/python
+    environment:
+      PORT: '3001'
+      CEDAR_AGENT_URL: http://opal_client:8180
+    ports: ['127.0.0.1:${PYTHON_APP_PORT:-3001}:3001']
+    depends_on:
+      opal_client:
+        condition: service_healthy
+
+volumes:
+  policy-repo:

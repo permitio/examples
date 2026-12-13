@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blog API: Cedar and OPAL</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Blog API with Cedar and OPAL</h1>
+      <p>
+        Every request on this page goes to the Node.js blog API. Before it answers, the API asks the
+        Cedar agent, which OPAL keeps in sync with the policy repository and the data source.
+      </p>
+    </header>
+    <main>
+      <section aria-labelledby="try-heading">
+        <h2 id="try-heading">Send a request</h2>
+        <form id="request-form">
+          <label>
+            User
+            <select name="user" id="user">
+              <option>admin@blog.app</option>
+              <option>senior_writer@blog.app</option>
+              <option selected>writer@blog.app</option>
+              <option>user@blog.app</option>
+            </select>
+          </label>
+          <label>
+            Request
+            <select name="request" id="request">
+              <option value="GET /article">GET /article</option>
+              <option value="POST /article/2" selected>POST /article/2</option>
+              <option value="PUT /article/2">PUT /article/2</option>
+              <option value="DELETE /article/2">DELETE /article/2</option>
+            </select>
+          </label>
+          <label>
+            Body
+            <select name="body" id="body">
+              <option value="">none</option>
+              <option value='{"published":true}'>{"published": true}</option>
+              <option value='{"published":false}'>{"published": false}</option>
+            </select>
+          </label>
+          <button type="submit">Send</button>
+        </form>
+        <ol id="responses" aria-label="Responses"></ol>
+      </section>
+
+      <section aria-labelledby="matrix-heading">
+        <h2 id="matrix-heading">Every user, every request</h2>
+        <p>
+          Each cell is the status the API answered, with <code>{"published": true}</code> as the
+          body.
+        </p>
+        <button type="button" id="run-matrix">Run every combination</button>
+        <table id="matrix" hidden>
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <section aria-labelledby="policies-heading">
+        <h2 id="policies-heading">Policies in the Cedar agent</h2>
+        <p>
+          What OPAL loaded from the policy repository. Edit a file in <code>policy/</code> and
+          refresh: the change shows here within about 15 seconds.
+        </p>
+        <button type="button" id="refresh-policies">Refresh policies</button>
+        <div id="policies"></div>
+      </section>
+      <p id="status" role="status"></p>
+    </main>
+  </body>
+</html>
