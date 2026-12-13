@@ -1676,7 +1676,6 @@ updates:
           - 'permitio/opal-*'
   # Cargo.lock; Cargo.toml pins each crate with `=`, so `increase` moves the pin with the lock.
   - package-ecosystem: cargo
-    versioning-strategy: increase
     directory: /opal-cedar-tinytodo/server
     schedule:
       interval: weekly
