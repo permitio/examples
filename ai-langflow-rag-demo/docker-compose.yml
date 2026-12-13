@@ -51,7 +51,7 @@ services:
 
   # Ollama runs the embedding model and the chat model on your machine (CPU is enough).
   ollama:
-    image: ollama/ollama:0.40.20
+    image: ollama/ollama:0.40.21
     volumes: ['ollama-models:/root/.ollama']
     healthcheck:
       test: ['CMD', 'ollama', 'list']
@@ -61,7 +61,7 @@ services:
 
   # Downloads the two models into the `ollama-models` volume once (about 1 GB), then exits.
   ollama-pull:
-    image: ollama/ollama:0.40.20
+    image: ollama/ollama:0.40.21
     entrypoint: ['sh', '-c']
     command: ['ollama pull all-minilm:22m && ollama pull qwen2.5:1.5b']
     environment:
