@@ -1730,16 +1730,6 @@ updates:
     cooldown:
       default-days: 7
       semver-major-days: 14
-    ignore:
-      # langchain-permit 0.2.0 requires the 0.3 lines of langchain, langchain-core,
-      # langchain-community and langchain-text-splitters; langchain-chroma 0.2 and langchain-openai
-      # 0.3 are the lines that run on langchain-core 0.3. Lift these once langchain-permit moves on.
-      - dependency-name: 'langchain*'
-        update-types: [version-update:semver-major, version-update:semver-minor]
-      # langchain-chroma 0.2 sets no upper bound on chromadb, whose minor releases have changed its
-      # API before. Take them by hand, with the tests.
-      - dependency-name: chromadb
-        update-types: [version-update:semver-major, version-update:semver-minor]
     groups:
       runtime-dependencies:
         dependency-type: production

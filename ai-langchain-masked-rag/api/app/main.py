@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field
 
 from app import access
 from app.access import ShareLevel
-from app.chat import PER_COLLECTION, Chat, ModelUnavailableError, permit_document_retrievers
+from app.chat import PER_STORE, Chat, ModelUnavailableError, permit_document_retrievers
 from app.identity import persona_from
 from app.index import build_index
 from app.records import Catalog, Document, Persona, Product, load_catalog
@@ -50,11 +50,11 @@ async def build_services(
     llm_settings: LlmSettings,
     llm: BaseChatModel,
     embeddings: Embeddings,
-    per_collection: int = PER_COLLECTION,
+    per_store: int = PER_STORE,
 ) -> Services:
     """Loads the records, builds the index and wires the chat.
 
-    `per_collection` is how many passages each collection's search returns.
+    `per_store` is how many passages each store's search returns.
     """
     catalog = load_catalog()
     index = await build_index(catalog, embeddings)
@@ -64,8 +64,8 @@ async def build_services(
         catalog=catalog,
         index=index,
         llm=llm,
-        document_retrievers=permit_document_retrievers(permit_settings, index, llm, per_collection),
-        per_collection=per_collection,
+        document_retrievers=permit_document_retrievers(permit_settings, index, llm, per_store),
+        per_store=per_store,
     )
     return Services(catalog, permit, chat, llm_settings.base_url)
 

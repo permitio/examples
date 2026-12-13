@@ -10,13 +10,18 @@ ENV UV_COMPILE_BYTECODE=1 \
     UV_PYTHON_DOWNLOADS=never \
     UV_PROJECT_ENVIRONMENT=/srv/api/.venv \
     PATH=/srv/api/.venv/bin:$PATH \
-    PYTHONUNBUFFERED=1 \
-    ANONYMIZED_TELEMETRY=False
+    PYTHONUNBUFFERED=1
 WORKDIR /srv/api
 RUN useradd --create-home --uid 10001 app
-# uv checks every package against the hashes in uv.lock.
+# uv checks every package against the hashes in uv.lock, and langchain-permit against its commit.
+# git is only for that git source (until langchain-permit 0.3.0 is on PyPI), so it is removed in
+# the same layer.
 COPY api/pyproject.toml api/uv.lock api/.python-version ./
-RUN uv sync --frozen --no-dev --no-install-project
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends git ca-certificates \
+  && uv sync --frozen --no-dev --no-install-project --no-cache \
+  && apt-get purge -y --auto-remove git \
+  && rm -rf /var/lib/apt/lists/*
 COPY data/ /srv/data/
 COPY api/app/ app/
 

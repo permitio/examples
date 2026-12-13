@@ -1,10 +1,10 @@
 """One chat turn: retrieve at the user's levels, check every passage again, then ask the model.
 
 1. Documents: one `PermitSelfQueryRetriever` per level. Each asks the PDP which documents the user
-   has `view_<level>` on (roles and derived roles), searches only those in that level's
-   collection, and refuses a result outside them.
+   has `view_<level>` on (roles and derived roles), searches only those in that level's store,
+   and refuses a result outside them.
 2. Products: their rules read attributes, which the retriever's permission list does not cover,
-   so one bulk check gives the user's level on each product, then each level's collection is
+   so one bulk check gives the user's level on each product, then each level's store is
    searched for those products only.
 3. Merge: a record found at two levels keeps the higher one; at most `MAX_PASSAGES`.
 4. Gate: `LangchainPermissionsCheckTool` asks the PDP again about the exact level written on each
@@ -30,7 +30,7 @@ from langchain_permit import LangchainPermissionsCheckTool, PermitSelfQueryRetri
 from permit import Permit
 
 from app.access import levels_for, resource_of
-from app.index import Index
+from app.index import Index, PassageFilterTranslator, record_in
 from app.records import Catalog, Document, Product, ResourceType
 from app.redaction import LEVELS, Level
 from app.settings import PermitSettings
@@ -38,7 +38,7 @@ from app.settings import PermitSettings
 logger = logging.getLogger("app.chat")
 
 MAX_PASSAGES = 8
-PER_COLLECTION = 2
+PER_STORE = 2
 
 REFUSAL = "I can't find anything about that in the records you may see."
 
@@ -89,9 +89,9 @@ DocumentRetrieverFactory = Callable[[str, Level], BaseRetriever]
 
 
 def permit_document_retrievers(
-    settings: PermitSettings, index: Index, llm: BaseChatModel, k: int = PER_COLLECTION
+    settings: PermitSettings, index: Index, llm: BaseChatModel, k: int = PER_STORE
 ) -> DocumentRetrieverFactory:
-    """Builds, per user and level, the retriever over that level's document collection."""
+    """Builds, per user and level, the retriever over that level's document store."""
 
     def build(user: str, level: Level) -> BaseRetriever:
         return PermitSelfQueryRetriever(
@@ -101,6 +101,7 @@ def permit_document_retrievers(
             resource_type="document",
             action=f"view_{level}",
             vectorstore=index.store("document", level),
+            structured_query_translator=PassageFilterTranslator(),
             id_field="record_id",
             # Required by the retriever; with the pass-through query constructor it is not called.
             llm=llm,
@@ -145,7 +146,7 @@ class Chat:
         llm: BaseChatModel,
         document_retrievers: DocumentRetrieverFactory,
         check_tool: BaseTool | None = None,
-        per_collection: int = PER_COLLECTION,
+        per_store: int = PER_STORE,
     ) -> None:
         """Wires the chat to the PDP, the records, the index and the model."""
         self._permit = permit
@@ -154,7 +155,7 @@ class Chat:
         self._llm = llm
         self._document_retrievers = document_retrievers
         self._check_tool = check_tool or LangchainPermissionsCheckTool(permit=permit)
-        self._per_collection = per_collection
+        self._per_store = per_store
 
     async def _documents(self, user: str, question: str) -> list[Passage]:
         retrievers = [self._document_retrievers(user, level) for level in LEVELS]
@@ -170,9 +171,7 @@ class Chat:
             if keys:
                 store = self._index.store("product", level)
                 searches.append(
-                    store.asimilarity_search(
-                        question, k=self._per_collection, filter={"record_id": {"$in": keys}}
-                    )
+                    store.asimilarity_search(question, k=self._per_store, filter=record_in(keys))
                 )
         found = await asyncio.gather(*searches)
         return [passage for passages in found for passage in passages]

@@ -41,35 +41,26 @@ jobs:
           version: 0.13.12
           enable-cache: false
       # Installs only pip-audit (the `audit` group), then audits every locked package by hash.
-      # Each ignored advisory has no fix the example can take, and none is in code it runs:
-      # - chromadb (311, 3813, 3814, 3815): no fixed release. All four are in the Chroma server
-      #   (its auth providers and server-side embedding models); the example runs Chroma in
-      #   process, with no server, no auth provider and no remote model.
-      # - langchain 2192, langchain-core 2193 and 2562, langchain-openai 76 and
-      #   langchain-text-splitters 77: fixed only in the 1.x lines, and langchain-permit 0.2.0
-      #   requires the 0.3 lines.
-      #   They are in file-search middleware, prompt loading from files, image token counting and
-      #   HTMLHeaderTextSplitter.split_text_from_url, none of which the example calls.
-      # - orjson (4403 to 4406): no fixed release; 3.13.0, the latest, is affected. chromadb and
-      #   langsmith import it.
-      # Remove each line once a release the example can take fixes it.
+      # langchain-permit is left out until 0.3.0 is on PyPI: it comes from a git commit, which has
+      # no hash for pip-audit to check and no PyPI release to look up. Remove that flag with the
+      # git source in pyproject.toml.
+      # The ignored advisories are orjson's, which langsmith imports (through langchain-core). None
+      # has a fixed release: 3.13.0, the latest orjson, is affected by all four. langsmith calls
+      # orjson to send traces to LangSmith and read its replies, and the example never enables
+      # tracing, so none of the affected calls runs:
+      # - PYSEC-2026-4403: key hash collisions in orjson.loads().
+      # - PYSEC-2026-4404: heap overflow in orjson.dumps() on strings followed by numbers.
+      # - PYSEC-2026-4405: use-after-free in orjson.loads() on a released memoryview.
+      # - PYSEC-2026-4406: heap overflow in orjson.dumps() when closing nested arrays.
+      # Remove each line once an orjson release fixes it.
       - name: Audit the Python lockfile before installing the app's dependencies
         working-directory: ai-langchain-masked-rag/api
         run: |
           uv sync --frozen --only-group audit
           uv export --frozen --all-groups --format requirements-txt --no-emit-project \
-            --output-file "$RUNNER_TEMP/requirements.txt"
+            --no-emit-package langchain-permit --output-file "$RUNNER_TEMP/requirements.txt"
           uv run --frozen --no-sync pip-audit --strict --disable-pip --require-hashes \
             --progress-spinner off --requirement "$RUNNER_TEMP/requirements.txt" \
-            --ignore-vuln PYSEC-2026-311 \
-            --ignore-vuln PYSEC-2026-3813 \
-            --ignore-vuln PYSEC-2026-3814 \
-            --ignore-vuln PYSEC-2026-3815 \
-            --ignore-vuln PYSEC-2026-2192 \
-            --ignore-vuln PYSEC-2026-2193 \
-            --ignore-vuln PYSEC-2026-2562 \
-            --ignore-vuln PYSEC-2026-76 \
-            --ignore-vuln PYSEC-2026-77 \
             --ignore-vuln PYSEC-2026-4403 \
             --ignore-vuln PYSEC-2026-4404 \
             --ignore-vuln PYSEC-2026-4405 \

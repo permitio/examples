@@ -6,17 +6,12 @@ license = "MIT"
 requires-python = "==3.13.*"
 dependencies = [
     "aiohttp==3.14.5",
-    "chromadb==1.5.9",
     "fastapi==0.165.2",
-    # langchain-permit 0.2.0 needs the 0.3 line of langchain, langchain-core and
-    # langchain-community; langchain-chroma 0.2 and langchain-openai 0.3 are the lines that run on
-    # langchain-core 0.3.
-    "langchain==0.3.30",
-    "langchain-chroma==0.2.6",
-    "langchain-community==0.3.31",
-    "langchain-core==0.3.86",
-    "langchain-openai==0.3.35",
-    "langchain-permit==0.2.0",
+    "langchain-core==1.9.1",
+    "langchain-openai==1.8.7",
+    "langchain-permit==0.3.0",
+    # InMemoryVectorStore ranks with numpy, which langchain-core leaves optional.
+    "numpy==2.5.5",
     "permit==3.0.1",
     "pydantic==2.14.4",
     "uvicorn==0.55.0",
@@ -37,9 +32,13 @@ dev = [
 [tool.uv]
 # Only releases that have been public for a week: a compromised release is usually caught sooner.
 exclude-newer = "7 days"
-# langchain-permit is Permit's own package; 0.2.0 is the release this example is written for.
-exclude-newer-package = { langchain-permit = false }
 package = false
+
+# langchain-permit 0.3.0 (LangChain 1.x) is not on PyPI yet: the commit it will be released from.
+# Remove this table once 0.3.0 is published.
+[tool.uv.sources.langchain-permit]
+git = "https://github.com/permitio/langchain-permit"
+rev = "e736e2bb550ac0e7305706334f7192eca94bafb7"
 
 [tool.ruff]
 line-length = 100
@@ -82,7 +81,9 @@ testpaths = ["tests"]
 addopts = "-q --strict-markers"
 filterwarnings = [
     "error",
-    # SelfQueryRetriever imports every LangChain translator, Redis's among them, whose schema still
-    # uses pydantic's V1 validators. Third-party code the example does not call.
+    # langchain-permit's retriever imports langchain-community, which warns on import that it is
+    # being sunset, and SelfQueryRetriever imports every translator, Redis's among them, whose
+    # schema still uses pydantic's V1 validators. Third-party code the example does not call.
+    "ignore:`langchain-community` is being sunset:DeprecationWarning",
     "ignore::pydantic.warnings.PydanticDeprecatedSince20:langchain_community.vectorstores.redis",
 ]

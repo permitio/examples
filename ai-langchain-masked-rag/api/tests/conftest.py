@@ -117,12 +117,12 @@ def make_client(pdp_url: str, llm: RecordingChatModel) -> Iterator[AppFactory]:
     """Builds an API client; keyword arguments change how its services are built."""
     clients: list[TestClient] = []
 
-    def make(pdp: str = pdp_url, per_collection: int = 2, **faults: Any) -> TestClient:
+    def make(pdp: str = pdp_url, per_store: int = 2, **faults: Any) -> TestClient:
         """`faults` replace the chat's collaborators by name, to break it on purpose."""
 
         async def build() -> Services:
             services = await build_services(
-                permit_settings(pdp), LLM_SETTINGS, llm, FakeEmbeddings(), per_collection
+                permit_settings(pdp), LLM_SETTINGS, llm, FakeEmbeddings(), per_store
             )
             for name, value in faults.items():
                 setattr(services.chat, f"_{name}", value)

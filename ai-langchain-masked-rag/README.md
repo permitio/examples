@@ -172,9 +172,9 @@ every level in it, and the tests check the app against it.
 
 ### Render, then index
 
-At start the API renders every record at every level and embeds each rendering into the collection
-of its type and level: `product_full`, `product_masked`, `product_name`, and the same three for
-documents. A masked passage looks like this:
+At start the API renders every record at every level and embeds each rendering into the vector
+store of its type and level: six LangChain `InMemoryVectorStore`s, one each for products and
+documents at `full`, `masked` and `name`. A masked passage looks like this:
 
 ```text
 Product: Humblerook
@@ -187,17 +187,20 @@ Launch year: 2027
 Withheld: unit cost, margin, supplier, exact launch date.
 ```
 
-A search in `product_masked` cannot match on a unit cost, because no unit cost was ever embedded
-there. The `Withheld:` line names fields, never values, so the model can say a value is not
+A search in the masked product store cannot match on a unit cost, because no unit cost was ever
+embedded there. The `Withheld:` line names fields, never values, so the model can say a value is not
 available instead of guessing one.
 
 ### One chat question
 
 1. **Documents**: one `PermitSelfQueryRetriever` per level, run at the same time. Each asks the
    PDP which documents the person has `view_<level>` on (derived roles included), searches only
-   those IDs in that level's collection, and raises if a result is not one of them.
+   those IDs in that level's store, and raises if a result is not one of them. LangChain has no
+   self-query translator for `InMemoryVectorStore`, so `PassageFilterTranslator` in `index.py`
+   turns the retriever's filter (`record_id` in the permitted IDs) into the store's filter
+   function.
 2. **Products**: one `bulk_check` of 27 checks (nine products, three actions, the product's `line`
-   and `stage` attached) gives each product's level; each level's collection is searched for those
+   and `stage` attached) gives each product's level; each level's store is searched for those
    products only.
 3. **Merge**: a record found at two levels keeps the higher one; at most eight passages.
 4. **Gate**: `LangchainPermissionsCheckTool` checks each passage again, for the level written on
