@@ -171,6 +171,38 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  # The CI/CD workflows in github-actions/ are examples to copy, so GitHub never runs them here.
+  github-actions:
+    name: GitHub Actions examples
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install verified actionlint binary
+        run: |
+          actionlint_url=https://github.com/rhysd/actionlint/releases/download/v1.7.12
+          curl --fail --silent --show-error --location --max-time 60 \
+            "$actionlint_url/actionlint_1.7.12_linux_amd64.tar.gz" \
+            --output "$RUNNER_TEMP/actionlint.tar.gz"
+          printf '%s  %s\n' \
+            '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8' \
+            "$RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+      - name: Lint the example workflows and their shell scripts
+        run: '"$RUNNER_TEMP/actionlint" github-actions/*.yaml'
+      - name: Audit the example workflows' security
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          version: 1.33.1
+          advanced-security: false
+          inputs: >-
+            pink-mobile/github-actions/new-env.yaml
+            pink-mobile/github-actions/run-pdp.yaml
+            pink-mobile/github-actions/merging.yaml
+
   image:
     name: Docker image
     needs: audit

@@ -1,0 +1,17 @@
+{
+  "name": "vue-firebase-abac-rebac-emulator",
+  "private": true,
+  "description": "The Firebase Auth emulator the app signs in to, with the demo users",
+  "type": "module",
+  "scripts": {
+    "start": "firebase emulators:start --only auth --import seed",
+    "start:e2e": "firebase emulators:start --only auth --import seed --config firebase.e2e.json"
+  },
+  "dependencies": {
+    "firebase-tools": "15.38.1"
+  },
+  "engines": {
+    "node": ">=24.15 <25"
+  },
+  "packageManager": "pnpm@12.27.0"
+}

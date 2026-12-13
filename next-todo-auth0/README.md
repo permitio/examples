@@ -138,12 +138,40 @@ Auth0 Action, then assign the role in **Directory**.
   exists in Permit is left alone; a new one is created with `permit.api.users.sync()`, then each
   role in the claim is assigned with `permit.api.users.assignRole()` in the `default` tenant.
 - `scripts/setup.ts`: writes the policy above with `permit.api.resources` and `permit.api.roles`.
+- `auth0/post-login-action.cjs`: the blog post's Auth0 Action, an alternative to `/postLogin` (see
+  [Following the blog post](#following-the-blog-post)).
 
 The login sync runs only on a user's first login, so role changes you make later in Permit stay.
 Role changes made later in Auth0 don't reach Permit; choose one system to own roles after the first
 login.
 
 Tasks live in the server's memory: they start again from three sample tasks on each restart.
+
+## Following the blog post
+
+The Permit blog post
+[Add RBAC authorization to Auth0](https://www.permit.io/blog/add-rbac-authorization-to-auth0)
+builds this app step by step. Its starting point, the to-do list with Auth0 login and no Permit,
+is commit
+[`b27cae1`](https://github.com/permitio/permit-next-todo-starter/tree/b27cae1) of the original
+repo, permitio/permit-next-todo-starter. This folder is where the post ends, with these
+differences:
+
+- **Syncing users.** The post syncs each user from an Auth0 post-login Action. That Action is in
+  [`auth0/post-login-action.cjs`](auth0/post-login-action.cjs), updated for the current `permitio`
+  SDK. Paste it into an Action as its header comment says. The app's own `/postLogin` page does
+  the same sync, so you can use either one or both.
+- **User key.** The post keys Permit users by email. This app and the Action use the Auth0 user
+  ID (`auth0|...`), which stays the same when a user changes their email.
+- **Roles.** The post's table uses `admin`, `editor` (`get`, `post`) and `moderator` (`get`,
+  `put`). `pnpm run setup` writes `admin`, `manager` and `viewer` (see [The policy](#the-policy)).
+  To follow the post's table, add its roles in Permit and in Auth0 with the same lowercase keys.
+- **Settings.** `@auth0/nextjs-auth0` 4 reads `AUTH0_DOMAIN` instead of the post's
+  `AUTH0_ISSUER_BASE_URL`, and `APP_BASE_URL` (optional; Compose sets it) instead of
+  `AUTH0_BASE_URL`. The app reads the Permit key from `PERMIT_API_KEY` rather than
+  `PERMIT_SDK_TOKEN`. `.env.example` lists the values to fill in.
+- **PDP.** The post uses Permit's cloud PDP. The app asks a local PDP (see
+  [Run it in dev mode](#run-it-in-dev-mode)). The cloud PDP answers this example's checks too.
 
 ## Checks
 
@@ -156,7 +184,8 @@ pnpm test      # vitest
 
 The tests call the API route, the post-login page and the setup script with the Permit SDK replaced
 by a fake (`test/permit-fake.ts`), and sign in with a session cookie made by Auth0's own testing
-helper (`@auth0/nextjs-auth0/testing`), so they need no Auth0 tenant and no Permit account.
+helper (`@auth0/nextjs-auth0/testing`), so they need no Auth0 tenant and no Permit account. The
+Auth0 Action's test runs the real SDK against a local server that stands in for Permit's API.
 
 ## Tests
 

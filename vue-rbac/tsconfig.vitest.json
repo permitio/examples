@@ -1,0 +1,9 @@
+{
+  // The tests of the Vue app's modules (test/web-*.test.ts): the app's settings plus Node's types.
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.vitest.tsbuildinfo",
+    "types": ["node", "vite/client"]
+  },
+  "include": ["src/**/*.ts", "src/**/*.vue", "shared/**/*.ts", "test/web-*.test.ts"]
+}
