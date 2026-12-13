@@ -1,0 +1,12 @@
+**/node_modules
+.git
+.env
+.env.*
+.serverless
+screenshots
+test
+tools
+e2e
+playwright.config.js
+test-results
+playwright-report

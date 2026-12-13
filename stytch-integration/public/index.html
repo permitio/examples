@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stytch to Permit.io sync</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Stytch to Permit.io sync</h1>
+        <p class="intro">
+          Stytch sends a webhook when a member or an organization changes. The app reads the member
+          from Stytch and writes it to Permit: each organization becomes a tenant, each member a
+          user, and each Stytch role a Permit role in that tenant.
+        </p>
+      </header>
+      <p id="status" role="status"></p>
+
+      <section aria-labelledby="members-heading">
+        <h2 id="members-heading">What Permit lets each member do</h2>
+        <p>
+          Permit's PDP answers, for each synced member, whether it may read, edit or delete a
+          <code>document</code> in its organization's tenant.
+        </p>
+        <p id="no-members" hidden>
+          No members in Permit yet. Create one in Stytch, or start the mock Stytch, which sends an
+          event for each of its members.
+        </p>
+        <table id="members" hidden>
+          <thead>
+            <tr>
+              <th scope="col">Member</th>
+              <th scope="col">Organization (tenant)</th>
+              <th scope="col">Roles</th>
+              <th scope="col">Read</th>
+              <th scope="col">Edit</th>
+              <th scope="col">Delete</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <section aria-labelledby="deliveries-heading">
+        <h2 id="deliveries-heading">Webhook deliveries</h2>
+        <p>The latest events the app received since it started, newest first.</p>
+        <p id="no-deliveries" hidden>No webhook deliveries yet.</p>
+        <ol id="deliveries" class="deliveries" hidden></ol>
+      </section>
+    </main>
+  </body>
+</html>

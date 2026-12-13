@@ -1,0 +1,35 @@
+{
+  "$comment": "The PDP's answers in a run against Permit, recorded by e2e/record-answers.ts. flat: each question of the bulk checks. single: the one check per visit of the custom Rego and foreign-key approaches. graph: the visit roles getUserPermissions returned.",
+  "flat": {
+    "visit 123": true,
+    "diagnosis y4500": true,
+    "practitioner 123456": true,
+    "visit 456": false,
+    "diagnosis y3500": true,
+    "practitioner 888888": true,
+    "visit 789": true,
+    "diagnosis y2777": false,
+    "practitioner 555555": true,
+    "visit 101": true,
+    "diagnosis y2300": true,
+    "practitioner 999999": false,
+    "visit 102": true,
+    "visit 103": true
+  },
+  "single": {
+    "101": false,
+    "102": true,
+    "103": true,
+    "123": true,
+    "456": false,
+    "789": false
+  },
+  "graph": {
+    "101": ["visit_user", "diagnosis_visit_user"],
+    "102": ["visit_user", "diagnosis_visit_user", "practitioner_visit_user"],
+    "103": ["visit_user", "diagnosis_visit_user", "practitioner_visit_user"],
+    "123": ["visit_user", "diagnosis_visit_user", "practitioner_visit_user"],
+    "456": ["diagnosis_visit_user", "practitioner_visit_user"],
+    "789": ["visit_user", "practitioner_visit_user"]
+  }
+}

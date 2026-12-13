@@ -10,4 +10,5 @@ extend-ignore-re = [
   "DELETEs",      # the HTTP verb, in a test name
   "`Nd h:mm:ss`", # a duration format: N days
   "code: 'BRE'",  # Bree's location code in the portal demo
+  "Dicta, nam\\?", # lorem ipsum in astro-rbac's sample posts
 ]

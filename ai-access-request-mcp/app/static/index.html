@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Family food ordering · Permit.io Access Request MCP</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main id="sign-in" class="sign-in">
+      <section class="card sign-in-card">
+        <p class="eyebrow">Permit.io Access Request MCP demo</p>
+        <h1>Family food ordering</h1>
+        <p class="lead">
+          An AI agent orders food for the family. Children ask for access and approvals through
+          Permit; parents decide.
+        </p>
+        <div class="personas" role="group" aria-label="Sign in as">
+          <button type="button" class="persona" data-user="joe">
+            <span class="avatar parent">J</span><span><strong>joe</strong><small>parent</small></span>
+          </button>
+          <button type="button" class="persona" data-user="jane">
+            <span class="avatar parent">J</span><span><strong>jane</strong><small>parent</small></span>
+          </button>
+          <button type="button" class="persona" data-user="henry">
+            <span class="avatar child">H</span><span><strong>henry</strong><small>child</small></span>
+          </button>
+          <button type="button" class="persona" data-user="rose">
+            <span class="avatar child">R</span><span><strong>rose</strong><small>child</small></span>
+          </button>
+        </div>
+        <form id="sign-in-form" class="sign-in-form">
+          <label>Username <input name="username" autocomplete="username" required /></label>
+          <label>
+            Password
+            <input name="password" type="password" autocomplete="current-password" required />
+          </label>
+          <button type="submit" class="primary">Sign in</button>
+          <p id="sign-in-error" class="form-error" role="alert"></p>
+        </form>
+        <p class="hint">Demo passwords are the username followed by <code>_password</code>.</p>
+      </section>
+    </main>
+
+    <div id="chat" class="layout" hidden>
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="logo" aria-hidden="true">🍽</span>
+          <div>
+            <strong>Family food ordering</strong>
+            <small>Permit.io Access Request MCP</small>
+          </div>
+        </div>
+        <section class="card who">
+          <span id="who-avatar" class="avatar"></span>
+          <div>
+            <strong id="who-name"></strong>
+            <span id="who-role" class="badge"></span>
+          </div>
+          <button type="button" id="sign-out" class="link">Sign out</button>
+        </section>
+        <section>
+          <h2>Try</h2>
+          <div id="examples" class="examples"></div>
+        </section>
+        <section>
+          <h2>Tools the agent may call for you</h2>
+          <ul id="tools" class="tools"></ul>
+        </section>
+        <p id="model" class="model"></p>
+      </aside>
+      <section class="thread-pane">
+        <ol id="thread" class="thread" aria-live="polite"></ol>
+        <form id="composer" class="composer">
+          <input
+            id="message"
+            name="message"
+            placeholder="Ask the agent, for example: Show me the dishes at Pizza Palace"
+            autocomplete="off"
+            maxlength="2000"
+          />
+          <button type="submit" class="primary" id="send">Send</button>
+        </form>
+      </section>
+    </div>
+  </body>
+</html>
