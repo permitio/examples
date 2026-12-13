@@ -6,6 +6,9 @@ requires-python = "==3.13.*"
 exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
 exclude-newer-span = "P7D"
 
+[options.exclude-newer-package]
+langchain-permit = false
+
 [[package]]
 name = "ai-langchain-masked-rag"
 version = "0.1.0"
@@ -41,7 +44,7 @@ requires-dist = [
     { name = "fastapi", specifier = "==0.165.2" },
     { name = "langchain-core", specifier = "==1.9.1" },
     { name = "langchain-openai", specifier = "==1.8.7" },
-    { name = "langchain-permit", git = "https://github.com/permitio/langchain-permit?rev=e736e2bb550ac0e7305706334f7192eca94bafb7" },
+    { name = "langchain-permit", specifier = "==0.3.0" },
     { name = "numpy", specifier = "==2.5.5" },
     { name = "permit", specifier = "==3.0.1" },
     { name = "pydantic", specifier = "==2.14.4" },
@@ -704,7 +707,7 @@ wheels = [
 [[package]]
 name = "langchain-permit"
 version = "0.3.0"
-source = { git = "https://github.com/permitio/langchain-permit?rev=e736e2bb550ac0e7305706334f7192eca94bafb7#e736e2bb550ac0e7305706334f7192eca94bafb7" }
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "dnspython" },
     { name = "langchain-classic" },
@@ -716,6 +719,10 @@ dependencies = [
     { name = "pydantic" },
     { name = "pyjwt", extra = ["crypto"] },
     { name = "requests" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/13/fa/af0940174c7f680845357a79acfd75bf4259e6d1dec9f5d4224fffa7adb0/langchain_permit-0.3.0.tar.gz", hash = "sha256:047a47ab70f37d07e70e58743977769d7eb10a4ed654ef11d879413ba4b57cfa", size = 32790, upload-time = "2026-12-13T19:07:48.385Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ba/94/5857236235cfe469ff4320493740e0070f7c81c95566f20a96f2316e1516/langchain_permit-0.3.0-py3-none-any.whl", hash = "sha256:ca0c666ae162f8ace65a3b64fb8dce3091deb59af0e9a76e81dd9e87bcfebf7e", size = 26924, upload-time = "2026-12-13T19:07:47.137Z" },
 ]
 
 [[package]]

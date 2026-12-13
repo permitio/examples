@@ -41,9 +41,6 @@ jobs:
           version: 0.13.12
           enable-cache: false
       # Installs only pip-audit (the `audit` group), then audits every locked package by hash.
-      # langchain-permit is left out until 0.3.0 is on PyPI: it comes from a git commit, which has
-      # no hash for pip-audit to check and no PyPI release to look up. Remove that flag with the
-      # git source in pyproject.toml.
       # The ignored advisories are orjson's, which langsmith imports (through langchain-core). None
       # has a fixed release: 3.13.0, the latest orjson, is affected by all four. langsmith calls
       # orjson to send traces to LangSmith and read its replies, and the example never enables
@@ -58,7 +55,7 @@ jobs:
         run: |
           uv sync --frozen --only-group audit
           uv export --frozen --all-groups --format requirements-txt --no-emit-project \
-            --no-emit-package langchain-permit --output-file "$RUNNER_TEMP/requirements.txt"
+            --output-file "$RUNNER_TEMP/requirements.txt"
           uv run --frozen --no-sync pip-audit --strict --disable-pip --require-hashes \
             --progress-spinner off --requirement "$RUNNER_TEMP/requirements.txt" \
             --ignore-vuln PYSEC-2026-4403 \

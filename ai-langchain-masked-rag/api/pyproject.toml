@@ -32,13 +32,10 @@ dev = [
 [tool.uv]
 # Only releases that have been public for a week: a compromised release is usually caught sooner.
 exclude-newer = "7 days"
+# langchain-permit is Permit's own package; 0.3.0, the release this example is written for, is
+# under 7 days old.
+exclude-newer-package = { langchain-permit = false }
 package = false
-
-# langchain-permit 0.3.0 (LangChain 1.x) is not on PyPI yet: the commit it will be released from.
-# Remove this table once 0.3.0 is published.
-[tool.uv.sources.langchain-permit]
-git = "https://github.com/permitio/langchain-permit"
-rev = "e736e2bb550ac0e7305706334f7192eca94bafb7"
 
 [tool.ruff]
 line-length = 100

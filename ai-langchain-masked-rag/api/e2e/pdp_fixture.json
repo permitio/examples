@@ -2256,8 +2256,8 @@
        "type": "document"
       },
       "roles": [
-       "summary_reader",
        "full_reader",
+       "summary_reader",
        "title_reader"
       ],
       "tenant": {
