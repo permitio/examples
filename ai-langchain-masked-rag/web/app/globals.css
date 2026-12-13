@@ -1,0 +1,111 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark *));
+
+/* Oat, ink and a deep teal-green accent; one colour per access level. Every pair used for text
+   meets WCAG AA (4.5:1) in both appearances. */
+:root {
+  --background: #f6f3ec;
+  --foreground: #23211d;
+  --card: #fffdf8;
+  --card-foreground: #23211d;
+  --popover: #fffdf8;
+  --popover-foreground: #23211d;
+  --primary: #1f6f63;
+  --primary-foreground: #ffffff;
+  --secondary: #ebe6da;
+  --secondary-foreground: #23211d;
+  --muted: #ebe6da;
+  --muted-foreground: #5f5a52;
+  --accent: #e3ede9;
+  --accent-foreground: #1f4d45;
+  --destructive: #7a4e7e;
+  --border: #ddd6c8;
+  --input: #ddd6c8;
+  --ring: #1f6f63;
+  --radius: 0.5rem;
+  --level-full: #4f7f5a;
+  --level-masked: #7a4e7e;
+  --level-name: #5b6470;
+  --level-foreground: #ffffff;
+}
+
+.dark {
+  --background: #171614;
+  --foreground: #ece8df;
+  --card: #211f1c;
+  --card-foreground: #ece8df;
+  --popover: #211f1c;
+  --popover-foreground: #ece8df;
+  --primary: #6fc3b2;
+  --primary-foreground: #171614;
+  --secondary: #2c2925;
+  --secondary-foreground: #ece8df;
+  --muted: #2c2925;
+  --muted-foreground: #a9a397;
+  --accent: #23332f;
+  --accent-foreground: #b9e3da;
+  --destructive: #c9a0cd;
+  --border: #3a3631;
+  --input: #3a3631;
+  --ring: #6fc3b2;
+  --level-full: #94c49d;
+  --level-masked: #c9a0cd;
+  --level-name: #a7b0bc;
+  --level-foreground: #171614;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-level-full: var(--level-full);
+  --color-level-masked: var(--level-masked);
+  --color-level-name: var(--level-name);
+  --color-level-foreground: var(--level-foreground);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: ui-serif, 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-serif;
+  }
+}
+
+/* A withheld value: a hatched bar in the masked colour, never the value. */
+.redacted {
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--level-masked) 26%, transparent) 0 6px,
+    color-mix(in srgb, var(--level-masked) 12%, transparent) 6px 12px
+  );
+  border: 1px solid color-mix(in srgb, var(--level-masked) 45%, transparent);
+}

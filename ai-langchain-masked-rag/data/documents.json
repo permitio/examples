@@ -1,0 +1,66 @@
+[
+  {
+    "key": "nettlekin-supplier-audit",
+    "title": "Nettlekin Hedgehog supplier audit",
+    "type": "audit",
+    "product": "nettlekin-hedgehog",
+    "summary": "Yearly audit of the factory that sews the Nettlekin Hedgehog: scope, method and overall result.",
+    "body": "Oxbow Loom Works passed the 2026 audit with two minor findings. Stitch density on the felt quills was 9 per inch against a target of 10, and one batch of beanbag filling arrived without its lot label. Both were corrected within three weeks. The next audit is booked for June 2027."
+  },
+  {
+    "key": "mossby-launch-plan",
+    "title": "Mossby Otter launch plan",
+    "type": "launch plan",
+    "product": "mossby-otter",
+    "summary": "Plan for bringing the Mossby Otter to shops: the order of retail channels and the launch activities.",
+    "body": "The Mossby Otter ships to independent toy shops on 2027-02-09 and to department stores four weeks later. The first production run is 18,000 units. The launch opens with a window-display kit for 240 shops and a storybook insert, \"Mossby and the Lost Pebble\"."
+  },
+  {
+    "key": "mossby-costing",
+    "title": "Mossby Otter costing sheet",
+    "type": "costing sheet",
+    "product": "mossby-otter",
+    "summary": "Cost breakdown for the Mossby Otter by material, labour and freight.",
+    "body": "Unit cost is $11.27: $4.10 fabric and filling, $2.35 weighted pellets, $3.02 sewing labour, $1.80 freight and packaging. At a retail price of $32.00 the margin is 64.8%. Oxbow Loom Works quoted a 6% discount for orders above 25,000 units."
+  },
+  {
+    "key": "humblerook-design-brief",
+    "title": "Humblerook design brief",
+    "type": "design brief",
+    "product": "humblerook",
+    "summary": "Design intent for the Humblerook plush: character, size, materials and how the wings fold.",
+    "body": "The Humblerook is a 28 cm plush rook in brushed cotton twill with a charcoal sheen. A soft elastic loop in each wing lets the wings wrap around a child's arm; there are no magnets. The character is shy and collects buttons, and a felt button is stitched under the left wing as a hidden detail. The eyes are embroidered, not plastic."
+  },
+  {
+    "key": "humblerook-costing",
+    "title": "Humblerook costing sheet",
+    "type": "costing sheet",
+    "product": "humblerook",
+    "summary": "Cost breakdown for the Humblerook by material, labour and freight.",
+    "body": "Unit cost is $9.52: $3.60 cotton twill and filling, $1.15 elastic and felt trim, $3.07 sewing labour, $1.70 freight and packaging. At a retail price of $28.00 the margin is 66.0%. Marrowgate Felt Mill needs a 14-week lead time for the first run of 12,000 units."
+  },
+  {
+    "key": "humblerook-safety-report",
+    "title": "Humblerook safety test report",
+    "type": "test report",
+    "product": "humblerook",
+    "summary": "Results of the mechanical and flammability tests on the Humblerook prototype.",
+    "body": "Prototype 3 passed the seam strength test at 82 newtons against a requirement of 70. The elastic wing loop passed the 5,000-cycle stretch test. Flammability passed. One open item: the felt button under the left wing needs a second row of stitching before the production run."
+  },
+  {
+    "key": "driftlark-wind-test",
+    "title": "Driftlark Parafoil wind test report",
+    "type": "test report",
+    "product": "driftlark-parafoil",
+    "summary": "Field test of the Driftlark Parafoil prototype across wind speeds.",
+    "body": "The parafoil launched cleanly from 9 km/h and stayed stable up to 38 km/h; above that the left cell row collapsed in gusts. Shortening the outer bridle lines by 15 mm fixed the collapse in the second session. Recommended flying line: 70 kg braided, 40 m."
+  },
+  {
+    "key": "kettlequarrel-playtest",
+    "title": "Kettlequarrel playtest notes",
+    "type": "playtest report",
+    "product": "kettlequarrel",
+    "summary": "Notes from playtest rounds of Kettlequarrel with new players.",
+    "body": "Across 14 playtest sessions the average game took 23 minutes. Players found the \"spilled sugar\" card too strong: it won 9 of 14 games for the player who drew it first. Proposed change: limit it to one use per round. The scoring pad needs larger print."
+  }
+]

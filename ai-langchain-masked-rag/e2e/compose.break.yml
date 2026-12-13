@@ -1,0 +1,6 @@
+# The deliberate break (CI): layered after e2e/compose.yml, the stand-in PDP allows every check.
+# The browser test must fail against it; a test that passes here is not testing access.
+services:
+  pdp:
+    environment:
+      MOCK_PDP_ALLOW_ALL: 'true'

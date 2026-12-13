@@ -1,0 +1,60 @@
+# For the browser test only (CI, and the README's "Tests"): layered on docker-compose.yml, it swaps
+# the Permit PDP for api/e2e/mock_pdp.py, which replays api/e2e/pdp_fixture.json (recorded from a
+# real PDP), and the model for api/e2e/mock_llm.py. Setup writes nothing, so the app runs without
+# a Permit account or a model download.
+#
+#   docker compose --env-file e2e/e2e.env -f docker-compose.yml -f e2e/compose.yml \
+#     up -d --build --wait
+#
+# Adding `-f e2e/compose.break.yml` makes the stand-in PDP allow every check; CI uses it to show
+# that the browser test fails when the PDP lets everything through.
+services:
+  pdp:
+    image: python:3.13.18-slim-trixie
+    command: ['python', '-I', '/mock/mock_pdp.py', '/mock/pdp_fixture.json', '--port', '7000']
+    volumes:
+      - ./api/e2e/mock_pdp.py:/mock/mock_pdp.py:ro
+      - ./api/e2e/pdp_fixture.json:/mock/pdp_fixture.json:ro
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -I
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:7000/healthy')
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 2s
+
+  llm:
+    image: python:3.13.18-slim-trixie
+    command: ['python', '-I', '/mock/mock_llm.py', '--port', '11434']
+    volumes: ['./api/e2e/mock_llm.py:/mock/mock_llm.py:ro']
+    # The browser test reads the prompts the API sent from GET /requests.
+    ports: ['127.0.0.1:${LLM_PORT:-11434}:11434']
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -I
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:11434/healthz')
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 2s
+
+  setup:
+    environment:
+      SKIP_PERMIT_SETUP: '1'
+      # Nothing listens here: setup must not reach a control plane in CI.
+      PERMIT_API_URL: http://127.0.0.1:9
+
+  api:
+    environment:
+      # The permit SDK reads the key's scope from the control plane once before its first
+      # role-assignment call; the stand-in PDP answers that one request too.
+      PERMIT_API_URL: http://pdp:7000
+    depends_on:
+      llm: { condition: service_healthy }

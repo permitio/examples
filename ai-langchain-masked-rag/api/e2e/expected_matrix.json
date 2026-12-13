@@ -1,0 +1,132 @@
+{
+  "seed": {
+    "callum": {
+      "nettlekin-hedgehog": "masked",
+      "mossby-otter": "masked",
+      "humblerook": "name",
+      "galefinch-delta": "masked",
+      "saltwing-stunt": "masked",
+      "driftlark-parafoil": "name",
+      "wumblecrop": "masked",
+      "thistlewhist": "masked",
+      "kettlequarrel": "name",
+      "nettlekin-supplier-audit": null,
+      "mossby-launch-plan": "masked",
+      "mossby-costing": null,
+      "humblerook-design-brief": null,
+      "humblerook-costing": null,
+      "humblerook-safety-report": null,
+      "driftlark-wind-test": null,
+      "kettlequarrel-playtest": null
+    },
+    "ines": {
+      "nettlekin-hedgehog": "masked",
+      "mossby-otter": "masked",
+      "humblerook": "name",
+      "galefinch-delta": "masked",
+      "saltwing-stunt": "masked",
+      "driftlark-parafoil": "masked",
+      "wumblecrop": "masked",
+      "thistlewhist": "masked",
+      "kettlequarrel": "name",
+      "nettlekin-supplier-audit": null,
+      "mossby-launch-plan": null,
+      "mossby-costing": null,
+      "humblerook-design-brief": null,
+      "humblerook-costing": null,
+      "humblerook-safety-report": null,
+      "driftlark-wind-test": "full",
+      "kettlequarrel-playtest": null
+    },
+    "noor": {
+      "nettlekin-hedgehog": "full",
+      "mossby-otter": "full",
+      "humblerook": "full",
+      "galefinch-delta": "full",
+      "saltwing-stunt": "full",
+      "driftlark-parafoil": "full",
+      "wumblecrop": "full",
+      "thistlewhist": "full",
+      "kettlequarrel": "full",
+      "nettlekin-supplier-audit": null,
+      "mossby-launch-plan": null,
+      "mossby-costing": "full",
+      "humblerook-design-brief": null,
+      "humblerook-costing": "full",
+      "humblerook-safety-report": null,
+      "driftlark-wind-test": null,
+      "kettlequarrel-playtest": null
+    },
+    "odalys": {
+      "nettlekin-hedgehog": "full",
+      "mossby-otter": "full",
+      "humblerook": "full",
+      "galefinch-delta": "masked",
+      "saltwing-stunt": "masked",
+      "driftlark-parafoil": "name",
+      "wumblecrop": "masked",
+      "thistlewhist": "masked",
+      "kettlequarrel": "name",
+      "nettlekin-supplier-audit": "full",
+      "mossby-launch-plan": "full",
+      "mossby-costing": "full",
+      "humblerook-design-brief": "full",
+      "humblerook-costing": "full",
+      "humblerook-safety-report": "full",
+      "driftlark-wind-test": null,
+      "kettlequarrel-playtest": null
+    },
+    "sefa": {
+      "nettlekin-hedgehog": "masked",
+      "mossby-otter": "name",
+      "humblerook": "masked",
+      "galefinch-delta": "masked",
+      "saltwing-stunt": "name",
+      "driftlark-parafoil": null,
+      "wumblecrop": "masked",
+      "thistlewhist": "name",
+      "kettlequarrel": null,
+      "nettlekin-supplier-audit": null,
+      "mossby-launch-plan": null,
+      "mossby-costing": null,
+      "humblerook-design-brief": "name",
+      "humblerook-costing": "name",
+      "humblerook-safety-report": "name",
+      "driftlark-wind-test": null,
+      "kettlequarrel-playtest": null
+    }
+  },
+  "can_share": {
+    "callum": [],
+    "ines": [
+      "driftlark-wind-test"
+    ],
+    "noor": [],
+    "odalys": [
+      "nettlekin-supplier-audit",
+      "mossby-launch-plan",
+      "mossby-costing",
+      "humblerook-design-brief",
+      "humblerook-costing",
+      "humblerook-safety-report"
+    ],
+    "sefa": []
+  },
+  "changes": {
+    "brief_shared_full": {
+      "sefa": {
+        "humblerook-design-brief": "full"
+      }
+    },
+    "brief_shared_summary": {
+      "sefa": {
+        "humblerook-design-brief": "masked"
+      }
+    },
+    "wind_test_shared_summary": {
+      "callum": {
+        "driftlark-wind-test": "masked"
+      }
+    }
+  }
+}
