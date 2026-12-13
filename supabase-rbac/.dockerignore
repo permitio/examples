@@ -1,0 +1,16 @@
+**/node_modules
+dist
+.env
+.env.*
+screenshots
+README.md
+e2e
+playwright.config.ts
+test
+test-results
+playwright-report
+supabase/.temp
+supabase/.branches
+supabase/migrations
+supabase/config.jsonc
+tools
