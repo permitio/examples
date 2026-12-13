@@ -5,7 +5,7 @@ description = "A FastAPI to-do API whose endpoints share one Permit.io authoriza
 license = "Apache-2.0"
 requires-python = "==3.13.*"
 dependencies = [
-    "fastapi==0.165.1",
+    "fastapi==0.165.2",
     "permit==3.0.1",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
@@ -23,16 +23,13 @@ dev = [
     "pytest-asyncio==1.5.0",
     "pytest-playwright==0.10.0",
     "ruff==0.17.6",
-    "ty==1.1.0",
+    "ty==1.2.0",
 ]
 
 [tool.uv]
 # Only releases that have been public for a week: a compromised release is usually caught sooner.
 exclude-newer = "7 days"
 package = false
-# FastAPI 0.165.1 imports opentelemetry._logs, which opentelemetry-api 1.46 deprecates with a
-# warning on import (and pytest fails on warnings). Lift this once FastAPI imports the new module.
-constraint-dependencies = ["opentelemetry-api<1.46"]
 
 [tool.ruff]
 line-length = 100
