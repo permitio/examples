@@ -1,0 +1,7 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+# Playwright's screenshots and traces of failed browser tests.
+test-results/

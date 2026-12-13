@@ -1,0 +1,8 @@
+{
+  "comment": "What example/policy.py allows: user -> '<action> <type>:<key>'. tests/test_mock_pdp.py keeps it in step.",
+  "allowed": {
+    "bartosz@health.app": ["view Diagnosis:Headache", "view Diagnosis:Virus"],
+    "gabriel@health.app": ["view Diagnosis:Diabetes", "view Diagnosis:Headache"],
+    "olga@health.app": ["view Diagnosis:Virus"]
+  }
+}
