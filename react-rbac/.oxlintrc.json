@@ -1,0 +1,51 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "import", "unicorn", "react"],
+  "jsPlugins": ["./tools/comment-width.ts"],
+  "categories": {
+    "correctness": "error"
+  },
+  "ignorePatterns": [
+    "build/**",
+    ".react-router/**",
+    "node_modules/**",
+    "test-results/**",
+    "playwright-report/**"
+  ],
+  "env": {
+    "builtin": true,
+    "node": true
+  },
+  "rules": {
+    "no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_"
+      }
+    ],
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["./**", "../**", "!./+types/*"],
+            "message": "Use ~/ in app/, and #app/, #server/, #setup/, #test/, #e2e/ or #tools/ elsewhere. Only React Router's ./+types/ route types are relative."
+          }
+        ]
+      }
+    ],
+    "comment-width/line-comments": [
+      "error",
+      {
+        "maxLength": 100
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["app/**"],
+      "env": { "browser": true }
+    }
+  ]
+}
