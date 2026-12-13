@@ -1,0 +1,2521 @@
+{
+  "comment": "Requests src/setup.ts and src/index.ts sent to a real PDP (permitio/pdp-v2) and Permit API in a run of the five scenarios, with each answer. Recorded by `permit-replay.ts record`; replayed by `permit-replay.ts` in CI.",
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/v2/api-key/scope",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "278af040811941ab94b6cf1be882fb0a",
+          "environment_id": "0e37a094d5bc441ea832e81847ea8db1"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v2/schema/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/resources",
+        "body": {
+          "key": "HotelType",
+          "name": "Hotel rate",
+          "actions": {
+            "read": {}
+          },
+          "attributes": {
+            "rateType": {
+              "type": "string",
+              "description": "Which rate the prompt asks for: IATA, premium or public"
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "key": "HotelType",
+          "id": "52304de9c2a74d4d84d69ed6a459cdf7",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "278af040811941ab94b6cf1be882fb0a",
+          "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+          "created_at": "2026-12-13T18:34:46+00:00",
+          "updated_at": "2026-12-13T18:34:46+00:00",
+          "name": "Hotel rate",
+          "urn": "prn:examples-local:ai-prompt-filtering-e2e:HotelType",
+          "description": null,
+          "actions": {
+            "read": {
+              "name": "read",
+              "description": null,
+              "attributes": null,
+              "id": "9f9a6846699e437d93a60ac4e71298f3",
+              "key": "read"
+            }
+          },
+          "type_attributes": null,
+          "attributes": {
+            "rateType": {
+              "type": "string",
+              "description": "Which rate the prompt asks for: IATA, premium or public",
+              "id": "3109ecc0cbb4459990a35617e9de4b4f",
+              "key": "rateType"
+            }
+          },
+          "roles": {},
+          "relations": {},
+          "action_groups": {}
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v2/schema/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/resources",
+        "body": {
+          "key": "FinancialData",
+          "name": "Financial data",
+          "actions": {
+            "read": {}
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "key": "FinancialData",
+          "id": "a3bd7dd122e74b569e8ec79eba13060d",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "278af040811941ab94b6cf1be882fb0a",
+          "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+          "created_at": "2026-12-13T18:34:46+00:00",
+          "updated_at": "2026-12-13T18:34:46+00:00",
+          "name": "Financial data",
+          "urn": "prn:examples-local:ai-prompt-filtering-e2e:FinancialData",
+          "description": null,
+          "actions": {
+            "read": {
+              "name": "read",
+              "description": null,
+              "attributes": null,
+              "id": "5ee9e089ebe44fff88df4adb1946fef8",
+              "key": "read"
+            }
+          },
+          "type_attributes": null,
+          "attributes": {},
+          "roles": {},
+          "relations": {},
+          "action_groups": {}
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v2/schema/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/resources",
+        "body": {
+          "key": "FinancialAdvice",
+          "name": "Financial advice",
+          "actions": {
+            "read": {}
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "key": "FinancialAdvice",
+          "id": "466ba41f0ca54d2f9b93f02fcf9c7f18",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "278af040811941ab94b6cf1be882fb0a",
+          "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+          "created_at": "2026-12-13T18:34:46+00:00",
+          "updated_at": "2026-12-13T18:34:46+00:00",
+          "name": "Financial advice",
+          "urn": "prn:examples-local:ai-prompt-filtering-e2e:FinancialAdvice",
+          "description": null,
+          "actions": {
+            "read": {
+              "name": "read",
+              "description": null,
+              "attributes": null,
+              "id": "086829b708df409eaac923a93b732874",
+              "key": "read"
+            }
+          },
+          "type_attributes": null,
+          "attributes": {},
+          "roles": {},
+          "relations": {},
+          "action_groups": {}
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v2/schema/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/roles",
+        "body": {
+          "key": "iata_agent",
+          "name": "IATA agent",
+          "description": "Sees IATA hotel rates",
+          "permissions": []
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "name": "IATA agent",
+          "description": "Sees IATA hotel rates",
+          "permissions": [],
+          "attributes": null,
+          "extends": [],
+          "granted_to": null,
+          "key": "iata_agent",
+          "id": "d4a7092540ca4b379dddc47a2ddbda4c",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "278af040811941ab94b6cf1be882fb0a",
+          "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+          "created_at": "2026-12-13T18:34:46+00:00",
+          "updated_at": "2026-12-13T18:34:46+00:00"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v2/schema/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/roles",
+        "body": {
+          "key": "premium_user",
+          "name": "Premium user",
+          "description": "Sees premium hotel rates",
+          "permissions": []
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "name": "Premium user",
+          "description": "Sees premium hotel rates",
+          "permissions": [],
+          "attributes": null,
+          "extends": [],
+          "granted_to": null,
+          "key": "premium_user",
+          "id": "c54eef9fecb14a419d3b0dd28869b9ee",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "278af040811941ab94b6cf1be882fb0a",
+          "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+          "created_at": "2026-12-13T18:34:46+00:00",
+          "updated_at": "2026-12-13T18:34:46+00:00"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v2/schema/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/roles",
+        "body": {
+          "key": "ai_advisor",
+          "name": "AI advisor",
+          "description": "Receives AI-generated financial advice",
+          "permissions": [
+            "FinancialAdvice:read"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "name": "AI advisor",
+          "description": "Receives AI-generated financial advice",
+          "permissions": [
+            "FinancialAdvice:read"
+          ],
+          "attributes": null,
+          "extends": [],
+          "granted_to": null,
+          "key": "ai_advisor",
+          "id": "e933c1e1fa804a6ba183eaee116539f8",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "278af040811941ab94b6cf1be882fb0a",
+          "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+          "created_at": "2026-12-13T18:34:46+00:00",
+          "updated_at": "2026-12-13T18:34:46+00:00"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v2/schema/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/roles",
+        "body": {
+          "key": "viewer",
+          "name": "Viewer",
+          "description": "Sees public data",
+          "permissions": [
+            "FinancialData:read"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "name": "Viewer",
+          "description": "Sees public data",
+          "permissions": [
+            "FinancialData:read"
+          ],
+          "attributes": null,
+          "extends": [],
+          "granted_to": null,
+          "key": "viewer",
+          "id": "cac9a919f87745638e3cf108c9b732e2",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "278af040811941ab94b6cf1be882fb0a",
+          "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+          "created_at": "2026-12-13T18:34:46+00:00",
+          "updated_at": "2026-12-13T18:34:46+00:00"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v2/schema/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/condition_sets",
+        "body": {
+          "key": "iata_rates",
+          "name": "IATA rates",
+          "type": "resourceset",
+          "resource_id": "HotelType",
+          "conditions": {
+            "allOf": [
+              {
+                "allOf": [
+                  {
+                    "resource.rateType": {
+                      "equals": "IATA"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "key": "iata_rates",
+          "type": "resourceset",
+          "autogenerated": false,
+          "resource_id": "52304de9c2a74d4d84d69ed6a459cdf7",
+          "id": "f3371b3f3eba4d22a071e95f4ae81d1d",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "278af040811941ab94b6cf1be882fb0a",
+          "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+          "created_at": "2026-12-13T18:34:47+00:00",
+          "updated_at": "2026-12-13T18:34:47+00:00",
+          "resource": {
+            "key": "HotelType",
+            "id": "52304de9c2a74d4d84d69ed6a459cdf7",
+            "organization_id": "57af23edeb824251bd671e2793680314",
+            "project_id": "278af040811941ab94b6cf1be882fb0a",
+            "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+            "created_at": "2026-12-13T18:34:46+00:00",
+            "updated_at": "2026-12-13T18:34:46+00:00",
+            "name": "Hotel rate",
+            "urn": "prn:examples-local:ai-prompt-filtering-e2e:HotelType",
+            "description": null,
+            "actions": {
+              "read": {
+                "name": "read",
+                "description": null,
+                "attributes": null,
+                "id": "9f9a6846699e437d93a60ac4e71298f3",
+                "key": "read"
+              }
+            },
+            "type_attributes": null,
+            "attributes": {
+              "rateType": {
+                "type": "string",
+                "description": "Which rate the prompt asks for: IATA, premium or public",
+                "id": "3109ecc0cbb4459990a35617e9de4b4f",
+                "key": "rateType"
+              }
+            },
+            "roles": {},
+            "relations": {},
+            "action_groups": {}
+          },
+          "render_issue": null,
+          "name": "IATA rates",
+          "description": null,
+          "conditions": {
+            "allOf": [
+              {
+                "allOf": [
+                  {
+                    "resource.rateType": {
+                      "equals": "IATA"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "parent_id": null
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v2/schema/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/condition_sets",
+        "body": {
+          "key": "premium_rates",
+          "name": "Premium rates",
+          "type": "resourceset",
+          "resource_id": "HotelType",
+          "conditions": {
+            "allOf": [
+              {
+                "allOf": [
+                  {
+                    "resource.rateType": {
+                      "equals": "premium"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "key": "premium_rates",
+          "type": "resourceset",
+          "autogenerated": false,
+          "resource_id": "52304de9c2a74d4d84d69ed6a459cdf7",
+          "id": "eab87b0d61af4680b29a70f734887d5c",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "278af040811941ab94b6cf1be882fb0a",
+          "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+          "created_at": "2026-12-13T18:34:47+00:00",
+          "updated_at": "2026-12-13T18:34:47+00:00",
+          "resource": {
+            "key": "HotelType",
+            "id": "52304de9c2a74d4d84d69ed6a459cdf7",
+            "organization_id": "57af23edeb824251bd671e2793680314",
+            "project_id": "278af040811941ab94b6cf1be882fb0a",
+            "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+            "created_at": "2026-12-13T18:34:46+00:00",
+            "updated_at": "2026-12-13T18:34:46+00:00",
+            "name": "Hotel rate",
+            "urn": "prn:examples-local:ai-prompt-filtering-e2e:HotelType",
+            "description": null,
+            "actions": {
+              "read": {
+                "name": "read",
+                "description": null,
+                "attributes": null,
+                "id": "9f9a6846699e437d93a60ac4e71298f3",
+                "key": "read"
+              }
+            },
+            "type_attributes": null,
+            "attributes": {
+              "rateType": {
+                "type": "string",
+                "description": "Which rate the prompt asks for: IATA, premium or public",
+                "id": "3109ecc0cbb4459990a35617e9de4b4f",
+                "key": "rateType"
+              }
+            },
+            "roles": {},
+            "relations": {},
+            "action_groups": {}
+          },
+          "render_issue": null,
+          "name": "Premium rates",
+          "description": null,
+          "conditions": {
+            "allOf": [
+              {
+                "allOf": [
+                  {
+                    "resource.rateType": {
+                      "equals": "premium"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "parent_id": null
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v2/schema/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/condition_sets",
+        "body": {
+          "key": "public_rates",
+          "name": "Public rates",
+          "type": "resourceset",
+          "resource_id": "HotelType",
+          "conditions": {
+            "allOf": [
+              {
+                "allOf": [
+                  {
+                    "resource.rateType": {
+                      "equals": "public"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "key": "public_rates",
+          "type": "resourceset",
+          "autogenerated": false,
+          "resource_id": "52304de9c2a74d4d84d69ed6a459cdf7",
+          "id": "9a9be0c893584026ac992d9348c03345",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "278af040811941ab94b6cf1be882fb0a",
+          "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+          "created_at": "2026-12-13T18:34:47+00:00",
+          "updated_at": "2026-12-13T18:34:47+00:00",
+          "resource": {
+            "key": "HotelType",
+            "id": "52304de9c2a74d4d84d69ed6a459cdf7",
+            "organization_id": "57af23edeb824251bd671e2793680314",
+            "project_id": "278af040811941ab94b6cf1be882fb0a",
+            "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+            "created_at": "2026-12-13T18:34:46+00:00",
+            "updated_at": "2026-12-13T18:34:46+00:00",
+            "name": "Hotel rate",
+            "urn": "prn:examples-local:ai-prompt-filtering-e2e:HotelType",
+            "description": null,
+            "actions": {
+              "read": {
+                "name": "read",
+                "description": null,
+                "attributes": null,
+                "id": "9f9a6846699e437d93a60ac4e71298f3",
+                "key": "read"
+              }
+            },
+            "type_attributes": null,
+            "attributes": {
+              "rateType": {
+                "type": "string",
+                "description": "Which rate the prompt asks for: IATA, premium or public",
+                "id": "3109ecc0cbb4459990a35617e9de4b4f",
+                "key": "rateType"
+              }
+            },
+            "roles": {},
+            "relations": {},
+            "action_groups": {}
+          },
+          "render_issue": null,
+          "name": "Public rates",
+          "description": null,
+          "conditions": {
+            "allOf": [
+              {
+                "allOf": [
+                  {
+                    "resource.rateType": {
+                      "equals": "public"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "parent_id": null
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v2/facts/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/set_rules",
+        "body": {
+          "user_set": "iata_agent",
+          "is_role": true,
+          "permission": "HotelType:read",
+          "resource_set": "iata_rates"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": [
+          {
+            "id": "3b0125922f784454a4ba3dc3ee709e38",
+            "key": "__autogen_iata_agent_on_HotelType_read_iata_rates",
+            "user_set": "__autogen_iata_agent",
+            "permission": "HotelType:read",
+            "resource_set": "iata_rates",
+            "organization_id": "57af23edeb824251bd671e2793680314",
+            "project_id": "278af040811941ab94b6cf1be882fb0a",
+            "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+            "created_at": "2026-12-13T18:34:47+00:00",
+            "updated_at": "2026-12-13T18:34:47+00:00"
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v2/facts/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/set_rules",
+        "body": {
+          "user_set": "iata_agent",
+          "is_role": true,
+          "permission": "HotelType:read",
+          "resource_set": "public_rates"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": [
+          {
+            "id": "94ef4c9502b74eab93612c9bc2b2c4c9",
+            "key": "__autogen_iata_agent_on_HotelType_read_public_rates",
+            "user_set": "__autogen_iata_agent",
+            "permission": "HotelType:read",
+            "resource_set": "public_rates",
+            "organization_id": "57af23edeb824251bd671e2793680314",
+            "project_id": "278af040811941ab94b6cf1be882fb0a",
+            "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+            "created_at": "2026-12-13T18:34:47+00:00",
+            "updated_at": "2026-12-13T18:34:47+00:00"
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v2/facts/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/set_rules",
+        "body": {
+          "user_set": "premium_user",
+          "is_role": true,
+          "permission": "HotelType:read",
+          "resource_set": "premium_rates"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": [
+          {
+            "id": "bdd93ccbfdcf4c3cbc249f7443e4e9c7",
+            "key": "__autogen_premium_user_on_HotelType_read_premium_rates",
+            "user_set": "__autogen_premium_user",
+            "permission": "HotelType:read",
+            "resource_set": "premium_rates",
+            "organization_id": "57af23edeb824251bd671e2793680314",
+            "project_id": "278af040811941ab94b6cf1be882fb0a",
+            "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+            "created_at": "2026-12-13T18:34:47+00:00",
+            "updated_at": "2026-12-13T18:34:47+00:00"
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v2/facts/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/set_rules",
+        "body": {
+          "user_set": "premium_user",
+          "is_role": true,
+          "permission": "HotelType:read",
+          "resource_set": "public_rates"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": [
+          {
+            "id": "d8abee2ca5744043aedfb8b1050210ae",
+            "key": "__autogen_premium_user_on_HotelType_read_public_rates",
+            "user_set": "__autogen_premium_user",
+            "permission": "HotelType:read",
+            "resource_set": "public_rates",
+            "organization_id": "57af23edeb824251bd671e2793680314",
+            "project_id": "278af040811941ab94b6cf1be882fb0a",
+            "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+            "created_at": "2026-12-13T18:34:47+00:00",
+            "updated_at": "2026-12-13T18:34:47+00:00"
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v2/facts/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/set_rules",
+        "body": {
+          "user_set": "viewer",
+          "is_role": true,
+          "permission": "HotelType:read",
+          "resource_set": "public_rates"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": [
+          {
+            "id": "843f58cc1cca42808d01049d502bdeac",
+            "key": "__autogen_viewer_on_HotelType_read_public_rates",
+            "user_set": "__autogen_viewer",
+            "permission": "HotelType:read",
+            "resource_set": "public_rates",
+            "organization_id": "57af23edeb824251bd671e2793680314",
+            "project_id": "278af040811941ab94b6cf1be882fb0a",
+            "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+            "created_at": "2026-12-13T18:34:47+00:00",
+            "updated_at": "2026-12-13T18:34:47+00:00"
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/v2/facts/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/users/iata_agent_1",
+        "body": {
+          "key": "iata_agent_1"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "key": "iata_agent_1",
+          "id": "f5d32181458b4b70b847f08fe852c136",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "278af040811941ab94b6cf1be882fb0a",
+          "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+          "associated_tenants": [],
+          "roles": [],
+          "created_at": "2026-12-13T18:34:47+00:00",
+          "updated_at": "2026-12-13T18:34:47+00:00",
+          "email": null,
+          "first_name": null,
+          "last_name": null,
+          "attributes": null
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/v2/facts/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/role_assignments?user=iata_agent_1&tenant=default&page=1&per_page=100",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": []
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v2/facts/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/role_assignments",
+        "body": {
+          "user": "iata_agent_1",
+          "role": "iata_agent",
+          "tenant": "default"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "a53c612c92014a96b58520929d7d1ee7",
+          "user": "iata_agent_1",
+          "role": "iata_agent",
+          "tenant": "default",
+          "resource_instance": null,
+          "resource_instance_id": null,
+          "user_id": "f5d32181458b4b70b847f08fe852c136",
+          "role_id": "d4a7092540ca4b379dddc47a2ddbda4c",
+          "tenant_id": "a7f07f6b36a04c83b46c3edf457c4ee1",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "278af040811941ab94b6cf1be882fb0a",
+          "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+          "created_at": "2026-12-13T18:34:47+00:00"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/v2/facts/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/users/premium_user_001",
+        "body": {
+          "key": "premium_user_001"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "key": "premium_user_001",
+          "id": "534d415936ad48528559145915840e1b",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "278af040811941ab94b6cf1be882fb0a",
+          "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+          "associated_tenants": [],
+          "roles": [],
+          "created_at": "2026-12-13T18:34:47+00:00",
+          "updated_at": "2026-12-13T18:34:47+00:00",
+          "email": null,
+          "first_name": null,
+          "last_name": null,
+          "attributes": null
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/v2/facts/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/role_assignments?user=premium_user_001&tenant=default&page=1&per_page=100",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": []
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v2/facts/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/role_assignments",
+        "body": {
+          "user": "premium_user_001",
+          "role": "premium_user",
+          "tenant": "default"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "b2c34670bcb4471c9da648ecb991ee18",
+          "user": "premium_user_001",
+          "role": "premium_user",
+          "tenant": "default",
+          "resource_instance": null,
+          "resource_instance_id": null,
+          "user_id": "534d415936ad48528559145915840e1b",
+          "role_id": "c54eef9fecb14a419d3b0dd28869b9ee",
+          "tenant_id": "a7f07f6b36a04c83b46c3edf457c4ee1",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "278af040811941ab94b6cf1be882fb0a",
+          "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+          "created_at": "2026-12-13T18:34:48+00:00"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/v2/facts/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/users/regular_user_1",
+        "body": {
+          "key": "regular_user_1"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "key": "regular_user_1",
+          "id": "7aac58d1f966452ba7175c386a77baa6",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "278af040811941ab94b6cf1be882fb0a",
+          "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+          "associated_tenants": [],
+          "roles": [],
+          "created_at": "2026-12-13T18:34:48+00:00",
+          "updated_at": "2026-12-13T18:34:48+00:00",
+          "email": null,
+          "first_name": null,
+          "last_name": null,
+          "attributes": null
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/v2/facts/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/role_assignments?user=regular_user_1&tenant=default&page=1&per_page=100",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": []
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v2/facts/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/role_assignments",
+        "body": {
+          "user": "regular_user_1",
+          "role": "viewer",
+          "tenant": "default"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "90fafdda47c44e2a91e0b47529cda2ed",
+          "user": "regular_user_1",
+          "role": "viewer",
+          "tenant": "default",
+          "resource_instance": null,
+          "resource_instance_id": null,
+          "user_id": "7aac58d1f966452ba7175c386a77baa6",
+          "role_id": "cac9a919f87745638e3cf108c9b732e2",
+          "tenant_id": "a7f07f6b36a04c83b46c3edf457c4ee1",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "278af040811941ab94b6cf1be882fb0a",
+          "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+          "created_at": "2026-12-13T18:34:48+00:00"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/v2/facts/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/users/regular_user_2",
+        "body": {
+          "key": "regular_user_2"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "key": "regular_user_2",
+          "id": "6ec05906d3b94f7f9039e455ddfcd044",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "278af040811941ab94b6cf1be882fb0a",
+          "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+          "associated_tenants": [],
+          "roles": [],
+          "created_at": "2026-12-13T18:34:48+00:00",
+          "updated_at": "2026-12-13T18:34:48+00:00",
+          "email": null,
+          "first_name": null,
+          "last_name": null,
+          "attributes": null
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/v2/facts/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/role_assignments?user=regular_user_2&tenant=default&page=1&per_page=100",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": []
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v2/facts/278af040811941ab94b6cf1be882fb0a/0e37a094d5bc441ea832e81847ea8db1/role_assignments",
+        "body": {
+          "user": "regular_user_2",
+          "role": "viewer",
+          "tenant": "default"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "fa98b30147ce462f81061c95e698e0bf",
+          "user": "regular_user_2",
+          "role": "viewer",
+          "tenant": "default",
+          "resource_instance": null,
+          "resource_instance_id": null,
+          "user_id": "6ec05906d3b94f7f9039e455ddfcd044",
+          "role_id": "cac9a919f87745638e3cf108c9b732e2",
+          "tenant_id": "a7f07f6b36a04c83b46c3edf457c4ee1",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "278af040811941ab94b6cf1be882fb0a",
+          "environment_id": "0e37a094d5bc441ea832e81847ea8db1",
+          "created_at": "2026-12-13T18:34:48+00:00"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/allowed/bulk",
+        "body": [
+          {
+            "user": {
+              "key": "iata_agent_1"
+            },
+            "action": "read",
+            "resource": {
+              "type": "HotelType",
+              "key": "probe",
+              "attributes": {
+                "rateType": "IATA"
+              },
+              "tenant": "default"
+            },
+            "context": {}
+          },
+          {
+            "user": {
+              "key": "iata_agent_1"
+            },
+            "action": "read",
+            "resource": {
+              "type": "HotelType",
+              "key": "probe",
+              "attributes": {
+                "rateType": "premium"
+              },
+              "tenant": "default"
+            },
+            "context": {}
+          },
+          {
+            "user": {
+              "key": "iata_agent_1"
+            },
+            "action": "read",
+            "resource": {
+              "type": "HotelType",
+              "key": "probe",
+              "attributes": {
+                "rateType": "public"
+              },
+              "tenant": "default"
+            },
+            "context": {}
+          },
+          {
+            "user": {
+              "key": "iata_agent_1"
+            },
+            "action": "read",
+            "resource": {
+              "type": "FinancialData",
+              "key": "probe",
+              "tenant": "default"
+            },
+            "context": {}
+          },
+          {
+            "user": {
+              "key": "iata_agent_1"
+            },
+            "action": "read",
+            "resource": {
+              "type": "FinancialAdvice",
+              "key": "probe",
+              "tenant": "default"
+            },
+            "context": {}
+          },
+          {
+            "user": {
+              "key": "premium_user_001"
+            },
+            "action": "read",
+            "resource": {
+              "type": "HotelType",
+              "key": "probe",
+              "attributes": {
+                "rateType": "IATA"
+              },
+              "tenant": "default"
+            },
+            "context": {}
+          },
+          {
+            "user": {
+              "key": "premium_user_001"
+            },
+            "action": "read",
+            "resource": {
+              "type": "HotelType",
+              "key": "probe",
+              "attributes": {
+                "rateType": "premium"
+              },
+              "tenant": "default"
+            },
+            "context": {}
+          },
+          {
+            "user": {
+              "key": "premium_user_001"
+            },
+            "action": "read",
+            "resource": {
+              "type": "HotelType",
+              "key": "probe",
+              "attributes": {
+                "rateType": "public"
+              },
+              "tenant": "default"
+            },
+            "context": {}
+          },
+          {
+            "user": {
+              "key": "premium_user_001"
+            },
+            "action": "read",
+            "resource": {
+              "type": "FinancialData",
+              "key": "probe",
+              "tenant": "default"
+            },
+            "context": {}
+          },
+          {
+            "user": {
+              "key": "premium_user_001"
+            },
+            "action": "read",
+            "resource": {
+              "type": "FinancialAdvice",
+              "key": "probe",
+              "tenant": "default"
+            },
+            "context": {}
+          },
+          {
+            "user": {
+              "key": "regular_user_1"
+            },
+            "action": "read",
+            "resource": {
+              "type": "HotelType",
+              "key": "probe",
+              "attributes": {
+                "rateType": "IATA"
+              },
+              "tenant": "default"
+            },
+            "context": {}
+          },
+          {
+            "user": {
+              "key": "regular_user_1"
+            },
+            "action": "read",
+            "resource": {
+              "type": "HotelType",
+              "key": "probe",
+              "attributes": {
+                "rateType": "premium"
+              },
+              "tenant": "default"
+            },
+            "context": {}
+          },
+          {
+            "user": {
+              "key": "regular_user_1"
+            },
+            "action": "read",
+            "resource": {
+              "type": "HotelType",
+              "key": "probe",
+              "attributes": {
+                "rateType": "public"
+              },
+              "tenant": "default"
+            },
+            "context": {}
+          },
+          {
+            "user": {
+              "key": "regular_user_1"
+            },
+            "action": "read",
+            "resource": {
+              "type": "FinancialData",
+              "key": "probe",
+              "tenant": "default"
+            },
+            "context": {}
+          },
+          {
+            "user": {
+              "key": "regular_user_1"
+            },
+            "action": "read",
+            "resource": {
+              "type": "FinancialAdvice",
+              "key": "probe",
+              "tenant": "default"
+            },
+            "context": {}
+          },
+          {
+            "user": {
+              "key": "regular_user_2"
+            },
+            "action": "read",
+            "resource": {
+              "type": "HotelType",
+              "key": "probe",
+              "attributes": {
+                "rateType": "IATA"
+              },
+              "tenant": "default"
+            },
+            "context": {}
+          },
+          {
+            "user": {
+              "key": "regular_user_2"
+            },
+            "action": "read",
+            "resource": {
+              "type": "HotelType",
+              "key": "probe",
+              "attributes": {
+                "rateType": "premium"
+              },
+              "tenant": "default"
+            },
+            "context": {}
+          },
+          {
+            "user": {
+              "key": "regular_user_2"
+            },
+            "action": "read",
+            "resource": {
+              "type": "HotelType",
+              "key": "probe",
+              "attributes": {
+                "rateType": "public"
+              },
+              "tenant": "default"
+            },
+            "context": {}
+          },
+          {
+            "user": {
+              "key": "regular_user_2"
+            },
+            "action": "read",
+            "resource": {
+              "type": "FinancialData",
+              "key": "probe",
+              "tenant": "default"
+            },
+            "context": {}
+          },
+          {
+            "user": {
+              "key": "regular_user_2"
+            },
+            "action": "read",
+            "resource": {
+              "type": "FinancialAdvice",
+              "key": "probe",
+              "tenant": "default"
+            },
+            "context": {}
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "allow": [
+            {
+              "allow": true,
+              "debug": {
+                "abac": {
+                  "allow": true,
+                  "allowing_rules": [
+                    {
+                      "resourceset": "resourceset_iata_5frates",
+                      "userset": "userset__5f_5fautogen_5fiata_5fagent"
+                    }
+                  ],
+                  "code": "allow",
+                  "reason": "user 'iata_agent_1' matched 'userset__5f_5fautogen_5fiata_5fagent' userset conditions, the given resource matched the 'resourceset_iata_5frates' resourceset conditions, users matching 'userset__5f_5fautogen_5fiata_5fagent' userset conditions has the 'read' permission on resources of type 'HotelType' matching 'resourceset_iata_5frates' resourceset conditions"
+                },
+                "request": {
+                  "action": "read",
+                  "resource": {
+                    "attributes": {
+                      "rateType": "IATA",
+                      "type": "HotelType"
+                    },
+                    "type": "HotelType"
+                  },
+                  "tenant": "default",
+                  "user": {
+                    "attributes": {
+                      "key": "iata_agent_1",
+                      "roles": [
+                        "iata_agent"
+                      ],
+                      "tenants": [
+                        "default"
+                      ]
+                    },
+                    "key": "iata_agent_1",
+                    "synced": true
+                  }
+                }
+              },
+              "result": false
+            },
+            {
+              "allow": false,
+              "debug": {
+                "abac": {
+                  "allow": false,
+                  "code": "no_matching_rules",
+                  "matching_resourcesets": [
+                    "__autogen_HotelType",
+                    "__autogen_iata_agent",
+                    "premium_rates"
+                  ],
+                  "matching_usersets": [
+                    "__autogen_HotelType",
+                    "__autogen_iata_agent",
+                    "premium_rates"
+                  ],
+                  "reason": "user 'iata_agent_1' does not match any rule that grants him the 'read' permission on the given resource of type 'HotelType'",
+                  "support_link": "https://docs.permit.io/errors/no_matching_rules"
+                },
+                "request": {
+                  "action": "read",
+                  "resource": {
+                    "attributes": {
+                      "rateType": "premium",
+                      "type": "HotelType"
+                    },
+                    "type": "HotelType"
+                  },
+                  "tenant": "default",
+                  "user": {
+                    "attributes": {
+                      "key": "iata_agent_1",
+                      "roles": [
+                        "iata_agent"
+                      ],
+                      "tenants": [
+                        "default"
+                      ]
+                    },
+                    "key": "iata_agent_1",
+                    "synced": true
+                  }
+                },
+                "rbac": {
+                  "allow": false,
+                  "code": "no_permission",
+                  "reason": "user 'iata_agent_1' does not have any role that grants him the 'read' permission on resources of type 'HotelType'",
+                  "support_link": "https://docs.permit.io/errors/no_permission"
+                }
+              },
+              "result": false
+            },
+            {
+              "allow": true,
+              "debug": {
+                "request": {
+                  "action": "read",
+                  "resource": {
+                    "attributes": {
+                      "rateType": "public",
+                      "type": "HotelType"
+                    },
+                    "type": "HotelType"
+                  },
+                  "tenant": "default",
+                  "user": {
+                    "attributes": {
+                      "key": "iata_agent_1",
+                      "roles": [
+                        "iata_agent"
+                      ],
+                      "tenants": [
+                        "default"
+                      ]
+                    },
+                    "key": "iata_agent_1",
+                    "synced": true
+                  }
+                },
+                "abac": {
+                  "allow": true,
+                  "allowing_rules": [
+                    {
+                      "resourceset": "resourceset_public_5frates",
+                      "userset": "userset__5f_5fautogen_5fiata_5fagent"
+                    }
+                  ],
+                  "code": "allow",
+                  "reason": "user 'iata_agent_1' matched 'userset__5f_5fautogen_5fiata_5fagent' userset conditions, the given resource matched the 'resourceset_public_5frates' resourceset conditions, users matching 'userset__5f_5fautogen_5fiata_5fagent' userset conditions has the 'read' permission on resources of type 'HotelType' matching 'resourceset_public_5frates' resourceset conditions"
+                }
+              },
+              "result": false
+            },
+            {
+              "allow": false,
+              "debug": {
+                "abac": {
+                  "allow": false,
+                  "code": "no_matching_rules",
+                  "matching_resourcesets": [
+                    "__autogen_FinancialData",
+                    "__autogen_iata_agent"
+                  ],
+                  "matching_usersets": [
+                    "__autogen_FinancialData",
+                    "__autogen_iata_agent"
+                  ],
+                  "reason": "user 'iata_agent_1' does not match any rule that grants him the 'read' permission on the given resource of type 'FinancialData'",
+                  "support_link": "https://docs.permit.io/errors/no_matching_rules"
+                },
+                "rbac": {
+                  "allow": false,
+                  "code": "no_permission",
+                  "reason": "user 'iata_agent_1' does not have any role that grants him the 'read' permission on resources of type 'FinancialData'",
+                  "support_link": "https://docs.permit.io/errors/no_permission"
+                },
+                "request": {
+                  "action": "read",
+                  "resource": {
+                    "attributes": {
+                      "type": "FinancialData"
+                    },
+                    "type": "FinancialData"
+                  },
+                  "tenant": "default",
+                  "user": {
+                    "attributes": {
+                      "key": "iata_agent_1",
+                      "roles": [
+                        "iata_agent"
+                      ],
+                      "tenants": [
+                        "default"
+                      ]
+                    },
+                    "key": "iata_agent_1",
+                    "synced": true
+                  }
+                }
+              },
+              "result": false
+            },
+            {
+              "allow": false,
+              "debug": {
+                "rbac": {
+                  "allow": false,
+                  "code": "no_permission",
+                  "reason": "user 'iata_agent_1' does not have any role that grants him the 'read' permission on resources of type 'FinancialAdvice'",
+                  "support_link": "https://docs.permit.io/errors/no_permission"
+                },
+                "request": {
+                  "action": "read",
+                  "resource": {
+                    "attributes": {
+                      "type": "FinancialAdvice"
+                    },
+                    "type": "FinancialAdvice"
+                  },
+                  "tenant": "default",
+                  "user": {
+                    "attributes": {
+                      "key": "iata_agent_1",
+                      "roles": [
+                        "iata_agent"
+                      ],
+                      "tenants": [
+                        "default"
+                      ]
+                    },
+                    "key": "iata_agent_1",
+                    "synced": true
+                  }
+                },
+                "abac": {
+                  "allow": false,
+                  "code": "no_matching_rules",
+                  "matching_resourcesets": [
+                    "__autogen_FinancialAdvice",
+                    "__autogen_iata_agent"
+                  ],
+                  "matching_usersets": [
+                    "__autogen_FinancialAdvice",
+                    "__autogen_iata_agent"
+                  ],
+                  "reason": "user 'iata_agent_1' does not match any rule that grants him the 'read' permission on the given resource of type 'FinancialAdvice'",
+                  "support_link": "https://docs.permit.io/errors/no_matching_rules"
+                }
+              },
+              "result": false
+            },
+            {
+              "allow": false,
+              "debug": {
+                "abac": {
+                  "allow": false,
+                  "code": "no_matching_rules",
+                  "matching_resourcesets": [
+                    "__autogen_HotelType",
+                    "__autogen_premium_user",
+                    "iata_rates"
+                  ],
+                  "matching_usersets": [
+                    "__autogen_HotelType",
+                    "__autogen_premium_user",
+                    "iata_rates"
+                  ],
+                  "reason": "user 'premium_user_001' does not match any rule that grants him the 'read' permission on the given resource of type 'HotelType'",
+                  "support_link": "https://docs.permit.io/errors/no_matching_rules"
+                },
+                "request": {
+                  "action": "read",
+                  "resource": {
+                    "attributes": {
+                      "rateType": "IATA",
+                      "type": "HotelType"
+                    },
+                    "type": "HotelType"
+                  },
+                  "tenant": "default",
+                  "user": {
+                    "attributes": {
+                      "key": "premium_user_001",
+                      "roles": [
+                        "premium_user"
+                      ],
+                      "tenants": [
+                        "default"
+                      ]
+                    },
+                    "key": "premium_user_001",
+                    "synced": true
+                  }
+                },
+                "rbac": {
+                  "allow": false,
+                  "code": "no_permission",
+                  "reason": "user 'premium_user_001' does not have any role that grants him the 'read' permission on resources of type 'HotelType'",
+                  "support_link": "https://docs.permit.io/errors/no_permission"
+                }
+              },
+              "result": false
+            },
+            {
+              "allow": true,
+              "debug": {
+                "request": {
+                  "action": "read",
+                  "resource": {
+                    "attributes": {
+                      "rateType": "premium",
+                      "type": "HotelType"
+                    },
+                    "type": "HotelType"
+                  },
+                  "tenant": "default",
+                  "user": {
+                    "attributes": {
+                      "key": "premium_user_001",
+                      "roles": [
+                        "premium_user"
+                      ],
+                      "tenants": [
+                        "default"
+                      ]
+                    },
+                    "key": "premium_user_001",
+                    "synced": true
+                  }
+                },
+                "abac": {
+                  "allow": true,
+                  "allowing_rules": [
+                    {
+                      "resourceset": "resourceset_premium_5frates",
+                      "userset": "userset__5f_5fautogen_5fpremium_5fuser"
+                    }
+                  ],
+                  "code": "allow",
+                  "reason": "user 'premium_user_001' matched 'userset__5f_5fautogen_5fpremium_5fuser' userset conditions, the given resource matched the 'resourceset_premium_5frates' resourceset conditions, users matching 'userset__5f_5fautogen_5fpremium_5fuser' userset conditions has the 'read' permission on resources of type 'HotelType' matching 'resourceset_premium_5frates' resourceset conditions"
+                }
+              },
+              "result": false
+            },
+            {
+              "allow": true,
+              "debug": {
+                "abac": {
+                  "allow": true,
+                  "allowing_rules": [
+                    {
+                      "resourceset": "resourceset_public_5frates",
+                      "userset": "userset__5f_5fautogen_5fpremium_5fuser"
+                    }
+                  ],
+                  "code": "allow",
+                  "reason": "user 'premium_user_001' matched 'userset__5f_5fautogen_5fpremium_5fuser' userset conditions, the given resource matched the 'resourceset_public_5frates' resourceset conditions, users matching 'userset__5f_5fautogen_5fpremium_5fuser' userset conditions has the 'read' permission on resources of type 'HotelType' matching 'resourceset_public_5frates' resourceset conditions"
+                },
+                "request": {
+                  "action": "read",
+                  "resource": {
+                    "attributes": {
+                      "rateType": "public",
+                      "type": "HotelType"
+                    },
+                    "type": "HotelType"
+                  },
+                  "tenant": "default",
+                  "user": {
+                    "attributes": {
+                      "key": "premium_user_001",
+                      "roles": [
+                        "premium_user"
+                      ],
+                      "tenants": [
+                        "default"
+                      ]
+                    },
+                    "key": "premium_user_001",
+                    "synced": true
+                  }
+                }
+              },
+              "result": false
+            },
+            {
+              "allow": false,
+              "debug": {
+                "rbac": {
+                  "allow": false,
+                  "code": "no_permission",
+                  "reason": "user 'premium_user_001' does not have any role that grants him the 'read' permission on resources of type 'FinancialData'",
+                  "support_link": "https://docs.permit.io/errors/no_permission"
+                },
+                "request": {
+                  "action": "read",
+                  "resource": {
+                    "attributes": {
+                      "type": "FinancialData"
+                    },
+                    "type": "FinancialData"
+                  },
+                  "tenant": "default",
+                  "user": {
+                    "attributes": {
+                      "key": "premium_user_001",
+                      "roles": [
+                        "premium_user"
+                      ],
+                      "tenants": [
+                        "default"
+                      ]
+                    },
+                    "key": "premium_user_001",
+                    "synced": true
+                  }
+                },
+                "abac": {
+                  "allow": false,
+                  "code": "no_matching_rules",
+                  "matching_resourcesets": [
+                    "__autogen_FinancialData",
+                    "__autogen_premium_user"
+                  ],
+                  "matching_usersets": [
+                    "__autogen_FinancialData",
+                    "__autogen_premium_user"
+                  ],
+                  "reason": "user 'premium_user_001' does not match any rule that grants him the 'read' permission on the given resource of type 'FinancialData'",
+                  "support_link": "https://docs.permit.io/errors/no_matching_rules"
+                }
+              },
+              "result": false
+            },
+            {
+              "allow": false,
+              "debug": {
+                "request": {
+                  "action": "read",
+                  "resource": {
+                    "attributes": {
+                      "type": "FinancialAdvice"
+                    },
+                    "type": "FinancialAdvice"
+                  },
+                  "tenant": "default",
+                  "user": {
+                    "attributes": {
+                      "key": "premium_user_001",
+                      "roles": [
+                        "premium_user"
+                      ],
+                      "tenants": [
+                        "default"
+                      ]
+                    },
+                    "key": "premium_user_001",
+                    "synced": true
+                  }
+                },
+                "abac": {
+                  "allow": false,
+                  "code": "no_matching_rules",
+                  "matching_resourcesets": [
+                    "__autogen_FinancialAdvice",
+                    "__autogen_premium_user"
+                  ],
+                  "matching_usersets": [
+                    "__autogen_FinancialAdvice",
+                    "__autogen_premium_user"
+                  ],
+                  "reason": "user 'premium_user_001' does not match any rule that grants him the 'read' permission on the given resource of type 'FinancialAdvice'",
+                  "support_link": "https://docs.permit.io/errors/no_matching_rules"
+                },
+                "rbac": {
+                  "allow": false,
+                  "code": "no_permission",
+                  "reason": "user 'premium_user_001' does not have any role that grants him the 'read' permission on resources of type 'FinancialAdvice'",
+                  "support_link": "https://docs.permit.io/errors/no_permission"
+                }
+              },
+              "result": false
+            },
+            {
+              "allow": false,
+              "debug": {
+                "rbac": {
+                  "allow": false,
+                  "code": "no_permission",
+                  "reason": "user 'regular_user_1' does not have any role that grants him the 'read' permission on resources of type 'HotelType'",
+                  "support_link": "https://docs.permit.io/errors/no_permission"
+                },
+                "abac": {
+                  "allow": false,
+                  "code": "no_matching_rules",
+                  "matching_resourcesets": [
+                    "__autogen_HotelType",
+                    "__autogen_viewer",
+                    "iata_rates"
+                  ],
+                  "matching_usersets": [
+                    "__autogen_HotelType",
+                    "__autogen_viewer",
+                    "iata_rates"
+                  ],
+                  "reason": "user 'regular_user_1' does not match any rule that grants him the 'read' permission on the given resource of type 'HotelType'",
+                  "support_link": "https://docs.permit.io/errors/no_matching_rules"
+                },
+                "request": {
+                  "action": "read",
+                  "resource": {
+                    "attributes": {
+                      "rateType": "IATA",
+                      "type": "HotelType"
+                    },
+                    "type": "HotelType"
+                  },
+                  "tenant": "default",
+                  "user": {
+                    "attributes": {
+                      "key": "regular_user_1",
+                      "roles": [
+                        "viewer"
+                      ],
+                      "tenants": [
+                        "default"
+                      ]
+                    },
+                    "key": "regular_user_1",
+                    "synced": true
+                  }
+                }
+              },
+              "result": false
+            },
+            {
+              "allow": false,
+              "debug": {
+                "request": {
+                  "action": "read",
+                  "resource": {
+                    "attributes": {
+                      "rateType": "premium",
+                      "type": "HotelType"
+                    },
+                    "type": "HotelType"
+                  },
+                  "tenant": "default",
+                  "user": {
+                    "attributes": {
+                      "key": "regular_user_1",
+                      "roles": [
+                        "viewer"
+                      ],
+                      "tenants": [
+                        "default"
+                      ]
+                    },
+                    "key": "regular_user_1",
+                    "synced": true
+                  }
+                },
+                "abac": {
+                  "allow": false,
+                  "code": "no_matching_rules",
+                  "matching_resourcesets": [
+                    "__autogen_HotelType",
+                    "__autogen_viewer",
+                    "premium_rates"
+                  ],
+                  "matching_usersets": [
+                    "__autogen_HotelType",
+                    "__autogen_viewer",
+                    "premium_rates"
+                  ],
+                  "reason": "user 'regular_user_1' does not match any rule that grants him the 'read' permission on the given resource of type 'HotelType'",
+                  "support_link": "https://docs.permit.io/errors/no_matching_rules"
+                },
+                "rbac": {
+                  "allow": false,
+                  "code": "no_permission",
+                  "reason": "user 'regular_user_1' does not have any role that grants him the 'read' permission on resources of type 'HotelType'",
+                  "support_link": "https://docs.permit.io/errors/no_permission"
+                }
+              },
+              "result": false
+            },
+            {
+              "allow": true,
+              "debug": {
+                "abac": {
+                  "allow": true,
+                  "allowing_rules": [
+                    {
+                      "resourceset": "resourceset_public_5frates",
+                      "userset": "userset__5f_5fautogen_5fviewer"
+                    }
+                  ],
+                  "code": "allow",
+                  "reason": "user 'regular_user_1' matched 'userset__5f_5fautogen_5fviewer' userset conditions, the given resource matched the 'resourceset_public_5frates' resourceset conditions, users matching 'userset__5f_5fautogen_5fviewer' userset conditions has the 'read' permission on resources of type 'HotelType' matching 'resourceset_public_5frates' resourceset conditions"
+                },
+                "request": {
+                  "action": "read",
+                  "resource": {
+                    "attributes": {
+                      "rateType": "public",
+                      "type": "HotelType"
+                    },
+                    "type": "HotelType"
+                  },
+                  "tenant": "default",
+                  "user": {
+                    "attributes": {
+                      "key": "regular_user_1",
+                      "roles": [
+                        "viewer"
+                      ],
+                      "tenants": [
+                        "default"
+                      ]
+                    },
+                    "key": "regular_user_1",
+                    "synced": true
+                  }
+                }
+              },
+              "result": false
+            },
+            {
+              "allow": true,
+              "debug": {
+                "rbac": {
+                  "allow": true,
+                  "allowing_roles": [
+                    "viewer"
+                  ],
+                  "code": "allow",
+                  "reason": "user 'regular_user_1' has the role 'viewer' in tenant 'default', role 'viewer' has the 'read' permission on resources of type 'FinancialData'"
+                },
+                "request": {
+                  "action": "read",
+                  "resource": {
+                    "attributes": {
+                      "type": "FinancialData"
+                    },
+                    "type": "FinancialData"
+                  },
+                  "tenant": "default",
+                  "user": {
+                    "attributes": {
+                      "key": "regular_user_1",
+                      "roles": [
+                        "viewer"
+                      ],
+                      "tenants": [
+                        "default"
+                      ]
+                    },
+                    "key": "regular_user_1",
+                    "synced": true
+                  }
+                }
+              },
+              "result": false
+            },
+            {
+              "allow": false,
+              "debug": {
+                "abac": {
+                  "allow": false,
+                  "code": "no_matching_rules",
+                  "matching_resourcesets": [
+                    "__autogen_FinancialAdvice",
+                    "__autogen_viewer"
+                  ],
+                  "matching_usersets": [
+                    "__autogen_FinancialAdvice",
+                    "__autogen_viewer"
+                  ],
+                  "reason": "user 'regular_user_1' does not match any rule that grants him the 'read' permission on the given resource of type 'FinancialAdvice'",
+                  "support_link": "https://docs.permit.io/errors/no_matching_rules"
+                },
+                "rbac": {
+                  "allow": false,
+                  "code": "no_permission",
+                  "reason": "user 'regular_user_1' does not have any role that grants him the 'read' permission on resources of type 'FinancialAdvice'",
+                  "support_link": "https://docs.permit.io/errors/no_permission"
+                },
+                "request": {
+                  "action": "read",
+                  "resource": {
+                    "attributes": {
+                      "type": "FinancialAdvice"
+                    },
+                    "type": "FinancialAdvice"
+                  },
+                  "tenant": "default",
+                  "user": {
+                    "attributes": {
+                      "key": "regular_user_1",
+                      "roles": [
+                        "viewer"
+                      ],
+                      "tenants": [
+                        "default"
+                      ]
+                    },
+                    "key": "regular_user_1",
+                    "synced": true
+                  }
+                }
+              },
+              "result": false
+            },
+            {
+              "allow": false,
+              "debug": {
+                "rbac": {
+                  "allow": false,
+                  "code": "no_permission",
+                  "reason": "user 'regular_user_2' does not have any role that grants him the 'read' permission on resources of type 'HotelType'",
+                  "support_link": "https://docs.permit.io/errors/no_permission"
+                },
+                "abac": {
+                  "allow": false,
+                  "code": "no_matching_rules",
+                  "matching_resourcesets": [
+                    "__autogen_HotelType",
+                    "__autogen_viewer",
+                    "iata_rates"
+                  ],
+                  "matching_usersets": [
+                    "__autogen_HotelType",
+                    "__autogen_viewer",
+                    "iata_rates"
+                  ],
+                  "reason": "user 'regular_user_2' does not match any rule that grants him the 'read' permission on the given resource of type 'HotelType'",
+                  "support_link": "https://docs.permit.io/errors/no_matching_rules"
+                },
+                "request": {
+                  "action": "read",
+                  "resource": {
+                    "attributes": {
+                      "rateType": "IATA",
+                      "type": "HotelType"
+                    },
+                    "type": "HotelType"
+                  },
+                  "tenant": "default",
+                  "user": {
+                    "attributes": {
+                      "key": "regular_user_2",
+                      "roles": [
+                        "viewer"
+                      ],
+                      "tenants": [
+                        "default"
+                      ]
+                    },
+                    "key": "regular_user_2",
+                    "synced": true
+                  }
+                }
+              },
+              "result": false
+            },
+            {
+              "allow": false,
+              "debug": {
+                "abac": {
+                  "allow": false,
+                  "code": "no_matching_rules",
+                  "matching_resourcesets": [
+                    "__autogen_HotelType",
+                    "__autogen_viewer",
+                    "premium_rates"
+                  ],
+                  "matching_usersets": [
+                    "__autogen_HotelType",
+                    "__autogen_viewer",
+                    "premium_rates"
+                  ],
+                  "reason": "user 'regular_user_2' does not match any rule that grants him the 'read' permission on the given resource of type 'HotelType'",
+                  "support_link": "https://docs.permit.io/errors/no_matching_rules"
+                },
+                "rbac": {
+                  "allow": false,
+                  "code": "no_permission",
+                  "reason": "user 'regular_user_2' does not have any role that grants him the 'read' permission on resources of type 'HotelType'",
+                  "support_link": "https://docs.permit.io/errors/no_permission"
+                },
+                "request": {
+                  "action": "read",
+                  "resource": {
+                    "attributes": {
+                      "rateType": "premium",
+                      "type": "HotelType"
+                    },
+                    "type": "HotelType"
+                  },
+                  "tenant": "default",
+                  "user": {
+                    "attributes": {
+                      "key": "regular_user_2",
+                      "roles": [
+                        "viewer"
+                      ],
+                      "tenants": [
+                        "default"
+                      ]
+                    },
+                    "key": "regular_user_2",
+                    "synced": true
+                  }
+                }
+              },
+              "result": false
+            },
+            {
+              "allow": true,
+              "debug": {
+                "request": {
+                  "action": "read",
+                  "resource": {
+                    "attributes": {
+                      "rateType": "public",
+                      "type": "HotelType"
+                    },
+                    "type": "HotelType"
+                  },
+                  "tenant": "default",
+                  "user": {
+                    "attributes": {
+                      "key": "regular_user_2",
+                      "roles": [
+                        "viewer"
+                      ],
+                      "tenants": [
+                        "default"
+                      ]
+                    },
+                    "key": "regular_user_2",
+                    "synced": true
+                  }
+                },
+                "abac": {
+                  "allow": true,
+                  "allowing_rules": [
+                    {
+                      "resourceset": "resourceset_public_5frates",
+                      "userset": "userset__5f_5fautogen_5fviewer"
+                    }
+                  ],
+                  "code": "allow",
+                  "reason": "user 'regular_user_2' matched 'userset__5f_5fautogen_5fviewer' userset conditions, the given resource matched the 'resourceset_public_5frates' resourceset conditions, users matching 'userset__5f_5fautogen_5fviewer' userset conditions has the 'read' permission on resources of type 'HotelType' matching 'resourceset_public_5frates' resourceset conditions"
+                }
+              },
+              "result": false
+            },
+            {
+              "allow": true,
+              "debug": {
+                "rbac": {
+                  "allow": true,
+                  "allowing_roles": [
+                    "viewer"
+                  ],
+                  "code": "allow",
+                  "reason": "user 'regular_user_2' has the role 'viewer' in tenant 'default', role 'viewer' has the 'read' permission on resources of type 'FinancialData'"
+                },
+                "request": {
+                  "action": "read",
+                  "resource": {
+                    "attributes": {
+                      "type": "FinancialData"
+                    },
+                    "type": "FinancialData"
+                  },
+                  "tenant": "default",
+                  "user": {
+                    "attributes": {
+                      "key": "regular_user_2",
+                      "roles": [
+                        "viewer"
+                      ],
+                      "tenants": [
+                        "default"
+                      ]
+                    },
+                    "key": "regular_user_2",
+                    "synced": true
+                  }
+                }
+              },
+              "result": false
+            },
+            {
+              "allow": false,
+              "debug": {
+                "rbac": {
+                  "allow": false,
+                  "code": "no_permission",
+                  "reason": "user 'regular_user_2' does not have any role that grants him the 'read' permission on resources of type 'FinancialAdvice'",
+                  "support_link": "https://docs.permit.io/errors/no_permission"
+                },
+                "abac": {
+                  "allow": false,
+                  "code": "no_matching_rules",
+                  "matching_resourcesets": [
+                    "__autogen_FinancialAdvice",
+                    "__autogen_viewer"
+                  ],
+                  "matching_usersets": [
+                    "__autogen_FinancialAdvice",
+                    "__autogen_viewer"
+                  ],
+                  "reason": "user 'regular_user_2' does not match any rule that grants him the 'read' permission on the given resource of type 'FinancialAdvice'",
+                  "support_link": "https://docs.permit.io/errors/no_matching_rules"
+                },
+                "request": {
+                  "action": "read",
+                  "resource": {
+                    "attributes": {
+                      "type": "FinancialAdvice"
+                    },
+                    "type": "FinancialAdvice"
+                  },
+                  "tenant": "default",
+                  "user": {
+                    "attributes": {
+                      "key": "regular_user_2",
+                      "roles": [
+                        "viewer"
+                      ],
+                      "tenants": [
+                        "default"
+                      ]
+                    },
+                    "key": "regular_user_2",
+                    "synced": true
+                  }
+                }
+              },
+              "result": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/allowed",
+        "body": {
+          "user": {
+            "key": "iata_agent_1"
+          },
+          "action": "read",
+          "resource": {
+            "type": "HotelType",
+            "key": "hotel",
+            "attributes": {
+              "rateType": "IATA"
+            },
+            "tenant": "default"
+          },
+          "context": {}
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "allow": true,
+          "debug": {
+            "request": {
+              "action": "read",
+              "resource": {
+                "attributes": {
+                  "rateType": "IATA",
+                  "type": "HotelType"
+                },
+                "type": "HotelType"
+              },
+              "tenant": "default",
+              "user": {
+                "attributes": {
+                  "key": "iata_agent_1",
+                  "roles": [
+                    "iata_agent"
+                  ],
+                  "tenants": [
+                    "default"
+                  ]
+                },
+                "key": "iata_agent_1",
+                "synced": true
+              }
+            },
+            "abac": {
+              "allow": true,
+              "allowing_rules": [
+                {
+                  "resourceset": "resourceset_iata_5frates",
+                  "userset": "userset__5f_5fautogen_5fiata_5fagent"
+                }
+              ],
+              "code": "allow",
+              "reason": "user 'iata_agent_1' matched 'userset__5f_5fautogen_5fiata_5fagent' userset conditions, the given resource matched the 'resourceset_iata_5frates' resourceset conditions, users matching 'userset__5f_5fautogen_5fiata_5fagent' userset conditions has the 'read' permission on resources of type 'HotelType' matching 'resourceset_iata_5frates' resourceset conditions"
+            }
+          },
+          "result": false
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/allowed",
+        "body": {
+          "user": {
+            "key": "regular_user_1"
+          },
+          "action": "read",
+          "resource": {
+            "type": "HotelType",
+            "key": "hotel",
+            "attributes": {
+              "rateType": "IATA"
+            },
+            "tenant": "default"
+          },
+          "context": {}
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "allow": false,
+          "debug": {
+            "rbac": {
+              "allow": false,
+              "code": "no_permission",
+              "reason": "user 'regular_user_1' does not have any role that grants him the 'read' permission on resources of type 'HotelType'",
+              "support_link": "https://docs.permit.io/errors/no_permission"
+            },
+            "abac": {
+              "allow": false,
+              "code": "no_matching_rules",
+              "matching_resourcesets": [
+                "__autogen_HotelType",
+                "__autogen_viewer",
+                "iata_rates"
+              ],
+              "matching_usersets": [
+                "__autogen_HotelType",
+                "__autogen_viewer",
+                "iata_rates"
+              ],
+              "reason": "user 'regular_user_1' does not match any rule that grants him the 'read' permission on the given resource of type 'HotelType'",
+              "support_link": "https://docs.permit.io/errors/no_matching_rules"
+            },
+            "request": {
+              "action": "read",
+              "resource": {
+                "attributes": {
+                  "rateType": "IATA",
+                  "type": "HotelType"
+                },
+                "type": "HotelType"
+              },
+              "tenant": "default",
+              "user": {
+                "attributes": {
+                  "key": "regular_user_1",
+                  "roles": [
+                    "viewer"
+                  ],
+                  "tenants": [
+                    "default"
+                  ]
+                },
+                "key": "regular_user_1",
+                "synced": true
+              }
+            }
+          },
+          "result": false
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/allowed",
+        "body": {
+          "user": {
+            "key": "premium_user_001"
+          },
+          "action": "read",
+          "resource": {
+            "type": "HotelType",
+            "key": "hotel",
+            "attributes": {
+              "rateType": "premium"
+            },
+            "tenant": "default"
+          },
+          "context": {}
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "allow": true,
+          "debug": {
+            "request": {
+              "action": "read",
+              "resource": {
+                "attributes": {
+                  "rateType": "premium",
+                  "type": "HotelType"
+                },
+                "type": "HotelType"
+              },
+              "tenant": "default",
+              "user": {
+                "attributes": {
+                  "key": "premium_user_001",
+                  "roles": [
+                    "premium_user"
+                  ],
+                  "tenants": [
+                    "default"
+                  ]
+                },
+                "key": "premium_user_001",
+                "synced": true
+              }
+            },
+            "abac": {
+              "allow": true,
+              "allowing_rules": [
+                {
+                  "resourceset": "resourceset_premium_5frates",
+                  "userset": "userset__5f_5fautogen_5fpremium_5fuser"
+                }
+              ],
+              "code": "allow",
+              "reason": "user 'premium_user_001' matched 'userset__5f_5fautogen_5fpremium_5fuser' userset conditions, the given resource matched the 'resourceset_premium_5frates' resourceset conditions, users matching 'userset__5f_5fautogen_5fpremium_5fuser' userset conditions has the 'read' permission on resources of type 'HotelType' matching 'resourceset_premium_5frates' resourceset conditions"
+            }
+          },
+          "result": false
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/allowed",
+        "body": {
+          "user": {
+            "key": "regular_user_1"
+          },
+          "action": "read",
+          "resource": {
+            "type": "FinancialData",
+            "key": "portfolio",
+            "tenant": "default"
+          },
+          "context": {}
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "allow": true,
+          "debug": {
+            "rbac": {
+              "allow": true,
+              "allowing_roles": [
+                "viewer"
+              ],
+              "code": "allow",
+              "reason": "user 'regular_user_1' has the role 'viewer' in tenant 'default', role 'viewer' has the 'read' permission on resources of type 'FinancialData'"
+            },
+            "request": {
+              "action": "read",
+              "resource": {
+                "attributes": {
+                  "type": "FinancialData"
+                },
+                "type": "FinancialData"
+              },
+              "tenant": "default",
+              "user": {
+                "attributes": {
+                  "key": "regular_user_1",
+                  "roles": [
+                    "viewer"
+                  ],
+                  "tenants": [
+                    "default"
+                  ]
+                },
+                "key": "regular_user_1",
+                "synced": true
+              }
+            }
+          },
+          "result": false
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/allowed",
+        "body": {
+          "user": {
+            "key": "regular_user_2"
+          },
+          "action": "read",
+          "resource": {
+            "type": "FinancialAdvice",
+            "key": "portfolio",
+            "tenant": "default"
+          },
+          "context": {}
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "allow": false,
+          "debug": {
+            "abac": {
+              "allow": false,
+              "code": "no_matching_rules",
+              "matching_resourcesets": [
+                "__autogen_FinancialAdvice",
+                "__autogen_viewer"
+              ],
+              "matching_usersets": [
+                "__autogen_FinancialAdvice",
+                "__autogen_viewer"
+              ],
+              "reason": "user 'regular_user_2' does not match any rule that grants him the 'read' permission on the given resource of type 'FinancialAdvice'",
+              "support_link": "https://docs.permit.io/errors/no_matching_rules"
+            },
+            "request": {
+              "action": "read",
+              "resource": {
+                "attributes": {
+                  "type": "FinancialAdvice"
+                },
+                "type": "FinancialAdvice"
+              },
+              "tenant": "default",
+              "user": {
+                "attributes": {
+                  "key": "regular_user_2",
+                  "roles": [
+                    "viewer"
+                  ],
+                  "tenants": [
+                    "default"
+                  ]
+                },
+                "key": "regular_user_2",
+                "synced": true
+              }
+            },
+            "rbac": {
+              "allow": false,
+              "code": "no_permission",
+              "reason": "user 'regular_user_2' does not have any role that grants him the 'read' permission on resources of type 'FinancialAdvice'",
+              "support_link": "https://docs.permit.io/errors/no_permission"
+            }
+          },
+          "result": false
+        }
+      }
+    }
+  ]
+}

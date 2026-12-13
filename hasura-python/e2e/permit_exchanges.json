@@ -1,0 +1,531 @@
+{
+  "comment": "Requests the app and setup_example.py sent to a real PDP (permitio/pdp-v2) and Permit API while e2e/test_e2e.py ran, with each answer. Recorded by `permit_replay.py record`; replayed by `permit_replay.py` in CI.",
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/v2/api-key/scope",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "4533f4d93eed47fdb2ad19830764d37e",
+          "environment_id": "3f7b2167c9e7492196af97454ccbf46a"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/v2/schema/4533f4d9-3eed-47fd-b2ad-19830764d37e/3f7b2167-c9e7-4921-96af-97454ccbf46a/resources/animals",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "body": {
+          "id": "e4d27076c7764ff1826ae14a85a93ad8",
+          "title": "We could not find the requested object/s",
+          "error_code": "NOT_FOUND",
+          "message": "The requested data could not be found, we could not find 'resource' with the given filters: org_id='57af23ed-eb82-4251-bd67-1e2793680314', project_id='4533f4d9-3eed-47fd-b2ad-19830764d37e', env_id='3f7b2167-c9e7-4921-96af-97454ccbf46a', resource_id='animals'. Please try again with different filters.\nIf you are sure there is an object with the given filters, contact our support on Slack for further guidance.",
+          "additional_info": {
+            "filters": {
+              "org_id": "57af23ed-eb82-4251-bd67-1e2793680314",
+              "project_id": "4533f4d9-3eed-47fd-b2ad-19830764d37e",
+              "env_id": "3f7b2167-c9e7-4921-96af-97454ccbf46a",
+              "resource_id": "animals"
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v2/schema/4533f4d9-3eed-47fd-b2ad-19830764d37e/3f7b2167-c9e7-4921-96af-97454ccbf46a/resources",
+        "body": {
+          "key": "animals",
+          "name": "Animals",
+          "actions": {
+            "list": {
+              "name": "List"
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "key": "animals",
+          "id": "96b92e5d9fb7435bb925869991c023b2",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "4533f4d93eed47fdb2ad19830764d37e",
+          "environment_id": "3f7b2167c9e7492196af97454ccbf46a",
+          "created_at": "2026-12-13T18:31:02+00:00",
+          "updated_at": "2026-12-13T18:31:02+00:00",
+          "name": "Animals",
+          "urn": "prn:examples-local:hasura-python-e2e:animals",
+          "description": null,
+          "actions": {
+            "list": {
+              "name": "List",
+              "description": null,
+              "attributes": null,
+              "id": "2d339ea5f81942a7ac9fb3e297787d23",
+              "key": "list"
+            }
+          },
+          "type_attributes": null,
+          "attributes": {},
+          "roles": {},
+          "relations": {},
+          "action_groups": {}
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v2/schema/4533f4d9-3eed-47fd-b2ad-19830764d37e/3f7b2167-c9e7-4921-96af-97454ccbf46a/roles",
+        "body": {
+          "key": "admin",
+          "name": "Admin",
+          "permissions": []
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "name": "Admin",
+          "description": null,
+          "permissions": [],
+          "attributes": null,
+          "extends": [],
+          "granted_to": null,
+          "key": "admin",
+          "id": "c3f5ba1d445e4c3bbe3122fccb4bddcc",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "4533f4d93eed47fdb2ad19830764d37e",
+          "environment_id": "3f7b2167c9e7492196af97454ccbf46a",
+          "created_at": "2026-12-13T18:31:02+00:00",
+          "updated_at": "2026-12-13T18:31:02+00:00"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v2/schema/4533f4d9-3eed-47fd-b2ad-19830764d37e/3f7b2167-c9e7-4921-96af-97454ccbf46a/roles/admin/permissions",
+        "body": {
+          "permissions": [
+            "animals:list"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "name": "Admin",
+          "description": null,
+          "permissions": [
+            "animals:list"
+          ],
+          "attributes": null,
+          "extends": [],
+          "granted_to": null,
+          "key": "admin",
+          "id": "c3f5ba1d445e4c3bbe3122fccb4bddcc",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "4533f4d93eed47fdb2ad19830764d37e",
+          "environment_id": "3f7b2167c9e7492196af97454ccbf46a",
+          "created_at": "2026-12-13T18:31:02+00:00",
+          "updated_at": "2026-12-13T18:31:02+00:00"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v2/schema/4533f4d9-3eed-47fd-b2ad-19830764d37e/3f7b2167-c9e7-4921-96af-97454ccbf46a/roles",
+        "body": {
+          "key": "member",
+          "name": "Member",
+          "permissions": []
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "name": "Member",
+          "description": null,
+          "permissions": [],
+          "attributes": null,
+          "extends": [],
+          "granted_to": null,
+          "key": "member",
+          "id": "7782719ca91949d48bdbeaa3255c1d6a",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "4533f4d93eed47fdb2ad19830764d37e",
+          "environment_id": "3f7b2167c9e7492196af97454ccbf46a",
+          "created_at": "2026-12-13T18:31:02+00:00",
+          "updated_at": "2026-12-13T18:31:02+00:00"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/facts/users/admin@example.com",
+        "body": {
+          "key": "admin@example.com",
+          "email": "admin@example.com"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "key": "admin@example.com",
+          "id": "2a582d10c7d843dbb1212bbdf890fa71",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "4533f4d93eed47fdb2ad19830764d37e",
+          "environment_id": "3f7b2167c9e7492196af97454ccbf46a",
+          "associated_tenants": [],
+          "roles": [],
+          "created_at": "2026-12-13T18:31:02+00:00",
+          "updated_at": "2026-12-13T18:31:02+00:00",
+          "email": "admin@example.com",
+          "first_name": null,
+          "last_name": null,
+          "attributes": null
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/facts/users/admin@example.com/roles",
+        "body": {
+          "role": "admin",
+          "tenant": "default"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "419d03b672614ab69294e9d2dca07e65",
+          "user": "admin@example.com",
+          "role": "admin",
+          "tenant": "default",
+          "resource_instance": null,
+          "resource_instance_id": null,
+          "user_id": "2a582d10c7d843dbb1212bbdf890fa71",
+          "role_id": "c3f5ba1d445e4c3bbe3122fccb4bddcc",
+          "tenant_id": "f4495504d51d4172abb76515c00d9bdd",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "4533f4d93eed47fdb2ad19830764d37e",
+          "environment_id": "3f7b2167c9e7492196af97454ccbf46a",
+          "created_at": "2026-12-13T18:31:02+00:00"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/facts/users/member@example.com",
+        "body": {
+          "key": "member@example.com",
+          "email": "member@example.com"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "key": "member@example.com",
+          "id": "45f4397d2191422292dc182bbfe62cda",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "4533f4d93eed47fdb2ad19830764d37e",
+          "environment_id": "3f7b2167c9e7492196af97454ccbf46a",
+          "associated_tenants": [],
+          "roles": [],
+          "created_at": "2026-12-13T18:31:03+00:00",
+          "updated_at": "2026-12-13T18:31:03+00:00",
+          "email": "member@example.com",
+          "first_name": null,
+          "last_name": null,
+          "attributes": null
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/facts/users/member@example.com/roles",
+        "body": {
+          "role": "member",
+          "tenant": "default"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "62494d450d8648038824658127f3db20",
+          "user": "member@example.com",
+          "role": "member",
+          "tenant": "default",
+          "resource_instance": null,
+          "resource_instance_id": null,
+          "user_id": "45f4397d2191422292dc182bbfe62cda",
+          "role_id": "7782719ca91949d48bdbeaa3255c1d6a",
+          "tenant_id": "f4495504d51d4172abb76515c00d9bdd",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "4533f4d93eed47fdb2ad19830764d37e",
+          "environment_id": "3f7b2167c9e7492196af97454ccbf46a",
+          "created_at": "2026-12-13T18:31:03+00:00"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/allowed",
+        "body": {
+          "user": {
+            "key": "admin@example.com"
+          },
+          "action": "list",
+          "resource": {
+            "type": "animals",
+            "key": null,
+            "tenant": "default",
+            "context": {
+              "tenant": "default"
+            }
+          },
+          "context": {}
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "allow": true,
+          "debug": {
+            "request": {
+              "action": "list",
+              "resource": {
+                "attributes": {
+                  "type": "animals"
+                },
+                "type": "animals"
+              },
+              "tenant": "default",
+              "user": {
+                "attributes": {
+                  "email": "admin@example.com",
+                  "key": "admin@example.com",
+                  "roles": [
+                    "admin"
+                  ],
+                  "tenants": [
+                    "default"
+                  ]
+                },
+                "key": "admin@example.com",
+                "synced": true
+              }
+            },
+            "rbac": {
+              "allow": true,
+              "allowing_roles": [
+                "admin"
+              ],
+              "code": "allow",
+              "reason": "user 'admin@example.com' has the role 'admin' in tenant 'default', role 'admin' has the 'list' permission on resources of type 'animals'"
+            }
+          },
+          "result": false
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/allowed",
+        "body": {
+          "user": {
+            "key": "member@example.com"
+          },
+          "action": "list",
+          "resource": {
+            "type": "animals",
+            "key": null,
+            "tenant": "default",
+            "context": {
+              "tenant": "default"
+            }
+          },
+          "context": {}
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "allow": false,
+          "debug": {
+            "abac": {
+              "allow": false,
+              "code": "no_matching_usersets",
+              "reason": "user 'member@example.com' did not match any userset conditions. known usersets: ['rules']",
+              "support_link": "https://docs.permit.io/errors/no_matching_usersets"
+            },
+            "rbac": {
+              "allow": false,
+              "code": "no_permission",
+              "reason": "user 'member@example.com' does not have any role that grants him the 'list' permission on resources of type 'animals'",
+              "support_link": "https://docs.permit.io/errors/no_permission"
+            },
+            "request": {
+              "action": "list",
+              "resource": {
+                "attributes": {
+                  "type": "animals"
+                },
+                "type": "animals"
+              },
+              "tenant": "default",
+              "user": {
+                "attributes": {
+                  "email": "member@example.com",
+                  "key": "member@example.com",
+                  "roles": [
+                    "member"
+                  ],
+                  "tenants": [
+                    "default"
+                  ]
+                },
+                "key": "member@example.com",
+                "synced": true
+              }
+            }
+          },
+          "result": false
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/facts/users/e2e-user@example.com",
+        "body": {
+          "key": "e2e-user@example.com",
+          "email": "e2e-user@example.com",
+          "role_assignments": [
+            {
+              "role": "member",
+              "tenant": "default"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "key": "e2e-user@example.com",
+          "id": "6d28f94b41ca4644b481df86a71f5255",
+          "organization_id": "57af23edeb824251bd671e2793680314",
+          "project_id": "4533f4d93eed47fdb2ad19830764d37e",
+          "environment_id": "3f7b2167c9e7492196af97454ccbf46a",
+          "associated_tenants": [
+            {
+              "tenant": "default",
+              "roles": [
+                "member"
+              ],
+              "status": "active",
+              "resource_instance_roles": []
+            }
+          ],
+          "roles": [
+            {
+              "role": "member",
+              "tenant": "default"
+            }
+          ],
+          "created_at": "2026-12-13T18:31:09+00:00",
+          "updated_at": "2026-12-13T18:31:09+00:00",
+          "email": "e2e-user@example.com",
+          "first_name": null,
+          "last_name": null,
+          "attributes": null
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/allowed",
+        "body": {
+          "user": {
+            "key": "e2e-user@example.com"
+          },
+          "action": "list",
+          "resource": {
+            "type": "animals",
+            "key": null,
+            "tenant": "default",
+            "context": {
+              "tenant": "default"
+            }
+          },
+          "context": {}
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "allow": false,
+          "debug": {
+            "request": {
+              "action": "list",
+              "resource": {
+                "attributes": {
+                  "type": "animals"
+                },
+                "type": "animals"
+              },
+              "tenant": "default",
+              "user": {
+                "attributes": {
+                  "email": "e2e-user@example.com",
+                  "key": "e2e-user@example.com",
+                  "roles": [
+                    "member"
+                  ],
+                  "tenants": [
+                    "default"
+                  ]
+                },
+                "key": "e2e-user@example.com",
+                "synced": true
+              }
+            },
+            "rbac": {
+              "allow": false,
+              "code": "no_permission",
+              "reason": "user 'e2e-user@example.com' does not have any role that grants him the 'list' permission on resources of type 'animals'",
+              "support_link": "https://docs.permit.io/errors/no_permission"
+            },
+            "abac": {
+              "allow": false,
+              "code": "no_matching_usersets",
+              "reason": "user 'e2e-user@example.com' did not match any userset conditions. known usersets: ['rules']",
+              "support_link": "https://docs.permit.io/errors/no_matching_usersets"
+            }
+          },
+          "result": false
+        }
+      }
+    }
+  ]
+}

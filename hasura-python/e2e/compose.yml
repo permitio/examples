@@ -1,0 +1,47 @@
+# For the end-to-end test only (CI, and the README's "End-to-end test"): layered on
+# docker-compose.yml, it swaps the Permit PDP and API for e2e/permit_replay.py, which answers from
+# e2e/permit_exchanges.json, so the stack runs without a Permit account. Postgres, Hasura, the
+# setup and the app run as they do in docker-compose.yml. PERMIT_API_KEY can be any value: the
+# stand-in only checks that the app and the setup send it.
+#
+#   export PERMIT_API_KEY=e2e HASURA_ADMIN_SECRET=e2e-admin-secret JWT_SECRET=$(openssl rand -hex 32)
+#   docker compose -f docker-compose.yml -f e2e/compose.yml up -d --build --wait
+#   uv run pytest e2e
+services:
+  pdp:
+    image: python:3.13.18-slim-trixie
+    command: ['python', '-I', '/e2e/permit_replay.py']
+    volumes:
+      - ./e2e/permit_replay.py:/e2e/permit_replay.py:ro
+      - ./e2e/permit_exchanges.json:/e2e/permit_exchanges.json:ro
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -I
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:7000/healthy')
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 2s
+
+  setup:
+    environment:
+      PERMIT_API_URL: http://pdp:7000
+
+  app:
+    environment:
+      PERMIT_API_URL: http://pdp:7000
+    # So that `up --wait` returns once Gunicorn answers.
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -I
+        - -c
+        - import socket; socket.create_connection(('127.0.0.1', 3000), timeout=2).close()
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 2s
