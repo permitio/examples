@@ -1,0 +1,146 @@
+# The document manager API. `pnpm offline` runs it locally with serverless-offline; `serverless
+# deploy` puts it on AWS Lambda, API Gateway and DynamoDB (see the README).
+service: document-manager
+
+# Reads .env, for `pnpm offline` and `serverless deploy`.
+useDotenv: true
+
+plugins:
+  - serverless-offline
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  region: ${env:AWS_REGION, 'us-east-1'}
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:GetItem
+            - dynamodb:PutItem
+            - dynamodb:DeleteItem
+          Resource:
+            - !GetAtt UsersTable.Arn
+        - Effect: Allow
+          Action:
+            - dynamodb:GetItem
+            - dynamodb:PutItem
+            - dynamodb:Query
+          Resource:
+            - !GetAtt FolderDocumentsTable.Arn
+            - !Join ['/', [!GetAtt FolderDocumentsTable.Arn, 'index', 'DocumentIndex']]
+  environment:
+    PERMIT_SDK_TOKEN: ${env:PERMIT_SDK_TOKEN}
+    PERMIT_PDP_URL: ${env:PERMIT_PDP_URL}
+    PERMIT_API_URL: ${env:PERMIT_API_URL, 'https://api.permit.io'}
+    JWT_SECRET: ${env:JWT_SECRET}
+    # Set only for DynamoDB Local; on AWS the SDK finds DynamoDB itself.
+    DYNAMODB_ENDPOINT: ${env:DYNAMODB_ENDPOINT, ''}
+    FOLDER_DOCUMENTS_TABLE: ${self:service}-folderDocumentsTable-${sls:stage}
+    USERS_TABLE: ${self:service}-usersTable-${sls:stage}
+
+package:
+  patterns:
+    - '!**'
+    - 'src/**'
+    - 'package.json'
+
+custom:
+  serverless-offline:
+    httpPort: 3000
+    lambdaPort: 3002
+
+functions:
+  register:
+    handler: src/auth/register.handler
+    events:
+      - http:
+          path: /auth/register
+          method: post
+          cors: true
+
+  login:
+    handler: src/auth/login.handler
+    events:
+      - http:
+          path: /auth/login
+          method: post
+          cors: true
+
+  authorizer:
+    handler: src/auth/authorizer.handler
+
+  createfolder:
+    handler: src/handlers/createfolder.createfolder
+    events:
+      - http:
+          path: /folders
+          method: post
+          cors: true
+          authorizer:
+            name: authorizer
+            type: TOKEN
+
+  createdocument:
+    handler: src/handlers/createdocument.createDocument
+    events:
+      - http:
+          path: /document
+          method: post
+          cors: true
+          authorizer:
+            name: authorizer
+            type: TOKEN
+
+  getDocument:
+    handler: src/handlers/getdocument.getDocument
+    events:
+      - http:
+          path: /documents/{id}
+          method: get
+          cors: true
+          authorizer:
+            name: authorizer
+            type: TOKEN
+
+resources:
+  Resources:
+    FolderDocumentsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:service}-folderDocumentsTable-${sls:stage}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: PK
+            AttributeType: S
+          - AttributeName: SK
+            AttributeType: S
+        KeySchema:
+          - AttributeName: PK
+            KeyType: HASH
+          - AttributeName: SK
+            KeyType: RANGE
+        GlobalSecondaryIndexes:
+          - IndexName: DocumentIndex
+            KeySchema:
+              - AttributeName: SK
+                KeyType: HASH
+            Projection:
+              ProjectionType: ALL
+        SSESpecification:
+          SSEEnabled: true
+
+    UsersTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:service}-usersTable-${sls:stage}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: email
+            AttributeType: S
+        KeySchema:
+          - AttributeName: email
+            KeyType: HASH
+        SSESpecification:
+          SSEEnabled: true

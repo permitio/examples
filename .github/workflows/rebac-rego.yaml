@@ -1,0 +1,89 @@
+name: rebac-rego
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'rebac-rego/**'
+      - '.github/workflows/rebac-rego.yaml'
+  pull_request:
+    paths:
+      - 'rebac-rego/**'
+      - '.github/workflows/rebac-rego.yaml'
+
+concurrency:
+  # A new push to a PR cancels that PR's superseded run. Pushes to main get a
+  # group per commit, so no merge's run is cancelled or replaced while queued.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+    working-directory: rebac-rego
+
+jobs:
+  rego:
+    name: Policy format, checks and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install verified opa binary
+        run: |
+          curl --fail --silent --show-error --location --max-time 60 \
+            https://github.com/open-policy-agent/opa/releases/download/v1.23.2/opa_linux_amd64 \
+            --output "$RUNNER_TEMP/opa"
+          printf '%s  %s\n' \
+            'a5aa13e8cabb452a326dcf281158f716e3b8efcc80edd32e506d8aa119560c51' \
+            "$RUNNER_TEMP/opa" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/opa"
+      - name: Check formatting
+        run: '"$RUNNER_TEMP/opa" fmt --list --fail policy/ test/'
+      - name: Check the policy and data strictly
+        run: '"$RUNNER_TEMP/opa" check --strict policy/ data/ test/'
+      - name: Run the tests, requiring full coverage
+        run: |
+          "$RUNNER_TEMP/opa" test --verbose policy/ data/ test/
+          "$RUNNER_TEMP/opa" test --coverage --threshold 100 policy/ data/ test/ > /dev/null
+
+  demo:
+    name: Demo against the OPA server
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start OPA
+        run: docker compose up --detach --quiet-pull
+      - name: Ask the README's questions
+        run: |
+          expect() {
+            local want=$1
+            shift
+            local got
+            got="$(./check.sh "$@" | head -n 1)"
+            echo "$* -> $got"
+            test "$got" = "allow: $want"
+          }
+          expect true sally edit file:gateway-config.yaml
+          expect true sally view file:logo.psd
+          expect false sally edit file:logo.psd
+          expect true tim edit file:logo.psd
+          expect false tim edit file:website.js
+          expect true tim view file:backend-readme.md
+          expect false mallory view file:logo.psd
+      - name: Show the OPA logs
+        if: failure()
+        run: docker compose logs
+      - name: Stop OPA
+        if: always()
+        run: docker compose down --volumes
