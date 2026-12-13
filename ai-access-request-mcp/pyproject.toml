@@ -6,7 +6,7 @@ license = "MIT"
 requires-python = "==3.13.*"
 dependencies = [
     "bcrypt==5.1.0",
-    "fastapi==0.165.1",
+    "fastapi==0.165.2",
     "google-genai==3.7.0",
     "httpx==0.29.0",
     # The pinned permit-mcp imports mcp.server.fastmcp, which mcp 2.0 removed: stay on 1.x.
