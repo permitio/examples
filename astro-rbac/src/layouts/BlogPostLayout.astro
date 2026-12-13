@@ -1,0 +1,37 @@
+---
+import PostHeader from '@/components/PostHeader.astro';
+import MainLayout from '@/layouts/MainLayout.astro';
+import blogsData from '@/utils/blogs';
+
+interface Props {
+  frontmatter: {
+    index: number;
+    date: Date | string;
+    category: string;
+    image: { src: string; alt: string };
+  };
+}
+
+const { index, date, category, image } = Astro.props.frontmatter;
+const blog = blogsData[index];
+if (blog === undefined) {
+  throw new Error(`No blog at index ${index} in src/utils/blogs.ts`);
+}
+const { title, description, author } = blog;
+---
+
+<MainLayout {title} {description}>
+  <p class="back"><a href="/">← All posts</a></p>
+  <PostHeader {title} {date} {category} {image} {author} />
+  <div class="post-content">
+    <div class="content">
+      <slot />
+    </div>
+  </div>
+</MainLayout>
+
+<style>
+  .back {
+    padding: var(--space-sm) var(--space-md) 0;
+  }
+</style>
