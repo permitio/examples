@@ -5,7 +5,7 @@ description = "A RAG API on MongoDB vector search that retrieves only the docume
 license = "MIT"
 requires-python = "==3.13.*"
 dependencies = [
-    "fastapi==0.165.1",
+    "fastapi==0.165.2",
     "langchain-core==1.9.1",
     "langchain-mongodb==0.12.1",
     "langchain-openai==1.8.7",
