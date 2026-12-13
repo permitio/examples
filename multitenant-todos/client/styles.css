@@ -1,0 +1,4 @@
+.background {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #dfe9f3 0%, #c3d3ea 45%, #a9bfe0 100%);
+}
