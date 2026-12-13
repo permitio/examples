@@ -9,8 +9,8 @@
     ".next/**",
     "node_modules/**",
     "next-env.d.ts",
-    "cypress/screenshots/**",
-    "cypress/videos/**"
+    "test-results/**",
+    "playwright-report/**"
   ],
   "env": {
     "builtin": true,
@@ -42,13 +42,5 @@
         "maxLength": 100
       }
     ]
-  },
-  "overrides": [
-    {
-      "files": ["cypress/**/*.ts"],
-      "rules": {
-        "no-restricted-imports": "off"
-      }
-    }
-  ]
+  }
 }

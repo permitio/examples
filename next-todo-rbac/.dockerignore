@@ -5,7 +5,8 @@
 screenshots
 README.md
 e2e
-cypress
-cypress.config.ts
+playwright.config.ts
+test-results
+playwright-report
 test
 vitest.config.ts
