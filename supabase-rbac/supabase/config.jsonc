@@ -1,0 +1,70 @@
+// The local Supabase stack this example runs on (`supabase start`). Only what the app needs is on:
+// Postgres, Auth, the Data API and the Edge Functions. Studio, Storage, Realtime, the mail catcher
+// and analytics are off to keep the stack small; turn Studio back on to browse the tables. The
+// ports are not Supabase's defaults, so this stack can run next to supabase-nextjs's.
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "supabase-rbac",
+  "api": {
+    "enabled": true,
+    "port": 54331,
+    "schemas": ["public", "graphql_public"],
+    "extra_search_path": ["public", "extensions"],
+    "max_rows": 1000,
+  },
+  "db": {
+    "port": 54332,
+    "shadow_port": 54330,
+    "major_version": 17,
+    "migrations": {
+      "enabled": true,
+    },
+    "seed": {
+      "enabled": false,
+    },
+  },
+  "realtime": {
+    "enabled": false,
+  },
+  "studio": {
+    "enabled": false,
+  },
+  "local_smtp": {
+    "enabled": false,
+  },
+  "storage": {
+    "enabled": false,
+  },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://localhost:5173",
+    "additional_redirect_urls": ["http://127.0.0.1:5173"],
+    "jwt_expiry": 3600,
+    "enable_refresh_token_rotation": true,
+    "refresh_token_reuse_interval": 10,
+    "enable_signup": true,
+    "enable_anonymous_sign_ins": false,
+    "minimum_password_length": 8,
+    "email": {
+      "enabled": true,
+      // Local only, as in the blog post: a new account can sign in straight away. Keep
+      // confirmations on in production.
+      "enable_confirmations": false,
+    },
+  },
+  "edge_runtime": {
+    "enabled": true,
+    "policy": "per_worker",
+    "inspector_port": 8093,
+    "deno_version": 2,
+    // The functions read these from the shell that runs `supabase start` (see .env.example).
+    "secrets": {
+      "PERMIT_API_KEY": "env(PERMIT_API_KEY)",
+      "PERMIT_API_URL": "env(PERMIT_API_URL)",
+      "PERMIT_PDP_URL": "env(PERMIT_PDP_URL)",
+    },
+  },
+  "analytics": {
+    "enabled": false,
+  },
+}
