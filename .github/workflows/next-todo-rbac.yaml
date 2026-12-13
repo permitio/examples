@@ -155,20 +155,22 @@ jobs:
           package-manager-cache: false
       - name: Install locked tools without lifecycle scripts
         run: pnpm install --frozen-lockfile --ignore-scripts
-      # --ignore-scripts skipped the package's postinstall, which downloads the Cypress binary.
-      - name: Install the Cypress binary
-        run: pnpm exec cypress install
+      - name: Install Chromium and its system libraries
+        run: pnpm exec playwright install --with-deps --only-shell chromium
       - name: Build the app
         run: pnpm build
-      # No Permit account: e2e/mock-permit.ts answers the checks and the user list (e2e/run.ts).
-      - name: Run Cypress against the mock Permit
+      # No Permit account: playwright.config.ts starts e2e/mock-permit.ts, which answers the checks
+      # and the user list, and the built app against it.
+      - name: Run Playwright against the mock Permit
         run: pnpm test:e2e
-      - name: Upload the failure screenshots
+      - name: Upload the report, traces and screenshots
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: next-todo-rbac-cypress
-          path: next-todo-rbac/cypress/screenshots/
+          name: next-todo-rbac-playwright
+          path: |
+            next-todo-rbac/playwright-report/
+            next-todo-rbac/test-results/
           retention-days: 7
 
   images:

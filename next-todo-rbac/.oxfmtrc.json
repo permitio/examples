@@ -14,7 +14,7 @@
     "node_modules/**",
     "pnpm-lock.yaml",
     "next-env.d.ts",
-    "cypress/screenshots/**",
-    "cypress/videos/**"
+    "test-results/**",
+    "playwright-report/**"
   ]
 }
