@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Deals: data filtering and field masking with Prisma and Permit.io</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Deals</h1>
+      <p class="intro">
+        Data filtering and field masking with Prisma and Permit.io. The API reads every deal through
+        one Prisma query; <code>@permitio/permit-prisma</code> keeps only the deals the user may
+        read and nulls the price and discount where it may not read them.
+      </p>
+
+      <section aria-labelledby="users-heading">
+        <h2 id="users-heading">View as</h2>
+        <div id="users" class="users" role="radiogroup" aria-labelledby="users-heading"></div>
+      </section>
+
+      <p id="status" role="status"></p>
+
+      <section aria-labelledby="deals-heading">
+        <h2 id="deals-heading">Deals <span id="summary" class="summary"></span></h2>
+        <table id="deals">
+          <thead>
+            <tr>
+              <th scope="col">Deal</th>
+              <th scope="col">Account</th>
+              <th scope="col">Region</th>
+              <th scope="col">Period</th>
+              <th scope="col" class="number">Price</th>
+              <th scope="col" class="number">Discount</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p id="empty" class="empty" hidden>Permit lets this user read no deals.</p>
+      </section>
+
+      <details class="raw">
+        <summary>What the API answered</summary>
+        <pre id="raw"></pre>
+      </details>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,65 @@
+name: prisma-data-filtering
+
+# Settings the setup and the app share.
+x-permit-env: &permit-env
+  PERMIT_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+  PERMIT_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
+  PERMIT_PDP_URL: http://pdp:7000
+  DATABASE_URL: postgresql://postgres:postgres@postgres:5432/deals
+
+services:
+  # Permit's policy decision point, connected to the environment PERMIT_API_KEY belongs to.
+  pdp:
+    image: permitio/pdp-v2:0.9.17
+    environment:
+      PDP_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['127.0.0.1:${PDP_PORT:-7766}:7000']
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthy']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  postgres:
+    image: postgres:19.0-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: deals
+    ports: ['127.0.0.1:${POSTGRES_PORT:-5432}:5432']
+    volumes: ['postgres-data:/var/lib/postgresql']
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'postgres', '-d', 'deals']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # Creates the tables, writes the policy and the demo users' roles to Permit and the demo rows to
+  # Postgres, and exits. Safe to run again.
+  setup:
+    build: .
+    command: ['sh', '-c', 'node_modules/.bin/prisma db push && node src/setup.ts']
+    environment: *permit-env
+    extra_hosts: ['host.docker.internal:host-gateway']
+    restart: 'no'
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  app:
+    build: .
+    environment:
+      <<: *permit-env
+      PORT: '3000'
+    extra_hosts: ['host.docker.internal:host-gateway']
+    # The demo has no sign-in, so the app is only published on 127.0.0.1.
+    ports: ['127.0.0.1:${APP_PORT:-3000}:3000']
+    restart: unless-stopped
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      pdp: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+
+volumes:
+  postgres-data:
