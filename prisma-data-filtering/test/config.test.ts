@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadDatabaseUrl, loadPermitConfig, loadPort } from '#src/config';
+import { loadDatabaseUrl, loadHost, loadPermitConfig, loadPort } from '#src/config';
 
 describe('loadPermitConfig', () => {
   it('reads the key and URLs, with defaults, without a trailing slash', () => {
@@ -48,5 +48,13 @@ describe('loadPort', () => {
 
   it.each(['0', '65536', 'abc', '80.5'])('refuses %s', (value) => {
     expect(() => loadPort({ PORT: value })).toThrow(/Invalid PORT/);
+  });
+});
+
+describe('loadHost', () => {
+  it('listens on 127.0.0.1 unless HOST is set', () => {
+    expect(loadHost({})).toBe('127.0.0.1');
+    expect(loadHost({ HOST: ' ' })).toBe('127.0.0.1');
+    expect(loadHost({ HOST: '0.0.0.0' })).toBe('0.0.0.0');
   });
 });

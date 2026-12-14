@@ -101,6 +101,24 @@ describe('GET /api/deals/:id: checked, then masked', () => {
     expect(res.status).toBe(403);
     expect(res.body.error).toMatch(/not allowed to perform read/);
   });
+
+  it('refuses a deal that does not exist (403), since no one may read it', async () => {
+    const res = await deal('analyst@example.com', 'no-such-deal');
+    expect(res.status).toBe(403);
+  });
+});
+
+describe('when the database fails', () => {
+  it('answers 500 without the error details', async () => {
+    const unreachable = createDatabase('postgresql://postgres:postgres@127.0.0.1:1/deals');
+    const broken = createApp(
+      createAuthorizedDatabase(unreachable, { apiKey: 'test', apiUrl: pdp.url, pdpUrl: pdp.url }),
+    );
+    const res = await request(broken).get('/api/deals').set(USER_HEADER, 'analyst@example.com');
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ error: 'Internal error' });
+    await unreachable.$disconnect();
+  });
 });
 
 describe('aggregates over a masked field', () => {

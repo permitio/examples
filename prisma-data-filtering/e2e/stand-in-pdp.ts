@@ -2,8 +2,9 @@
  * A stand-in for the PDP and Permit's API, so the tests need no Permit account: an HTTP server over
  * e2e/permit-model.ts that answers the calls permit-prisma makes. Those are `/allowed` (checks),
  * `/user-permissions` (data filtering and field masking), and the API-key scope and tenant list the
- * SDK reads when it starts. Anything else gets a 404 and a line on stderr, so a new call fails the
- * tests visibly. Not in the Docker image.
+ * SDK reads when it starts. Anything else gets a 404 and a line on stderr. A new `/allowed` or
+ * `/user-permissions` call then fails the tests; the SDK ignores a failed startup call, so a change
+ * there shows only on stderr. Not in the Docker image.
  */
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';

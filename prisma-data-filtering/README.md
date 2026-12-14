@@ -79,8 +79,8 @@ the API answers 400 without one. A real app takes the user from its session. Eac
 `docker compose run --rm setup` runs the setup again. `docker compose down -v` stops everything
 and deletes the database; the next start writes the demo rows again.
 
-The app has no sign-in, so Compose publishes the app, the PDP and Postgres on 127.0.0.1 only. Don't
-expose them as they are.
+The app has no sign-in, so Compose publishes the app, the PDP and Postgres on 127.0.0.1 only, and
+`pnpm dev` listens on 127.0.0.1 unless `HOST` says otherwise. Don't expose them as they are.
 
 ## Dev mode
 
@@ -169,7 +169,9 @@ logs each error.
 ## Tests
 
 ```sh
-docker compose up -d postgres         # the tests use it, in their own databases
+# The tests use Compose's Postgres, in their own databases. Compose reads the whole file, which
+# requires a Permit key; the tests themselves need none.
+PERMIT_API_KEY=unused docker compose up -d postgres
 pnpm generate
 pnpm test                             # unit and API tests (vitest)
 pnpm exec playwright install chromium

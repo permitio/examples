@@ -117,18 +117,26 @@ function showDeals(deals) {
   view.empty.hidden = deals.length !== 0;
 }
 
+/** The user picked last: an answer for anyone else arrived late and is dropped. */
+let picked = '';
+
 /** @param {string} user */
 async function pick(user) {
+  picked = user;
   for (const button of view.users.querySelectorAll('button'))
     button.setAttribute('aria-checked', String(button.dataset['user'] === user));
   view.status.textContent = '';
   try {
     const answer = /** @type {{ deals: Deal[] }} */ (await api('/api/deals', user));
+    if (user !== picked) return;
     view.raw.textContent = JSON.stringify(answer, null, 2);
     showDeals(answer.deals);
   } catch (error) {
+    if (user !== picked) return;
     view.status.textContent = `Could not load the deals: ${String(error)}`;
+    view.raw.textContent = '';
     showDeals([]);
+    view.empty.hidden = true;
   }
 }
 

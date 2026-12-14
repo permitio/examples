@@ -15,6 +15,7 @@ RUN pnpm run generate
 COPY src/ src/
 COPY public/ public/
 USER node
+ENV HOST=0.0.0.0
 EXPOSE 3000
 # Node runs the TypeScript sources directly: it strips the types.
 CMD ["node", "src/index.ts"]

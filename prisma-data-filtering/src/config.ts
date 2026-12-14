@@ -43,3 +43,11 @@ export function loadPort(env: NodeJS.ProcessEnv = process.env): number {
     throw new Error('Invalid PORT: expected a port number from 1 to 65535');
   return value;
 }
+
+/**
+ * The address the app listens on: 127.0.0.1 unless HOST says otherwise, since the demo has no
+ * sign-in. The Docker image sets HOST=0.0.0.0, and Compose publishes the port on 127.0.0.1 only.
+ */
+export function loadHost(env: NodeJS.ProcessEnv = process.env): string {
+  return env['HOST']?.trim() || '127.0.0.1';
+}
