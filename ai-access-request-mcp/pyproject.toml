@@ -10,7 +10,7 @@ dependencies = [
     "google-genai==3.7.0",
     "httpx==0.29.0",
     # The pinned permit-mcp imports mcp.server.fastmcp, which mcp 2.0 removed: stay on 1.x.
-    "mcp==2.3.0",
+    "mcp==1.30.0",
     "permit==3.0.1",
     "permit-mcp",
     "pydantic-settings==2.16.4",

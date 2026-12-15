@@ -1144,6 +1144,10 @@ updates:
     cooldown:
       default-days: 7
       semver-major-days: 14
+    ignore:
+      # The pinned permit-mcp imports mcp.server.fastmcp, which mcp 2.0 removed: stay on 1.x.
+      - dependency-name: mcp
+        update-types: [version-update:semver-major]
     groups:
       runtime-dependencies:
         dependency-type: production
