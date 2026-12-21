@@ -248,9 +248,12 @@ class PermitMcpMiddleware(Middleware):
         """Keep the items whose own query Permit allows."""
         if not items or not self._settings.filter_lists or self._is_bypassed(method):
             return items
+        queries = [query_of(item) for item in items]
+        # A list holds one kind of entry, so using any of them is the same method.
+        if self._is_bypassed(queries[0].attributes["mcp_method"]):
+            return items
         try:
             user = self._identify()
-            queries = [query_of(item) for item in items]
             decisions = await self._ask(
                 self._permit.bulk_check(
                     [

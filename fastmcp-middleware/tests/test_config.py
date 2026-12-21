@@ -37,6 +37,14 @@ def test_the_environment_configures_the_permit_client(monkeypatch):
     assert (config.token, config.pdp) == ("key", "http://pdp.test:7000")
 
 
+def test_arguments_win_over_the_environment(monkeypatch):
+    monkeypatch.setenv("PERMIT_MCP_PERMIT_API_KEY", "key")
+    monkeypatch.setenv("PERMIT_MCP_PERMIT_PDP_URL", "http://pdp.test:7000")
+    middleware = PermitMcpMiddleware(permit_pdp_url="http://other.test", permit_api_key="other")
+    config = middleware._permit.config
+    assert (config.token, config.pdp) == ("other", "http://other.test")
+
+
 def test_a_missing_api_key_does_not_start():
     with pytest.raises(ValueError, match="PERMIT_MCP_PERMIT_API_KEY"):
         PermitMcpMiddleware()
