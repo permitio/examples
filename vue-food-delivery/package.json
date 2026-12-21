@@ -35,7 +35,7 @@
     "primeicons": "7.0.0",
     "primevue": "4.5.5",
     "vue": "3.5.47",
-    "vue-router": "5.6.1",
+    "vue-router": "5.7.1",
     "yup": "1.7.1"
   },
   "devDependencies": {
