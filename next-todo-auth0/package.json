@@ -22,7 +22,7 @@
     "fix": "oxlint --fix . && oxfmt --write ."
   },
   "dependencies": {
-    "@auth0/nextjs-auth0": "4.33.0",
+    "@auth0/nextjs-auth0": "4.34.0",
     "@emotion/cache": "11.14.0",
     "@emotion/react": "11.14.0",
     "@emotion/server": "11.11.0",
