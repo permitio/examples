@@ -12,6 +12,7 @@ from fastmcp.resources.base import Resource, ResourceResult
 from fastmcp.resources.template import ResourceTemplate
 from fastmcp.server.dependencies import get_access_token, get_http_headers
 from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
+from fastmcp.server.providers.addressing import parse_hashed_backend_name, tool_identity
 from fastmcp.tools.base import Tool, ToolResult
 from permit import Permit
 
@@ -44,6 +45,29 @@ class _Query(NamedTuple):
     action: str
     resource: str
     attributes: dict[str, Any]
+
+
+async def _listed_tool_name(context: MiddlewareContext[mt.CallToolRequestParams]) -> str:
+    """The name tools/list shows for the called tool.
+
+    An app's UI calls its tools as `__<hash>_<name>`. That name is kept when the listed name
+    belongs to a different tool, so that a grant for one never covers the other.
+    """
+    name = context.message.name
+    hashed = parse_hashed_backend_name(name)
+    if hashed is None or context.fastmcp_context is None:
+        return name
+    server = context.fastmcp_context.fastmcp
+    # FastMCP too tries the plain name first.
+    if await server.get_tool(name) is not None:
+        return name
+    tool = await server.get_tool_by_hash(*hashed)
+    if tool is None:
+        return name
+    listed = await server.get_tool(tool.name)
+    if listed is None or tool_identity(listed) != hashed[0]:
+        return name
+    return tool.name
 
 
 class PermitMcpMiddleware(Middleware):
@@ -111,8 +135,8 @@ class PermitMcpMiddleware(Middleware):
         call_next: CallNext[mt.CallToolRequestParams, ToolResult],
     ) -> ToolResult:
         """Check the tool's action, with the call's arguments as attributes."""
-        message = context.message
-        await self._enforce(self._tool_query(message.name, message.arguments or {}))
+        name = await _listed_tool_name(context)
+        await self._enforce(self._tool_query(name, context.message.arguments or {}))
         return await call_next(context)
 
     async def check_resource_access(

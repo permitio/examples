@@ -34,6 +34,7 @@ says what to change.
 
 - Clients of the current MCP protocol can connect.
 - A refusal is the error `-32010`, `Unauthorized`.
+- A tool call from an app's UI (`FastMCPApp`) is checked under the tool's listed name.
 - Reading a resource and getting a prompt are checked as `read`, with the URI or the prompt's name.
 - `resources/templates/list` is checked as `list` on the resources.
 - `PERMIT_MCP_PERMIT_PDP_URL`, `PERMIT_MCP_PERMIT_API_KEY` and `PERMIT_MCP_ENABLE_AUDIT_LOGGING` are
