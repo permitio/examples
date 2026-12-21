@@ -65,7 +65,7 @@ The PDP allows it if any rule does: the role (RBAC), the attributes (ABAC), or a
 
 - Docker with Compose.
 - A Permit.io environment made for this example, and its environment API key (Settings > API Keys). Setup writes the policy into it.
-- For dev mode: [uv](https://docs.astral.sh/uv/) 0.13.12 or later (it installs Python 3.13), and Terraform 1.5 or later.
+- For dev mode: [uv](https://docs.astral.sh/uv/) 0.13.12 or later (it installs Python 3.13), and Terraform 1.5.7 or later.
 
 ## Run it with Docker Compose
 

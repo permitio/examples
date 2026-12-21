@@ -2,11 +2,11 @@
 # the blogs they wrote (ABAC). The setup (`go run ./cmd/setup`, or the Compose `setup` service)
 # applies it; you can also apply it yourself with `terraform apply`.
 terraform {
-  required_version = ">= 1.5.0"
+  required_version = ">= 1.5.7"
   required_providers {
     permitio = {
       source  = "permitio/permit-io"
-      version = "0.0.27"
+      version = "1.2.0"
     }
   }
   # The setup passes the state file's path with -backend-config.
