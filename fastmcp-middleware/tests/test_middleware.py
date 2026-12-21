@@ -7,13 +7,14 @@ import jwt
 import pytest
 from fastmcp import Client, FastMCP
 from fastmcp.apps.app import FastMCPApp
-from fastmcp.exceptions import AuthorizationError, McpError
+from fastmcp.exceptions import AuthorizationError, McpError, ToolError
 from fastmcp.server.auth.providers.jwt import StaticTokenVerifier
 from fastmcp.server.middleware import MiddlewareContext
 from fastmcp.server.providers.addressing import hashed_backend_name
 from fastmcp.utilities.tests import asgi_client
-from mcp_types import PromptReference
+from mcp_types import INVALID_PARAMS, PromptReference, ResourceTemplateReference
 from permit import Permit
+from pydantic import BaseModel
 
 from permit_fastmcp.middleware.config import Settings
 from permit_fastmcp.middleware.middleware import PermitMcpMiddleware
@@ -162,6 +163,90 @@ async def test_a_rule_can_use_a_tool_argument():
             await client.call_tool("my_tool", {"number": 10})
 
 
+@pytest.mark.parametrize("number", ["5", "5.0", True])
+async def test_an_argument_the_tool_would_read_as_another_value_is_refused(number, mode):
+    received = []
+    # As the PDP compares them: a string is above every number, and is equal to none.
+    permit = FakePermit(
+        lambda action, resource: action == "list" or resource["attributes"].get("arg_number") != 5
+    )
+    mcp = server(permit)
+
+    @mcp.tool
+    def pay(number: int) -> str:
+        received.append(number)
+        return "paid"
+
+    async with Client(mcp, mode=mode) as client:
+        with pytest.raises(ToolError, match="is not of type 'integer'"):
+            await client.call_tool("pay", {"number": number})
+        assert received == []
+        await client.call_tool("pay", {"number": 6})
+    assert received == [6]
+
+
+async def test_nested_arguments_are_checked_against_the_schema():
+    class Order(BaseModel):
+        amount: int
+
+    mcp = server(FakePermit())
+
+    @mcp.tool
+    def buy(orders: list[Order]) -> str:
+        return "ok"
+
+    async with Client(mcp) as client:
+        await client.call_tool("buy", {"orders": [{"amount": 5}]})
+        with pytest.raises(ToolError, match=r"\$\.orders\[0\]\.amount"):
+            await client.call_tool("buy", {"orders": [{"amount": "5"}]})
+
+
+async def test_arguments_are_checked_against_the_called_version_of_the_tool():
+    mcp = server(FakePermit())
+
+    @mcp.tool(name="pay", version="1")
+    def pay_v1(number: int) -> str:
+        return "one"
+
+    @mcp.tool(name="pay", version="2")
+    def pay_v2(number: str) -> str:
+        return "two"
+
+    async with Client(mcp) as client:
+        assert (await client.call_tool("pay", {"number": "5"})).data == "two"
+        with pytest.raises(ToolError, match="is not of type 'integer'"):
+            await client.call_tool("pay", {"number": "5"}, version="1")
+
+
+async def test_arguments_are_checked_when_an_apps_ui_calls_its_tool():
+    app = FastMCPApp("orders")
+
+    @app.tool
+    def pay(number: int) -> str:
+        return "paid"
+
+    mcp = server(FakePermit())
+    mcp.add_provider(app)
+    tool = hashed_backend_name("orders", "pay")
+    async with Client(mcp) as client:
+        assert (await client.call_tool(tool, {"number": 6})).data == "paid"
+        with pytest.raises(ToolError, match="is not of type 'integer'"):
+            await client.call_tool(tool, {"number": "6"})
+
+
+async def test_a_denied_caller_does_not_learn_the_schema():
+    async with Client(server(FakePermit(lambda *_: False))) as client:
+        with pytest.raises(McpError) as refusal:
+            await client.call_tool("my_tool", {"number": "5"})
+    assert refusal.value.error.data == "denied by policy"
+
+
+async def test_arguments_of_an_unchecked_call_are_left_to_fastmcp():
+    options = {"bypass_methods": ["server/discover", "tools/*"]}
+    async with Client(server(FakePermit(), **options)) as client:
+        assert (await client.call_tool("my_tool", {"number": "5"})).data == "ok"
+
+
 async def test_arguments_can_replace_neither_the_tool_name_nor_the_tenant():
     permit = FakePermit()
     mcp = server(permit, Settings(identity_mode="fixed", tool_argument_prefix=""))
@@ -286,6 +371,69 @@ async def test_a_message_without_a_method_is_checked():
     middleware = PermitMcpMiddleware(cast(Permit, permit), settings=FIXED)
     with pytest.raises(McpError, match="Unauthorized"):
         await middleware(MiddlewareContext(message=None), handler)
+
+
+def completing_server(permit, **options):
+    mcp = server(permit, **options)
+
+    @mcp.prompt
+    def secret(topic: str) -> str:
+        return topic
+
+    @mcp.resource("secret://{topic}")
+    def secrets_of(topic: str) -> str:
+        return topic
+
+    @mcp.completion
+    def complete(ref, argument, context):
+        return ["value"]
+
+    return mcp
+
+
+COMPLETIONS = [
+    (PromptReference(name="ask"), PromptReference(name="secret")),
+    (
+        ResourceTemplateReference(uri="data://{key}/b"),
+        ResourceTemplateReference(uri="secret://{topic}"),
+    ),
+]
+TOPIC = {"name": "topic", "value": ""}
+
+
+@pytest.mark.parametrize(("allowed", "denied"), COMPLETIONS)
+async def test_completion_needs_the_right_to_read_what_it_completes(allowed, denied, mode):
+    def allow(action, resource):
+        attributes = resource["attributes"]
+        return action == "complete" or (
+            attributes.get("prompt_name") == "ask"
+            or attributes.get("resource_uri") == "data://{key}/b"
+        )
+
+    async with Client(completing_server(FakePermit(allow)), mode=mode) as client:
+        assert (await client.complete(allowed, TOPIC)).values == ["value"]
+        with pytest.raises(McpError) as refusal:
+            await client.complete(denied, TOPIC)
+    assert refusal.value.error.data == "denied by policy"
+
+
+async def test_a_bypassed_completion_is_not_checked():
+    permit = FakePermit(lambda *_: False)
+    mcp = completing_server(permit, bypass_methods=["server/discover", "completion/complete"])
+    async with Client(mcp) as client:
+        assert (await client.complete(PromptReference(name="secret"), TOPIC)).values == ["value"]
+    assert permit.checks == []
+
+
+async def test_a_completion_without_a_valid_reference_is_refused():
+    async def handler(context):
+        pytest.fail("the request was handled")
+
+    middleware = PermitMcpMiddleware(cast(Permit, FakePermit()), settings=FIXED)
+    context = MiddlewareContext(message={"argument": TOPIC}, method="completion/complete")
+    with pytest.raises(McpError) as refusal:
+        await middleware(context, handler)
+    assert refusal.value.error.code == INVALID_PARAMS
 
 
 async def test_skill_discovery_uses_the_same_check():
