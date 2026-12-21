@@ -12,7 +12,10 @@ export function describeError(error: unknown): string {
       const status = current.response?.status ?? 'no response';
       const body: unknown = current.response?.data;
       lines.push(`${current.message} (HTTP ${status}) ${JSON.stringify(body) ?? ''}`.trimEnd());
-    } else if (current instanceof Error) {
+      // Its own cause only repeats this error.
+      break;
+    }
+    if (current instanceof Error) {
       lines.push(current.message);
     } else {
       lines.push(String(current));

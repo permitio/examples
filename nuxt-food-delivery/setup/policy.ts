@@ -3,15 +3,12 @@
 import type {
   ConditionSetCreate,
   ConditionSetRuleCreate,
-  Permit,
   ResourceCreate,
+  ResourceRoleCreate,
   RoleCreate,
   TenantCreate,
 } from 'permitio';
 import { EXPERIENCED_RIDER_RIDES, FREE_DELIVERY_FROM, type Role } from '#shared/types';
-
-/** permitio does not export this one by name. */
-type ResourceRoleCreate = Parameters<Permit['api']['resourceRoles']['create']>[1];
 
 const MEAL_ACTIONS = ['create', 'read', 'update', 'delete'] as const;
 const ORDER_ACTIONS = [

@@ -31,7 +31,7 @@
     "@teamhanko/hanko-elements": "3.2.1",
     "jose": "6.3.1",
     "next": "16.5.1",
-    "permitio": "2.7.7",
+    "permitio": "3.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

@@ -63,7 +63,7 @@ describe('the demo data in lib/policy.ts', () => {
     const tenantRoles = new Set(roles.map((role) => role.key));
     for (const { user, role, resource_instance: instance } of roleAssignments) {
       expect(userKeys.has(user), user).toBe(true);
-      if (instance === undefined) {
+      if (instance == null) {
         expect(tenantRoles.has(role), role).toBe(true);
       } else {
         expect(instanceKeys.has(instance), instance).toBe(true);

@@ -75,7 +75,7 @@ export interface CaregiverBounds {
 }
 
 /** Permit's `attributes` field as a plain record (the SDK types it as `object`). */
-export function attributesOf(subject: { attributes?: object }): Record<string, unknown> {
+export function attributesOf(subject: { attributes?: object | null }): Record<string, unknown> {
   return { ...subject.attributes };
 }
 
