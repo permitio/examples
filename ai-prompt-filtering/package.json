@@ -19,16 +19,16 @@
     "fix": "oxlint --fix . && oxfmt --write ."
   },
   "dependencies": {
-    "openai": "7.71.0",
+    "openai": "7.74.1",
     "permitio": "2.7.7"
   },
   "devDependencies": {
-    "@oxlint/plugins": "1.97.0",
-    "@types/node": "24.19.4",
-    "oxfmt": "0.82.0",
-    "oxlint": "1.97.0",
+    "@oxlint/plugins": "1.98.0",
+    "@types/node": "24.19.5",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
     "typescript": "7.0.2",
-    "vite": "8.4.1",
+    "vite": "8.4.3",
     "vitest": "5.1.2"
   },
   "engines": {

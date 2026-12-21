@@ -27,21 +27,21 @@
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "express": "5.3.0",
-    "express-rate-limit": "8.7.5",
+    "express-rate-limit": "8.7.6",
     "permitio": "2.7.7",
     "prisma": "7.10.1"
   },
   "devDependencies": {
-    "@oxlint/plugins": "1.97.0",
-    "@playwright/test": "1.65.2",
+    "@oxlint/plugins": "1.98.0",
+    "@playwright/test": "1.66.0",
     "@types/express": "5.0.6",
-    "@types/node": "24.19.4",
+    "@types/node": "24.19.5",
     "@types/supertest": "7.2.1",
-    "oxfmt": "0.82.0",
-    "oxlint": "1.97.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
     "supertest": "7.3.2",
     "typescript": "7.0.2",
-    "vite": "8.4.1",
+    "vite": "8.4.3",
     "vitest": "5.1.2"
   },
   "engines": {
