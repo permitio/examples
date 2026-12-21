@@ -3,7 +3,7 @@
 Fleet Ops is a small multi-tenant fleet operations app. Customer organizations own regions, sites,
 trucks and teams; partner organizations get access to single trucks; a platform operator manages
 every organization. Every page and every write is decided by a Permit PDP container running next to
-the app, through the Permit Go SDK (`github.com/permitio/permit-golang` v1.2.8).
+the app, through the Permit Go SDK (`github.com/permitio/permit-golang` v1.4.0).
 
 You sign in as a person, pick the organization you act for, and work with trucks, sites and people.
 The acting organization goes into every check as its tenant. A panel beside each page lists every
@@ -260,16 +260,18 @@ filtered by user. The decision record carries `debug.acting_org` (`same_org`, `o
   `Roles.BulkAssignRole` and `BulkUnAssignRole` in [`cmd/sync/main.go`](cmd/sync/main.go), with
   their `Delete` methods to remove what the schema or the seed doesn't have.
 
-### Notes on the Go SDK (v1.2.8)
+### Notes on the Go SDK (v1.4.0)
 
+- v1.4.0 is the last release of v1, and marks all of it as deprecated in favor of
+  `github.com/permitio/permit-golang/v2`. This example still uses v1, so its Staticcheck step
+  leaves out SA1019, the check for deprecated code.
 - `BulkCheck` splits the checks by tenant and sends one `/allowed/bulk` request per tenant.
 - `ResourceRoleUpdate` has no `granted_to`, so role derivations are created one rule at a time with
   `Api.ImplicitGrants.Create`, and removed with `Api.ImplicitGrants.Delete`. `Delete` names its
   arguments `(roleId, resourceId)` but builds the URL from them as resource then role, the same order
   as `Create`.
 - `ConditionSets.ListSetPermissions` always sends its three filters, and empty filters match
-  nothing; `ConditionSets.List` expects a paginated answer and reads the API's plain list as empty.
-  `cmd/sync` reads both collections from the REST API instead.
+  nothing. `cmd/sync` reads the rules from the REST API instead.
 - The facts API clients (resource instances, relationship tuples, role assignments) have no HTTP
   timeout. Every API call here runs with a 20-second timeout and retries.
 

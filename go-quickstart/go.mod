@@ -5,7 +5,7 @@ go 1.27.0
 toolchain go1.27.5
 
 require (
-	github.com/permitio/permit-golang v1.3.0
+	github.com/permitio/permit-golang v1.4.0
 	go.uber.org/zap v1.28.0
 )
 
