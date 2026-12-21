@@ -22,7 +22,7 @@ the browser. It is the finished app of two Permit blog posts:
   takes the user from its session and never trusts a header the browser sets; see
   [next-todo-auth0](../next-todo-auth0) for that.
 
-Stack: Next.js 16 (Pages Router), React 19, MUI 9, `permitio` 2.7, Playwright 1.65, a local PDP
+Stack: Next.js 16 (Pages Router), React 19, MUI 9, `permitio` 3.1, Playwright 1.65, a local PDP
 (`permitio/pdp-v2`) in Docker Compose.
 
 ## The policy
