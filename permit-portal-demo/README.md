@@ -71,10 +71,6 @@ git grep -n "Permit check" apps
 
 `apps/portal/src/server/permit/enforcer.ts` wraps the SDK's `check`, `bulkCheck`, `filterObjects` and `getUserPermissions`. It adds the current time and the resource's id to each check, and records each decision for the decision panel.
 
-## The Permit SDK
-
-The demo uses `permitio` 3.0.0, built from the open [permit-node pull request #134](https://github.com/permitio/permit-node/pull/134) and vendored as `vendor/permitio-3.0.0-ffe1ccc.tgz` (`tools/build-sdk.sh` rebuilds it). When this demo was built, the latest `permitio` release on npm was 2.7.6.
-
 ## Checks
 
 Lint (oxlint, oxfmt, strict TypeScript) and test:
@@ -86,7 +82,7 @@ pnpm test
 
 `pnpm fix` applies the fixes both tools can make. Comments wrap at 100 columns: oxfmt rewraps JSDoc comments, and a local oxlint rule, `tools/comment-width.ts`, rewraps `//` comments.
 
-CI runs these, a dependency audit, shellcheck and shfmt on `bin/demo` and `tools/build-sdk.sh`, both Docker builds and the visual smoke test below, on every push and pull request that changes this folder (`.github/workflows/permit-portal-demo.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
+CI runs these, a dependency audit, shellcheck and shfmt on `bin/demo`, both Docker builds and the visual smoke test below, on every push and pull request that changes this folder (`.github/workflows/permit-portal-demo.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
 
 ## Tests
 

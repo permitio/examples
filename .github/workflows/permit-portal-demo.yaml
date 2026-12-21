@@ -193,8 +193,8 @@ jobs:
       # shfmt takes its indentation from .editorconfig.
       - name: Run shellcheck and shfmt
         run: |
-          shellcheck bin/demo tools/build-sdk.sh
-          "$RUNNER_TEMP/shfmt" --diff bin/demo tools/build-sdk.sh
+          shellcheck bin/demo
+          "$RUNNER_TEMP/shfmt" --diff bin/demo
 
   images:
     name: Docker images

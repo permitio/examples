@@ -23,7 +23,7 @@ updates:
       pink-mobile-github-actions:
         patterns:
           - '*'
-  # One entry per example. permitio is vendored from a tarball, which Dependabot leaves alone.
+  # One entry per example.
   - package-ecosystem: npm
     versioning-strategy: increase
     directory: /permit-portal-demo
