@@ -19,6 +19,9 @@ says what to change.
 - Lists hold only the tools, resources, templates and prompts the user may use. `filter_lists`
   turns this off.
 - `bypassed_methods` also applies to tool calls.
+- A tool call is refused when its arguments don't match the tool's input schema, like `"5"` for an
+  integer, so that Permit and the tool see the same value.
+- `completion/complete` also needs `read` on the prompt or resource template it completes.
 - Removed: the global `SETTINGS`, the setting `known_methods`, the user attributes `type` and
   `header`, `permit_fastmcp.logger_config` and `permit_fastmcp.example_server`.
 

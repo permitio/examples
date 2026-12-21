@@ -6,14 +6,25 @@ from typing import Any, NamedTuple, TypeVar
 
 import jwt
 import mcp_types as mt
-from fastmcp.exceptions import AuthorizationError, McpError
+from fastmcp.exceptions import AuthorizationError, McpError, ValidationError
 from fastmcp.prompts.base import Prompt, PromptResult
 from fastmcp.resources.base import Resource, ResourceResult
 from fastmcp.resources.template import ResourceTemplate
-from fastmcp.server.dependencies import get_access_token, get_http_headers
+from fastmcp.server.dependencies import (
+    extract_version_spec,
+    get_access_token,
+    get_http_headers,
+    get_server,
+)
 from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
+from fastmcp.server.providers.addressing import parse_hashed_backend_name
 from fastmcp.tools.base import Tool, ToolResult
+from fastmcp.utilities.versions import VersionSpec
+from jsonschema.exceptions import best_match
+from jsonschema.validators import validator_for
 from permit import Permit
+from pydantic import ValidationError as PydanticValidationError
+from referencing import Registry
 
 from permit_fastmcp.middleware.config import IdentityMode, Settings
 from permit_fastmcp.middleware.utils import generate_action_from_tool_name
@@ -44,6 +55,37 @@ class _Query(NamedTuple):
     action: str
     resource: str
     attributes: dict[str, Any]
+
+
+async def _called_tool(message: mt.CallToolRequestParams) -> Tool | None:
+    """The tool that FastMCP will run for the call, found the way FastMCP finds it."""
+    requested = extract_version_spec(message.meta)
+    version = VersionSpec(eq=requested) if requested else None
+    server = get_server()
+    tool = await server.get_tool(message.name, version)
+    if tool is None and (hashed := parse_hashed_backend_name(message.name)):
+        tool = await server.get_tool_by_hash(*hashed, version=version)
+    return tool
+
+
+async def _require_schema_types(message: mt.CallToolRequestParams) -> None:
+    """Refuse arguments that don't match the tool's input schema.
+
+    By default FastMCP converts them, so the tool would get the number 5 where Permit was asked
+    about the string "5".
+
+    Raises:
+        ValidationError: If an argument doesn't match.
+    """
+    tool = await _called_tool(message)
+    if tool is None:
+        return  # FastMCP answers that it doesn't know the tool.
+    # The empty registry keeps a schema's $ref from being fetched over the network.
+    validator = validator_for(tool.parameters)(tool.parameters, registry=Registry())
+    error = best_match(validator.iter_errors(message.arguments or {}))
+    if error is not None:
+        logger.warning("Refused a call of %s: its arguments don't match its schema", message.name)
+        raise ValidationError(f"Invalid argument at {error.json_path}: {error.message}")
 
 
 class PermitMcpMiddleware(Middleware):
@@ -103,6 +145,8 @@ class PermitMcpMiddleware(Middleware):
         if method not in _COMPONENT_METHODS:
             component, _, verb = method.partition("/")
             await self._enforce(self._query(method, component, verb or "access"))
+            if method == "completion/complete" and not self._is_bypassed(method):
+                await self._enforce(self._completed_query(context.message))
         return await call_next(context)
 
     async def on_call_tool(
@@ -113,6 +157,8 @@ class PermitMcpMiddleware(Middleware):
         """Check the tool's action, with the call's arguments as attributes."""
         message = context.message
         await self._enforce(self._tool_query(message.name, message.arguments or {}))
+        if not self._is_bypassed("tools/call"):
+            await _require_schema_types(message)
         return await call_next(context)
 
     async def check_resource_access(
@@ -220,6 +266,16 @@ class PermitMcpMiddleware(Middleware):
 
     def _prompt_query(self, name: str, arguments: dict[str, str]) -> _Query:
         return self._query("prompts/get", "prompts", "read", prompt_name=name, arguments=arguments)
+
+    def _completed_query(self, message: object) -> _Query:
+        """The read query of the prompt or resource template that a completion is for."""
+        try:
+            ref = mt.CompleteRequestParams.model_validate(message).ref
+        except PydanticValidationError as error:
+            raise McpError(mt.INVALID_PARAMS, "Invalid request parameters") from error
+        if isinstance(ref, mt.PromptReference):
+            return self._prompt_query(ref.name, {})
+        return self._resource_query(ref.uri)
 
     async def _enforce(self, query: _Query) -> None:
         """Authorize a request, and answer a refusal with the JSON-RPC error."""

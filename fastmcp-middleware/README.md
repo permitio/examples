@@ -100,6 +100,8 @@ client, use `http://localhost:8000/mcp` with a bearer token from
 
 - Every query also has the attribute `mcp_method`. All but tool calls have `resource_type`, the part
   of the resource after `mcp_server_`.
+- `completion/complete` also needs `read` on the prompt or resource template it completes, asked as
+  above with the prompt's name or the URI template.
 - `mcp_server` is the setting `mcp_server_name`. Give each server its own name when several share a
   Permit environment.
 - A tool name made of letters, digits, `_` and `-` is the action as it is. Any other character
@@ -141,6 +143,13 @@ does this through the Permit API. These rules need a PDP you run: the
 
 All of a call's arguments go to the PDP, any secrets among them included.
 
+FastMCP converts arguments by default, so a tool would get the number 5 where Permit was asked about
+the string `"5"`. The middleware therefore refuses a call whose arguments don't match the tool's
+input schema, with a tool error that names the argument. A rule still sees what the client sent, not
+what the tool makes of it. Where the schema accepts several spellings of one value, the rule must
+cover them all: a `Decimal` parameter also accepts `"5"`, and a validator may trim or lowercase a
+string. Use `int` or `float` for the numbers you write rules on.
+
 ## Who the user is
 
 `identity_mode` says where the user's key comes from.
@@ -173,6 +182,9 @@ The client gets the JSON-RPC error `-32010`, `Unauthorized`. Its `data` is one o
 | `no identity header`                | `jwt` or `header` mode, and the header is missing          |
 | `malformed identity header`         | The header doesn't match `identity_header_regex`           |
 | `invalid token`                     | The JWT's signature, expiry or audience is wrong           |
+
+A tool call that Permit allows but whose arguments don't match the tool's input schema gets a tool
+error instead ([why](#rules-on-tool-arguments-abac)).
 
 Nothing is allowed when Permit can't be asked, and Permit isn't asked when there is no user.
 Invalid settings raise `ValueError` when the middleware is created.
@@ -229,7 +241,10 @@ The arguments `permit_client`, `permit_api_key`, `permit_pdp_url`, `bypass_metho
 6. **Check `header` mode.** Set `identity_header` to a header other than `Authorization`.
 7. **Review `bypassed_methods`.** It now also applies to `tools/call`, so `tools/*` skips the check
    on every tool. Keep `server/discover` in your own list, or clients can't connect.
-8. **Replace removed code.** The global `SETTINGS` is now the `settings=` argument. The setting
+8. **Check what clients send.** Arguments must match the tool's input schema: `"5"` for an integer is
+   refused, where FastMCP used to convert it. Users of `completion/complete` also need `read` on the
+   prompt or template.
+9. **Replace removed code.** The global `SETTINGS` is now the `settings=` argument. The setting
    `known_methods`, the user attributes `type` and `header`, `permit_fastmcp.logger_config` and the
    packaged example server are gone.
 
