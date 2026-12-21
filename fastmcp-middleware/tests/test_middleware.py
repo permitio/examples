@@ -8,6 +8,7 @@ import pytest
 from fastmcp import Client, FastMCP
 from fastmcp.exceptions import AuthorizationError, McpError
 from fastmcp.server.auth.providers.jwt import StaticTokenVerifier
+from fastmcp.server.middleware import MiddlewareContext
 from fastmcp.utilities.tests import asgi_client
 from mcp_types import PromptReference
 from permit import Permit
@@ -159,12 +160,67 @@ async def test_a_rule_can_use_a_tool_argument():
             await client.call_tool("my_tool", {"number": 10})
 
 
-def test_arguments_can_replace_neither_the_tool_name_nor_the_tenant():
-    settings = Settings(identity_mode="fixed", tool_argument_prefix="")
-    middleware = PermitMcpMiddleware(cast(Permit, FakePermit()), settings=settings)
-    query = middleware._tool_query("delete", {"tool_name": "read", "tenant": "other"})
-    assert query.attributes["tool_name"] == "delete"
-    assert query._fields == ("action", "resource", "attributes")
+async def test_arguments_can_replace_neither_the_tool_name_nor_the_tenant():
+    permit = FakePermit()
+    mcp = server(permit, Settings(identity_mode="fixed", tool_argument_prefix=""))
+
+    @mcp.tool
+    def delete(tool_name: str, mcp_method: str, tenant: str) -> str:
+        return "ok"
+
+    arguments = {"tool_name": "read", "mcp_method": "ping", "tenant": "other"}
+    async with Client(mcp) as client:
+        await client.call_tool("delete", arguments)
+    resource = next(resource for _, action, resource in permit.checks if action == "delete")
+    assert resource == {
+        "type": "mcp_server",
+        "attributes": {"tool_name": "delete", "mcp_method": "tools/call", "tenant": "other"},
+    }
+
+
+async def test_tools_with_similar_names_need_their_own_grants():
+    permit = FakePermit(lambda action, _: action in {"list", "my_tool"})
+    async with Client(server(permit)) as client:
+        await client.call_tool("my_tool")
+        with pytest.raises(McpError, match="Unauthorized"):
+            await client.call_tool("my.tool")
+
+
+async def test_tool_arguments_can_stay_in_one_attribute():
+    permit = FakePermit()
+    settings = Settings(identity_mode="fixed", flatten_tool_arguments=False)
+    async with Client(server(permit, settings)) as client:
+        await client.call_tool("my_tool", {"number": 3})
+    assert permit.checks[0][2]["attributes"] == {
+        "arguments": {"number": 3},
+        "tool_name": "my_tool",
+        "mcp_method": "tools/call",
+    }
+
+
+async def test_resource_and_action_prefixes():
+    permit = FakePermit()
+    settings = Settings(
+        identity_mode="fixed",
+        prefix_resource_with_server_name=False,
+        resource_prefix="shop_",
+        action_prefix="can-",
+    )
+    async with Client(server(permit, settings)) as client:
+        await client.get_prompt("ask", {"topic": "y"})
+    _, action, resource = permit.checks[0]
+    assert (action, resource["type"]) == ("can-read", "shop_prompts")
+    assert resource["attributes"]["arguments"] == {"topic": "y"}
+
+
+async def test_a_message_without_a_method_is_checked():
+    async def handler(context):
+        pytest.fail("the request was handled")
+
+    permit = FakePermit(lambda *_: False)
+    middleware = PermitMcpMiddleware(cast(Permit, permit), settings=FIXED)
+    with pytest.raises(McpError, match="Unauthorized"):
+        await middleware(MiddlewareContext(message=None), handler)
 
 
 async def test_skill_discovery_uses_the_same_check():
@@ -182,6 +238,13 @@ async def test_bypassed_methods_are_not_checked():
         with pytest.raises(McpError, match="Unauthorized"):
             await client.list_prompts()
     assert [action for _, action, _ in permit.checks] == ["list"]
+
+
+async def test_lists_show_entries_whose_use_is_bypassed():
+    permit = FakePermit(lambda action, _: action == "list")
+    async with Client(server(permit, bypass_methods=["server/discover", "tools/call"])) as client:
+        assert len(await client.list_tools()) == 2
+        assert await client.list_prompts() == []
 
 
 async def test_an_empty_bypass_list_checks_every_method():
@@ -238,6 +301,7 @@ async def test_jwt_mode_uses_the_claims_of_a_valid_token():
     [
         ({}, "no identity header"),
         ({"Authorization": "Basic x"}, "malformed identity header"),
+        ({"Authorization": "Basic Bearer x"}, "malformed identity header"),
         ({"Authorization": "Bearer x"}, "invalid token"),
         (
             {"Authorization": "Bearer " + jwt.encode({"sub": "bob"}, secrets.token_hex(32))},
@@ -262,6 +326,29 @@ async def test_jwt_mode_refuses_what_it_can_not_verify(headers, reason):
     assert permit.checks == []
 
 
+async def test_jwt_mode_accepts_only_its_audience():
+    settings = Settings(
+        identity_mode="jwt", identity_jwt_secret=SECRET, identity_jwt_audience="this-server"
+    )
+    permit = FakePermit()
+    await call_over_http(
+        server(permit, settings), jwt.encode({"sub": "bob", "aud": "this-server"}, SECRET)
+    )
+    assert permit.checks[0][0]["key"] == "bob"
+    for claims in ({"sub": "bob"}, {"sub": "bob", "aud": "other"}):
+        with pytest.raises(McpError) as refusal:
+            await call_over_http(server(permit, settings), jwt.encode(claims, SECRET))
+        assert refusal.value.error.data == "invalid token"
+
+
+async def test_another_claim_can_name_the_user():
+    settings = Settings(identity_mode="jwt", identity_jwt_secret=SECRET, identity_jwt_field="email")
+    permit = FakePermit()
+    claims = {"sub": "1", "email": "bob@example.com"}
+    await call_over_http(server(permit, settings), jwt.encode(claims, SECRET))
+    assert permit.checks[0][0]["key"] == "bob@example.com"
+
+
 async def test_header_mode_uses_the_proxies_header():
     permit = FakePermit()
     settings = Settings(identity_mode="header", identity_header="X-User")
@@ -269,6 +356,15 @@ async def test_header_mode_uses_the_proxies_header():
     assert permit.checks[0][0] == {"key": "carol"}
     with pytest.raises(McpError, match="Unauthorized"):
         await call_over_http(server(permit, settings))
+
+
+async def test_the_environment_turns_the_audit_log_off(caplog, monkeypatch):
+    monkeypatch.setenv("PERMIT_MCP_IDENTITY_MODE", "fixed")
+    monkeypatch.setenv("PERMIT_MCP_ENABLE_AUDIT_LOGGING", "false")
+    caplog.set_level(logging.INFO, "permit_fastmcp.middleware")
+    async with Client(server(FakePermit(), settings=None)) as client:
+        await client.list_tools()
+    assert not [r for r in caplog.records if r.name == "permit_fastmcp.middleware"]
 
 
 async def test_audit_log(caplog):
