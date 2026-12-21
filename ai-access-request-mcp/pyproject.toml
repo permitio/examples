@@ -6,17 +6,17 @@ license = "MIT"
 requires-python = "==3.13.*"
 dependencies = [
     "bcrypt==5.1.0",
-    "fastapi==0.165.2",
-    "google-genai==3.8.0",
+    "fastapi==0.168.1",
+    "google-genai==3.9.0",
     "httpx==0.29.0",
     # The pinned permit-mcp imports mcp.server.fastmcp, which mcp 2.0 removed: stay on 1.x.
     "mcp==1.30.0",
-    "permit==3.0.1",
+    "permit==3.2.1",
     "permit-mcp",
     "pydantic-settings==2.16.4",
     "pyjwt==2.15.1",
     "python-multipart==0.0.34",
-    "uvicorn==0.56.0",
+    "uvicorn==0.57.0",
     "websockets==17.4",
 ]
 
