@@ -133,7 +133,8 @@ class Policy:
 
     def user(self, name: str) -> str:
         """The user key of a short name such as `alice`."""
-        return f"{self.server_name}_{name}"
+        # A hyphen, because the user's role has this key too and can't share one with a resource.
+        return f"{self.server_name}-{name}"
 
     async def wait_until_synced(self) -> None:
         """Wait until the PDP allows everything the policy grants."""

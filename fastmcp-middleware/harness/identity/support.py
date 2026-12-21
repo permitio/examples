@@ -13,7 +13,6 @@ from fastmcp import Client, FastMCP
 from fastmcp.client.transports import StreamableHttpTransport
 from fastmcp.exceptions import McpError
 from fastmcp.server.auth import AuthProvider
-from fastmcp.utilities.tests import run_server_async
 from permit import (
     ActionBlockEditable,
     AttributeBlockEditable,
@@ -32,6 +31,7 @@ from permit import (
 )
 from permit.config import MultiTenancyConfig
 
+from harness.serving import http_url
 from permit_fastmcp.middleware.config import Settings
 from permit_fastmcp.middleware.middleware import PermitMcpMiddleware
 
@@ -234,5 +234,5 @@ async def serve(
             ran.append("refund")
             return f"{amount} {tenant}"
 
-        async with run_server_async(mcp) as url:
+        async with http_url(mcp) as url:
             yield Server(url, ran)

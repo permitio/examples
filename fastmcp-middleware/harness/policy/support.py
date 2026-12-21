@@ -7,7 +7,6 @@ from typing import Any, NamedTuple
 from fastmcp import Client, FastMCP
 from fastmcp.exceptions import McpError
 from fastmcp.server.auth.providers.jwt import StaticTokenVerifier
-from fastmcp.utilities.tests import run_server_async
 from permit import Permit
 from permit.api.models import (
     ActionBlockEditable,
@@ -19,6 +18,7 @@ from permit.api.models import (
 )
 from permit.exceptions import PermitError
 
+from harness.serving import http_url
 from permit_fastmcp.middleware.config import Settings
 from permit_fastmcp.middleware.middleware import PermitMcpMiddleware
 
@@ -111,7 +111,8 @@ class Policy:
 
     async def role(self, name: str, *permissions: str) -> str:
         """Create a role with these permissions, and return its key."""
-        key = f"{self.server}_{name}"
+        # A hyphen, because Permit refuses a role key that is also a resource key.
+        key = f"{self.server}-{name}"
         await self.permit.api.roles.create(
             RoleCreate(key=key, name=key, permissions=self.keys(*permissions))
         )
@@ -212,5 +213,5 @@ async def serve(policy: Policy, *users: str) -> AsyncGenerator[Server]:
     def years(ref: object, argument: object, context: object) -> list[str]:
         return ["2024", "2025"]
 
-    async with run_server_async(mcp) as url:
+    async with http_url(mcp) as url:
         yield Server(url, ran)

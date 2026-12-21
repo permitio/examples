@@ -82,7 +82,8 @@ conditional-greet {'name': 'Ada', 'number': 5} -> Unauthorized: denied by policy
 conditional-greet {'name': 'Ada', 'number': 11} -> Hello, Ada! Your number is 11.
 ```
 
-Bob can call `conditional-greet` but doesn't see it: see [Lists](#lists). To connect another MCP
+Bob can call `conditional-greet` but doesn't see it: see [Lists](#lists). FastMCP's client logs that
+the tool isn't listed. To connect another MCP
 client, use `http://localhost:8000/mcp` with a bearer token from
 `uv run --env-file .env python example/mint_token.py bob`. `docker compose down` stops the PDP.
 
