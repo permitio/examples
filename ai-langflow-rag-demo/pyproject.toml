@@ -8,7 +8,7 @@ dependencies = [
     "langflow==1.14.0",
     # Langflow's PGVector component (lfx-bundles 1.3.x matches Langflow 1.14) and its driver.
     "lfx-bundles[pgvector]==1.3.18",
-    "permit==3.2.1",
+    "permit==4.0.1",
     "psycopg[binary]==3.3.10",
 ]
 
@@ -28,6 +28,8 @@ dev = [
 [tool.uv]
 # Only releases that have been public for a week: a compromised release is usually caught sooner.
 exclude-newer = "7 days"
+# permit is Permit's own package, so a new release needs no waiting period.
+exclude-newer-package = { permit = false }
 package = false
 
 [tool.ruff]
