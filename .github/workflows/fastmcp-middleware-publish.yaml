@@ -1,0 +1,127 @@
+name: fastmcp-middleware publish
+
+# Publishes permit-fastmcp to PyPI and creates its GitHub release (fastmcp-middleware/RELEASING.md).
+# Tags are <package>-v<version>, so each package in this repository has its own tags and its own
+# publish workflow: PyPI trusts one workflow file per package, and not a reusable one.
+on:
+  push:
+    tags: ['permit-fastmcp-v*']
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+jobs:
+  test:
+    name: Check the tag and run the tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.12
+          enable-cache: false
+      - name: Check that the tag matches the version and the commit is on main
+        env:
+          TAG: ${{ github.ref_name }}
+        run: .github/scripts/check-release-tag.sh fastmcp-middleware "$TAG"
+      - name: Install the locked dependencies
+        working-directory: fastmcp-middleware
+        run: uv sync --frozen
+      - name: Run pytest
+        working-directory: fastmcp-middleware
+        run: uv run --frozen --no-sync pytest
+
+  build:
+    name: Build the package
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: fastmcp-middleware
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.12
+          enable-cache: false
+      - name: Build the wheel and the sdist
+        run: uv build
+      - name: Check the contents of both
+        run: uv run --no-project python scripts/check_dist.py
+      # Uploaded before the import below, so no dependency's code runs before the files are stored.
+      - name: Upload the wheel and the sdist
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: permit-fastmcp-dist
+          path: fastmcp-middleware/dist/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Import the wheel in a clean environment
+        run: |
+          uv venv "$RUNNER_TEMP/wheel"
+          uv pip install --python "$RUNNER_TEMP/wheel" dist/*.whl
+          "$RUNNER_TEMP/wheel/bin/python" -c \
+            'from permit_fastmcp.middleware.middleware import PermitMcpMiddleware'
+
+  publish:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/permit-fastmcp/
+    permissions:
+      id-token: write # PyPI trusted publishing: exchanged for a short-lived upload token.
+    steps:
+      - name: Download the wheel and the sdist
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: permit-fastmcp-dist
+          path: dist
+      - name: Publish with trusted publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  release:
+    name: Create the GitHub release
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # Creates the release.
+    steps:
+      - name: Download the wheel and the sdist
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: permit-fastmcp-dist
+          path: dist
+      - name: Create the release for the tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=${TAG#permit-fastmcp-v}
+          pypi=https://pypi.org/project/permit-fastmcp/$version/
+          readme=$GITHUB_SERVER_URL/$GH_REPO/blob/$TAG/fastmcp-middleware/README.md
+          gh release create "$TAG" dist/* --verify-tag --title "permit-fastmcp $version" \
+            --notes "[PyPI]($pypi) | [README and changelog]($readme)"
