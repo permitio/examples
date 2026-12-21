@@ -1,0 +1,9 @@
+node_modules/
+generated/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+test-results/
+playwright-report/

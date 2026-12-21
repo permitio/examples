@@ -1,0 +1,19 @@
+type Mutation {
+  # Creates the user in Postgres and in Permit, with the `member` role.
+  signup(email: String!, password: String!, animal: String): CreateUserOutput
+}
+
+type Mutation {
+  # Checks the password and returns a JWT that the app (and Hasura) accept.
+  login(email: String!, password: String!): JsonWebToken
+}
+
+type CreateUserOutput {
+  id: Int!
+  email: String!
+  animal: String
+}
+
+type JsonWebToken {
+  token: String!
+}

@@ -1,0 +1,166 @@
+name: opal-cedar-tinytodo
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'opal-cedar-tinytodo/**'
+      - '.github/workflows/opal-cedar-tinytodo.yaml'
+  pull_request:
+    paths:
+      - 'opal-cedar-tinytodo/**'
+      - '.github/workflows/opal-cedar-tinytodo.yaml'
+
+concurrency:
+  # A new push to a PR cancels that PR's superseded run. Pushes to main get a
+  # group per commit, so no merge's run is cancelled or replaced while queued.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+    working-directory: opal-cedar-tinytodo
+
+env:
+  CARGO_DENY_VERSION: 0.22.3
+  # sha256 of cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz from its GitHub release
+  CARGO_DENY_SHA256: f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c
+
+jobs:
+  rust-deny:
+    name: Rust advisories, licenses and sources
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: opal-cedar-tinytodo/server
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install cargo-deny from its release, checked by hash
+        working-directory: ${{ runner.temp }}
+        run: |
+          name="cargo-deny-${CARGO_DENY_VERSION}-x86_64-unknown-linux-musl"
+          curl --fail --silent --show-error --location --output "$name.tar.gz" \
+            "https://github.com/EmbarkStudios/cargo-deny/releases/download/${CARGO_DENY_VERSION}/$name.tar.gz"
+          echo "${CARGO_DENY_SHA256}  $name.tar.gz" | sha256sum --check --strict
+          tar -xzf "$name.tar.gz"
+          echo "$RUNNER_TEMP/$name" >> "$GITHUB_PATH"
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install
+      - name: Run cargo deny
+        run: cargo deny --locked check
+
+  rust:
+    name: Rust format, clippy and tests
+    needs: rust-deny
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: opal-cedar-tinytodo/server
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # rust-toolchain.toml pins the version, with clippy and rustfmt.
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install
+      - name: Check formatting
+        run: cargo fmt --check
+      - name: Run clippy
+        run: cargo clippy --locked --all-targets --all-features -- -D warnings
+      - name: Run cargo test
+        run: cargo test --locked
+
+  python-audit:
+    name: Python locked dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: opal-cedar-tinytodo/client
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.13
+          enable-cache: false
+      # Installs only pip-audit (the `audit` group), then audits every locked package by hash.
+      - name: Audit the lockfile before installing the client's dependencies
+        run: |
+          uv sync --frozen --only-group audit
+          uv export --frozen --all-groups --format requirements-txt --no-emit-project \
+            --output-file "$RUNNER_TEMP/requirements.txt"
+          uv run --frozen --no-sync pip-audit --strict --disable-pip --require-hashes \
+            --progress-spinner off --requirement "$RUNNER_TEMP/requirements.txt"
+
+  python:
+    name: Python lint, types and tests
+    needs: python-audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: opal-cedar-tinytodo/client
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.13
+          enable-cache: false
+      - name: Install the locked dependencies
+        run: uv sync --frozen
+      - name: Run ruff and ty
+        run: |
+          uv run --frozen --no-sync ruff format --check .
+          uv run --frozen --no-sync ruff check .
+          uv run --frozen --no-sync ty check
+      - name: Run pytest
+        run: uv run --frozen --no-sync pytest
+
+  e2e:
+    name: OPAL and Cedar agent end to end
+    needs: [rust-deny, python-audit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.13
+          enable-cache: false
+      - name: Install the client's locked dependencies
+        working-directory: opal-cedar-tinytodo/client
+        run: uv sync --frozen
+      - name: Start the stack
+        run: docker compose up --build --wait --wait-timeout 600
+      # The tutorial's allowed and denied commands, then policies 4 and 5 delivered through OPAL.
+      - name: Run the end-to-end tests
+        working-directory: opal-cedar-tinytodo/client
+        run: uv run --frozen --no-sync pytest -m e2e
+      - name: Show the stack's logs
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v

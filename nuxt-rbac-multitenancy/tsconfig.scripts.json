@@ -1,0 +1,26 @@
+{
+  // The setup script, the tests (with the browser test in e2e/) and the lint tool. They import the
+  // server's modules through the `#server/`, `#shared/`, `#setup/`, `#test/` and `#tools/` entries
+  // in package.json "imports". `#imports` (Nuxt's auto-imports, which server/utils/permit.ts reads
+  // the runtime config from) points at test/nuxt-imports.ts, as it does in vitest.config.ts.
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["node"],
+    "paths": { "~/*": ["./app/*"], "#imports": ["./test/nuxt-imports.ts"] }
+  },
+  "include": ["setup", "test", "tools", "e2e", "vitest.config.ts", "playwright.config.ts"]
+}

@@ -1,0 +1,107 @@
+{
+  "kind": "identitytoolkit#DownloadAccountResponse",
+  "users": [
+    {
+      "localId": "customer1",
+      "displayName": "Ada Customer",
+      "email": "customer1@example.com",
+      "emailVerified": true,
+      "providerUserInfo": [
+        {
+          "providerId": "google.com",
+          "rawId": "customer1",
+          "email": "customer1@example.com",
+          "displayName": "Ada Customer"
+        }
+      ],
+      "createdAt": "1796083200000",
+      "validSince": "1796083200",
+      "disabled": false
+    },
+    {
+      "localId": "vendor1",
+      "displayName": "Pizza Vendor",
+      "email": "vendor1@example.com",
+      "emailVerified": true,
+      "providerUserInfo": [
+        {
+          "providerId": "google.com",
+          "rawId": "vendor1",
+          "email": "vendor1@example.com",
+          "displayName": "Pizza Vendor"
+        }
+      ],
+      "createdAt": "1796083200000",
+      "validSince": "1796083200",
+      "disabled": false
+    },
+    {
+      "localId": "vendor2",
+      "displayName": "Grill Vendor",
+      "email": "vendor2@example.com",
+      "emailVerified": true,
+      "providerUserInfo": [
+        {
+          "providerId": "google.com",
+          "rawId": "vendor2",
+          "email": "vendor2@example.com",
+          "displayName": "Grill Vendor"
+        }
+      ],
+      "createdAt": "1796083200000",
+      "validSince": "1796083200",
+      "disabled": false
+    },
+    {
+      "localId": "rider1",
+      "displayName": "New Rider",
+      "email": "rider1@example.com",
+      "emailVerified": true,
+      "providerUserInfo": [
+        {
+          "providerId": "google.com",
+          "rawId": "rider1",
+          "email": "rider1@example.com",
+          "displayName": "New Rider"
+        }
+      ],
+      "createdAt": "1796083200000",
+      "validSince": "1796083200",
+      "disabled": false
+    },
+    {
+      "localId": "rider2",
+      "displayName": "Seasoned Rider",
+      "email": "rider2@example.com",
+      "emailVerified": true,
+      "providerUserInfo": [
+        {
+          "providerId": "google.com",
+          "rawId": "rider2",
+          "email": "rider2@example.com",
+          "displayName": "Seasoned Rider"
+        }
+      ],
+      "createdAt": "1796083200000",
+      "validSince": "1796083200",
+      "disabled": false
+    },
+    {
+      "localId": "admin1",
+      "displayName": "Site Admin",
+      "email": "admin1@example.com",
+      "emailVerified": true,
+      "providerUserInfo": [
+        {
+          "providerId": "google.com",
+          "rawId": "admin1",
+          "email": "admin1@example.com",
+          "displayName": "Site Admin"
+        }
+      ],
+      "createdAt": "1796083200000",
+      "validSince": "1796083200",
+      "disabled": false
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+# Hasura forwards these mutations to the Flask app. ACTION_BASE_URL is set in docker-compose.yml.
+actions:
+  - name: signup
+    definition:
+      kind: synchronous
+      handler: '{{ACTION_BASE_URL}}/signup'
+    permissions:
+      - role: anonymous
+  - name: login
+    definition:
+      kind: synchronous
+      handler: '{{ACTION_BASE_URL}}/login'
+    permissions:
+      - role: anonymous
+custom_types:
+  enums: []
+  input_objects: []
+  objects:
+    - name: CreateUserOutput
+    - name: JsonWebToken
+  scalars: []

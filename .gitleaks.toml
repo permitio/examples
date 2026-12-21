@@ -22,3 +22,24 @@ id = "permit-api-key"
 description = "Permit.io API key"
 regex = '''permit_key_[A-Za-z0-9]{20,}'''
 keywords = ["permit_key_"]
+
+[[allowlists]]
+description = "The Java quickstart's bearer token is a demo user key, not a secret"
+condition = "AND"
+regexTarget = "match"
+regexes = ['''Bearer (my-user|other-user|admin-user)''']
+paths = ['''^java-quickstart/README\.md$''']
+
+[[allowlists]]
+description = "The FastAPI example's bearer token is a demo user's email, not a secret"
+condition = "AND"
+regexTarget = "match"
+regexes = ['''Bearer (admin|user)@permit-todo\.app''']
+paths = ['''^fastapi-middleware/README\.md$''']
+
+[[allowlists]]
+description = "The Stytch example's mock webhook secret, base64 of mock-stytch-webhook-signing-key"
+condition = "AND"
+regexTarget = "match"
+regexes = ['''whsec_bW9jay1zdHl0Y2gtd2ViaG9vay1zaWduaW5nLWtleQ==''']
+paths = ['''^stytch-integration/\.env\.example$''']

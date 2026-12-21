@@ -1,0 +1,16 @@
+{
+  "description": "What example/policy.py grants each test user; tests/test_mock_pdp.py checks that they agree.",
+  "grants": {
+    "user-001": [
+      "booking:cancel",
+      "booking:create",
+      "booking:modify",
+      "booking:view",
+      "flight:info",
+      "flight:search",
+      "flight:viewavailability",
+      "flight:viewprice"
+    ],
+    "user-002": []
+  }
+}

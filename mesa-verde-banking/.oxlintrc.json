@@ -5,7 +5,13 @@
   "categories": {
     "correctness": "error"
   },
-  "ignorePatterns": [".next/**", "node_modules/**", "next-env.d.ts"],
+  "ignorePatterns": [
+    ".next/**",
+    "node_modules/**",
+    "next-env.d.ts",
+    "test-results/**",
+    "playwright-report/**"
+  ],
   "env": {
     "builtin": true,
     "node": true,

@@ -1,0 +1,39 @@
+// Regions hold customer accounts, and accounts hold deals. Each row is also a Permit resource
+// instance with the same key (src/policy.ts), so Permit can decide per region, account and deal.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../generated"
+  // Imports end in .ts, so Node runs the generated client without a build step.
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Region {
+  id       String    @id
+  name     String
+  accounts Account[]
+}
+
+model Account {
+  id       String @id
+  name     String
+  regionId String
+  region   Region @relation(fields: [regionId], references: [id])
+  deals    Deal[]
+}
+
+// name and period are open to everyone who may read the deal; price and discount are masked
+// unless Permit grants read_price and read_discount on it.
+model Deal {
+  id        String  @id
+  name      String
+  period    String
+  price     Int
+  discount  Int
+  accountId String
+  account   Account @relation(fields: [accountId], references: [id])
+}

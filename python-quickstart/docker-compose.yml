@@ -1,0 +1,68 @@
+name: python-quickstart
+
+# Settings the setup and the app share.
+x-app-env: &app-env
+  PERMIT_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+  PERMIT_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
+  PERMIT_PDP_URL: http://pdp:7000
+  DATABASE_URL: postgresql+asyncpg://postgres:postgres@db:5432/designs
+
+services:
+  # Permit's policy decision point, connected to the environment PERMIT_API_KEY belongs to.
+  pdp:
+    image: permitio/pdp-v2:0.9.16
+    environment:
+      PDP_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['${PDP_PORT:-7766}:7000']
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthy']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  # The app's users, designs and comments. Local only: the password is not a secret.
+  db:
+    image: postgres:18.7-trixie
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: designs
+    ports: ['127.0.0.1:${DB_PORT:-5432}:5432']
+    volumes: ['db-data:/var/lib/postgresql']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d designs']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Applies terraform/main.tf, creates the tables, seeds the demo users, design and comment, waits
+  # until the PDP answers as the policy says, then exits. Safe to run again.
+  setup:
+    build: { context: ., target: setup }
+    environment: *app-env
+    extra_hosts: ['host.docker.internal:host-gateway']
+    volumes: ['terraform-state:/state']
+    restart: 'no'
+    depends_on:
+      pdp: { condition: service_healthy }
+      db: { condition: service_healthy }
+
+  app:
+    build: { context: ., target: app }
+    environment:
+      <<: *app-env
+      TOKEN_SECRET: ${TOKEN_SECRET:-}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['${APP_PORT:-8000}:8000']
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      pdp: { condition: service_healthy }
+      db: { condition: service_healthy }
+
+volumes:
+  db-data:
+  # Terraform's state for main.tf, so setup can run again.
+  terraform-state:

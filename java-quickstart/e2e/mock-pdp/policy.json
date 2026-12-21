@@ -1,0 +1,31 @@
+{
+  "$comment": [
+    "The decisions main.tf's policy makes, for the mock PDP. Keep it in step with main.tf.",
+    "roles: each top-level role's permissions, by resource type.",
+    "ownResource: the own_blog and own_comment rules (resource.author equals user.key), by role.",
+    "instanceRoles: the permissions of a role on one resource instance.",
+    "derivations: a blog's author is a moderator of the comments whose parent is that blog."
+  ],
+  "roles": {
+    "viewer": { "blog": ["read"], "comment": ["create"] },
+    "editor": { "blog": ["read", "create"] },
+    "admin": { "blog": ["delete"], "comment": ["delete"] }
+  },
+  "ownResource": {
+    "viewer": { "comment": ["update", "delete"] },
+    "editor": { "blog": ["update", "delete"] }
+  },
+  "instanceRoles": {
+    "blog": { "author": ["update", "delete"] },
+    "comment": { "moderator": ["delete"] }
+  },
+  "derivations": [
+    {
+      "parentType": "blog",
+      "parentRole": "author",
+      "relation": "parent",
+      "childType": "comment",
+      "childRole": "moderator"
+    }
+  ]
+}

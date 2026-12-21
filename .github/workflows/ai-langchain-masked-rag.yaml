@@ -1,0 +1,262 @@
+name: ai-langchain-masked-rag
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ai-langchain-masked-rag/**'
+      - '.github/workflows/ai-langchain-masked-rag.yaml'
+  pull_request:
+    paths:
+      - 'ai-langchain-masked-rag/**'
+      - '.github/workflows/ai-langchain-masked-rag.yaml'
+
+concurrency:
+  # A new push to a PR cancels that PR's superseded run. Pushes to main get a
+  # group per commit, so no merge's run is cancelled or replaced while queued.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+    working-directory: ai-langchain-masked-rag
+
+jobs:
+  audit:
+    name: Locked dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.12
+          enable-cache: false
+      # Installs only pip-audit (the `audit` group), then audits every locked package by hash.
+      # The ignored advisories are orjson's, which langsmith imports (through langchain-core). None
+      # has a fixed release: 3.13.0, the latest orjson, is affected by all four. langsmith calls
+      # orjson to send traces to LangSmith and read its replies, and the example never enables
+      # tracing, so none of the affected calls runs:
+      # - PYSEC-2026-4403: key hash collisions in orjson.loads().
+      # - PYSEC-2026-4404: heap overflow in orjson.dumps() on strings followed by numbers.
+      # - PYSEC-2026-4405: use-after-free in orjson.loads() on a released memoryview.
+      # - PYSEC-2026-4406: heap overflow in orjson.dumps() when closing nested arrays.
+      # Remove each line once an orjson release fixes it.
+      - name: Audit the Python lockfile before installing the app's dependencies
+        working-directory: ai-langchain-masked-rag/api
+        run: |
+          uv sync --frozen --only-group audit
+          uv export --frozen --all-groups --format requirements-txt --no-emit-project \
+            --output-file "$RUNNER_TEMP/requirements.txt"
+          uv run --frozen --no-sync pip-audit --strict --disable-pip --require-hashes \
+            --progress-spinner off --requirement "$RUNNER_TEMP/requirements.txt" \
+            --ignore-vuln PYSEC-2026-4403 \
+            --ignore-vuln PYSEC-2026-4404 \
+            --ignore-vuln PYSEC-2026-4405 \
+            --ignore-vuln PYSEC-2026-4406
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        env:
+          npm_config_ignore_scripts: 'true'
+        with:
+          package_json_file: ai-langchain-masked-rag/web/package.json
+          run_install: false
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ai-langchain-masked-rag/web/.nvmrc
+          package-manager-cache: false
+      - name: Audit the web lockfile before installing anything
+        working-directory: ai-langchain-masked-rag/web
+        run: pnpm audit --audit-level=low
+
+  lint:
+    name: Lint, format and types
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.12
+          enable-cache: false
+      - name: Run ruff and ty
+        working-directory: ai-langchain-masked-rag/api
+        run: |
+          uv sync --frozen
+          uv run --frozen --no-sync ruff format --check .
+          uv run --frozen --no-sync ruff check .
+          uv run --frozen --no-sync ty check
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        env:
+          npm_config_ignore_scripts: 'true'
+        with:
+          package_json_file: ai-langchain-masked-rag/web/package.json
+          run_install: false
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ai-langchain-masked-rag/web/.nvmrc
+          package-manager-cache: false
+      # next typegen writes the route types tsc checks against.
+      - name: Run oxlint, oxfmt and tsc
+        working-directory: ai-langchain-masked-rag/web
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm lint
+      # The same pinned image the setup service copies Terraform from. No credentials here:
+      # -backend=false skips the state, and validate never calls Permit.
+      - name: Check formatting and validate main.tf against the locked provider
+        working-directory: ai-langchain-masked-rag/terraform
+        run: |
+          terraform() {
+            docker run --rm --volume "$PWD:/w" --workdir /w hashicorp/terraform:1.17.3 "$@"
+          }
+          terraform fmt -check -diff
+          terraform init -backend=false -input=false -lockfile=readonly
+          terraform validate
+
+  test:
+    name: Tests
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.12
+          enable-cache: false
+      # The API tests run against the stand-in PDP (api/e2e/mock_pdp.py) on a local port, with a
+      # fake model that records its prompts. No network.
+      - name: Run pytest
+        working-directory: ai-langchain-masked-rag/api
+        run: |
+          uv sync --frozen
+          uv run --frozen --no-sync pytest
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        env:
+          npm_config_ignore_scripts: 'true'
+        with:
+          package_json_file: ai-langchain-masked-rag/web/package.json
+          run_install: false
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ai-langchain-masked-rag/web/.nvmrc
+          package-manager-cache: false
+      - name: Run vitest
+        working-directory: ai-langchain-masked-rag/web
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm test
+
+  image:
+    name: Docker images
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # docker-compose.yml only requires these to be set; building calls nothing.
+      PERMIT_API_KEY: ci-placeholder
+      LLM_BASE_URL: http://ollama:11434/v1
+      LLM_API_KEY: ollama
+      LLM_MODEL: qwen2.5:1.5b
+      EMBEDDING_MODEL: all-minilm:22m
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the setup, API and web images
+        run: docker compose build setup api web
+
+  e2e:
+    name: Browser test (stand-in PDP and model)
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      # e2e/compose.yml swaps the PDP and the model for stand-ins (api/e2e/) and skips setup's
+      # writes, so no Permit account or model download is involved. e2e/e2e.env holds the
+      # settings the Compose file requires; none is a secret.
+      COMPOSE_PROJECT_NAME: ai-langchain-masked-rag-e2e
+      COMPOSE_FILE: docker-compose.yml:e2e/compose.yml
+      APP_URL: http://127.0.0.1:3000
+      LLM_URL: http://127.0.0.1:11434
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        env:
+          npm_config_ignore_scripts: 'true'
+        with:
+          package_json_file: ai-langchain-masked-rag/web/package.json
+          run_install: false
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ai-langchain-masked-rag/web/.nvmrc
+          package-manager-cache: false
+      - name: Install locked tools without lifecycle scripts
+        working-directory: ai-langchain-masked-rag/web
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Install Chromium for Playwright
+        working-directory: ai-langchain-masked-rag/web
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Start the stack with the stand-in PDP and model
+        run: docker compose --env-file e2e/e2e.env up --detach --build --wait --wait-timeout 600
+      - name: Run the Playwright smoke test
+        working-directory: ai-langchain-masked-rag/web
+        run: pnpm test:e2e
+      # The deliberate break: a PDP that allows every check must make the smoke test fail on a
+      # level the persona does not have. Otherwise the test would pass with no access control.
+      - name: Check that the smoke test fails when the PDP allows everything
+        run: |
+          docker compose --env-file e2e/e2e.env -f docker-compose.yml -f e2e/compose.yml \
+            -f e2e/compose.break.yml up --detach --wait pdp
+          if (cd web && pnpm test:e2e) >"$RUNNER_TEMP/break.log" 2>&1; then
+            cat "$RUNNER_TEMP/break.log"
+            echo "::error::The smoke test passed although the PDP allowed every check."
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/break.log"
+          grep -q 'toHaveAttribute' "$RUNNER_TEMP/break.log"
+      - name: Show the stack's logs
+        if: failure()
+        run: docker compose --env-file e2e/e2e.env logs --no-color
+      - name: Upload the Playwright report, traces and screenshots
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ai-langchain-masked-rag-playwright
+          path: |
+            ai-langchain-masked-rag/web/playwright-report/
+            ai-langchain-masked-rag/web/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Stop the stack
+        if: always()
+        run: docker compose --env-file e2e/e2e.env down --volumes

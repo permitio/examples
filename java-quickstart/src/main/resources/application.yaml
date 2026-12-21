@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: java-quickstart
+  mvc:
+    problemdetails:
+      enabled: true
+
+permit:
+  # An environment-level API key: in Permit, Settings > API Keys.
+  api-key: ${PERMIT_API_KEY:}
+  api-url: ${PERMIT_API_URL:https://api.permit.io}
+  # The container PDP. The Cloud PDP (https://cloudpdp.api.permit.io) can't evaluate the ABAC
+  # rules this example uses.
+  pdp-url: ${PERMIT_PDP_URL:http://localhost:7766}
+
+# Swagger UI is how the example is meant to be explored.
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

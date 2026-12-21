@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "singleQuote": true,
+  "trailingComma": "all",
+  "semi": true,
+  "ignorePatterns": [
+    "node_modules/**",
+    "playwright-report/**",
+    "test-results/**",
+    "testdata/**",
+    "pnpm-lock.yaml"
+  ]
+}

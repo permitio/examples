@@ -1,0 +1,121 @@
+import type { NextApiRequest, NextApiResponse } from 'next';
+import { getAuth0 } from '@/lib/auth0';
+import { describePermitError, getPermit } from '@/lib/permit';
+import {
+  addTask,
+  listTasks,
+  parseId,
+  parseText,
+  removeTask,
+  type Task,
+  updateTask,
+} from '@/lib/tasks';
+
+type Message = { message: string };
+
+/** Each HTTP method is the Permit action of the same name, in lowercase, on the `task` resource. */
+const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
+type Method = (typeof METHODS)[number];
+
+function isMethod(method: string | undefined): method is Method {
+  return METHODS.some((known) => known === method);
+}
+
+function body(req: NextApiRequest): Record<string, unknown> {
+  return typeof req.body === 'object' && req.body !== null ? req.body : {};
+}
+
+function respondWithTask(res: NextApiResponse<Task | Message>, task: Task | undefined): void {
+  if (task === undefined) {
+    res.status(404).json({ message: 'task not found' });
+    return;
+  }
+  res.status(200).json(task);
+}
+
+/** Runs the request once the user is known and Permit has allowed the action. */
+function handle(
+  method: Method,
+  req: NextApiRequest,
+  res: NextApiResponse<Task[] | Task | Message>,
+) {
+  if (method === 'GET') {
+    res.status(200).json(listTasks());
+    return;
+  }
+  if (method === 'POST') {
+    const text = parseText(body(req)['text']);
+    if (text === undefined) {
+      res.status(400).json({ message: 'text must be 1 to 200 characters' });
+      return;
+    }
+    res.status(201).json(addTask(text));
+    return;
+  }
+
+  const id = parseId(req.query['id']);
+  if (id === undefined) {
+    res.status(400).json({ message: 'invalid id' });
+    return;
+  }
+  if (method === 'DELETE') {
+    if (!removeTask(id)) {
+      res.status(404).json({ message: 'task not found' });
+      return;
+    }
+    res.status(200).json({ message: 'deleted' });
+    return;
+  }
+
+  const { text: rawText, isCompleted } = body(req);
+  if (typeof isCompleted !== 'boolean') {
+    res.status(400).json({ message: 'isCompleted must be true or false' });
+    return;
+  }
+  if (method === 'PATCH') {
+    respondWithTask(res, updateTask(id, { isCompleted }));
+    return;
+  }
+  const text = parseText(rawText);
+  if (text === undefined) {
+    res.status(400).json({ message: 'text must be 1 to 200 characters' });
+    return;
+  }
+  respondWithTask(res, updateTask(id, { text, isCompleted }));
+}
+
+/**
+ * The task list API. Auth0 says who the user is (401 without a session); Permit says what they may
+ * do (403 when it denies the method on `task`).
+ */
+export default async function tasks(
+  req: NextApiRequest,
+  res: NextApiResponse<Task[] | Task | Message>,
+) {
+  const session = await getAuth0().getSession(req);
+  if (session === null) {
+    res.status(401).json({ message: 'unauthorized' });
+    return;
+  }
+  const method = req.method;
+  if (!isMethod(method)) {
+    res.setHeader('Allow', METHODS.join(', '));
+    res.status(405).json({ message: 'method not allowed' });
+    return;
+  }
+
+  let allowed: boolean;
+  try {
+    // Permit check: the Auth0 user ID is the Permit user key, the method is the action.
+    allowed = await getPermit().check(session.user.sub, method.toLowerCase(), 'task');
+  } catch (error) {
+    console.error(`Permit check failed for ${method} /api/tasks: ${describePermitError(error)}`);
+    res.status(502).json({ message: 'permission check failed' });
+    return;
+  }
+  if (!allowed) {
+    res.status(403).json({ message: 'forbidden' });
+    return;
+  }
+  handle(method, req, res);
+}

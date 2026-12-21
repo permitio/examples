@@ -1,0 +1,36 @@
+# prek runs these hooks from this folder, on this folder's files. The repository-wide
+# hooks (secrets, workflows, shell scripts) live in the root .pre-commit-config.yaml.
+repos:
+  - repo: local
+    hooks:
+      - id: lockfile
+        name: Frozen dependency graph
+        entry: pnpm install --lockfile-only --offline --frozen-lockfile --ignore-scripts
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: oxlint
+        name: Oxlint
+        entry: pnpm run lint:oxlint
+        language: system
+        pass_filenames: false
+        types_or: [javascript, ts, json]
+      - id: oxfmt
+        name: Oxfmt
+        entry: pnpm run lint:format
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: typescript
+        name: Strict TypeScript
+        entry: pnpm run lint:types
+        language: system
+        pass_filenames: false
+        types_or: [ts, json]
+      # The generated code uses the Rego v0 syntax; the capabilities add the PDP's own builtins.
+      - id: opa-test
+        name: Exported policy tests
+        entry: opa test --v0-compatible --capabilities capabilities/pdp.json policy/ data/ test/
+        language: system
+        pass_filenames: false
+        files: ^(policy|data|test|capabilities)/

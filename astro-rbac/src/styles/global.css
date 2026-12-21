@@ -1,0 +1,144 @@
+/* The blog post pages' look: the rules of the original example's stylesheet that its pages use. */
+
+*,
+*::after,
+*::before {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+}
+
+img,
+picture {
+  width: 100%;
+  max-width: 100%;
+  display: block;
+}
+
+p,
+h1,
+h2,
+h3,
+h4 {
+  overflow-wrap: break-word;
+}
+
+/* CSS variables inspired by https://open-props.style/ */
+:root {
+  --_hue: 235;
+  --bkg: var(--_hue) 25% 97%;
+  --txt: var(--_hue) 40% 5%;
+  --accent: var(--_hue) 55% 50%;
+  --muted: var(--_hue) 30% 99%;
+  color-scheme: light;
+
+  /* dynamic spacing adapted from utopia.fyi */
+  --space-2xs: clamp(0.31rem, calc(0.18rem + 0.65vw), 0.69rem);
+  --space-sm: clamp(0.88rem, calc(0.7rem + 0.87vw), 1.38rem);
+  --space-md: clamp(1.13rem, calc(0.8rem + 1.63vw), 2.06rem);
+  --space-lg: clamp(1.69rem, calc(1.32rem + 1.85vw), 2.75rem);
+
+  --content-sm: 30ch;
+  --content-lg: 65ch;
+
+  /* dynamic font sizes adapted from utopia.fyi */
+  --fs-sm: clamp(0.78rem, calc(0.75rem + 0.17vw), 0.88rem);
+  --fs-md: clamp(1.13rem, calc(1.04rem + 0.43vw), 1.38rem);
+  --fs-xl: clamp(1.94rem, calc(1.69rem + 1.29vw), 2.69rem);
+
+  --lh-1-1: 1.1;
+  --lh-1-4: 1.4;
+  --radius-sm: 0.2em;
+  --radius-md: 0.4em;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bkg: var(--_hue) 15% 10%;
+    --txt: var(--_hue) 20% 85%;
+    --accent: var(--_hue) 50% 50%;
+    --muted: var(--_hue) 20% 2%;
+    color-scheme: dark;
+  }
+}
+
+body {
+  min-height: 100vh;
+  background-color: hsl(var(--bkg));
+  color: hsl(var(--txt));
+  font-size: var(--fs-md);
+  line-height: var(--lh-1-4);
+  font-family: system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  max-width: 1200px;
+  margin-inline: auto;
+}
+
+.h2,
+.content h2 {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  line-height: var(--lh-1-1);
+  max-width: var(--content-sm);
+}
+
+p {
+  max-width: var(--content-lg);
+}
+
+small {
+  font-size: var(--fs-sm);
+}
+
+a {
+  color: hsl(var(--txt));
+  border-radius: var(--radius-sm);
+
+  &:hover {
+    color: hsl(var(--accent));
+  }
+}
+
+.badge {
+  padding: 4px 10px;
+  background-color: hsl(var(--accent));
+  border-radius: var(--radius-sm);
+  color: hsl(var(--muted));
+  letter-spacing: 0.054em;
+  text-transform: uppercase;
+}
+
+header {
+  display: grid;
+  place-items: center;
+  gap: var(--space-sm);
+  text-align: center;
+
+  & .container {
+    display: grid;
+    place-items: center;
+    gap: var(--space-sm);
+    margin-block: var(--space-lg) var(--space-sm);
+  }
+}
+
+.hero-image {
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.post-content {
+  display: grid;
+  justify-content: center;
+  padding: var(--space-md);
+
+  & .content {
+    display: grid;
+    gap: var(--space-sm);
+  }
+}

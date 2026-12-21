@@ -1,0 +1,181 @@
+:root {
+  color-scheme: light dark;
+  --fg: #1d1b22;
+  --muted: #5d5868;
+  --bg: #f7f6f2;
+  --card: #fff;
+  --line: #e4e0ea;
+  --accent: #6a32d1;
+  --role-bg: #efe9fb;
+  --allow: #146c2e;
+  --allow-bg: #e3f4e7;
+  --deny: #a3261c;
+  --deny-bg: #fbe6e3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #ece9f1;
+    --muted: #a9a3b4;
+    --bg: #16141a;
+    --card: #1f1c24;
+    --line: #34303c;
+    --accent: #b598ff;
+    --role-bg: #2e2640;
+    --allow: #8be0a1;
+    --allow-bg: #173322;
+    --deny: #ffaaa1;
+    --deny-bg: #3a1c19;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+
+main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 40px 24px 56px;
+}
+
+h1 {
+  font-size: 1.8rem;
+  margin: 0 0 8px;
+}
+
+h2 {
+  font-size: 1.15rem;
+  margin: 0 0 6px;
+}
+
+p {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+
+.intro {
+  max-width: 780px;
+}
+
+code {
+  font:
+    0.9em/1.5 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+}
+
+section {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin-top: 20px;
+}
+
+#status:empty {
+  display: none;
+}
+
+#status.error {
+  color: var(--deny);
+  background: var(--deny-bg);
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  border-top: none;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.role,
+.allow,
+.deny {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 2px 4px 2px 0;
+}
+
+.role {
+  background: var(--role-bg);
+  color: var(--accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 500;
+}
+
+.allow {
+  color: var(--allow);
+  background: var(--allow-bg);
+}
+
+.deny {
+  color: var(--deny);
+  background: var(--deny-bg);
+}
+
+.deliveries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.deliveries li {
+  display: grid;
+  grid-template-columns: 7em 16em 1fr;
+  gap: 12px;
+  padding: 8px 0 8px 12px;
+  border-top: 1px solid var(--line);
+  border-left: 3px solid var(--allow);
+}
+
+.deliveries li.failed {
+  border-left-color: var(--deny);
+}
+
+.deliveries time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.deliveries .outcome {
+  overflow-wrap: anywhere;
+}

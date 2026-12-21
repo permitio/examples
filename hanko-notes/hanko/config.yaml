@@ -1,0 +1,46 @@
+# Hanko's configuration for the Compose `local-hanko` profile: a local Hanko for trying the example
+# without a Hanko Cloud project. Not for production. Reference: https://docs.hanko.io
+# The app's origin (WEBAUTHN_RELYING_PARTY_ORIGINS, CORS_ALLOW_ORIGINS) is set from
+# APP_PORT in docker-compose.yml.
+database:
+  user: hanko
+  password: hanko
+  host: hanko-db
+  port: 5432
+  database: hanko
+  dialect: postgres
+secrets:
+  keys:
+    # Encrypts Hanko's signing keys in its local database. Any string of 16 or more characters.
+    - local-hanko-only-not-a-secret
+service:
+  name: Hanko Notes
+email_delivery:
+  enabled: true
+  from_address: no-reply@hanko-notes.localhost
+  from_name: Hanko Notes
+  smtp:
+    host: mailpit
+    port: '1025'
+webauthn:
+  relying_party:
+    id: localhost
+    display_name: Hanko Notes
+    origins:
+      - http://localhost:3000
+cors:
+  allow_origins:
+    - http://localhost:3000
+session:
+  # Hanko answers with the session token in a header; the Hanko elements store it in the `hanko`
+  # cookie on the app's domain, as with Hanko Cloud.
+  enable_auth_token_header: true
+  cookie:
+    # Safari drops secure cookies on http://localhost.
+    secure: false
+# Passkeys and email codes only, as the app describes. Hanko's own defaults also ask new users for
+# a password and offer them a second factor.
+password:
+  enabled: false
+mfa:
+  enabled: false

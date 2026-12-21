@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cognito and Permit.io</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Cognito and Permit.io</h1>
+      <p class="intro">
+        Amazon Cognito signs you in. Permit decides which of two actions you may take:
+        <code>admin</code> may say and wave hello, <code>viewer</code> may only wave.
+      </p>
+      <p id="status" role="status"></p>
+
+      <section id="signed-out" hidden>
+        <h2>Sign in</h2>
+        <p>Sign in or sign up on your user pool's login page. Cognito sends you back here.</p>
+        <button id="sign-in" type="button">Sign in with Cognito</button>
+      </section>
+
+      <section id="signed-in" hidden>
+        <h2>You</h2>
+        <dl>
+          <dt>Email</dt>
+          <dd id="email"></dd>
+          <dt>Permit user key (Cognito <code>sub</code>)</dt>
+          <dd><code id="user-key"></code></dd>
+          <dt>Roles at sign-in</dt>
+          <dd id="roles"></dd>
+        </dl>
+
+        <h2>What Permit allows you</h2>
+        <ul id="allowed" class="badges"></ul>
+        <p>
+          Change your role in Permit's dashboard (Directory), wait a few seconds for the PDP to get
+          it, then refresh.
+        </p>
+        <div class="actions">
+          <button id="refresh" type="button" class="secondary">Refresh permissions</button>
+          <button id="sign-out" type="button" class="secondary">Sign out</button>
+        </div>
+
+        <h2>Try the actions</h2>
+        <p>Both buttons always call the API; the app asks Permit and answers 200 or 403.</p>
+        <div class="actions">
+          <button id="say" type="button">Say hello</button>
+          <button id="wave" type="button">Wave hello</button>
+        </div>
+        <ol id="log" class="log" aria-label="Responses"></ol>
+      </section>
+    </main>
+  </body>
+</html>

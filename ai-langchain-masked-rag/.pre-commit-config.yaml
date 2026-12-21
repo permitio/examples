@@ -1,0 +1,62 @@
+# prek runs these hooks from this folder, on this folder's files. The repository-wide
+# hooks (secrets, workflows, shell scripts) live in the root .pre-commit-config.yaml.
+repos:
+  - repo: local
+    hooks:
+      - id: uv-lock
+        name: uv.lock matches pyproject.toml
+        entry: uv lock --check --directory api
+        language: system
+        pass_filenames: false
+        files: ^api/(pyproject\.toml|uv\.lock)$
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --frozen --directory api ruff format --check .
+        language: system
+        pass_filenames: false
+        files: ^api/
+        types: [python]
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --frozen --directory api ruff check .
+        language: system
+        pass_filenames: false
+        files: ^api/
+        types: [python]
+      - id: ty
+        name: ty check
+        entry: uv run --frozen --directory api ty check
+        language: system
+        pass_filenames: false
+        files: ^api/
+        types_or: [python, toml]
+      - id: pytest
+        name: pytest
+        entry: uv run --frozen --directory api pytest
+        language: system
+        pass_filenames: false
+        files: ^(api|data)/
+      - id: pnpm-lockfile
+        name: Frozen web dependency graph
+        entry: pnpm --dir web install --lockfile-only --offline --frozen-lockfile --ignore-scripts
+        language: system
+        pass_filenames: false
+        files: ^web/(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml)$
+      - id: web-lint
+        name: oxlint, oxfmt and tsc
+        entry: pnpm --dir web run lint
+        language: system
+        pass_filenames: false
+        files: ^web/
+      - id: vitest
+        name: vitest
+        entry: pnpm --dir web test
+        language: system
+        pass_filenames: false
+        files: ^web/
+      - id: terraform-fmt
+        name: terraform fmt
+        entry: terraform -chdir=terraform fmt -check -diff
+        language: system
+        pass_filenames: false
+        files: ^terraform/.*\.tf$

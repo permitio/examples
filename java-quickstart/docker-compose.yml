@@ -1,0 +1,44 @@
+name: java-quickstart
+
+services:
+  # Permit's policy decision point. The app sends every check here, and its data writes too: the
+  # PDP forwards them to the Permit API and waits until its own copy has them.
+  pdp:
+    image: permitio/pdp-v2:0.9.16
+    environment:
+      PDP_API_KEY: ${PERMIT_API_KEY:?Set PERMIT_API_KEY in .env (copy .env.example)}
+      PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['${PDP_PORT:-7766}:7000']
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthy']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  # Applies main.tf with Terraform, then exits. Safe to run again.
+  setup:
+    build: { context: ., target: setup }
+    environment:
+      PERMIT_API_KEY: ${PERMIT_API_KEY:?Set PERMIT_API_KEY in .env (copy .env.example)}
+      PERMIT_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    volumes: ['terraform-state:/state']
+    restart: 'no'
+
+  app:
+    build: { context: ., target: app }
+    environment:
+      PERMIT_API_KEY: ${PERMIT_API_KEY:?Set PERMIT_API_KEY in .env (copy .env.example)}
+      PERMIT_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
+      PERMIT_PDP_URL: http://pdp:7000
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['${APP_PORT:-8080}:8080']
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      pdp: { condition: service_healthy }
+
+volumes:
+  # Terraform's state for main.tf, so setup can run again.
+  terraform-state:

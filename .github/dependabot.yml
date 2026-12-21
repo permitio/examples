@@ -11,6 +11,18 @@ updates:
       github-actions:
         patterns:
           - '*'
+  # pink-mobile's example CI/CD workflows, which GitHub doesn't run from there. Outside the root,
+  # Dependabot reads every YAML file in the directory as a workflow.
+  - package-ecosystem: github-actions
+    directory: /pink-mobile/github-actions
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      pink-mobile-github-actions:
+        patterns:
+          - '*'
   # One entry per example. permitio is vendored from a tarball, which Dependabot leaves alone.
   - package-ecosystem: npm
     versioning-strategy: increase
@@ -38,6 +50,76 @@ updates:
   - package-ecosystem: npm
     versioning-strategy: increase
     directory: /fine-grained-bot-protection
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /fga-tradeoffs
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile pins the Node and Terraform images; docker-compose.yml pins the PDP.
+  - package-ecosystem: docker
+    directory: /fga-tradeoffs
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Node 24.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+  - package-ecosystem: docker-compose
+    directory: /fga-tradeoffs
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  # main.tf pins the Permit Terraform provider.
+  - package-ecosystem: terraform
+    directory: /fga-tradeoffs/terraform
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /cognito-integration
     schedule:
       interval: weekly
     cooldown:
@@ -142,7 +224,190 @@ updates:
           - '*'
   - package-ecosystem: npm
     versioning-strategy: increase
+    directory: /nuxt-rbac-multitenancy
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+      # vue-tsc (nuxt typecheck) needs TypeScript below 7.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      # The server routes run on Nuxt 4's Nitro 2, which serves them with h3 1.
+      - dependency-name: h3
+        update-types: [version-update:semver-major]
+      # PrimeVue 5+ is not MIT: it and its themes and icons ship under the commercial PrimeUI
+      # License, which needs a license key. The example stays on the MIT-licensed PrimeVue 4 line.
+      - dependency-name: primevue
+        update-types: [version-update:semver-major]
+      - dependency-name: '@primevue/*'
+        update-types: [version-update:semver-major]
+      - dependency-name: '@primeuix/*'
+        update-types: [version-update:semver-major]
+      - dependency-name: primeicons
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /vue-firebase-abac-rebac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+      # vue-tsc needs TypeScript below 7.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      # PrimeVue 5+ is not MIT: it and its themes and icons ship under the commercial PrimeUI
+      # License, which needs a license key. The example stays on the MIT-licensed PrimeVue 4 line.
+      - dependency-name: primevue
+        update-types: [version-update:semver-major]
+      - dependency-name: '@primevue/*'
+        update-types: [version-update:semver-major]
+      - dependency-name: '@primeuix/*'
+        update-types: [version-update:semver-major]
+      - dependency-name: primeicons
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /vue-firebase-abac-rebac/emulator
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      firebase-tools:
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /vue-food-delivery
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+      # vue-tsc needs TypeScript below 7.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      # PrimeVue 5+ is not MIT: it and its themes and icons ship under the commercial PrimeUI
+      # License, which needs a license key. The example stays on the MIT-licensed PrimeVue 4 line.
+      - dependency-name: primevue
+        update-types: [version-update:semver-major]
+      - dependency-name: '@primevue/*'
+        update-types: [version-update:semver-major]
+      - dependency-name: '@primeuix/*'
+        update-types: [version-update:semver-major]
+      - dependency-name: primeicons
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /vue-rbac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+      # vue-tsc needs TypeScript below 7.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      # PrimeVue 5+ is not MIT: it and its themes and icons ship under the commercial PrimeUI
+      # License, which needs a license key. The example stays on the MIT-licensed PrimeVue 4 line.
+      - dependency-name: primevue
+        update-types: [version-update:semver-major]
+      - dependency-name: '@primevue/*'
+        update-types: [version-update:semver-major]
+      - dependency-name: '@primeuix/*'
+        update-types: [version-update:semver-major]
+      - dependency-name: primeicons
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  - package-ecosystem: npm
+    versioning-strategy: increase
     directory: /mesa-verde-banking
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /ai-prompt-filtering
     schedule:
       interval: weekly
     cooldown:
@@ -180,6 +445,46 @@ updates:
       # The example runs on Node 24.
       - dependency-name: node
         update-types: [version-update:semver-major]
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /trino-authz
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile pins Node; docker-compose.yml pins PostgreSQL, Trino and the PDP.
+  - package-ecosystem: docker
+    directory: /trino-authz
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Node 24.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+  - package-ecosystem: docker-compose
+    directory: /trino-authz
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
   - package-ecosystem: gomod
     directory: /fleet-ops-demo
     schedule:
@@ -192,6 +497,1332 @@ updates:
         update-types: [minor, patch]
         patterns:
           - '*'
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /fleet-ops-demo/e2e
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The browser test runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  - package-ecosystem: terraform
+    directory: /fleet-ops-demo/gitops/terraform
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  # Dependabot updates build.gradle and gradle.lockfile, but not gradle/verification-metadata.xml:
+  # regenerate it on the PR (see the comment in build.gradle) before merging.
+  - package-ecosystem: gradle
+    directory: /java-quickstart
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      gradle-dependencies:
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # main.tf pins the Permit Terraform provider; the Dockerfile pins the JDK, JRE and Terraform
+  # images.
+  - package-ecosystem: terraform
+    directory: /java-quickstart
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: docker
+    directory: /java-quickstart
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Java 25, the current LTS.
+      - dependency-name: eclipse-temurin
+        update-types: [version-update:semver-major]
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /next-todo-auth0
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /next-todo-rbac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from locking newer releases.
+  - package-ecosystem: uv
+    directory: /python-quickstart
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile pins the Python, uv and Terraform images.
+  - package-ecosystem: docker
+    directory: /python-quickstart
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Python 3.13 (pyproject.toml's requires-python).
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  # main.tf pins the Permit Terraform provider.
+  - package-ecosystem: terraform
+    directory: /python-quickstart/terraform
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /hanko-notes
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # docker-compose.yml pins the PDP and, for the local-hanko profile, Hanko, Postgres and Mailpit.
+  - package-ecosystem: docker-compose
+    directory: /hanko-notes
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # Hanko's database stays on the Postgres major its volume was created with.
+      - dependency-name: postgres
+        update-types: [version-update:semver-major]
+  - package-ecosystem: gomod
+    directory: /go-quickstart
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      go-dependencies:
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile pins the Go, Terraform and distroless images.
+  - package-ecosystem: docker
+    directory: /go-quickstart
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  # main.tf pins the Permit Terraform provider.
+  - package-ecosystem: terraform
+    directory: /go-quickstart/terraform
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  # uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from locking newer releases.
+  - package-ecosystem: uv
+    directory: /hasura-python
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile pins the Python and uv images.
+  - package-ecosystem: docker
+    directory: /hasura-python
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Python 3.13 (pyproject.toml's requires-python).
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  # docker-compose.yml pins the Hasura and Postgres images; e2e/compose.yml pins the Python image of
+  # the stand-in PDP.
+  - package-ecosystem: docker-compose
+    directories: [/hasura-python, /hasura-python/e2e]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # Every example pins the same PDP tag; it moves for all of them at once.
+      - dependency-name: permitio/pdp-v2
+      # Hasura v3 (DDN) is a different product; the example uses v2's actions.
+      - dependency-name: hasura/graphql-engine
+        update-types: [version-update:semver-major]
+      # The stand-in runs on the app's Python 3.13.
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /elements-demo
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  - package-ecosystem: docker
+    directory: /elements-demo
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Node 24.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+  # uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from locking newer releases.
+  - package-ecosystem: uv
+    directory: /ai-pydantic-ai
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile pins the Python and uv images.
+  - package-ecosystem: docker
+    directory: /ai-pydantic-ai
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Python 3.13 (pyproject.toml's requires-python).
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  # uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from locking newer releases.
+  - package-ecosystem: uv
+    directory: /ai-mongodb-secure-rag
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile pins the Python and uv images.
+  - package-ecosystem: docker
+    directory: /ai-mongodb-secure-rag
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Python 3.13 (pyproject.toml's requires-python).
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  # pdp-deployments: the manifest checks (folder root) and the Pulumi program each lock their own
+  # uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from locking newer releases.
+  - package-ecosystem: uv
+    directories: [/pdp-deployments, /pdp-deployments/pulumi]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # versions.tf and .terraform.lock.hcl pin the Helm provider.
+  - package-ecosystem: terraform
+    directory: /pdp-deployments/terraform
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  # The PDP image. Every other file in pdp-deployments pins the same tag, and its tests fail until
+  # they all match, so a PDP update PR also needs the Kubernetes, ECS, Cloud Run, Helm, Terraform
+  # and Pulumi pins changed.
+  - package-ecosystem: docker-compose
+    directory: /pdp-deployments/docker-compose
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  # uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from locking newer releases.
+  - package-ecosystem: uv
+    directory: /ai-langflow-rag-demo
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # Every lfx-bundles 1.3.x needs lfx>=1.14.0.dev0, but langflow==1.13.5 pins lfx 1.13.5. Drop
+      # this once Langflow 1.14 is released and the example moves to it.
+      - dependency-name: 'lfx-bundles*'
+        versions: ['>=1.3.0']
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile pins the Python and uv images.
+  - package-ecosystem: docker
+    directory: /ai-langflow-rag-demo
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Python 3.13 (pyproject.toml's requires-python).
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  # docker-compose.yml pins the PDP, pgvector and Ollama; e2e/compose.yml pins the Python image of
+  # the mock PDP and the mock Ollama.
+  - package-ecosystem: docker-compose
+    directories: [/ai-langflow-rag-demo, /ai-langflow-rag-demo/e2e]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      compose-images:
+        patterns:
+          - '*'
+    ignore:
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  # uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from locking newer releases.
+  - package-ecosystem: uv
+    directory: /ai-langflow-tutorial
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile pins the Python and uv images.
+  - package-ecosystem: docker
+    directory: /ai-langflow-tutorial
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Python 3.13 (pyproject.toml's requires-python).
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  # docker-compose.yml pins the PDP; docker-compose.e2e.yml pins the mock PDP's Python image.
+  - package-ecosystem: docker-compose
+    directory: /ai-langflow-tutorial
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      compose-images:
+        patterns:
+          - '*'
+    ignore:
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /generated-policy
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # docker-compose.yml pins the PDP. After a bump, `docker compose up` re-exports policy/ and the
+  # capabilities from the new PDP.
+  - package-ecosystem: docker-compose
+    directory: /generated-policy
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /supertokens
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /fusionauth
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile's Node image.
+  - package-ecosystem: docker
+    directory: /fusionauth
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Node 24.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /mongodb-multitenant-rbac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile pins Node; docker-compose.yml pins MongoDB and the PDP.
+  - package-ecosystem: docker
+    directory: /mongodb-multitenant-rbac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Node 24.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+  - package-ecosystem: docker-compose
+    directory: /mongodb-multitenant-rbac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /multitenant-todos
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile pins Node; docker-compose.yml pins the PDP.
+  - package-ecosystem: docker
+    directory: /multitenant-todos
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Node 24.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+  - package-ecosystem: docker-compose
+    directory: /multitenant-todos
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  # ai-access-request-mcp: uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from
+  # locking newer releases. permit-mcp is a Git dependency pinned to a commit, which Dependabot
+  # leaves alone: move the pin by hand.
+  - package-ecosystem: uv
+    directory: /ai-access-request-mcp
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The pinned permit-mcp imports mcp.server.fastmcp, which mcp 2.0 removed: stay on 1.x.
+      - dependency-name: mcp
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile pins the Python and uv images.
+  - package-ecosystem: docker
+    directory: /ai-access-request-mcp
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Python 3.13 (pyproject.toml's requires-python).
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  # docker-compose.yml pins the PDP; e2e/compose.yml pins the Python image of the stand-in Permit.
+  - package-ecosystem: docker-compose
+    directories: [/ai-access-request-mcp, /ai-access-request-mcp/e2e]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /express-rbac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile's Node image.
+  - package-ecosystem: docker
+    directory: /express-rbac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Node 24.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+  # docker-compose.yml pins the PDP.
+  - package-ecosystem: docker-compose
+    directory: /express-rbac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /fastify-middleware
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile's Node image.
+  - package-ecosystem: docker
+    directory: /fastify-middleware
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Node 24.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+  # docker-compose.yml pins the PDP.
+  - package-ecosystem: docker-compose
+    directory: /fastify-middleware
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /supabase-nextjs
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # docker-compose.yml pins the PDP.
+  - package-ecosystem: docker-compose
+    directory: /supabase-nextjs
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  # The Dockerfile's Node image.
+  - package-ecosystem: docker
+    directory: /supabase-nextjs
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Node 24.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /supabase-rbac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # docker-compose.yml pins the PDP.
+  - package-ecosystem: docker-compose
+    directory: /supabase-rbac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  # The Dockerfile's Node image.
+  - package-ecosystem: docker
+    directory: /supabase-rbac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Node 24.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+  # uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from locking newer releases.
+  - package-ecosystem: uv
+    directory: /fastapi-middleware
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile pins the Python and uv images; docker-compose.yml pins the PDP.
+  - package-ecosystem: docker
+    directory: /fastapi-middleware
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Python 3.13 (pyproject.toml's requires-python).
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  - package-ecosystem: docker-compose
+    directory: /fastapi-middleware
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /react-rbac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile's Node image.
+  - package-ecosystem: docker
+    directory: /react-rbac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Node 24.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+  # docker-compose.yml pins the PDP.
+  - package-ecosystem: docker-compose
+    directory: /react-rbac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /react-feature-flags-rebac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile's Node image.
+  - package-ecosystem: docker
+    directory: /react-feature-flags-rebac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Node 24.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /astro-rbac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+      # @astrojs/check 0.9 supports TypeScript 5 and 6 only.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # docker-compose.yml pins the PDP.
+  - package-ecosystem: docker-compose
+    directory: /astro-rbac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  # The Dockerfile's Node image.
+  - package-ecosystem: docker
+    directory: /astro-rbac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Node 24.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+  # docker-compose.yml pins the OPA image. The workflow's opa binary (with its sha256) is bumped
+  # by hand to the same version.
+  - package-ecosystem: docker-compose
+    directory: /rebac-rego
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /serverless-framework-rbac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24 (Lambda's nodejs24.x), so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile's Node image.
+  - package-ecosystem: docker
+    directory: /serverless-framework-rbac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Node 24.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+  # docker-compose.yml pins the PDP and DynamoDB Local.
+  - package-ecosystem: docker-compose
+    directory: /serverless-framework-rbac
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /stytch-integration
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile pins Node; docker-compose.yml pins the PDP.
+  - package-ecosystem: docker
+    directory: /stytch-integration
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Node 24.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+  - package-ecosystem: docker-compose
+    directory: /stytch-integration
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /opal-cedar-blog-api/applications/node
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from locking newer releases.
+  - package-ecosystem: uv
+    directory: /opal-cedar-blog-api/applications/python
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfiles pin Node, Python, uv and Alpine; docker-compose.yml pins OPAL and nginx.
+  - package-ecosystem: docker
+    directories:
+      - /opal-cedar-blog-api/applications/node
+      - /opal-cedar-blog-api/applications/python
+      - /opal-cedar-blog-api/policy-repo
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The APIs run on Node 24 and Python 3.13 (pyproject.toml's requires-python).
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  # The OPAL server and the Cedar client share a version: update them in the same PR.
+  - package-ecosystem: docker-compose
+    directory: /opal-cedar-blog-api
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      opal:
+        patterns:
+          - 'permitio/opal-*'
+  # Cargo.lock; Cargo.toml pins each crate with `=`. Cargo takes only auto or lockfile-only;
+  # the default (auto) moves an exact pin with the lock.
+  - package-ecosystem: cargo
+    directory: /opal-cedar-tinytodo/server
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      cargo-dependencies:
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from locking newer releases.
+  - package-ecosystem: uv
+    directory: /opal-cedar-tinytodo/client
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      python-dependencies:
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfiles pin Rust, Debian and Alpine.
+  - package-ecosystem: docker
+    directories:
+      - /opal-cedar-tinytodo/server
+      - /opal-cedar-tinytodo/policy-repo
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  # docker-compose.yml pins OPAL and the Cedar agent. The OPAL server and client share a version:
+  # update them in the same PR.
+  - package-ecosystem: docker-compose
+    directory: /opal-cedar-tinytodo
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      opal:
+        patterns:
+          - 'permitio/opal-*'
+  # uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from locking newer releases.
+  - package-ecosystem: uv
+    directory: /ai-langchain-masked-rag/api
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /ai-langchain-masked-rag/web
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # api/Dockerfile pins the Python, uv and Terraform images; web/Dockerfile pins Node.
+  - package-ecosystem: docker
+    directories: [/ai-langchain-masked-rag/api, /ai-langchain-masked-rag/web]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Python 3.13 (pyproject.toml's requires-python) and Node 24.
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+  # docker-compose.yml pins the PDP and Ollama; e2e/compose.yml pins the Python image of the
+  # stand-in PDP and model.
+  - package-ecosystem: docker-compose
+    directories: [/ai-langchain-masked-rag, /ai-langchain-masked-rag/e2e]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      compose-images:
+        patterns:
+          - '*'
+    ignore:
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  # main.tf pins the Permit Terraform provider.
+  - package-ecosystem: terraform
+    directory: /ai-langchain-masked-rag/terraform
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  # @permitio/permit-prisma is vendored from a tarball, which Dependabot leaves alone.
+  - package-ecosystem: npm
+    versioning-strategy: increase
+    directory: /prisma-data-filtering
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      # The example runs on Node 24, so its Node types stay on 24.x.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+    groups:
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      development-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+  # The Dockerfile pins Node; docker-compose.yml pins Postgres and the PDP.
+  - package-ecosystem: docker
+    directory: /prisma-data-filtering
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # The example runs on Node 24.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+  - package-ecosystem: docker-compose
+    directory: /prisma-data-filtering
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
   - package-ecosystem: gomod
     directory: /refund-chat-agent
     schedule:
@@ -204,9 +1835,3 @@ updates:
         update-types: [minor, patch]
         patterns:
           - '*'
-  - package-ecosystem: terraform
-    directory: /fleet-ops-demo/gitops/terraform
-    schedule:
-      interval: weekly
-    cooldown:
-      default-days: 7

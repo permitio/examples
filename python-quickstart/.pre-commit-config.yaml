@@ -1,0 +1,41 @@
+# prek runs these hooks from this folder, on this folder's files. The repository-wide
+# hooks (secrets, workflows, shell scripts) live in the root .pre-commit-config.yaml.
+repos:
+  - repo: local
+    hooks:
+      - id: uv-lock
+        name: uv.lock matches pyproject.toml
+        entry: uv lock --check
+        language: system
+        pass_filenames: false
+        files: ^(pyproject\.toml|uv\.lock)$
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --frozen ruff format --check .
+        language: system
+        pass_filenames: false
+        types: [python]
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --frozen ruff check .
+        language: system
+        pass_filenames: false
+        types: [python]
+      - id: ty
+        name: ty check
+        entry: uv run --frozen ty check
+        language: system
+        pass_filenames: false
+        types_or: [python, toml]
+      - id: pytest
+        name: pytest
+        entry: uv run --frozen pytest
+        language: system
+        pass_filenames: false
+        types_or: [python, toml]
+      - id: terraform-fmt
+        name: terraform fmt
+        entry: terraform fmt -check -diff terraform
+        language: system
+        pass_filenames: false
+        files: ^terraform/.*\.tf$

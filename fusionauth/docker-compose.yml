@@ -1,0 +1,114 @@
+name: fusionauth
+services:
+  # Permit's policy decision point, connected to the environment PERMIT_API_KEY belongs to.
+  pdp:
+    image: permitio/pdp-v2:0.9.16
+    environment:
+      PDP_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
+    # Lets PERMIT_API_URL point at a Permit backend on the host: http://host.docker.internal:8000.
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['${PDP_PORT:-7766}:7000']
+    healthcheck:
+      # /healthy answers 200 once the PDP has loaded the environment's policy and data.
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthy']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  # FusionAuth's database. Nothing outside Compose reaches it.
+  fusionauth-db:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes: ['fusionauth-db:/var/lib/postgresql']
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'postgres']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # FusionAuth. On its first start, Kickstart (kickstart/kickstart.json) creates the API key, the
+  # example's OAuth application, the user.create webhook and the two demo users.
+  fusionauth:
+    image: fusionauth/fusionauth-app:1.71.1
+    environment:
+      DATABASE_URL: jdbc:postgresql://fusionauth-db:5432/fusionauth
+      DATABASE_ROOT_USERNAME: postgres
+      DATABASE_ROOT_PASSWORD: postgres
+      DATABASE_USERNAME: fusionauth
+      DATABASE_PASSWORD: fusionauth
+      FUSIONAUTH_APP_MEMORY: 512M
+      FUSIONAUTH_APP_RUNTIME_MODE: development
+      FUSIONAUTH_APP_URL: http://fusionauth:9011
+      FUSIONAUTH_APP_KICKSTART_FILE: /usr/local/fusionauth/kickstart/kickstart.json
+      # Users are searched in the database, so there is no search engine to run.
+      SEARCH_TYPE: database
+      # Read by kickstart.json.
+      FUSIONAUTH_API_KEY: ${FUSIONAUTH_API_KEY:-local-only-fusionauth-api-key-for-the-permit-example}
+      FUSIONAUTH_CLIENT_SECRET: ${FUSIONAUTH_CLIENT_SECRET:-local-only-client-secret-for-the-permit-example}
+      FUSIONAUTH_WEBHOOK_SECRET: ${FUSIONAUTH_WEBHOOK_SECRET:-local-only-webhook-secret-for-the-permit-example}
+      FUSIONAUTH_WEBHOOK_URL: ${FUSIONAUTH_WEBHOOK_URL:-http://app:3000/sync-user}
+      APP_URL: http://localhost:${APP_PORT:-3000}
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:-fusionauth-demo}
+    # Lets FUSIONAUTH_WEBHOOK_URL reach an app running on the host in dev mode.
+    extra_hosts: ['host.docker.internal:host-gateway']
+    volumes:
+      - ./kickstart:/usr/local/fusionauth/kickstart:ro
+      - fusionauth-config:/usr/local/fusionauth/config
+    # The browser opens FusionAuth's login page here. Published on localhost only.
+    ports: ['127.0.0.1:${FUSIONAUTH_PORT:-9011}:9011']
+    depends_on:
+      fusionauth-db:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', '-o', '/dev/null', 'http://127.0.0.1:9011/api/status']
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
+
+  # Writes the policy to your Permit environment, adds FusionAuth's existing users to Permit with
+  # their roles, then exits. Safe to run again.
+  setup:
+    build: .
+    command: ['node', 'src/setup.ts']
+    environment:
+      PERMIT_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PERMIT_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
+      FUSIONAUTH_INTERNAL_URL: http://fusionauth:9011
+      FUSIONAUTH_API_KEY: ${FUSIONAUTH_API_KEY:-local-only-fusionauth-api-key-for-the-permit-example}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    restart: 'no'
+    depends_on:
+      fusionauth:
+        condition: service_healthy
+
+  app:
+    build: .
+    environment:
+      PORT: '3000'
+      # The address the browser opens; FusionAuth redirects back to it after sign-in.
+      APP_URL: http://localhost:${APP_PORT:-3000}
+      PERMIT_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      # The webhook writes each new user to Permit's API; checks go to the PDP.
+      PERMIT_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
+      PERMIT_PDP_URL: http://pdp:7000
+      FUSIONAUTH_URL: http://localhost:${FUSIONAUTH_PORT:-9011}
+      FUSIONAUTH_INTERNAL_URL: http://fusionauth:9011
+      FUSIONAUTH_CLIENT_SECRET: ${FUSIONAUTH_CLIENT_SECRET:-local-only-client-secret-for-the-permit-example}
+      FUSIONAUTH_WEBHOOK_SECRET: ${FUSIONAUTH_WEBHOOK_SECRET:-local-only-webhook-secret-for-the-permit-example}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['${APP_PORT:-3000}:3000']
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+      pdp:
+        condition: service_healthy
+
+volumes:
+  fusionauth-db:
+  fusionauth-config:

@@ -6,6 +6,7 @@ import {
   elementsSettings,
   permitSettings,
   publicUrl,
+  skipPermitSetup,
   webhookSecret,
 } from '@/lib/env';
 
@@ -46,6 +47,13 @@ describe('file and URL settings', () => {
     expect(webhookSecret({})).toBeUndefined();
     expect(publicUrl({ PUBLIC_URL: 'https://bank.example/' })).toBe('https://bank.example');
     expect(appUrl({})).toBe('http://localhost:3000');
+  });
+
+  it('runs the Permit setup steps unless SETUP_SKIP_PERMIT is exactly true', () => {
+    expect(skipPermitSetup({})).toBe(false);
+    expect(skipPermitSetup({ SETUP_SKIP_PERMIT: '1' })).toBe(false);
+    expect(skipPermitSetup({ SETUP_SKIP_PERMIT: 'false' })).toBe(false);
+    expect(skipPermitSetup({ SETUP_SKIP_PERMIT: ' true ' })).toBe(true);
   });
 });
 

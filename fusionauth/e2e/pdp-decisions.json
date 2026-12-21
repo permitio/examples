@@ -1,0 +1,13 @@
+{
+  "tenant": "FusionAuth",
+  "users": {
+    "3f0a6d1e-2b4c-4e8a-9d7f-1a2b3c4d5e01": {
+      "email": "demo.friend@permit.io",
+      "allowed": ["card:view-personal-info", "card:view-gpg-key"]
+    },
+    "3f0a6d1e-2b4c-4e8a-9d7f-1a2b3c4d5e02": {
+      "email": "demo.stranger@example.com",
+      "allowed": ["card:view-personal-info"]
+    }
+  }
+}

@@ -10,6 +10,8 @@ The acting organization goes into every check as its tenant. A panel beside each
 check the backend sent, with the PDP's answer and why: the relationship route, the attribute rule's
 conditions with the values evaluated, the tenant-isolation verdict and the custom policy version.
 
+[![Fleet Ops: Rachel Reyes, a region manager at Acme Freight, opens Truck HOU-01. The PDP checks panel shows the ALLOW for view, with the relationship route region manager on South, site manager on Houston terminal, site manager on Truck HOU-01, tenant isolation same_org and the custom policy version](screenshots/truck-allow-region-manager.png)](screenshots/truck-allow-region-manager.png)
+
 ## What it shows
 
 | # | Scenario | How it is built |
@@ -93,6 +95,30 @@ The walkthrough changes data in Permit (steps 2, 3, 6, 8 and 12 to 16), and late
 earlier ones. Afterwards, stop the app, run `make reset` and start it again: the app reads its data
 from Permit when it starts.
 
+### Tests
+
+Besides `make test`, `e2e/` holds a browser test (Playwright, Chromium) that CI runs on every pull
+request. It signs in as each person in the sign-in menu, opens their fleet, trucks, people and
+organizations pages, and checks what each one shows, hides or refuses, the PDP panel included, and
+that the browser logs no errors. It needs Go and Node 24, but no Permit account, key or PDP:
+`e2e/mockpermit` stands in for all three. It serves the seed as Permit's API, and answers each check
+from `e2e/testdata/decisions.json`, which lists per person and acting organization the checks the
+policy allows. Anything not listed is denied.
+
+```bash
+cd e2e
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
+pnpm test
+```
+
+When the policy, the seed or the checks a page makes change, record the fixture again from a real
+PDP. Set up Permit as in [Run it](#run-it), including `make apply-policy` and `make verify`, and
+start the PDP. Then run
+`RECORD_PDP_URL=http://localhost:7766 RECORD_OPA_URL=http://localhost:8181 RECORD_PERMIT_API_URL=https://api.permit.io RECORD_PERMIT_API_KEY=<your key> pnpm test`.
+The app then reads Permit directly, and every check goes through `mockpermit` to the real PDP, which
+writes what it allows to the fixture. Review the diff before you commit it.
+
 ## The model
 
 | Resource | Parent | Actions | Roles on it |
@@ -172,6 +198,15 @@ you are on. Steps 13 to 16 delete or move data, so they come last.
 filtered by user. The decision record carries `debug.acting_org` (`same_org`, `operator_org`,
 `no_acting_org`, `acting_org_mismatch`, `unknown_resource` or `not_applicable`, and its reason) and `debug.fleet_rules.policy_version`.
 
+## Screenshots
+
+| | |
+|---|---|
+| [![Rachel's fleet: the five Acme trucks in region South, from one BulkCheck](screenshots/fleet-region-manager.png)](screenshots/fleet-region-manager.png) | [![Sam, a site manager at Dallas, is denied Truck HOU-01: a site role stops at its site](screenshots/truck-deny-site-manager.png)](screenshots/truck-deny-site-manager.png) |
+| Rachel (region manager): the fleet of region South | Sam (site manager, Dallas): denied on HOU-01 |
+| [![Sam's People page: roles, certifications and the night shift's activity](screenshots/people-site-manager.png)](screenshots/people-site-manager.png) | [![Skyler, a broker, sees one shared truck from each of three organizations, each checked acting for its own organization](screenshots/fleet-broker-aggregated.png)](screenshots/fleet-broker-aggregated.png) |
+| Sam: People, with the night shift's activity | Skyler (broker): one truck from each of three organizations |
+
 ## Questions you may get
 
 - **Is tenant isolation out of the box?** No, it is configuration. The PDP takes the tenant in a
@@ -211,6 +246,7 @@ filtered by user. The decision record carries `debug.acting_org` (`same_org`, `o
 | `cmd/apply-policy` | Installs the custom rules in the GitOps branch, restarts the PDP and waits for the new version |
 | `internal/permitapi` | A timeout, retries and paging around every API call |
 | `gitops/` | The schema as Terraform, and the CI for a policy repository: plan on pull requests, apply on push, restore after a revert |
+| `e2e/` | The browser test, and `mockpermit`: the stand-in for Permit's API, the PDP and its OPA that it runs against |
 
 ### Where the SDK is used
 

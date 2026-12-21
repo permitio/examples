@@ -1,0 +1,12 @@
+{
+  "personas": {
+    "alice@example.com": {
+      "role": "admin",
+      "decisions": { "get": "allow", "post": "allow", "put": "allow", "delete": "allow" }
+    },
+    "bob@example.com": {
+      "role": "user",
+      "decisions": { "get": "allow", "post": "allow", "put": "owner", "delete": "owner" }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+.env
+.git
+README.md
+screenshots/
+terraform/.terraform/
+terraform/terraform.tfstate*
+**/*_test.go
+internal/permittest/

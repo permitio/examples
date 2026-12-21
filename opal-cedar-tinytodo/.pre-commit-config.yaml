@@ -1,0 +1,51 @@
+# prek runs these hooks from this folder, on this folder's files. The repository-wide
+# hooks (secrets, workflows, shell scripts) live in the root .pre-commit-config.yaml.
+repos:
+  - repo: local
+    hooks:
+      - id: rust-fmt
+        name: Server cargo fmt
+        # cd, not --manifest-path: rustup reads rust-toolchain.toml from the current directory.
+        entry: sh -c 'cd server && cargo fmt --check'
+        language: system
+        pass_filenames: false
+        files: ^server/
+      - id: rust-clippy
+        name: Server clippy
+        entry: >-
+          sh -c 'cd server && cargo clippy --locked --all-targets --all-features -- -D warnings'
+        language: system
+        pass_filenames: false
+        files: ^server/
+      - id: rust-test
+        name: Server cargo test, with every policy validated against the schema
+        entry: sh -c 'cd server && cargo test --locked'
+        language: system
+        pass_filenames: false
+        files: ^(server/|policy/|policy-extras/)
+      - id: rust-deny
+        name: Server cargo deny
+        entry: sh -c 'cd server && cargo deny --locked check'
+        language: system
+        pass_filenames: false
+        files: ^server/(Cargo\.(toml|lock)|deny\.toml)$
+      - id: python-lock
+        name: Client uv.lock matches pyproject.toml
+        entry: uv lock --check --directory client
+        language: system
+        pass_filenames: false
+        files: ^client/(pyproject\.toml|uv\.lock)$
+      - id: python-lint
+        name: Client ruff and ty
+        entry: >-
+          sh -c 'cd client && uv run --frozen ruff format --check . &&
+          uv run --frozen ruff check . && uv run --frozen ty check'
+        language: system
+        pass_filenames: false
+        files: ^client/
+      - id: python-test
+        name: Client pytest
+        entry: uv run --frozen --directory client pytest
+        language: system
+        pass_filenames: false
+        files: ^client/

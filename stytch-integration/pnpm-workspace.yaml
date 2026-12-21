@@ -1,0 +1,10 @@
+engineStrict: true
+ignoreScripts: true
+minimumReleaseAge: 10080
+pmOnFail: error
+savePrefix: ''
+autoInstallPeers: false
+overrides:
+  # permitio 2.7.7 lists pino-pretty ^10, whose help-me 4 pulls glob 8 (GHSA-c6wh-w8c3-cv3g). The SDK
+  # never loads pino-pretty; 13.2.0 depends on help-me 5, which has no glob.
+  permitio>pino-pretty: 13.2.0

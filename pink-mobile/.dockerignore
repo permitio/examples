@@ -2,6 +2,10 @@
 .next
 next-env.d.ts
 screenshots
+e2e
+playwright.config.ts
+playwright-report
+test-results
 .git
 .env
 .env.*

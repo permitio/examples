@@ -1,0 +1,26 @@
+# Test-only overlay for the end-to-end test (see README.md, Tests): it swaps the PDP for
+# e2e/mock-permit.ts, a stand-in that also answers the Permit API calls of sign-up, and skips
+# `setup`, so the stack runs without a Permit account. Use it with docker-compose.yml:
+#   PERMIT_API_KEY=e2e-no-permit docker compose -f docker-compose.yml -f e2e/compose.e2e.yml up
+services:
+  pdp:
+    image: node:24.23.0-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+    command: ['node', '/e2e/mock-permit.ts']
+    volumes: ['./e2e:/e2e:ro']
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:7000/healthy').then((r) => process.exit(r.ok ? 0 : 1),
+          () => process.exit(1))"
+      interval: 2s
+      start_period: 2s
+
+  # The stand-in needs no policy: its decisions are e2e/permit-decisions.json.
+  setup:
+    command: ['true']
+
+  app:
+    environment:
+      PERMIT_API_URL: http://pdp:7000

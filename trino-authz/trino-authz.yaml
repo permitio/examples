@@ -1,0 +1,33 @@
+# Row filters and column masks for the Permit PDP's Trino routes. The PDP reads this file on
+# startup from /app/config/trino-authz.yaml (docker-compose.yml mounts it there): restart the pdp
+# service after a change.
+#
+# Resource keys follow the PDP's naming: trino_table_<catalog>_<schema>_<table>.
+
+rowFilters:
+  # The PDP returns the expression of every filter whose action the user has on the table.
+  # Trino combines more than one with AND, so give each user one filter per table.
+  trino_table_postgresql_public_projects:
+    - action: filter_only_active
+      expression: "status = 'active'"
+
+  trino_table_postgresql_public_tasks:
+    - action: filter_out_todo
+      expression: "status != 'todo'"
+    # No role has this one. Grant it to try two filters on one table.
+    - action: filter_only_high
+      expression: "priority = 'high'"
+
+columnMasking:
+  # A user with the mask action (AddColumnMask unless `action` says otherwise) on the table, or on
+  # the column's own resource, sees view_expression instead of the column's value.
+  trino_table_postgresql_public_projects:
+    columns:
+      - column_name: description
+        view_expression: "CONCAT(SUBSTRING(description, 1, 10), '...')"
+
+  trino_table_postgresql_public_tasks:
+    action: AddColumnMask
+    columns:
+      - column_name: description
+        view_expression: "CONCAT(SUBSTRING(description, 1, 10), '...')"

@@ -1,0 +1,116 @@
+name: ai-langchain-masked-rag
+
+# Settings the setup, the API and the fixture check share.
+x-permit-env: &permit-env
+  PERMIT_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+  PERMIT_API_URL: ${PERMIT_API_URL:-https://api.permit.io}
+  PERMIT_PDP_URL: http://pdp:7000
+
+services:
+  # Permit's policy decision point, connected to the environment PERMIT_API_KEY belongs to. Sharing
+  # writes role assignments through it, which only this container PDP serves.
+  pdp:
+    image: permitio/pdp-v2:0.9.17
+    environment:
+      PDP_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
+      PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthy']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  # Applies terraform/main.tf, syncs the five users and the records, assigns the seed roles,
+  # removes shares made in the app, and waits until the PDP answers every check as
+  # api/e2e/expected_matrix.json says. Then exits. Run it again to reset the demo.
+  setup:
+    build: { context: ., dockerfile: api/Dockerfile, target: setup }
+    environment: *permit-env
+    extra_hosts: ['host.docker.internal:host-gateway']
+    volumes: ['terraform-state:/state']
+    restart: 'no'
+    depends_on:
+      pdp: { condition: service_healthy }
+
+  # The local model, on CPU. Only with the local-llm profile (on in .env.example).
+  ollama:
+    image: ollama/ollama:0.40.21
+    profiles: [local-llm]
+    volumes: ['ollama-models:/root/.ollama']
+    healthcheck:
+      test: ['CMD', 'ollama', 'list']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Downloads the two models into the `ollama-models` volume once (about 1 GB), then exits.
+  ollama-pull:
+    image: ollama/ollama:0.40.21
+    profiles: [local-llm]
+    entrypoint: ['sh', '-c']
+    command: ['ollama pull all-minilm:22m && ollama pull qwen2.5:1.5b']
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    restart: 'no'
+    depends_on:
+      ollama: { condition: service_healthy }
+
+  # The API: record pages at each user's level, sharing, and the chat. Only the web app reaches it.
+  api:
+    build: { context: ., dockerfile: api/Dockerfile, target: app }
+    environment:
+      <<: *permit-env
+      LLM_BASE_URL: ${LLM_BASE_URL:?set LLM_BASE_URL in .env (see .env.example)}
+      LLM_API_KEY: ${LLM_API_KEY:?set LLM_API_KEY in .env (see .env.example)}
+      LLM_MODEL: ${LLM_MODEL:?set LLM_MODEL in .env (see .env.example)}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:?set EMBEDDING_MODEL in .env (see .env.example)}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 10s
+    depends_on:
+      pdp: { condition: service_healthy }
+      setup: { condition: service_completed_successfully }
+      # Only with the local-llm profile.
+      ollama-pull:
+        condition: service_completed_successfully
+        required: false
+
+  web:
+    build: { context: web }
+    environment:
+      API_URL: http://api:8000
+    ports: ['127.0.0.1:${WEB_PORT:-3000}:3000']
+    depends_on:
+      api: { condition: service_healthy }
+
+  # The real-PDP check (README, "Tests"): `docker compose run --rm record-fixture --check` asserts
+  # every level of the matrix, the share scenario and the reset. Without --check it also rewrites
+  # api/e2e/pdp_fixture.json, the recording the CI stand-in PDP replays.
+  record-fixture:
+    build: { context: ., dockerfile: api/Dockerfile, target: app }
+    profiles: [tools]
+    entrypoint: ['python', '-m', 'e2e.record_fixture']
+    environment:
+      <<: *permit-env
+      API_URL: http://api:8000
+    extra_hosts: ['host.docker.internal:host-gateway']
+    volumes: ['./api/e2e:/srv/api/e2e']
+    restart: 'no'
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  # Terraform's state for main.tf, so setup can run again.
+  terraform-state:
+  # The Ollama models, so they download once.
+  ollama-models:

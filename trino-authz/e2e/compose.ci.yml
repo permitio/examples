@@ -1,0 +1,34 @@
+# Test-only override for the visual smoke test (e2e/smoke.spec.ts): runs the stack with no Permit
+# account. Use it only with docker-compose.yml, from this folder:
+#
+#   PERMIT_API_KEY=ci-placeholder docker compose -f docker-compose.yml -f e2e/compose.ci.yml up
+#
+# - pdp: e2e/mock-pdp/server.ts in place of permitio/pdp-v2. It answers Trino's /trino/* requests
+#   and the app's Permit API calls from e2e/mock-pdp/personas.json.
+# - setup: not started, since there is no Permit environment to write to.
+# - app: lists the users from the mock instead of Permit.
+services:
+  pdp:
+    image: node:24.23.0-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+    environment: !reset {}
+    extra_hosts: !reset []
+    volumes: !override
+      - ./e2e/mock-pdp:/mock-pdp:ro
+    command: ['node', '/mock-pdp/server.ts']
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:7000/healthy').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 2s
+      start_period: 2s
+
+  setup:
+    profiles: [permit]
+
+  app:
+    environment:
+      PERMIT_API_URL: http://pdp:7000
+    depends_on: !override
+      trino: { condition: service_healthy }

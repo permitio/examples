@@ -1,0 +1,163 @@
+{
+  "checks": {
+    "aragorn approve_collaborator shipment:SHP-77001 shire-freight": false,
+    "aragorn invite_collaborator shipment:SHP-77001 shire-freight": false,
+    "aragorn request_renewal shipment:SHP-77001 shire-freight": false,
+    "aragorn revoke_collaborator shipment:SHP-77001 shire-freight": false,
+    "aragorn upload_docs shipment:SHP-77001 shire-freight": false,
+    "aragorn view shipment:SHP-77001 shire-freight": false,
+    "aragorn view shipment:SHP-77002 shire-freight": false,
+    "aragorn view_profile organization:shire-freight shire-freight": false,
+    "eomer review onboarding_queue:first-admin great-eagle": false,
+    "fatty view_billing account:CA-1001-A shire-freight": false,
+    "fatty view_billing account:CA-1001-B shire-freight": false,
+    "fatty view_billing account:CA-1002-A shire-freight": false,
+    "frodo approve_collaborator shipment:SHP-77001 shire-freight": true,
+    "frodo grant_account_admin ean:EAN-1001 shire-freight": false,
+    "frodo grant_account_admin ean:EAN-1002 shire-freight": false,
+    "frodo grant_account_manager account:CA-1001-A shire-freight": true,
+    "frodo grant_account_manager account:CA-1001-B shire-freight": true,
+    "frodo grant_account_manager account:CA-1002-A shire-freight": false,
+    "frodo grant_location_operator location:LOC-BAGEND shire-freight": true,
+    "frodo grant_location_operator location:LOC-BYWATER shire-freight": true,
+    "frodo grant_location_operator location:LOC-FROGMORTON shire-freight": true,
+    "frodo grant_location_operator location:LOC-MICHEL shire-freight": false,
+    "frodo grant_shipper ean:EAN-1001 shire-freight": true,
+    "frodo grant_shipper ean:EAN-1002 shire-freight": false,
+    "frodo invite_collaborator shipment:SHP-77001 shire-freight": true,
+    "frodo request_renewal shipment:SHP-77001 shire-freight": false,
+    "frodo revoke_collaborator shipment:SHP-77001 shire-freight": true,
+    "frodo upload_docs shipment:SHP-77001 shire-freight": false,
+    "frodo view shipment:SHP-77001 shire-freight": true,
+    "frodo view shipment:SHP-77002 shire-freight": true,
+    "frodo view_billing account:CA-1001-A shire-freight": true,
+    "frodo view_billing account:CA-1001-B shire-freight": true,
+    "frodo view_billing account:CA-1002-A shire-freight": false,
+    "gandalf review onboarding_queue:first-admin great-eagle": true,
+    "grima invite organization:riders-of-rohan-llc riders-of-rohan-llc": false,
+    "grima manage_members organization:riders-of-rohan-llc riders-of-rohan-llc": false,
+    "grima request_ean_association organization:riders-of-rohan-llc riders-of-rohan-llc": false,
+    "grima transfer_admin organization:riders-of-rohan-llc riders-of-rohan-llc": false,
+    "grima view_own_request organization:riders-of-rohan-llc riders-of-rohan-llc": true,
+    "grima view_profile organization:riders-of-rohan-llc riders-of-rohan-llc": false,
+    "lobelia view_billing account:CA-1001-A shire-freight": false,
+    "lobelia view_billing account:CA-1001-B shire-freight": false,
+    "lobelia view_billing account:CA-1002-A shire-freight": false,
+    "pippin view_billing account:CA-1001-A shire-freight": false,
+    "pippin view_billing account:CA-1001-B shire-freight": false,
+    "pippin view_billing account:CA-1002-A shire-freight": false,
+    "sam grant_account_admin ean:EAN-1001 shire-freight": true,
+    "sam grant_account_admin ean:EAN-1002 shire-freight": true,
+    "sam grant_account_manager account:CA-1001-A shire-freight": true,
+    "sam grant_account_manager account:CA-1001-B shire-freight": true,
+    "sam grant_account_manager account:CA-1002-A shire-freight": true,
+    "sam grant_location_operator location:LOC-BAGEND shire-freight": true,
+    "sam grant_location_operator location:LOC-BYWATER shire-freight": true,
+    "sam grant_location_operator location:LOC-FROGMORTON shire-freight": true,
+    "sam grant_location_operator location:LOC-MICHEL shire-freight": true,
+    "sam grant_shipper ean:EAN-1001 shire-freight": true,
+    "sam grant_shipper ean:EAN-1002 shire-freight": true,
+    "sam review onboarding_queue:first-admin great-eagle": false,
+    "sam view_billing account:CA-1001-A shire-freight": true,
+    "sam view_billing account:CA-1001-B shire-freight": true,
+    "sam view_billing account:CA-1002-A shire-freight": true
+  },
+  "permissions": {
+    "merry shire-freight": {
+      "__tenant:shire-freight": {
+        "tenant": {
+          "key": "shire-freight"
+        },
+        "permissions": ["organization:view_profile"],
+        "roles": ["org_member"]
+      }
+    }
+  },
+  "api": {
+    "GET /v2/api-key/scope": {
+      "status": 200,
+      "body": {
+        "organization_id": "fake-organization",
+        "project_id": "fake-project",
+        "environment_id": "fake-environment"
+      }
+    },
+    "GET /v2/facts/fake-project/fake-environment/resource_instances?tenant=riders-of-rohan-llc&resource=ean": {
+      "status": 200,
+      "body": []
+    },
+    "GET /v2/facts/fake-project/fake-environment/role_assignments?tenant=riders-of-rohan-llc&page=1&per_page=100": {
+      "status": 200,
+      "body": [
+        {
+          "id": "3a23a4fff493473a9c1a70685803e9fa",
+          "user": "grima",
+          "role": "pending_member",
+          "tenant": "riders-of-rohan-llc",
+          "resource_instance": null,
+          "resource_instance_id": null,
+          "user_id": "f395d125a4c64232a1a39dbaee47911f",
+          "role_id": "bbe74aea814b4a1c910f4448bd252db5",
+          "tenant_id": "dee6504aa89b4d8285a57f0805d4ee1e",
+          "organization_id": "fake-organization",
+          "project_id": "fake-project",
+          "environment_id": "fake-environment",
+          "created_at": "2026-12-11T19:56:39+00:00"
+        }
+      ]
+    },
+    "GET /v2/facts/fake-project/fake-environment/role_assignments?user=merry&tenant=shire-freight&page=1&per_page=100": {
+      "status": 200,
+      "body": [
+        {
+          "id": "b5276808d12e4385b4fb902864d30a7c",
+          "user": "merry",
+          "role": "org_member",
+          "tenant": "shire-freight",
+          "resource_instance": null,
+          "resource_instance_id": null,
+          "user_id": "28b29e2b7df549e4b5ff8ebeb51da078",
+          "role_id": "d5ffe024ed0b4367a6c08e7ecb579380",
+          "tenant_id": "eb986e57eb3146d0a313b0350c1b9b63",
+          "organization_id": "fake-organization",
+          "project_id": "fake-project",
+          "environment_id": "fake-environment",
+          "created_at": "2026-12-11T18:24:36+00:00"
+        }
+      ]
+    },
+    "GET /v2/facts/fake-project/fake-environment/tenants/riders-of-rohan": {
+      "status": 404,
+      "body": {
+        "id": "4a1a17d4c56145cebd0fa2551e19c121",
+        "title": "We could not find the requested object/s",
+        "error_code": "NOT_FOUND",
+        "message": "The requested data could not be found, we could not find 'tenant' with the given filters: org_id='fake-organization', project_id='fake-project', env_id='fake-environment', tenant_id='riders-of-rohan'. Please try again with different filters.\nIf you are sure there is an object with the given filters, contact our support on Slack for further guidance.",
+        "additional_info": {
+          "filters": {
+            "org_id": "fake-organization",
+            "project_id": "fake-project",
+            "env_id": "fake-environment",
+            "tenant_id": "riders-of-rohan"
+          }
+        }
+      }
+    },
+    "GET /v2/facts/fake-project/fake-environment/tenants/riders-of-rohan-llc": {
+      "status": 200,
+      "body": {
+        "key": "riders-of-rohan-llc",
+        "id": "dee6504aa89b4d8285a57f0805d4ee1e",
+        "organization_id": "fake-organization",
+        "project_id": "fake-project",
+        "environment_id": "fake-environment",
+        "created_at": "2026-12-11T19:56:39+00:00",
+        "updated_at": "2026-12-11T19:56:39+00:00",
+        "last_action_at": "2026-12-11T19:56:39+00:00",
+        "name": "Riders of Rohan LLC",
+        "description": null,
+        "attributes": null
+      }
+    }
+  }
+}

@@ -42,6 +42,15 @@ export function permitSettings(env: Env = process.env): PermitSettings {
   };
 }
 
+/**
+ * Whether setup leaves Permit alone (no Terraform, Elements or demo data) and seeds only the local
+ * database: `SETUP_SKIP_PERMIT=true`. Only the visual smoke test sets it, in `e2e/compose.yml`,
+ * where the app talks to a Permit mock.
+ */
+export function skipPermitSetup(env: Env = process.env): boolean {
+  return read(env, 'SETUP_SKIP_PERMIT') === 'true';
+}
+
 /** The SQLite file that holds Better Auth's tables and the demo customers. */
 export function databasePath(env: Env = process.env): string {
   return read(env, 'DATABASE_PATH') ?? DEFAULT_DATABASE_PATH;

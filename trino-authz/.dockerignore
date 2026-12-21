@@ -1,0 +1,10 @@
+**/node_modules
+.next
+.git
+.env
+.env.*
+screenshots
+e2e
+playwright.config.ts
+test-results
+playwright-report

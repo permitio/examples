@@ -1,0 +1,129 @@
+{
+  "users": [
+    {
+      "key": "rick",
+      "email": "rick@example.com",
+      "first_name": "Rick",
+      "last_name": "Sanchez",
+      "attributes": { "phoneNumber": "(555) 010-0001", "dateOfBirth": "1950-03-04" }
+    },
+    {
+      "key": "morty",
+      "email": "morty@example.com",
+      "first_name": "Morty",
+      "last_name": "Smith",
+      "attributes": {
+        "phoneNumber": "(555) 010-0002",
+        "dateOfBirth": "2008-05-14",
+        "caregiver_bounds": {
+          "member:member_rick": {
+            "start_date": "2026-11-10T12:00:00.000Z",
+            "end_date": "2027-11-10T12:00:00.000Z"
+          }
+        }
+      }
+    },
+    {
+      "key": "birdperson",
+      "email": "birdperson@example.com",
+      "first_name": "Bird",
+      "last_name": "Person",
+      "attributes": { "phoneNumber": "(555) 010-0003", "dateOfBirth": "1975-11-02" }
+    },
+    {
+      "key": "homer",
+      "email": "homer@example.com",
+      "first_name": "Homer",
+      "last_name": "Simpson",
+      "attributes": { "phoneNumber": "(555) 010-0004", "dateOfBirth": "1956-05-12" }
+    }
+  ],
+  "roleAssignments": [
+    { "user": "rick", "role": "owner", "resource_instance": "member:member_rick" },
+    { "user": "morty", "role": "owner", "resource_instance": "member:member_morty" },
+    { "user": "birdperson", "role": "owner", "resource_instance": "member:member_birdperson" },
+    { "user": "homer", "role": "owner", "resource_instance": "member:member_homer" },
+    {
+      "user": "rick",
+      "role": "admin",
+      "resource_instance": "member_group:member_group_rick_ricks_org"
+    },
+    {
+      "user": "rick",
+      "role": "admin",
+      "resource_instance": "member_group:member_group_rick_smith_family"
+    },
+    {
+      "user": "birdperson",
+      "role": "org_member",
+      "resource_instance": "member_group:member_group_rick_ricks_org"
+    },
+    {
+      "user": "morty",
+      "role": "org_member",
+      "resource_instance": "member_group:member_group_rick_smith_family"
+    },
+    { "user": "rick", "role": "benefits_pg_role" },
+    { "user": "birdperson", "role": "alt_medicine_pg_role" },
+    { "user": "morty", "role": "caregiver", "resource_instance": "member:member_rick" }
+  ],
+  "resourceInstances": [
+    {
+      "resource": "member_group",
+      "key": "member_group_rick_ricks_org",
+      "attributes": { "name": "Ricks Org" }
+    },
+    {
+      "resource": "member_group",
+      "key": "member_group_rick_smith_family",
+      "attributes": { "name": "Smith Family" }
+    }
+  ],
+  "allowed": {
+    "rick": [
+      "read member:member_rick",
+      "write member:member_rick",
+      "read profile:profile_rick",
+      "write profile:profile_rick",
+      "read health_plan:health_plan_rick",
+      "read medical_records:medical_records_rick",
+      "list member_group:member_group_rick_ricks_org",
+      "assign member_group:member_group_rick_ricks_org",
+      "list member_group:member_group_rick_smith_family",
+      "assign member_group:member_group_rick_smith_family",
+      "view benefits_pg"
+    ],
+    "morty": [
+      "read member:member_morty",
+      "write member:member_morty",
+      "read profile:profile_morty",
+      "write profile:profile_morty",
+      "read health_plan:health_plan_morty",
+      "read medical_records:medical_records_morty",
+      "read member:member_rick",
+      "read profile:profile_rick",
+      "read health_plan:health_plan_rick",
+      "read medical_records:medical_records_rick",
+      "list member_group:member_group_rick_smith_family"
+    ],
+    "birdperson": [
+      "read member:member_birdperson",
+      "write member:member_birdperson",
+      "read profile:profile_birdperson",
+      "write profile:profile_birdperson",
+      "read health_plan:health_plan_birdperson",
+      "read medical_records:medical_records_birdperson",
+      "read profile:profile_rick",
+      "list member_group:member_group_rick_ricks_org",
+      "view alt_medicine_pg"
+    ],
+    "homer": [
+      "read member:member_homer",
+      "write member:member_homer",
+      "read profile:profile_homer",
+      "write profile:profile_homer",
+      "read health_plan:health_plan_homer",
+      "read medical_records:medical_records_homer"
+    ]
+  }
+}

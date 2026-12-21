@@ -1,0 +1,56 @@
+[
+  {
+    "key": "callum",
+    "name": "Callum Reyes",
+    "job": "Retail account manager",
+    "attributes": {
+      "department": "sales",
+      "lines": [],
+      "employment": "employee"
+    }
+  },
+  {
+    "key": "ines",
+    "name": "Ines Marchetti",
+    "job": "Kite designer",
+    "attributes": {
+      "department": "design",
+      "lines": [
+        "kites"
+      ],
+      "employment": "employee"
+    }
+  },
+  {
+    "key": "noor",
+    "name": "Noor Haddad",
+    "job": "Finance analyst",
+    "attributes": {
+      "department": "finance",
+      "lines": [],
+      "employment": "employee"
+    }
+  },
+  {
+    "key": "odalys",
+    "name": "Odalys Ferreira",
+    "job": "Plush line lead",
+    "attributes": {
+      "department": "design",
+      "lines": [
+        "plush"
+      ],
+      "employment": "employee"
+    }
+  },
+  {
+    "key": "sefa",
+    "name": "Sefa Matagi",
+    "job": "Freelance illustrator",
+    "attributes": {
+      "department": "design",
+      "lines": [],
+      "employment": "contractor"
+    }
+  }
+]

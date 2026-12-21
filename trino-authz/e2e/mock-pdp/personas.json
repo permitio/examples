@@ -1,0 +1,151 @@
+{
+  "users": [
+    {
+      "key": "admin",
+      "first_name": "Ada",
+      "last_name": "Admin",
+      "email": "admin@example.com",
+      "role": "admin"
+    },
+    {
+      "key": "alice",
+      "first_name": "Alice",
+      "last_name": "Viewer",
+      "email": "alice@example.com",
+      "role": "viewer"
+    },
+    {
+      "key": "bob",
+      "first_name": "Bob",
+      "last_name": "Editor",
+      "email": "bob@example.com",
+      "role": "editor"
+    },
+    {
+      "key": "dave",
+      "first_name": "Dave",
+      "last_name": "No Role",
+      "email": "dave@example.com",
+      "role": null
+    }
+  ],
+  "roles": {
+    "admin": {
+      "allow": {
+        "trino_sys": ["ExecuteQuery", "ReadSystemInformation"],
+        "trino_catalog_postgresql": ["AccessCatalog", "FilterCatalogs"],
+        "trino_schema_postgresql_public": ["ShowSchemas", "FilterSchemas", "ShowCreateSchema"],
+        "trino_table_postgresql_public_projects": [
+          "ShowCreateTable",
+          "CreateTable",
+          "DropTable",
+          "RenameTable",
+          "SetTableProperties",
+          "SetTableComment",
+          "AddColumn",
+          "AlterColumn",
+          "DropColumn",
+          "RenameColumn",
+          "SelectFromColumns",
+          "InsertIntoTable",
+          "DeleteFromTable",
+          "TruncateTable",
+          "UpdateTableColumns",
+          "ShowTables",
+          "FilterTables",
+          "ShowColumns",
+          "FilterColumns",
+          "SetTableAuthorization"
+        ],
+        "trino_table_postgresql_public_tasks": [
+          "ShowCreateTable",
+          "CreateTable",
+          "DropTable",
+          "RenameTable",
+          "SetTableProperties",
+          "SetTableComment",
+          "AddColumn",
+          "AlterColumn",
+          "DropColumn",
+          "RenameColumn",
+          "SelectFromColumns",
+          "InsertIntoTable",
+          "DeleteFromTable",
+          "TruncateTable",
+          "UpdateTableColumns",
+          "ShowTables",
+          "FilterTables",
+          "ShowColumns",
+          "FilterColumns",
+          "SetTableAuthorization"
+        ]
+      },
+      "rowFilters": {},
+      "columnMasks": {}
+    },
+    "editor": {
+      "allow": {
+        "trino_sys": ["ExecuteQuery"],
+        "trino_catalog_postgresql": ["AccessCatalog", "FilterCatalogs"],
+        "trino_schema_postgresql_public": ["ShowSchemas", "FilterSchemas"],
+        "trino_table_postgresql_public_projects": [
+          "SelectFromColumns",
+          "ShowTables",
+          "FilterTables",
+          "ShowColumns",
+          "FilterColumns",
+          "InsertIntoTable",
+          "UpdateTableColumns"
+        ],
+        "trino_table_postgresql_public_tasks": [
+          "SelectFromColumns",
+          "ShowTables",
+          "FilterTables",
+          "ShowColumns",
+          "FilterColumns",
+          "InsertIntoTable",
+          "UpdateTableColumns"
+        ]
+      },
+      "rowFilters": {},
+      "columnMasks": {}
+    },
+    "viewer": {
+      "allow": {
+        "trino_sys": ["ExecuteQuery"],
+        "trino_catalog_postgresql": ["AccessCatalog", "FilterCatalogs"],
+        "trino_schema_postgresql_public": ["ShowSchemas", "FilterSchemas"],
+        "trino_table_postgresql_public_projects": [
+          "SelectFromColumns",
+          "ShowTables",
+          "FilterTables",
+          "ShowColumns",
+          "FilterColumns",
+          "filter_only_active",
+          "AddColumnMask"
+        ],
+        "trino_table_postgresql_public_tasks": [
+          "SelectFromColumns",
+          "ShowTables",
+          "FilterTables",
+          "ShowColumns",
+          "FilterColumns",
+          "filter_out_todo",
+          "AddColumnMask"
+        ]
+      },
+      "rowFilters": {
+        "trino_table_postgresql_public_projects": ["status = 'active'"],
+        "trino_table_postgresql_public_tasks": ["status != 'todo'"]
+      },
+      "columnMasks": {
+        "trino_table_postgresql_public_projects": {
+          "description": "CONCAT(SUBSTRING(description, 1, 10), '...')"
+        },
+        "trino_table_postgresql_public_tasks": {
+          "description": "CONCAT(SUBSTRING(description, 1, 10), '...')"
+        }
+      }
+    }
+  }
+}

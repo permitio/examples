@@ -1,0 +1,12 @@
+.gradle/
+build/
+.idea/
+*.iml
+.vscode/
+.env
+.env.*
+!.env.example
+.terraform/
+terraform.tfstate
+terraform.tfstate.backup
+.DS_Store

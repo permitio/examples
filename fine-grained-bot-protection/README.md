@@ -4,6 +4,8 @@ An Express app that gives humans, good bots and bad bots different access to the
 
 The blog post [Introduce AI bots in your applications](https://www.permit.io/blog/introduce-ai-bots-in-applications) explains the idea and builds the same policy by hand in Permit's UI. Here a setup service writes it for you.
 
+[![The demo page sent as a human: Permit allows every action on the user's own public and private items, only read on the shared item, and nothing on the blocked item](screenshots/human.png)](screenshots/human.png)
+
 ## What's in it
 
 - **The app** (`src/`): a demo page at http://localhost:3000 and an API at `/api/items`. The API lists the items the caller may read; the page shows Permit's decision for every item and action, and lets you send the request as each kind of caller.
@@ -134,7 +136,7 @@ The app asks Permit in one place: `src/authorize.ts` sends one `bulkCheck` per r
 
 ## Screenshots
 
-Taken with a local Permit backend and PDP, without an Arcjet key.
+Taken with a local Permit backend and PDP, without an Arcjet key, at 1440×900 and 2× pixel density. Select one to open it full size.
 
 A human may do everything with its own items and read the shared one:
 
@@ -165,7 +167,18 @@ pnpm lint
 pnpm test
 ```
 
-`pnpm fix` applies the fixes both tools can make. CI runs these, a dependency audit and the Docker build on every push and pull request that changes this folder (`.github/workflows/fine-grained-bot-protection.yaml`).
+`pnpm fix` applies the fixes both tools can make. CI runs these, the browser test below, a dependency audit and the Docker build on every push and pull request that changes this folder (`.github/workflows/fine-grained-bot-protection.yaml`).
+
+## Tests
+
+The browser test (`e2e/`, Playwright with Chromium) opens the page as each caller and checks the caller's bot type and user set, every Allow and Deny in the decisions table, the persona links, what `/api/items` lists for each caller, and that the browser logs no errors and no request fails. It needs no Permit environment: Playwright starts `e2e/mock-pdp.ts`, a stand-in PDP that answers the app's checks from `e2e/pdp-decisions.json` (the policy above, written out by hand), and the app in front of it, with no Permit key and no Arcjet key. Setup does not run.
+
+```
+pnpm exec playwright install chromium   # once
+pnpm test:e2e
+```
+
+To run the same test against a real Permit environment, start the example with `docker compose up --build` and point the test at it: `E2E_BASE_URL=http://localhost:3000 pnpm test:e2e`. On a failure, Playwright saves a screenshot and a trace under `test-results/`; CI uploads them as an artifact.
 
 ## License
 
