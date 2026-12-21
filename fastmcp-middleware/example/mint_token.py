@@ -6,6 +6,13 @@ import sys
 
 import jwt
 
-expires = datetime.datetime.now(datetime.UTC) + datetime.timedelta(hours=1)
-claims = {"sub": sys.argv[1], "exp": expires}
-print(jwt.encode(claims, os.environ["DEMO_JWT_SECRET"], algorithm="HS256"))
+
+def mint(user: str) -> str:
+    """A JWT that names the user and is valid for an hour. A real one comes from your provider."""
+    expires = datetime.datetime.now(datetime.UTC) + datetime.timedelta(hours=1)
+    claims = {"sub": user, "exp": expires}
+    return jwt.encode(claims, os.environ["DEMO_JWT_SECRET"], algorithm="HS256")
+
+
+if __name__ == "__main__":
+    print(mint(sys.argv[1]))
