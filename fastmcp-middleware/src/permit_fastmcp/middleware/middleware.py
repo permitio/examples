@@ -63,6 +63,7 @@ class PermitMcpMiddleware(Middleware):
 
     Raises:
         ValueError: If a setting is invalid, or there is neither a client nor an API key.
+        TypeError: If a subclass has the 0.1.x method ``_extract_principal_info``.
     """
 
     def __init__(
@@ -76,6 +77,13 @@ class PermitMcpMiddleware(Middleware):
         settings: Settings | None = None,
     ) -> None:
         super().__init__()
+        # Ignoring it would check every request as another user than the subclass meant.
+        if hasattr(self, "_extract_principal_info"):
+            msg = (
+                "_extract_principal_info is no longer called. Remove it, and find the user in "
+                "a FastMCP TokenVerifier with identity_mode 'token'"
+            )
+            raise TypeError(msg)
         self._settings = settings or Settings()
         self._bypass_methods = (
             self._settings.bypassed_methods if bypass_methods is None else bypass_methods
@@ -300,6 +308,8 @@ class PermitMcpMiddleware(Middleware):
                 return {"key": value}
             claims = self._decode(value)
         key = claims.get(settings.identity_jwt_field)
+        if isinstance(key, int) and not isinstance(key, bool):
+            key = str(key)
         if not isinstance(key, str) or not key:
             raise AuthorizationError("the token names no user")
         return {"key": key, "attributes": {"jwt": claims}}
@@ -307,7 +317,7 @@ class PermitMcpMiddleware(Middleware):
     def _decode(self, header: str) -> dict[str, Any]:
         """The claims of the header's JWT, once its signature, expiry and audience are checked."""
         settings = self._settings
-        match = re.fullmatch(settings.identity_header_regex, header)
+        match = re.match(settings.identity_header_regex, header)
         if match is None:
             raise AuthorizationError("malformed identity header")
         try:

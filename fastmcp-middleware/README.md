@@ -169,7 +169,7 @@ The client gets the JSON-RPC error `-32010`, `Unauthorized`. Its `data` is one o
 | `denied by policy`                  | Permit said no                                             |
 | `authorization service unavailable` | The PDP didn't answer. The reason is in the server's log.  |
 | `no verified access token`          | `token` mode, and the server has no `auth` or uses stdio   |
-| `the token names no user`           | The token lacks the claim `identity_jwt_field`             |
+| `the token names no user`           | The claim `identity_jwt_field` is missing, empty, or neither text nor a whole number |
 | `no identity header`                | `jwt` or `header` mode, and the header is missing          |
 | `malformed identity header`         | The header doesn't match `identity_header_regex`           |
 | `invalid token`                     | The JWT's signature, expiry or audience is wrong           |
@@ -203,7 +203,7 @@ the working directory. Lists are JSON. To set them in code, pass
 | `identity_mode`                    | `token`                                                       | `token`, `jwt`, `header` or `fixed`                                              |
 | `identity_jwt_field`               | `sub`                                                         | The claim with the user's key (`token`, `jwt`)                                   |
 | `identity_header`                  | `Authorization`                                               | The header to read (`jwt`, `header`). `header` mode needs another one.           |
-| `identity_header_regex`            | `[Bb]earer (.+)`                                              | Finds the JWT in the header (`jwt`)                                              |
+| `identity_header_regex`            | `[Bb]earer (.+)`                                              | Matched from the start of the header. Its first group is the JWT (`jwt`).        |
 | `identity_jwt_secret`              |                                                               | The shared secret or the public key (`jwt`, required)                            |
 | `identity_jwt_audience`            |                                                               | The audience the token must have (`jwt`)                                         |
 | `jwt_algorithms`                   | `["HS256"]`                                                   | The accepted algorithms: all shared secret or all public key (`jwt`)             |
@@ -229,9 +229,16 @@ The arguments `permit_client`, `permit_api_key`, `permit_pdp_url`, `bypass_metho
 6. **Check `header` mode.** Set `identity_header` to a header other than `Authorization`.
 7. **Review `bypassed_methods`.** It now also applies to `tools/call`, so `tools/*` skips the check
    on every tool. Keep `server/discover` in your own list, or clients can't connect.
-8. **Replace removed code.** The global `SETTINGS` is now the `settings=` argument. The setting
-   `known_methods`, the user attributes `type` and `header`, `permit_fastmcp.logger_config` and the
-   packaged example server are gone.
+8. **Check the tenant** if `tool_argument_prefix` is empty. A tool argument named `tenant` no longer
+   chooses the tenant that is checked: every request is checked in the client's default tenant
+   ([how to set it](#how-requests-map-to-permit)). The argument is still sent as the attribute
+   `tenant`, which a rule can use.
+9. **Replace an overridden `_extract_principal_info`.** It is no longer called, and a subclass that
+   has it raises `TypeError` when it is created. Put the logic in `verify_token` of a FastMCP
+   `TokenVerifier`, return the user's key as the claim `sub`, and use the `token` mode.
+10. **Replace removed code.** The global `SETTINGS` is now the `settings=` argument. The setting
+    `known_methods`, the user attributes `type` and `header`, `permit_fastmcp.logger_config` and the
+    packaged example server are gone.
 
 Requests without a valid identity are now refused, where 0.1.x asked Permit about a user named
 `unknown`. Lists are filtered. The full list is in the
