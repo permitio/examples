@@ -8,7 +8,7 @@ terraform {
   required_providers {
     permitio = {
       source  = "permitio/permit-io"
-      version = "1.0.1"
+      version = "1.2.0"
     }
   }
 }
