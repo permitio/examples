@@ -20,6 +20,14 @@ from permit_fastmcp.middleware.middleware import PermitMcpMiddleware
             {"identity_mode": "jwt", "identity_jwt_secret": "s", "jwt_algorithms": ["none"]},
             "PERMIT_MCP_JWT_ALGORITHMS",
         ),
+        (
+            {"identity_mode": "jwt", "identity_jwt_secret": "s", "identity_header_regex": "("},
+            "PERMIT_MCP_IDENTITY_HEADER_REGEX is not a valid pattern",
+        ),
+        (
+            {"identity_mode": "jwt", "identity_jwt_secret": "s", "identity_header_regex": "a .+"},
+            "PERMIT_MCP_IDENTITY_HEADER_REGEX needs a group",
+        ),
         ({"identity_mode": "header"}, "PERMIT_MCP_IDENTITY_HEADER"),
         ({"identity_mode": "fixed", "identity_fixed_value": ""}, "IDENTITY_FIXED_VALUE"),
         ({"identity_mode": "source"}, "identity_mode"),

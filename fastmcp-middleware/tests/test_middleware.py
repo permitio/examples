@@ -5,8 +5,11 @@ from typing import Any, cast
 
 import jwt
 import pytest
+from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from fastmcp import Client, FastMCP
 from fastmcp.exceptions import AuthorizationError, McpError
+from fastmcp.server.auth import AccessToken, TokenVerifier
 from fastmcp.server.auth.providers.jwt import StaticTokenVerifier
 from fastmcp.server.middleware import MiddlewareContext
 from fastmcp.utilities.tests import asgi_client
@@ -26,12 +29,14 @@ class FakePermit:
     def __init__(self, allow: Callable[[str, dict[str, Any]], bool] = lambda *_: True):
         self.allow = allow
         self.checks = []
+        self.filter_checks = []
 
     async def check(self, user, action, resource):
         self.checks.append((user, action, resource))
         return self.allow(action, resource)
 
     async def bulk_check(self, checks):
+        self.filter_checks += [(c["user"], c["action"], c["resource"]) for c in checks]
         return [self.allow(check["action"], check["resource"]) for check in checks]
 
 
@@ -40,6 +45,13 @@ class BrokenPermit:
         raise ConnectionError("http://internal-pdp:7766")
 
     bulk_check = check
+
+
+class BrokenFilterPermit(FakePermit):
+    """Allows the list action, then can't be asked about the entries."""
+
+    async def bulk_check(self, checks):
+        raise ConnectionError("http://internal-pdp:7766")
 
 
 def server(permit, settings=FIXED, auth=None, **options):
@@ -106,6 +118,15 @@ async def test_a_pdp_failure_refuses_without_leaking_its_cause(request_name, mod
     assert refusal.value.error.data == "authorization service unavailable"
 
 
+@pytest.mark.parametrize("request_name", [name for name in REQUESTS if name.endswith("/list")])
+async def test_a_list_that_can_not_be_filtered_is_refused(request_name):
+    async with Client(server(BrokenFilterPermit())) as client:
+        with pytest.raises(McpError) as refusal:
+            await REQUESTS[request_name](client)
+    error = refusal.value.error
+    assert (error.code, error.data) == (-32010, "authorization service unavailable")
+
+
 @pytest.mark.parametrize(
     ("request_name", "action", "resource", "attributes"),
     [
@@ -141,6 +162,36 @@ async def test_lists_show_only_what_the_user_may_use(mode):
         assert await client.list_resources() == []
         assert await client.list_resource_templates() == []
         assert await client.list_prompts() == []
+
+
+@pytest.mark.parametrize(
+    ("request_name", "queries"),
+    [
+        (
+            "tools/list",
+            [
+                ("my_tool", "mcp_server", {"tool_name": "my_tool"}),
+                ("my_x2E_tool", "mcp_server", {"tool_name": "my.tool"}),
+            ],
+        ),
+        ("resources/list", [("read", "mcp_server_resources", {"resource_uri": "data://a"})]),
+        (
+            "resources/templates/list",
+            [("read", "mcp_server_resources", {"resource_uri": "data://{key}/b"})],
+        ),
+        ("prompts/list", [("read", "mcp_server_prompts", {"prompt_name": "ask"})]),
+    ],
+)
+async def test_a_list_is_filtered_by_the_users_right_to_each_entry(request_name, queries):
+    permit = FakePermit()
+    async with Client(server(permit)) as client:
+        await REQUESTS[request_name](client)
+    asked = permit.filter_checks
+    assert [(user, action, resource["type"]) for user, action, resource in asked] == [
+        ({"key": "client"}, action, resource) for action, resource, _ in queries
+    ]
+    for (_, _, resource), (_, _, attributes) in zip(asked, queries, strict=True):
+        assert resource["attributes"].items() >= attributes.items()
 
 
 async def test_list_filtering_can_be_turned_off():
@@ -208,9 +259,22 @@ async def test_resource_and_action_prefixes():
     )
     async with Client(server(permit, settings)) as client:
         await client.get_prompt("ask", {"topic": "y"})
+        await client.call_tool("my_tool")
     _, action, resource = permit.checks[0]
     assert (action, resource["type"]) == ("can-read", "shop_prompts")
     assert resource["attributes"]["arguments"] == {"topic": "y"}
+    _, action, resource = permit.checks[1]
+    assert (action, resource["type"]) == ("my_tool", "mcp_server")
+
+
+async def test_the_server_name_starts_every_resource():
+    permit = FakePermit()
+    settings = Settings(identity_mode="fixed", mcp_server_name="shop")
+    async with Client(server(permit, settings)) as client:
+        await client.list_tools()
+        await client.call_tool("my_tool")
+    assert [resource["type"] for _, _, resource in permit.checks[:2]] == ["shop_tools", "shop"]
+    assert {resource["type"] for _, _, resource in permit.filter_checks} == {"shop"}
 
 
 async def test_a_message_without_a_method_is_checked():
@@ -224,7 +288,13 @@ async def test_a_message_without_a_method_is_checked():
 
 
 async def test_skill_discovery_uses_the_same_check():
-    mcp = server(FakePermit(lambda *_: False))
+    permit = FakePermit()
+    mcp = server(permit)
+    await mcp._check_resource_access("data://a")
+    _, action, resource = permit.checks[0]
+    assert (action, resource["type"]) == ("read", "mcp_server_resources")
+    assert resource["attributes"]["resource_uri"] == "data://a"
+    permit.allow = lambda *_: False
     with pytest.raises(AuthorizationError):
         await mcp._check_resource_access("data://a")
 
@@ -238,6 +308,13 @@ async def test_bypassed_methods_are_not_checked():
         with pytest.raises(McpError, match="Unauthorized"):
             await client.list_prompts()
     assert [action for _, action, _ in permit.checks] == ["list"]
+
+
+async def test_the_environment_sets_the_bypassed_methods(monkeypatch):
+    monkeypatch.setenv("PERMIT_MCP_IDENTITY_MODE", "fixed")
+    monkeypatch.setenv("PERMIT_MCP_BYPASSED_METHODS", '["server/discover", "tools/*"]')
+    async with Client(server(FakePermit(lambda *_: False), settings=None)) as client:
+        await client.call_tool("my_tool")
 
 
 async def test_lists_show_entries_whose_use_is_bypassed():
@@ -263,8 +340,23 @@ VERIFIER = StaticTokenVerifier(
     {
         "alice-token": {"client_id": "app", "scopes": [], "sub": "alice"},
         "app-token": {"client_id": "app", "scopes": []},
+        "empty-token": {"client_id": "app", "scopes": [], "sub": ""},
+        "number-token": {"client_id": "app", "scopes": [], "sub": "alice", "employee": 7},
     }
 )
+
+
+class SubjectVerifier(TokenVerifier):
+    """Accepts any token as one of the subject alice, with the given claims."""
+
+    def __init__(self, claims):
+        super().__init__()
+        self.claims = claims
+
+    async def verify_token(self, token):
+        return AccessToken(
+            token=token, client_id="app", scopes=[], subject="alice", claims=self.claims
+        )
 
 
 async def test_token_mode_uses_the_token_fastmcp_verified():
@@ -275,14 +367,26 @@ async def test_token_mode_uses_the_token_fastmcp_verified():
     assert user["attributes"]["jwt"]["sub"] == "alice"
 
 
+@pytest.mark.parametrize(("claims", "key"), [({}, "alice"), ({"sub": "bob"}, "bob")])
+async def test_the_tokens_subject_stands_in_for_a_missing_sub_claim(claims, key):
+    permit = FakePermit()
+    await call_over_http(server(permit, Settings(), SubjectVerifier(claims)), "any-token")
+    assert permit.checks[0][0]["key"] == key
+
+
 @pytest.mark.parametrize(
-    ("auth", "token", "reason"),
-    [(None, None, "no verified access token"), (VERIFIER, "app-token", "the token names no user")],
+    ("auth", "token", "claim", "reason"),
+    [
+        (None, None, "sub", "no verified access token"),
+        (VERIFIER, "app-token", "sub", "the token names no user"),
+        (VERIFIER, "empty-token", "sub", "the token names no user"),
+        (VERIFIER, "number-token", "employee", "the token names no user"),
+    ],
 )
-async def test_token_mode_refuses_a_request_without_a_user(auth, token, reason):
+async def test_token_mode_refuses_a_request_without_a_user(auth, token, claim, reason):
     permit = FakePermit()
     with pytest.raises(McpError) as refusal:
-        await call_over_http(server(permit, Settings(), auth), token)
+        await call_over_http(server(permit, Settings(identity_jwt_field=claim), auth), token)
     assert refusal.value.error.data == reason
     assert permit.checks == []
 
@@ -341,6 +445,33 @@ async def test_jwt_mode_accepts_only_its_audience():
         assert refusal.value.error.data == "invalid token"
 
 
+async def test_jwt_mode_accepts_a_public_key():
+    private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    public_key = private_key.public_key().public_bytes(
+        Encoding.PEM, PublicFormat.SubjectPublicKeyInfo
+    )
+    settings = Settings(
+        identity_mode="jwt", identity_jwt_secret=public_key.decode(), jwt_algorithms=["RS256"]
+    )
+    permit = FakePermit()
+    token = jwt.encode({"sub": "bob"}, private_key, algorithm="RS256")
+    await call_over_http(server(permit, settings), token)
+    assert permit.checks[0][0]["key"] == "bob"
+
+
+async def test_jwt_mode_reads_the_header_and_the_pattern_it_is_given():
+    settings = Settings(
+        identity_mode="jwt",
+        identity_jwt_secret=SECRET,
+        identity_header="X-User-Token",
+        identity_header_regex="JWT (.+)",
+    )
+    permit = FakePermit()
+    headers = {"X-User-Token": "JWT " + jwt.encode({"sub": "bob"}, SECRET)}
+    await call_over_http(server(permit, settings), headers=headers)
+    assert permit.checks[0][0]["key"] == "bob"
+
+
 async def test_another_claim_can_name_the_user():
     settings = Settings(identity_mode="jwt", identity_jwt_secret=SECRET, identity_jwt_field="email")
     permit = FakePermit()
@@ -377,5 +508,26 @@ async def test_audit_log(caplog):
                 await client.call_tool("my_tool")
         records = [r.message for r in caplog.records if r.name == "permit_fastmcp.middleware"]
         assert len(records) == (2 if enabled else 0)
-    assert "Method: tools/call | Resource: mcp_server | Action: my_tool" in records[1]
-    assert records[1].endswith("Reason: denied by policy")
+    assert records == [
+        "Authorized MCP request | User: client | Method: tools/list | Resource: mcp_server_tools"
+        " | Action: list",
+        "Denied MCP request | User: client | Method: tools/call | Resource: mcp_server"
+        " | Action: my_tool | Reason: denied by policy",
+    ]
+    levels = [r.levelno for r in caplog.records if r.name == "permit_fastmcp.middleware"]
+    assert levels == [logging.INFO, logging.WARNING]
+
+
+async def test_the_log_says_why_permit_could_not_be_asked(caplog):
+    async with Client(server(BrokenPermit())) as client:
+        with pytest.raises(McpError):
+            await client.call_tool("my_tool")
+    causes = [r.exc_info[1] for r in caplog.records if r.exc_info and r.name.startswith("permit_")]
+    assert [str(cause) for cause in causes] == ["http://internal-pdp:7766"]
+
+
+async def test_the_log_says_why_a_jwt_is_refused(caplog):
+    token = jwt.encode({"sub": "bob", "exp": 1}, SECRET)
+    with pytest.raises(McpError):
+        await call_over_http(server(FakePermit(), JWT_MODE), token)
+    assert "Rejected a JWT: Signature has expired" in caplog.messages

@@ -172,10 +172,11 @@ The client gets the JSON-RPC error `-32010`, `Unauthorized`. Its `data` is one o
 | `the token names no user`           | The token lacks the claim `identity_jwt_field`             |
 | `no identity header`                | `jwt` or `header` mode, and the header is missing          |
 | `malformed identity header`         | The header doesn't match `identity_header_regex`           |
-| `invalid token`                     | The JWT's signature, expiry or audience is wrong           |
+| `invalid token`                     | The JWT's signature, expiry or audience is wrong, or `identity_jwt_secret` or `jwt_algorithms` doesn't fit it. The reason is in the server's log. |
 
 Nothing is allowed when Permit can't be asked, and Permit isn't asked when there is no user.
-Invalid settings raise `ValueError` when the middleware is created.
+Invalid settings raise `ValueError` when the middleware is created. A key or an algorithm that
+doesn't fit your tokens shows only when a token arrives, as `invalid token`.
 
 Decisions are logged by the logger `permit_fastmcp.middleware`: denials as `WARNING`, the rest as
 `INFO`, which Python hides until you configure logging. Each line names the user, the resource and
