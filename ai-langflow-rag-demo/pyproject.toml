@@ -6,8 +6,8 @@ license = "Apache-2.0"
 requires-python = "==3.13.*"
 dependencies = [
     "langflow==1.14.0",
-    # Langflow's PGVector component (lfx-bundles 1.2.x matches Langflow 1.13) and its driver.
-    "lfx-bundles[pgvector]==1.2.13",
+    # Langflow's PGVector component (lfx-bundles 1.3.x matches Langflow 1.14) and its driver.
+    "lfx-bundles[pgvector]==1.3.18",
     "permit==3.2.1",
     "psycopg[binary]==3.3.10",
 ]

@@ -11,6 +11,9 @@ overrides:
   # Prisma 7.10.1's config loader pins effect 3.20.0, which has GHSA-7589-6fvf-x4pw. 3.22.6 is the
   # newest 3.x, the major the loader is written for.
   effect: 3.22.6
+  # The prisma CLI pins mysql2 3.24.4, which has GHSA-f763-mv98-7rv9, fixed in 3.25.0. The example's
+  # database is PostgreSQL, so nothing loads it.
+  mysql2: 3.26.6
 peerDependencyRules:
   # Prisma Studio's, which the prisma CLI bundles and the example never starts.
   ignoreMissing: [react, react-dom, '@types/react']

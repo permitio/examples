@@ -881,10 +881,10 @@ updates:
       default-days: 7
       semver-major-days: 14
     ignore:
-      # Every lfx-bundles 1.3.x needs lfx>=1.14.0.dev0, but langflow==1.13.5 pins lfx 1.13.5. Drop
-      # this once Langflow 1.14 is released and the example moves to it.
+      # Every lfx-bundles 1.4.x needs lfx>=1.15.0.dev0, but langflow==1.14.0 pins lfx 1.14.0. Drop
+      # this once Langflow 1.15 is released and the example moves to it.
       - dependency-name: 'lfx-bundles*'
-        versions: ['>=1.3.0']
+        versions: ['>=1.4.0']
     groups:
       runtime-dependencies:
         dependency-type: production
