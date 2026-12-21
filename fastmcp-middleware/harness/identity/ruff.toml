@@ -1,0 +1,7 @@
+extend = "../../pyproject.toml"
+# Paths are relative to this file: they tell ruff which imports are this project's own.
+src = ["../..", "../../src"]
+
+[lint]
+# assert is how pytest checks.
+extend-ignore = ["S101"]
