@@ -33,15 +33,15 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@oxlint/plugins": "1.97.0",
-    "@playwright/test": "1.65.2",
-    "@types/node": "24.19.4",
-    "@types/react": "19.3.3",
+    "@oxlint/plugins": "1.98.0",
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "oxfmt": "0.82.0",
-    "oxlint": "1.97.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
     "typescript": "7.0.2",
-    "vite": "8.4.1",
+    "vite": "8.4.3",
     "vitest": "5.1.2"
   },
   "engines": {
