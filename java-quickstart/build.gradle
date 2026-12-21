@@ -18,7 +18,7 @@ buildscript {
 
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '4.2.0'
+    id 'org.springframework.boot' version '4.2.1'
     id 'net.ltgt.errorprone' version '5.2.0'
 }
 
@@ -77,12 +77,6 @@ dependencies {
         ['implementation', 'googleJavaFormat'].each { configuration ->
             add(configuration, 'com.google.guava:guava:33.8.0-jre') {
                 because 'GHSA-xxph-c9ww-hj94 is fixed in 33.7.2'
-            }
-        }
-        // Spring Boot 4.2.0 brings Tomcat 11.0.27, which has GHSA-hjgg-fgrg-v37h.
-        ['core', 'el', 'websocket'].each { module ->
-            implementation("org.apache.tomcat.embed:tomcat-embed-${module}:11.0.30") {
-                because 'GHSA-hjgg-fgrg-v37h is fixed in 11.0.29'
             }
         }
     }
