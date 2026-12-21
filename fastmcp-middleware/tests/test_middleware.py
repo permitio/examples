@@ -6,9 +6,11 @@ from typing import Any, cast
 import jwt
 import pytest
 from fastmcp import Client, FastMCP
+from fastmcp.apps.app import FastMCPApp
 from fastmcp.exceptions import AuthorizationError, McpError
 from fastmcp.server.auth.providers.jwt import StaticTokenVerifier
 from fastmcp.server.middleware import MiddlewareContext
+from fastmcp.server.providers.addressing import hashed_backend_name
 from fastmcp.utilities.tests import asgi_client
 from mcp_types import PromptReference
 from permit import Permit
@@ -184,6 +186,69 @@ async def test_tools_with_similar_names_need_their_own_grants():
         await client.call_tool("my_tool")
         with pytest.raises(McpError, match="Unauthorized"):
             await client.call_tool("my.tool")
+
+
+def app(name):
+    fastmcp_app = FastMCPApp(name)
+
+    @fastmcp_app.tool
+    def save(number: int = 0) -> str:
+        return name
+
+    return fastmcp_app
+
+
+@pytest.mark.parametrize(("namespace", "listed_name"), [("", "save"), ("crm", "crm_save")])
+async def test_an_app_ui_call_is_checked_as_the_listed_tool(namespace, listed_name, mode):
+    permit = FakePermit(lambda action, _: action in {"list", listed_name})
+    mcp = server(permit)
+    mcp.add_provider(app("Contacts"), namespace=namespace)
+    async with Client(mcp, mode=mode) as client:
+        assert [tool.name for tool in await client.list_tools()] == [listed_name]
+        permit.checks.clear()
+        result = await client.call_tool(hashed_backend_name("Contacts", "save"), {"number": 3})
+        assert result.data == "Contacts"
+        attributes = permit.checks[0][2]["attributes"]
+        assert (attributes["tool_name"], attributes["arg_number"]) == (listed_name, 3)
+        permit.allow = lambda action, _: action != listed_name
+        with pytest.raises(McpError, match="Unauthorized"):
+            await client.call_tool(hashed_backend_name("Contacts", "save"))
+
+
+async def test_a_grant_does_not_cover_another_apps_tool_of_the_same_name():
+    permit = FakePermit(lambda action, _: action in {"list", "save"})
+    mcp = server(permit)
+    mcp.add_provider(app("Contacts"))
+    mcp.add_provider(app("Orders"))
+    orders_save = hashed_backend_name("Orders", "save")
+    async with Client(mcp) as client:
+        assert (await client.call_tool("save")).data == "Contacts"
+        with pytest.raises(McpError, match="Unauthorized"):
+            await client.call_tool(orders_save)
+        permit.allow = lambda action, _: action in {"list", orders_save}
+        assert (await client.call_tool(orders_save)).data == "Orders"
+
+
+async def test_an_unknown_app_tool_is_checked_under_the_name_it_was_called_with():
+    permit = FakePermit(lambda *_: False)
+    name = hashed_backend_name("Missing", "save")
+    async with Client(server(permit)) as client:
+        with pytest.raises(McpError, match="Unauthorized"):
+            await client.call_tool(name)
+    assert permit.checks[0][1] == name
+
+
+async def test_the_outermost_server_checks_mounted_tools_under_their_namespaced_names(mode):
+    permit = FakePermit(lambda action, _: action == "list")
+    child = FastMCP("child")
+    child.tool(lambda: "ok", name="boom")
+    mcp = server(permit)
+    mcp.mount(child, namespace="c")
+    async with Client(mcp, mode=mode) as client:
+        with pytest.raises(McpError) as refusal:
+            await client.call_tool("c_boom")
+    assert refusal.value.error.code == -32010
+    assert permit.checks[0][1] == "c_boom"
 
 
 async def test_tool_arguments_can_stay_in_one_attribute():

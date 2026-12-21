@@ -106,6 +106,13 @@ client, use `http://localhost:8000/mcp` with a bearer token from
   becomes `_x<hex code>_`, because Permit keys can't hold it: `my.tool` is `my_x2E_tool`.
   `generate_action_from_tool_name` in `permit_fastmcp.middleware.utils` returns the action of any
   name.
+- An app's UI (`FastMCPApp`) calls its tools as `__<hash>_<name>`. They are checked under the name
+  that the tools list shows, like `save`. If several apps have a tool with that name and no
+  namespace, only the listed one is `save`: give each app a namespace.
+- Add the middleware to the outermost server. A server mounted with `namespace="crm"` then has
+  actions like `crm_save`. On a mounted server the middleware still refuses, but the parent turns a
+  refused tool call into a tool error without the code `-32010`, and a refused list into one without
+  that server's entries, also when the PDP is down.
 - The tenant is Permit's `default`. For another one, pass a client:
   `PermitMcpMiddleware(Permit(token=..., pdp=..., multi_tenancy={"default_tenant": "acme"}))`.
 
@@ -173,6 +180,15 @@ The client gets the JSON-RPC error `-32010`, `Unauthorized`. Its `data` is one o
 | `no identity header`                | `jwt` or `header` mode, and the header is missing          |
 | `malformed identity header`         | The header doesn't match `identity_header_regex`           |
 | `invalid token`                     | The JWT's signature, expiry or audience is wrong           |
+
+In `token` mode, code that uses the server without a request has no token and is refused, such as
+`await mcp.list_tools()` and the command `fastmcp inspect`. In code, pass `run_middleware=False`. To
+inspect a server, turn the checks off for that one command (this has no effect if your code passes
+`bypass_methods` or `settings`):
+
+```bash
+PERMIT_MCP_BYPASSED_METHODS='["*"]' fastmcp inspect server.py
+```
 
 Nothing is allowed when Permit can't be asked, and Permit isn't asked when there is no user.
 Invalid settings raise `ValueError` when the middleware is created.
