@@ -5,8 +5,8 @@ description = "The flight booking app of the Langflow tutorial, secured with the
 license = "MIT"
 requires-python = "==3.13.*"
 dependencies = [
-    "langflow==1.13.5",
-    "permit==3.0.1",
+    "langflow==1.14.0",
+    "permit==3.2.1",
     "permit-langflow==0.2.1",
     "pyjwt[crypto]==2.15.1",
 ]
