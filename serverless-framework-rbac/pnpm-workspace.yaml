@@ -7,8 +7,7 @@ minimumReleaseAgeExclude:
 pmOnFail: error
 savePrefix: ''
 autoInstallPeers: false
-peerDependencyRules:
+overrides:
   # serverless-offline asks for the `serverless` package; osls, its open-source fork, provides the
   # same `serverless` command.
-  ignoreMissing:
-    - serverless
+  serverless-offline>serverless:peer: '-'

@@ -9,29 +9,24 @@ savePrefix: ''
 autoInstallPeers: false
 overrides:
   # Nitro's file tracer (@vercel/nft 1.11.0) asks for glob ^13, which has open advisories
-  # (GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g); glob 14.0.7 fixes them and
+  # (GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g); glob 14.0.9 fixes them and
   # keeps the API nft calls.
-  '@vercel/nft>glob': 14.0.7
+  '@vercel/nft>glob': 14.0.9
   # glob 14 and readdir-glob 3.0.0 (Nitro's zip archiver) use minimatch 11 (readdir-glob asks for
   # ^10), which has open advisories (GHSA-g3hv-75wg-m249, GHSA-cf2h-pxjq-68xw,
-  # GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75); minimatch 11.0.10 fixes them.
-  glob>minimatch: 11.0.10
-  readdir-glob>minimatch: 11.0.10
+  # GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75); minimatch 11.0.13 fixes them.
+  glob>minimatch: 11.0.13
+  readdir-glob>minimatch: 11.0.13
   # @mapbox/node-pre-gyp 2.0.3 (through @vercel/nft) asks for tar ^7, which has open advisories
   # fixed only in tar 8 (GHSA-25mm-r35j-6hgm, GHSA-343g-5v7x-x325 and others). nft calls
   # node-pre-gyp only to find a native module's binary path, which never reaches tar.
-  '@mapbox/node-pre-gyp>tar': 8.1.2
-  # Nuxt DevTools (off in nuxt.config.ts, never in the build) uses execa 8 with cross-spawn
-  # 7.0.6 (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f) and ws ^8.18
-  # (GHSA-37g9-w4hg-h9qr); cross-spawn 7.1.2 and ws 8.23.1 fix them.
-  execa>cross-spawn: 7.1.2
-  '@nuxt/devtools>ws': 8.23.1
-  # Nitro's dev server (listhen) uses node-forge 1.4.3 (GHSA-w73w-hhm4-q25p); 1.4.4 fixes it.
-  listhen>node-forge: 1.4.4
+  '@mapbox/node-pre-gyp>tar': 8.1.8
+  # Nitro's dev server (listhen) uses node-forge 1.4.3 (GHSA-w73w-hhm4-q25p); 1.4.5 fixes it.
+  listhen>node-forge: 1.4.5
   # Nitro's minifier and Vite use terser 5.51.2 (GHSA-6jpm-p5cq-9q44); 5.51.4 fixes it.
   terser: 5.51.4
-auditConfig:
-  ignoreGhsas:
+audit:
+  ignore:
     # GHSA-gcqx-w48m-w2h4: deepmerge 4.2.0-4.3.1, prototype poisoning, no fixed release. Path:
     # nuxt > @nuxt/nitro-server > nitropack > @rollup/plugin-node-resolve 16.0.3 > deepmerge 4.3.1.
     # It cannot be reached: the plugin runs at build time only, its one call merges its own

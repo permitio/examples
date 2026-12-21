@@ -15,6 +15,6 @@ overrides:
   # The prisma CLI pins mysql2 3.24.4, which has GHSA-f763-mv98-7rv9, fixed in 3.25.0. The example's
   # database is PostgreSQL, so nothing loads it.
   mysql2: 3.26.6
-peerDependencyRules:
-  # Prisma Studio's, which the prisma CLI bundles and the example never starts.
-  ignoreMissing: [react, react-dom, '@types/react']
+  # Prisma Studio, which the prisma CLI bundles and the example never starts, asks for React.
+  react:peer: '-'
+  react-dom:peer: '-'

@@ -7,8 +7,3 @@ minimumReleaseAgeExclude:
 pmOnFail: error
 savePrefix: ''
 autoInstallPeers: false
-overrides:
-  # firebase 13.4.0 > @firebase/firestore 4.20.0 pins @grpc/grpc-js ~1.9.16, which has open
-  # advisories (GHSA-f596-whhp-79r4). Firestore uses gRPC only in Node, and this app loads only
-  # Firebase Auth in the browser; 1.14.7 is the version firebase-admin already uses.
-  '@grpc/grpc-js@<1.13.6': 1.14.7
