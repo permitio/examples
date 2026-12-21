@@ -22,11 +22,9 @@ def already_exists() -> PermitAlreadyExistsError:
 
 
 def api_error(status: int) -> PermitApiError:
-    # The SDK builds it from an aiohttp response; the setup only reads its status code.
-    error = PermitApiError.__new__(PermitApiError)
-    error._response = cast('Any', SimpleNamespace(status=status))
-    error._body = {'message': f'answered {status}'}
-    return error
+    # The SDK passes it an aiohttp response; the setup only reads its status code.
+    response = cast('Any', SimpleNamespace(status=status))
+    return PermitApiError(response, {'message': f'answered {status}'})
 
 
 @dataclass
