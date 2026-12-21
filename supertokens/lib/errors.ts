@@ -2,7 +2,8 @@ import { PermitApiError } from 'permitio';
 
 /**
  * One line per error in the `cause` chain. A Permit API error adds its HTTP status and the body
- * Permit answered with, which says what was wrong with the request.
+ * Permit answered with, which says what was wrong with the request. The chain stops there: a Permit
+ * API error's own cause is the same failure again.
  */
 export function describeError(error: unknown): string {
   const lines: string[] = [];
@@ -12,11 +13,9 @@ export function describeError(error: unknown): string {
       const status = current.response?.status ?? 'no response';
       const body: unknown = current.response?.data;
       lines.push(`${current.message} (HTTP ${status}) ${JSON.stringify(body) ?? ''}`.trimEnd());
-    } else if (current instanceof Error) {
-      lines.push(current.message);
-    } else {
-      lines.push(String(current));
+      break;
     }
+    lines.push(current instanceof Error ? current.message : String(current));
     current = current instanceof Error ? current.cause : undefined;
   }
   return lines.join('\n  caused by: ');

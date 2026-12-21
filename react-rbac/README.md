@@ -162,7 +162,7 @@ This example comes from [permitio/permit-react-demo](https://github.com/permitio
 
 Changes from the original:
 
-- Upgraded to React Router 8, React 19.3, Vite 8, Tailwind CSS 4.3, Express 5 and `permitio` 2.7, with strict TypeScript, pnpm and exact versions. The service is TypeScript now, and runs from the same package as the app.
+- Upgraded to React Router 8, React 19.3, Vite 8, Tailwind CSS 4.3, Express 5 and `permitio` 3.1, with strict TypeScript, pnpm and exact versions. The service is TypeScript now, and runs from the same package as the app.
 - The service reads the Permit key and PDP address from the environment instead of a key in the code, checks its input, answers 400 or 502 instead of hanging when a check fails, uses `permit.bulkCheck()` for `POST /bulk`, and lets only the app's origin call it (the original allowed any origin).
 - The hook checks the service's answer, reports failures, stops loading when there is no user, and aborts a stale request when the user changes.
 - A user picker in the header replaces editing `layout.tsx` to change the user, and a table lists Permit's answer to each check.
