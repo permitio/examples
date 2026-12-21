@@ -5,7 +5,7 @@ pmOnFail: error
 savePrefix: ''
 autoInstallPeers: false
 overrides:
-  # firebase-tools 15.38.1 pulls in older releases of these, each with open advisories (pnpm audit).
+  # firebase-tools 15.39.0 pulls in older releases of these, each with open advisories (pnpm audit).
   # Each override is the fixed release that firebase-tools works with: the Auth emulator starts,
   # imports seed/ and signs users in (the browser tests run it).
   tar@<8.0.2: 8.1.3

@@ -71,7 +71,7 @@ The PDP allows the check if any rule does: the role (RBAC) or the attributes (AB
 
 - Docker with Compose.
 - A Permit.io environment made for this example, and its environment API key (Settings > API Keys). Setup writes the policy into it.
-- For dev mode: Go 1.27 or later, and Terraform 1.5 or later.
+- For dev mode: Go 1.27 or later, and Terraform 1.5.7 or later.
 
 ## Run it with Docker Compose
 
