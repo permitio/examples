@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { describeError } from '#lib/errors';
 import { resources, roleAssignments, users } from '#lib/policy';
 import { runSetup } from '#lib/setup';
@@ -9,38 +9,23 @@ vi.mock('permitio', async (importOriginal) =>
   (await import('#test/fake-permit')).withFakePermit(await importOriginal()),
 );
 
-const fetchMock = vi.fn<typeof fetch>();
 let log: string[] = [];
 const run = () => runSetup((line) => log.push(line));
 
 beforeEach(() => {
   resetFake();
   log = [];
-  fetchMock.mockReset().mockResolvedValue(new Response('{}', { status: 201 }));
-  vi.stubGlobal('fetch', fetchMock);
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
 });
 
 describe('runSetup in an empty environment', () => {
-  it('creates the user attribute through the REST API of PERMIT_API_URL', async () => {
+  it('creates the user attribute', async () => {
     await run();
 
-    expect(fake.api.ensureAccessLevel).toHaveBeenCalledWith('ENVIRONMENT_LEVEL_API_KEY');
-    expect(fetchMock).toHaveBeenCalledWith(
-      'http://permit.test/v2/schema/project-id/environment-id/users/attributes',
-      {
-        method: 'POST',
-        headers: { Authorization: 'Bearer test-api-key', 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          key: 'blocked',
-          type: 'bool',
-          description: 'A blocked customer may view their plan only',
-        }),
-      },
-    );
+    expect(fake.api.userAttributes.create).toHaveBeenCalledWith({
+      key: 'blocked',
+      type: 'bool',
+      description: 'A blocked customer may view their plan only',
+    });
     expect(log).toContain('created user attribute blocked');
   });
 
@@ -122,7 +107,7 @@ describe('runSetup in an environment it already set up', () => {
     fake.api.conditionSets.create.mockImplementation(conflict);
     fake.api.conditionSetRules.create.mockImplementation(conflict);
     fake.api.resourceInstances.create.mockImplementation(conflict);
-    fetchMock.mockResolvedValue(new Response('{}', { status: 409 }));
+    fake.api.userAttributes.create.mockImplementation(conflict);
   });
 
   it('updates resources, roles and condition sets to match lib/policy.ts', async () => {
@@ -196,33 +181,16 @@ describe('runSetup failures', () => {
     await expect(run()).rejects.toThrow(/^Could not update role (manager|representative)$/);
   });
 
-  it('reports what the REST API answered when the user attribute fails', async () => {
-    fetchMock.mockResolvedValue(new Response('{"detail":"forbidden"}', { status: 403 }));
-
-    await expect(run()).rejects.toThrow(
-      'Could not create user attribute blocked: 403 {"detail":"forbidden"}',
-    );
-    expect(fake.api.resources.create).not.toHaveBeenCalled();
-  });
-
-  it('points at PERMIT_API_URL and the key when the key scope cannot be read', async () => {
-    fake.api.ensureAccessLevel.mockRejectedValue(new Error('could not fetch the api key scope'));
-
-    await expect(run()).rejects.toThrow(
-      "Could not read the API key's environment from http://permit.test " +
-        '(are PERMIT_API_URL and the key right?)',
-    );
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it('names the user attribute when the REST API cannot be reached', async () => {
-    fetchMock.mockRejectedValue(new TypeError('fetch failed'));
+  it('names the user attribute, the first write, when it fails', async () => {
+    fake.api.userAttributes.create.mockRejectedValue(apiError(403, { detail: 'forbidden' }));
 
     const failure = await run().catch((error: unknown) => error);
 
     expect(describeError(failure)).toBe(
-      'Could not create user attribute blocked\n  caused by: fetch failed',
+      'Could not create user attribute blocked\n' +
+        '  caused by: Request failed with status code 403 (HTTP 403) {"detail":"forbidden"}',
     );
+    expect(fake.api.resources.create).not.toHaveBeenCalled();
   });
 
   it('names the user whose sync failed', async () => {

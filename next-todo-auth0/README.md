@@ -16,7 +16,7 @@ of the Permit docs pages
 - After the first login, the app syncs the user to Permit and assigns the roles from the user's
   Auth0 token.
 
-Stack: Next.js 16 (Pages Router), React 19, MUI 9, `@auth0/nextjs-auth0` 4, `permitio` 2.7, a local
+Stack: Next.js 16 (Pages Router), React 19, MUI 9, `@auth0/nextjs-auth0` 4, `permitio` 3.1, a local
 PDP (`permitio/pdp-v2`) in Docker Compose.
 
 ## The policy
