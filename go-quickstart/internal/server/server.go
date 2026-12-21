@@ -11,12 +11,11 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/permitio/permit-golang/pkg/enforcement"
-	"github.com/permitio/permit-golang/pkg/models"
+	"github.com/permitio/permit-golang/v2"
+	"github.com/permitio/permit-golang/v2/models"
 
 	"goquickstart/internal/blog"
 	"goquickstart/internal/demo"
-	"goquickstart/internal/permitclient"
 )
 
 // UserHeader names the request header that carries the user's key. It stands in for sign-in: a
@@ -38,21 +37,22 @@ const maxBodyBytes = 64 << 10
 // tests use a fake.
 type Permit interface {
 	Check(
-		user enforcement.User, action enforcement.Action, resource enforcement.Resource,
+		ctx context.Context, user permit.User, action string, resource permit.Resource,
+		opts ...permit.CheckOption,
 	) (bool, error)
-	SyncUser(ctx context.Context, user models.UserCreate) (*models.UserRead, error)
+	SyncUser(ctx context.Context, user models.UserCreate) error
 	AssignRole(ctx context.Context, userKey, roleKey, tenantKey string) error
 }
 
 type api struct {
-	permit Permit
+	client Permit
 	blogs  *blog.Store
 	log    *slog.Logger
 }
 
 // New returns the API's handler.
-func New(permit Permit, blogs *blog.Store, log *slog.Logger) http.Handler {
-	a := &api{permit: permit, blogs: blogs, log: log}
+func New(client Permit, blogs *blog.Store, log *slog.Logger) http.Handler {
+	a := &api{client: client, blogs: blogs, log: log}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", a.home)
 	mux.HandleFunc("POST /signup", a.signup)
@@ -102,13 +102,13 @@ func (a *api) signup(w http.ResponseWriter, r *http.Request) {
 	}
 
 	ctx := r.Context()
-	if _, err := a.permit.SyncUser(ctx, *models.NewUserCreate(body.Key)); err != nil {
+	if err := a.client.SyncUser(ctx, models.UserCreate{Key: body.Key}); err != nil {
 		a.permitWriteFailed(w, "syncing the user", err)
 		return
 	}
 	if body.Role != "" {
-		err := a.permit.AssignRole(ctx, body.Key, body.Role, demo.Tenant)
-		if err != nil && !permitclient.IsAlreadyExists(err) {
+		err := a.client.AssignRole(ctx, body.Key, body.Role, demo.Tenant)
+		if err != nil && !errors.Is(err, permit.ErrConflict) {
 			a.permitWriteFailed(w, "assigning the role", err)
 			return
 		}
@@ -121,8 +121,8 @@ func (a *api) listBlogs(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	resource := enforcement.ResourceBuilder(resourceType).WithTenant(demo.Tenant).Build()
-	if !a.authorize(w, user, actionRead, resource) {
+	resource := permit.Resource{Type: resourceType, Tenant: demo.Tenant}
+	if !a.authorize(w, r, user, actionRead, resource) {
 		return
 	}
 	writeJSON(w, http.StatusOK, a.blogs.List())
@@ -146,8 +146,8 @@ func (a *api) createBlog(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, `"title" is required`)
 		return
 	}
-	resource := enforcement.ResourceBuilder(resourceType).WithTenant(demo.Tenant).Build()
-	if !a.authorize(w, user, actionWrite, resource) {
+	resource := permit.Resource{Type: resourceType, Tenant: demo.Tenant}
+	if !a.authorize(w, r, user, actionWrite, resource) {
 		return
 	}
 	writeJSON(w, http.StatusCreated, a.blogs.Create(body.Title, user))
@@ -167,12 +167,13 @@ func (a *api) deleteBlog(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, fmt.Sprintf("There is no blog %q", id))
 		return
 	}
-	resource := enforcement.ResourceBuilder(resourceType).
-		WithKey(found.ID).
-		WithTenant(demo.Tenant).
-		WithAttributes(map[string]any{"author": found.Author}).
-		Build()
-	if !a.authorize(w, user, actionDelete, resource) {
+	resource := permit.Resource{
+		Type:       resourceType,
+		Key:        found.ID,
+		Tenant:     demo.Tenant,
+		Attributes: map[string]any{"author": found.Author},
+	}
+	if !a.authorize(w, r, user, actionDelete, resource) {
 		return
 	}
 	a.blogs.Delete(id)
@@ -182,10 +183,9 @@ func (a *api) deleteBlog(w http.ResponseWriter, r *http.Request) {
 // authorize asks the PDP whether user may do action on resource. When the answer is no, or the
 // PDP doesn't answer, it writes the response and returns false.
 func (a *api) authorize(
-	w http.ResponseWriter, user, action string, resource enforcement.Resource,
+	w http.ResponseWriter, r *http.Request, user, action string, resource permit.Resource,
 ) bool {
-	permitted, err := a.permit.Check(
-		enforcement.UserBuilder(user).Build(), enforcement.Action(action), resource)
+	permitted, err := a.client.Check(r.Context(), permit.User{Key: user}, action, resource)
 	if err != nil {
 		a.log.Error("permission check failed",
 			"user", user, "action", action, "resource", resource.Type, "error", err)
@@ -207,7 +207,7 @@ func (a *api) permitWriteFailed(w http.ResponseWriter, operation string, err err
 		"Permit's API failed while %s. Check PERMIT_API_KEY and PERMIT_API_URL.", operation))
 }
 
-func describe(resource enforcement.Resource) string {
+func describe(resource permit.Resource) string {
 	if resource.Key == "" {
 		return "blogs"
 	}

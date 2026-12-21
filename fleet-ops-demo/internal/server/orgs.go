@@ -1,14 +1,14 @@
 package server
 
 import (
-	"context"
 	"fmt"
 	"log"
 	"maps"
 	"slices"
 	"time"
 
-	"github.com/permitio/permit-golang/pkg/models"
+	"github.com/permitio/permit-golang/v2"
+	"github.com/permitio/permit-golang/v2/models"
 
 	"fleetops/internal/model"
 	"fleetops/internal/permitapi"
@@ -100,7 +100,7 @@ func (a *App) orgAction(body actBody, key string) (obj, error) {
 			}
 		}
 		before := a.counts(key)
-		if err := permitapi.Call(func(ctx context.Context) error { return a.api.Tenants.Delete(ctx, key) }, 404); err != nil {
+		if err := a.permit.Tenants.Delete(ctx, key); err != nil {
 			return nil, fmt.Errorf("deleting tenant %s: %w", key, err)
 		}
 		a.forget(key)
@@ -170,20 +170,16 @@ func (a *App) forget(tenant string) {
 
 // leftIn counts what Permit still holds for a deleted organization.
 func (a *App) leftIn(tenant string) (instances, tuples, assignments int, err error) {
-	rows, err := permitapi.ListAll(func(ctx context.Context, page, perPage int) ([]models.ResourceInstanceRead, error) {
-		return permitapi.Deref(a.api.ResourceInstances.List(ctx, page, perPage, "", "", ""))
-	})
+	rows, err := permitapi.Collect(a.permit.ResourceInstances.All(ctx, nil))
 	if err != nil {
 		return 0, 0, 0, fmt.Errorf("listing resource instances: %w", err)
 	}
 	for _, i := range rows {
-		if i.Tenant != nil && *i.Tenant == tenant {
+		if i.Tenant == tenant {
 			instances++
 		}
 	}
-	links, err := permitapi.ListAll(func(ctx context.Context, page, perPage int) ([]models.RelationshipTupleRead, error) {
-		return permitapi.Deref(a.api.RelationshipTuples.List(ctx, page, perPage, "", "", "", ""))
-	})
+	links, err := permitapi.Collect(a.permit.RelationshipTuples.All(ctx, nil))
 	if err != nil {
 		return 0, 0, 0, fmt.Errorf("listing relationships: %w", err)
 	}
@@ -192,9 +188,7 @@ func (a *App) leftIn(tenant string) (instances, tuples, assignments int, err err
 			tuples++
 		}
 	}
-	roles, err := permitapi.ListAll(func(ctx context.Context, page, perPage int) ([]models.RoleAssignmentRead, error) {
-		return permitapi.Deref(a.api.RoleAssignments.List(ctx, page, perPage, "", "", ""))
-	})
+	roles, err := permitapi.Collect(a.permit.RoleAssignments.All(ctx, nil))
 	if err != nil {
 		return 0, 0, 0, fmt.Errorf("listing role assignments: %w", err)
 	}
@@ -217,9 +211,7 @@ func (a *App) merge(r *request, from, to string) error {
 			moving = append(moving, i)
 		}
 	}
-	tuples, err := permitapi.ListAll(func(ctx context.Context, page, perPage int) ([]models.RelationshipTupleRead, error) {
-		return permitapi.Deref(a.api.RelationshipTuples.List(ctx, page, perPage, from, "", "", ""))
-	})
+	tuples, err := permitapi.Collect(a.permit.RelationshipTuples.All(ctx, &permit.RelationshipTuplesListOptions{Tenant: from}))
 	if err != nil {
 		return fmt.Errorf("listing the relationships of %s: %w", from, err)
 	}
@@ -240,11 +232,9 @@ func (a *App) merge(r *request, from, to string) error {
 	if len(tuples) > 0 {
 		del := make([]models.RelationshipTupleDelete, len(tuples))
 		for n, t := range tuples {
-			del[n] = *models.NewRelationshipTupleDelete(t.Subject, t.Relation, t.Object)
+			del[n] = models.RelationshipTupleDelete{Subject: t.Subject, Relation: t.Relation, Object: t.Object}
 		}
-		if err := permitapi.Call(func(ctx context.Context) error {
-			return a.api.RelationshipTuples.BulkDelete(ctx, *models.NewRelationshipTupleDeleteBulkOperation(del))
-		}); err != nil {
+		if err := a.permit.RelationshipTuples.BulkDelete(ctx, del); err != nil {
 			return fmt.Errorf("removing the relationships of %s: %w", from, err)
 		}
 		// When the PDP still has them, a late deletion may strip the new links; holdLinks below repairs that.
@@ -252,7 +242,7 @@ func (a *App) merge(r *request, from, to string) error {
 			log.Printf("merge: deleting %s before the PDP dropped its links: %v", from, err)
 		}
 	}
-	if err := permitapi.Call(func(ctx context.Context) error { return a.api.Tenants.Delete(ctx, from) }, 404); err != nil {
+	if err := a.permit.Tenants.Delete(ctx, from); err != nil {
 		return fmt.Errorf("deleting tenant %s: %w", from, err)
 	}
 	if err := a.pdp.WaitGone(ids, 20*time.Second); err != nil {
@@ -263,19 +253,17 @@ func (a *App) merge(r *request, from, to string) error {
 		if i.Type == "asset" {
 			attrs["owner_org"], attrs["operator_org"] = to, to
 		}
-		body := models.ResourceInstanceCreate{Key: i.Key, Resource: i.Type, Tenant: ptr(to), Attributes: attrs}
-		if err := permitapi.CreateAgain(func(ctx context.Context) error { _, err := a.api.ResourceInstances.Create(ctx, body); return err }); err != nil {
+		body := models.ResourceInstanceCreate{Key: i.Key, Resource: i.Type, Tenant: to, Attributes: attrs}
+		if err := permitapi.CreateAgain(func() error { _, err := a.permit.ResourceInstances.Create(ctx, body); return err }); err != nil {
 			return fmt.Errorf("creating %s in %s: %w", i.ID(), to, err)
 		}
 		i.Tenant, i.Attributes = to, attrs
 	}
-	links := []models.RelationshipTupleCreate{{Subject: "org:" + to, Relation: "parent", Object: "org:" + from, Tenant: ptr(to)}}
+	links := []models.RelationshipTupleCreate{{Subject: "org:" + to, Relation: "parent", Object: "org:" + from, Tenant: to}}
 	for _, t := range tuples {
-		links = append(links, models.RelationshipTupleCreate{Subject: t.Subject, Relation: t.Relation, Object: t.Object, Tenant: ptr(to)})
+		links = append(links, models.RelationshipTupleCreate{Subject: t.Subject, Relation: t.Relation, Object: t.Object, Tenant: to})
 	}
-	if err := permitapi.Call(func(ctx context.Context) error {
-		return a.api.RelationshipTuples.BulkCreate(ctx, *models.NewRelationshipTupleCreateBulkOperation(links))
-	}); err != nil {
+	if err := a.permit.RelationshipTuples.BulkCreate(ctx, links); err != nil {
 		return fmt.Errorf("linking the tree of %s under %s: %w", from, to, err)
 	}
 	a.get("org:" + from).Parent = "org:" + to
@@ -284,10 +272,7 @@ func (a *App) merge(r *request, from, to string) error {
 		if i.Type == "asset" && str(i.Attributes["operator_org"]) == from {
 			attrs := maps.Clone(i.Attributes)
 			attrs["operator_org"] = to
-			if err := permitapi.Call(func(ctx context.Context) error {
-				_, err := a.api.ResourceInstances.Update(ctx, i.ID(), models.ResourceInstanceUpdate{Attributes: attrs})
-				return err
-			}); err != nil {
+			if _, err := a.permit.ResourceInstances.Update(ctx, i.ID(), models.ResourceInstanceUpdate{Attributes: models.Some(models.Attributes(attrs))}); err != nil {
 				return fmt.Errorf("updating the operator of %s: %w", i.ID(), err)
 			}
 			i.Attributes = attrs
@@ -296,12 +281,9 @@ func (a *App) merge(r *request, from, to string) error {
 	if len(roles) > 0 {
 		assign := make([]models.RoleAssignmentCreate, len(roles))
 		for n, ra := range roles {
-			assign[n] = *models.NewRoleAssignmentCreate(ra.Role, to, ra.User)
-			if ra.ResourceInstance != "" {
-				assign[n].ResourceInstance = ptr(ra.ResourceInstance)
-			}
+			assign[n] = models.RoleAssignmentCreate{User: ra.User, Role: ra.Role, Tenant: to, ResourceInstance: ra.ResourceInstance}
 		}
-		if err := permitapi.Call(func(ctx context.Context) error { _, err := a.api.Roles.BulkAssignRole(ctx, assign); return err }); err != nil {
+		if _, err := a.permit.RoleAssignments.BulkAssign(ctx, assign, nil); err != nil {
 			return fmt.Errorf("giving the people of %s their roles in %s: %w", from, to, err)
 		}
 	}

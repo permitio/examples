@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	permiterrors "github.com/permitio/permit-golang/pkg/errors"
+	"github.com/permitio/permit-golang/v2"
 
 	"goquickstart/internal/blog"
 	"goquickstart/internal/demo"
@@ -337,7 +337,7 @@ func TestSignupRejectsBadBodies(t *testing.T) {
 
 func TestSignupWhenTheUserAlreadyHasTheRole(t *testing.T) {
 	h := newHarness(t)
-	h.permit.AssignErr = permiterrors.NewPermitConflictError(nil)
+	h.permit.AssignErr = &permit.Error{StatusCode: http.StatusConflict}
 	body := `{"key": "viewer@example.com", "role": "viewer"}`
 	response := h.do(t, http.MethodPost, "/signup", "", body)
 	if response.Code != http.StatusCreated {

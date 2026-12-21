@@ -20,7 +20,12 @@ func main() {
 
 func run() int {
 	s := settings.MustLoad()
-	client := pdp.New(s, settings.Client(s))
+	permitClient, err := settings.Client(s)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	client := pdp.New(s, permitClient)
 
 	st := client.Status()
 	rules := yesNo(st.ActingOrgRule)

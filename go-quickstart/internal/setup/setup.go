@@ -12,20 +12,20 @@ import (
 	"strings"
 	"time"
 
-	"github.com/permitio/permit-golang/pkg/enforcement"
-	"github.com/permitio/permit-golang/pkg/models"
+	"github.com/permitio/permit-golang/v2"
+	"github.com/permitio/permit-golang/v2/models"
 
 	"goquickstart/internal/config"
 	"goquickstart/internal/demo"
-	"goquickstart/internal/permitclient"
 )
 
 // Permit is the part of the Permit SDK the setup calls. permitclient.Client implements it.
 type Permit interface {
 	Check(
-		user enforcement.User, action enforcement.Action, resource enforcement.Resource,
+		ctx context.Context, user permit.User, action string, resource permit.Resource,
+		opts ...permit.CheckOption,
 	) (bool, error)
-	SyncUser(ctx context.Context, user models.UserCreate) (*models.UserRead, error)
+	SyncUser(ctx context.Context, user models.UserCreate) error
 	AssignRole(ctx context.Context, userKey, roleKey, tenantKey string) error
 	ResourceExists(ctx context.Context, key string) (bool, error)
 }
@@ -133,15 +133,14 @@ func TerraformEnv(settings config.Settings, base []string) []string {
 }
 
 // seedUsers creates or updates each demo user and assigns its role in the demo tenant.
-func seedUsers(ctx context.Context, permit Permit) error {
+func seedUsers(ctx context.Context, client Permit) error {
 	for _, user := range demo.Users {
-		create := models.NewUserCreate(user.Key)
-		create.SetEmail(user.Key)
-		if _, err := permit.SyncUser(ctx, *create); err != nil {
+		err := client.SyncUser(ctx, models.UserCreate{Key: user.Key, Email: user.Key})
+		if err != nil {
 			return fmt.Errorf("syncing the user %s: %w", user.Key, err)
 		}
-		err := permit.AssignRole(ctx, user.Key, user.Role, demo.Tenant)
-		if err != nil && !permitclient.IsAlreadyExists(err) {
+		err = client.AssignRole(ctx, user.Key, user.Role, demo.Tenant)
+		if err != nil && !errors.Is(err, permit.ErrConflict) {
 			return fmt.Errorf("assigning %s the role %s: %w", user.Key, user.Role, err)
 		}
 	}
@@ -152,7 +151,7 @@ func seedUsers(ctx context.Context, permit Permit) error {
 type Expectation struct {
 	User     string
 	Action   string
-	Resource enforcement.Resource
+	Resource permit.Resource
 	Allowed  bool
 }
 
@@ -171,12 +170,13 @@ func (e Expectation) String() string {
 // Expectations are the demo checks, one for each kind of rule in main.tf, allowed and denied.
 func Expectations() []Expectation {
 	const owner, editor, viewer = "owner@example.com", "editor@example.com", "viewer@example.com"
-	blogs := enforcement.ResourceBuilder("blog").WithTenant(demo.Tenant).Build()
-	writtenBy := func(author string) enforcement.Resource {
-		return enforcement.ResourceBuilder("blog").
-			WithTenant(demo.Tenant).
-			WithAttributes(map[string]any{"author": author}).
-			Build()
+	blogs := permit.Resource{Type: "blog", Tenant: demo.Tenant}
+	writtenBy := func(author string) permit.Resource {
+		return permit.Resource{
+			Type:       "blog",
+			Tenant:     demo.Tenant,
+			Attributes: map[string]any{"author": author},
+		}
 	}
 	return []Expectation{
 		{User: viewer, Action: "read", Resource: blogs, Allowed: true},
@@ -191,17 +191,21 @@ func Expectations() []Expectation {
 // WaitForPDP asks the PDP every check until each gets the expected answer, and fails after
 // timeout. The PDP gets a policy change a few seconds after Permit stores it.
 func WaitForPDP(
-	ctx context.Context, permit Permit, expected []Expectation, timeout, interval time.Duration,
+	ctx context.Context, client Permit, expected []Expectation, timeout, interval time.Duration,
 ) error {
-	ctx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
+	// A timer, not a deadline on ctx: the SDK's own timeout would not bound a check then, and a PDP
+	// that hangs once would use up the whole wait.
+	deadline := time.NewTimer(timeout)
+	defer deadline.Stop()
 	for {
-		pending, lastErr := mismatches(permit, expected)
+		pending, lastErr := mismatches(ctx, client, expected)
 		if len(pending) == 0 {
 			return nil
 		}
 		select {
 		case <-ctx.Done():
+			return fmt.Errorf("waiting for the PDP: %w", ctx.Err())
+		case <-deadline.C:
 			message := fmt.Sprintf("after %s the PDP still doesn't answer as expected: %s",
 				timeout, strings.Join(pending, "; "))
 			if lastErr != nil {
@@ -213,12 +217,13 @@ func WaitForPDP(
 	}
 }
 
-func mismatches(permit Permit, expected []Expectation) ([]string, error) {
+func mismatches(
+	ctx context.Context, client Permit, expected []Expectation,
+) ([]string, error) {
 	var pending []string
 	var lastErr error
 	for _, e := range expected {
-		user := enforcement.UserBuilder(e.User).Build()
-		allowed, err := permit.Check(user, enforcement.Action(e.Action), e.Resource)
+		allowed, err := client.Check(ctx, permit.User{Key: e.User}, e.Action, e.Resource)
 		if err != nil {
 			lastErr = err
 			pending = append(pending, e.String()+" (no answer)")

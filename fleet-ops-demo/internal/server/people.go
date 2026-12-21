@@ -1,13 +1,13 @@
 package server
 
 import (
-	"context"
 	"fmt"
 	"slices"
 	"strings"
 	"time"
 
-	"github.com/permitio/permit-golang/pkg/models"
+	"github.com/permitio/permit-golang/v2"
+	"github.com/permitio/permit-golang/v2/models"
 
 	"fleetops/internal/model"
 	"fleetops/internal/pdp"
@@ -217,10 +217,7 @@ func (a *App) personAction(body actBody, key string) (obj, error) {
 			list[n] = t
 		}
 		attrs["certifications"] = list
-		if err := permitapi.Call(func(ctx context.Context) error {
-			_, err := a.api.Users.Update(ctx, key, models.UserUpdate{Attributes: attrs})
-			return err
-		}); err != nil {
+		if _, err := a.permit.Users.Update(ctx, key, models.UserUpdate{Attributes: models.Some(models.Attributes(attrs))}); err != nil {
 			return nil, fmt.Errorf("updating the attributes of %s: %w", key, err)
 		}
 		a.userAttrs[key] = attrs
@@ -297,7 +294,7 @@ func (a *App) personAction(body actBody, key string) (obj, error) {
 				return nil, err
 			}
 		}
-		if err := permitapi.Call(func(ctx context.Context) error { return a.api.Users.Delete(ctx, key) }, 404); err != nil {
+		if err := a.permit.Users.Delete(ctx, key); err != nil {
 			return nil, fmt.Errorf("deleting %s: %w", key, err)
 		}
 		delete(a.userAttrs, key)
@@ -311,9 +308,7 @@ func (a *App) personAction(body actBody, key string) (obj, error) {
 			}
 		}
 		// Nothing left behind: no role assignments for the person.
-		left, err := permitapi.ListAll(func(ctx context.Context, page, perPage int) ([]models.RoleAssignmentRead, error) {
-			return permitapi.Deref(a.api.RoleAssignments.List(ctx, page, perPage, key, "", ""))
-		})
+		left, err := permitapi.Collect(a.permit.RoleAssignments.All(ctx, &permit.RoleAssignmentsListOptions{Users: []string{key}}))
 		if err != nil {
 			return nil, fmt.Errorf("listing the role assignments of %s: %w", key, err)
 		}
@@ -424,15 +419,12 @@ func (a *App) accessAction(body actBody) (obj, error) {
 	list := []any{}
 	for _, g := range breakglassIn(attrs) {
 		if g.active(now) && g.Tenant != org { // expired grants and the old grant here are dropped
-			list = append(list, map[string]any{"tenant": g.Tenant, "incident_id": g.IncidentID, "expires_at": float64(g.ExpiresAt), "granted_by": g.GrantedBy})
+			list = append(list, g.attribute())
 		}
 	}
-	list = append(list, map[string]any{"tenant": grant.Tenant, "incident_id": grant.IncidentID, "expires_at": float64(grant.ExpiresAt), "granted_by": grant.GrantedBy})
+	list = append(list, grant.attribute())
 	attrs["breakglass"] = list
-	if err := permitapi.Call(func(ctx context.Context) error {
-		_, err := a.api.Users.Update(ctx, person, models.UserUpdate{Attributes: attrs})
-		return err
-	}); err != nil {
+	if _, err := a.permit.Users.Update(ctx, person, models.UserUpdate{Attributes: models.Some(models.Attributes(attrs))}); err != nil {
 		return nil, fmt.Errorf("updating the attributes of %s: %w", person, err)
 	}
 	a.userAttrs[person] = attrs

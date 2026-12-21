@@ -31,6 +31,11 @@ func run(log *slog.Logger) error {
 	if err != nil {
 		return err
 	}
+	client, err := permitclient.New(settings)
+	if err != nil {
+		return err
+	}
+	defer client.Close()
 	terraformDir := envOr("TERRAFORM_DIR", "terraform")
 	statePath, err := filepath.Abs(
 		envOr("TERRAFORM_STATE_PATH", filepath.Join(terraformDir, "terraform.tfstate")))
@@ -42,7 +47,7 @@ func run(log *slog.Logger) error {
 	defer stop()
 	return setup.Run(ctx, setup.Options{
 		Settings:     settings,
-		Permit:       permitclient.New(settings),
+		Permit:       client,
 		TerraformDir: terraformDir,
 		StatePath:    statePath,
 		Run:          runCommand,
