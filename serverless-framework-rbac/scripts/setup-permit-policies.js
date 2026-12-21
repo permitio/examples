@@ -105,14 +105,9 @@ export async function setupPermitPolicies(api, log) {
   }
 
   const { resource, ...relation } = parentRelation;
-  const listed = await step('list relations', () =>
+  const relations = await step('list relations', () =>
     api.resourceRelations.list({ resourceKey: resource }),
   );
-  // The SDK's type says an array, but permitio 2.7.7 returns the API's page: `{ data: [...] }`.
-  const page = /** @type {unknown} */ (listed);
-  const relations = Array.isArray(page)
-    ? /** @type {{ key: string }[]} */ (page)
-    : /** @type {{ data: { key: string }[] }} */ (page).data;
   if (relations.some((existing) => existing.key === relation.key)) {
     log(`kept relation ${resource} → ${relation.subject_resource} (${relation.key})`);
   } else {
@@ -148,10 +143,8 @@ export async function setupPermitPolicies(api, log) {
   }
 
   // The API's user_set, permission and resource_set filters match nothing when given keys, so the
-  // rules are listed once and matched here. The SDK requires the filter fields; undefined omits
-  // them.
-  const noFilter = /** @type {Parameters<Api['conditionSetRules']['list']>[0]} */ ({});
-  const rules = await step('list rules', () => api.conditionSetRules.list(noFilter));
+  // rules are listed once and matched here.
+  const rules = await step('list rules', () => api.conditionSetRules.list());
   for (const rule of abacRules) {
     const label = `${rule.user_set} may ${rule.permission} on ${rule.resource_set}`;
     const exists = rules.some(

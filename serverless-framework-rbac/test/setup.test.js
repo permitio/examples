@@ -4,13 +4,8 @@ import { tablesFrom } from '#scripts/create-local-tables';
 import { abacRules, resourceConfig, userSets } from '#scripts/policy';
 import { describeError, setupPermitPolicies, waitForPdp } from '#scripts/setup-permit-policies';
 
-/**
- * A fake of the Permit API parts the setup uses, holding what has been written.
- *
- * @param {{ relationsAsPage?: boolean }} [options] answer the relation list the way permitio 2.7.7
- *   does, as a page rather than an array
- */
-function fakeApi({ relationsAsPage = true } = {}) {
+/** A fake of the Permit API parts the setup uses, holding what has been written. */
+function fakeApi() {
   /** @type {Set<string>} */
   const resources = new Set();
   /** @type {Set<string>} */
@@ -37,7 +32,7 @@ function fakeApi({ relationsAsPage = true } = {}) {
       update: vi.fn(async () => {}),
     },
     resourceRelations: {
-      list: vi.fn(async () => (relationsAsPage ? { data: keyed(relations) } : keyed(relations))),
+      list: vi.fn(async () => keyed(relations)),
       create: vi.fn(
         async (/** @type {string} */ _r, /** @type {{ key: string }} */ rel) =>
           void relations.add(rel.key),
@@ -96,31 +91,28 @@ describe('setupPermitPolicies', () => {
     );
   });
 
-  it.each([true, false])(
-    'creates nothing twice on the next run (relations as a page: %s)',
-    async (relationsAsPage) => {
-      const api = fakeApi({ relationsAsPage });
-      await setupPermitPolicies(api, () => {});
-      vi.clearAllMocks();
-      await setupPermitPolicies(api, () => {});
-      for (const create of [
-        api.resources.create,
-        api.resourceAttributes.create,
-        api.resourceRelations.create,
-        api.conditionSets.create,
-        api.conditionSetRules.create,
-      ]) {
-        expect(create).not.toHaveBeenCalled();
-      }
-      expect(api.resources.update).toHaveBeenCalledTimes(2);
-      // An update never sends the key, the type or the resource of a set: the API refuses them.
-      expect(api.conditionSets.update).toHaveBeenCalledWith('departmental_hierarchy', {
-        name: 'Departmental Hierarchy',
-        description: expect.any(String),
-        conditions: expect.any(Object),
-      });
-    },
-  );
+  it('creates nothing twice on the next run', async () => {
+    const api = fakeApi();
+    await setupPermitPolicies(api, () => {});
+    vi.clearAllMocks();
+    await setupPermitPolicies(api, () => {});
+    for (const create of [
+      api.resources.create,
+      api.resourceAttributes.create,
+      api.resourceRelations.create,
+      api.conditionSets.create,
+      api.conditionSetRules.create,
+    ]) {
+      expect(create).not.toHaveBeenCalled();
+    }
+    expect(api.resources.update).toHaveBeenCalledTimes(2);
+    // An update never sends the key, the type or the resource of a set: the API refuses them.
+    expect(api.conditionSets.update).toHaveBeenCalledWith('departmental_hierarchy', {
+      name: 'Departmental Hierarchy',
+      description: expect.any(String),
+      conditions: expect.any(Object),
+    });
+  });
 
   it('names the step and the API error when a call fails', async () => {
     const api = fakeApi();

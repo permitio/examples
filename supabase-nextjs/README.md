@@ -19,7 +19,7 @@ app of the Permit blog post
 - Supabase Realtime updates vote counts and poll lists as they change.
 
 Stack: Next.js 16 (Pages Router), React 19, Tailwind CSS 4, `@supabase/supabase-js` 2,
-`permitio` 2.7, local Supabase (Supabase CLI), Edge Functions on Deno, and a local PDP
+`permitio` 3.1, local Supabase (Supabase CLI), Edge Functions on Deno, and a local PDP
 (`permitio/pdp-v2`) in Docker Compose. Nothing runs in Supabase's cloud.
 
 ## The policy

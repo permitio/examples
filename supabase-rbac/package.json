@@ -24,7 +24,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",
-    "permitio": "2.7.7",
+    "permitio": "3.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-router": "8.5.4"

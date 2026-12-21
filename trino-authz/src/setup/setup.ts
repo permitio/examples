@@ -104,7 +104,10 @@ export async function runSetup(log: Log): Promise<void> {
   }
 }
 
-/** One line for a failed setup, with the causes Permit gave. */
+/**
+ * One line for a failed setup, with the causes Permit gave. It stops at a Permit API error, whose
+ * own cause is the same failure again.
+ */
 export function describeError(error: unknown): string {
   const parts: string[] = [];
   let current: unknown = error;
@@ -113,11 +116,9 @@ export function describeError(error: unknown): string {
       const status = current.response?.status;
       const body = current.response?.data;
       parts.push(`${current.message} (${status ?? 'no response'}: ${JSON.stringify(body)})`);
-    } else if (current instanceof Error) {
-      parts.push(current.message);
-    } else {
-      parts.push(String(current));
+      break;
     }
+    parts.push(current instanceof Error ? current.message : String(current));
     current = current instanceof Error ? current.cause : undefined;
   }
   return parts.join(': ');

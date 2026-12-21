@@ -19,7 +19,7 @@ the app of the Permit blog post
   key or a user's token, so a user who skips the app and calls the Supabase API directly cannot get
   around Permit.
 
-Stack: React 19, Vite 8, React Router 8, `@supabase/supabase-js` 2, `permitio` 2.7, local Supabase
+Stack: React 19, Vite 8, React Router 8, `@supabase/supabase-js` 2, `permitio` 3.1, local Supabase
 (Supabase CLI), Edge Functions on Deno, and a local PDP (`permitio/pdp-v2`) in Docker Compose.
 Nothing runs in Supabase's cloud.
 

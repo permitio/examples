@@ -4,14 +4,11 @@
 import type {
   ConditionSetCreate,
   ConditionSetRuleCreate,
-  Permit,
   ResourceCreate,
+  ResourceRoleCreate,
   RoleCreate,
 } from 'permitio';
 import { ELIGIBLE_RIDER_RIDES, FREE_DELIVERY_FROM, type Role } from '#shared/types';
-
-/** permitio does not export this one by name. */
-type ResourceRoleCreate = Parameters<Permit['api']['resourceRoles']['create']>[1];
 
 /**
  * Permit suggests these four for a new resource. The app has no meal editing, so `update` is

@@ -39,7 +39,7 @@ describe('register', () => {
     const user = store.users.get('alice@example.com');
     expect(user).toMatchObject({ department: 'Engineering', classification: 'Admin' });
     expect(await bcrypt.compare('correct-horse-battery', user?.password ?? '')).toBe(true);
-    expect(permit.api.syncUser).toHaveBeenCalledWith({
+    expect(permit.api.users.sync).toHaveBeenCalledWith({
       key: 'alice@example.com',
       email: 'alice@example.com',
       attributes: { department: 'Engineering', classification: 'Admin' },
@@ -67,15 +67,15 @@ describe('register', () => {
 
   it('refuses an email that is already registered, without touching Permit', async () => {
     await register(apiEvent({ body: REGISTRATION }));
-    permit.api.syncUser.mockClear();
+    permit.api.users.sync.mockClear();
     const again = await register(apiEvent({ body: { ...REGISTRATION, department: 'QA' } }));
     expect(again.statusCode).toBe(409);
-    expect(permit.api.syncUser).not.toHaveBeenCalled();
+    expect(permit.api.users.sync).not.toHaveBeenCalled();
     expect(store.users.get('alice@example.com')?.department).toBe('Engineering');
   });
 
   it('removes the user again when Permit rejects the sync', async () => {
-    permit.api.syncUser.mockRejectedValueOnce(new Error('Permit is down'));
+    permit.api.users.sync.mockRejectedValueOnce(new Error('Permit is down'));
     const result = await register(apiEvent({ body: REGISTRATION }));
     expect(result.statusCode).toBe(500);
     expect(store.users.has('alice@example.com')).toBe(false);

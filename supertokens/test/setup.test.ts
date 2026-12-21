@@ -95,8 +95,10 @@ describe('runSetup on a second run', () => {
 
     const error = await run().catch((caught: unknown) => caught);
 
-    expect(describeError(error)).toContain('Could not update role Friend');
-    expect(describeError(error)).toContain('bad permission');
+    expect(describeError(error)).toBe(
+      'Could not update role Friend\n' +
+        '  caused by: Request failed with status code 422 (HTTP 422) {"message":"bad permission"}',
+    );
   });
 });
 
