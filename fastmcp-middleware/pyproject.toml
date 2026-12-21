@@ -9,7 +9,6 @@ authors = [{ name = "Or Weis", email = "or@permit.io" }]
 keywords = ["authorization", "fastmcp", "mcp", "middleware", "permit"]
 classifiers = [
     "Development Status :: 4 - Beta",
-    "Framework :: FastMCP",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3 :: Only",
@@ -50,6 +49,7 @@ dev = [
     "pytest==9.2.0",
     "pytest-asyncio==1.5.0",
     "ruff==0.17.7",
+    "trove-classifiers==2026.9.21.13",
     "ty==1.4.0",
 ]
 
