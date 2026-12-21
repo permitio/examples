@@ -207,11 +207,11 @@ importers:
         specifier: 9.6.0
         version: 9.6.0(@emotion/cache@11.14.0)(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1))(@types/react@19.3.3)(next@16.5.1(@playwright/test@1.65.2)(@types/node@24.19.4)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@teamhanko/hanko-elements':
-        specifier: 3.2.0
-        version: 3.2.0
+        specifier: 3.2.1
+        version: 3.2.1
       jose:
-        specifier: 6.3.0
-        version: 6.3.0
+        specifier: 6.3.1
+        version: 6.3.1
       next:
         specifier: 16.5.1
         version: 16.5.1(@playwright/test@1.65.2)(@types/node@24.19.4)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1296,11 +1296,11 @@ packages:
   '@swc/helpers@0.5.24':
     resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
 
-  '@teamhanko/hanko-elements@3.2.0':
-    resolution: {integrity: sha512-YzI7BZrk8D7HV6QEw1QusRSZTG79S+sWp6HLCaQ+23T3pCbairMuiISsNIvyZywqz30cpognwNeNCXgRgaQwSg==}
+  '@teamhanko/hanko-elements@3.2.1':
+    resolution: {integrity: sha512-CXF8aLou2qZ87nCgkgw6m61JjMHBT+G1jzUsUJkKi71icv/UzmyjMT9pANbmkM+bkrRyxFE0JP/Y9Yr9EqSqMg==}
 
-  '@teamhanko/hanko-frontend-sdk@3.2.0':
-    resolution: {integrity: sha512-I4rsFwXVFlH+kP/851O+RYK5WLoYLs14zbylQh/8ReSW/45OrbkdM6bh8YREkLNz10STKQOrx7l+BEJ6i0jjNA==}
+  '@teamhanko/hanko-frontend-sdk@3.2.1':
+    resolution: {integrity: sha512-TTDhMt5o7cNRRcL/tBYn2vc8gLuDxv/iX3LM2aR4P+e8S6IZWJXSB2aRWE0OBgScbDraC4l1pCH5ghvPAVCcWQ==}
 
   '@teamhanko/preact-custom-element@4.2.2':
     resolution: {integrity: sha512-3djCQr25IxQIgpidxD8J0fTQ7/hMuoa5Nmv7delQc6sX4kXgv9e/pE01cywpmGZLi69H1KUH4dmZ4cPPJQrsQQ==}
@@ -1731,8 +1731,8 @@ packages:
     resolution: {integrity: sha512-XVm7LOeLpTW4jV19QSH38vkswxoLud8sQ57YwJVTPWdiaI9I8keEhGFpBlslyVsgdQy4Opg8QOLb8YRgsyZiQg==}
     engines: {node: '>=10'}
 
-  jose@6.3.0:
-    resolution: {integrity: sha512-LlJZRLi7aBKfJWPFaikQ28HrxWWDU6a0j6zW0L/N+4rpZ5zdTWuf6QlBwGlsJufZuh/rajqt1Hx4JIZ6LaSqFg==}
+  jose@6.3.1:
+    resolution: {integrity: sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg==}
 
   joycon@3.1.1:
     resolution: {integrity: sha512-34wB/Y7MW7bzjKRjUKTa46I2Z7eV62Rkhva+KkopW7Qvv/OSWBqvkSY7vusOPrNuZcUG3tApvdVgNB8POj3SPw==}
@@ -2981,17 +2981,17 @@ snapshots:
 
   '@swc/helpers@0.5.24': {}
 
-  '@teamhanko/hanko-elements@3.2.0':
+  '@teamhanko/hanko-elements@3.2.1':
     dependencies:
       '@denysvuika/preact-translate': 0.6.0(preact@10.29.8)
-      '@teamhanko/hanko-frontend-sdk': 3.2.0
+      '@teamhanko/hanko-frontend-sdk': 3.2.1
       '@teamhanko/preact-custom-element': 4.2.2(preact@10.29.8)
       classnames: 2.5.1
       preact: 10.29.8
     transitivePeerDependencies:
       - preact-render-to-string
 
-  '@teamhanko/hanko-frontend-sdk@3.2.0':
+  '@teamhanko/hanko-frontend-sdk@3.2.1':
     dependencies:
       '@types/js-cookie': 3.0.6
 
@@ -3355,7 +3355,7 @@ snapshots:
 
   is-retry-allowed@2.2.0: {}
 
-  jose@6.3.0: {}
+  jose@6.3.1: {}
 
   joycon@3.1.1: {}
 
