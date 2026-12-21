@@ -22,6 +22,12 @@ says what to change.
 - A tool call is refused when its arguments don't match the tool's input schema, like `"5"` for an
   integer, so that Permit and the tool see the same value.
 - `completion/complete` also needs `read` on the prompt or resource template it completes.
+- A tool argument named `tenant` no longer chooses the tenant when `tool_argument_prefix` is empty.
+  Every request is checked in the Permit client's default tenant.
+- `_extract_principal_info` is removed. A subclass that still has it raises `TypeError` when it is
+  created. Use a FastMCP `TokenVerifier` with `identity_mode` `token`.
+- In `jwt` mode, an `identity_header_regex` that isn't a valid pattern or has no group raises
+  `ValueError` when the middleware is created.
 - Removed: the global `SETTINGS`, the setting `known_methods`, the user attributes `type` and
   `header`, `permit_fastmcp.logger_config` and `permit_fastmcp.example_server`.
 

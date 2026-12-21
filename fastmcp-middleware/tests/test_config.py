@@ -20,6 +20,22 @@ from permit_fastmcp.middleware.middleware import PermitMcpMiddleware
             {"identity_mode": "jwt", "identity_jwt_secret": "s", "jwt_algorithms": ["none"]},
             "PERMIT_MCP_JWT_ALGORITHMS",
         ),
+        (
+            {
+                "identity_mode": "jwt",
+                "identity_jwt_secret": "s",
+                "identity_header_regex": "Bearer .+",
+            },
+            "PERMIT_MCP_IDENTITY_HEADER_REGEX must have a group",
+        ),
+        (
+            {
+                "identity_mode": "jwt",
+                "identity_jwt_secret": "s",
+                "identity_header_regex": "Bearer (.+",
+            },
+            "PERMIT_MCP_IDENTITY_HEADER_REGEX is not a valid",
+        ),
         ({"identity_mode": "header"}, "PERMIT_MCP_IDENTITY_HEADER"),
         ({"identity_mode": "fixed", "identity_fixed_value": ""}, "IDENTITY_FIXED_VALUE"),
         ({"identity_mode": "source"}, "identity_mode"),
@@ -48,6 +64,15 @@ def test_arguments_win_over_the_environment(monkeypatch):
 def test_a_missing_api_key_does_not_start():
     with pytest.raises(ValueError, match="PERMIT_MCP_PERMIT_API_KEY"):
         PermitMcpMiddleware()
+
+
+def test_a_subclass_that_overrides_the_old_identity_method_does_not_start():
+    class Custom(PermitMcpMiddleware):
+        def _extract_principal_info(self, context):
+            return "alice", {}
+
+    with pytest.raises(TypeError, match="_extract_principal_info"):
+        Custom(permit_api_key="key")
 
 
 def test_other_variables_in_the_env_file_are_ignored(tmp_path):

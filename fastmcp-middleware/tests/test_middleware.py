@@ -562,6 +562,39 @@ async def test_another_claim_can_name_the_user():
     assert permit.checks[0][0]["key"] == "bob@example.com"
 
 
+@pytest.mark.parametrize("user_id", [0, 42])
+async def test_a_whole_number_can_name_the_user(user_id):
+    claims = {"user_id": user_id}
+    in_jwt_mode, in_token_mode = FakePermit(), FakePermit()
+    settings = JWT_MODE.model_copy(update={"identity_jwt_field": "user_id"})
+    await call_over_http(server(in_jwt_mode, settings), jwt.encode(claims, SECRET))
+    verifier = StaticTokenVerifier({"t": {"client_id": "app", "scopes": [], **claims}})
+    settings = Settings(identity_jwt_field="user_id")
+    await call_over_http(server(in_token_mode, settings, verifier), "t")
+    for permit in (in_jwt_mode, in_token_mode):
+        user = permit.checks[0][0]
+        assert user["key"] == str(user_id)
+        assert user["attributes"]["jwt"]["user_id"] == user_id
+
+
+@pytest.mark.parametrize("user_id", [True, 1.5, "", None, ["bob"]])
+async def test_no_other_claim_value_names_the_user(user_id):
+    permit = FakePermit()
+    settings = JWT_MODE.model_copy(update={"identity_jwt_field": "user_id"})
+    with pytest.raises(McpError) as refusal:
+        await call_over_http(server(permit, settings), jwt.encode({"user_id": user_id}, SECRET))
+    assert refusal.value.error.data == "the token names no user"
+    assert permit.checks == []
+
+
+async def test_the_header_pattern_can_leave_text_after_the_token():
+    permit = FakePermit()
+    settings = JWT_MODE.model_copy(update={"identity_header_regex": "Bearer ([^;]+)"})
+    token = jwt.encode({"sub": "bob"}, SECRET)
+    await call_over_http(server(permit, settings), headers={"Authorization": f"Bearer {token};v=1"})
+    assert permit.checks[0][0]["key"] == "bob"
+
+
 async def test_header_mode_uses_the_proxies_header():
     permit = FakePermit()
     settings = Settings(identity_mode="header", identity_header="X-User")

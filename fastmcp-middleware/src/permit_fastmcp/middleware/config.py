@@ -1,3 +1,4 @@
+import re
 from enum import StrEnum
 from typing import Self
 
@@ -48,6 +49,7 @@ class Settings(BaseSettings):
     # The claim that holds the user's key, in `token` and `jwt` modes.
     identity_jwt_field: str = "sub"
     identity_header: str = "Authorization"
+    # Matched from the start of the header. Its first group is the JWT.
     identity_header_regex: str = r"[Bb]earer (.+)"
     identity_jwt_secret: str = Field(default="", repr=False)
     identity_jwt_audience: str | None = None
@@ -68,6 +70,14 @@ class Settings(BaseSettings):
                     "PERMIT_MCP_JWT_ALGORITHMS must list only HS* algorithms (a shared secret) "
                     "or only public key algorithms"
                 )
+                raise ValueError(msg)
+            try:
+                groups = re.compile(self.identity_header_regex).groups
+            except re.error as error:
+                msg = f"PERMIT_MCP_IDENTITY_HEADER_REGEX is not a valid pattern: {error}"
+                raise ValueError(msg) from error
+            if not groups:
+                msg = "PERMIT_MCP_IDENTITY_HEADER_REGEX must have a group that holds the JWT"
                 raise ValueError(msg)
         if (
             self.identity_mode is IdentityMode.header
