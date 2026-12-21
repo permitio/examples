@@ -2,11 +2,11 @@
 # resource sets (ABAC), and the blog-to-comment relation that makes a blog's author a moderator of
 # its comments (ReBAC). The Compose `setup` service applies it; see README.md.
 terraform {
-  required_version = ">= 1.5.0"
+  required_version = ">= 1.5.7"
   required_providers {
     permitio = {
       source  = "permitio/permit-io"
-      version = "0.0.27"
+      version = "1.2.0"
     }
   }
   # setup/setup.sh passes the state file's path with -backend-config.
