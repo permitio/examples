@@ -1,0 +1,16 @@
+# The harness's own PDP, connected to the local Permit backend and never to Permit cloud.
+name: fastmcp-mw-policy
+services:
+  pdp:
+    image: permitio/pdp-v2:0.9.17
+    container_name: fastmcp-mw-policy-pdp
+    environment:
+      PDP_API_KEY: ${PERMIT_API_KEY:?}
+      PDP_CONTROL_PLANE: http://host.docker.internal:8000
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["127.0.0.1:${PDP_PORT:?}:7000"]
+    networks: [default, permit-local]
+networks:
+  # Holds the relays for the in-cluster hostnames that the local backend gives a PDP.
+  permit-local:
+    external: true

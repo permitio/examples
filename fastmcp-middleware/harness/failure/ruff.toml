@@ -1,0 +1,8 @@
+extend = "../../pyproject.toml"
+# So that imports of harness and permit_fastmcp sort as this project's own.
+src = ["../..", "../../src"]
+
+# The harness starts docker, uv and Python servers, with arguments it builds itself.
+[lint.extend-per-file-ignores]
+"*.py" = ["S101", "S603", "S607"]
+"test_*.py" = ["D", "ANN"]

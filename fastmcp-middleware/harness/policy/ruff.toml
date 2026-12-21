@@ -1,0 +1,8 @@
+extend = "../../pyproject.toml"
+# Relative to this file. Tells first-party imports from the others, as at the package root.
+src = ["../..", "../../src"]
+
+[lint.per-file-ignores]
+# As in tests/: assert is how pytest checks, and tests and fixtures need no docstrings.
+# S603 and S607: the fixture runs the docker command found on PATH, with fixed arguments.
+"*.py" = ["S101", "S603", "S607", "D", "ANN"]

@@ -1,0 +1,24 @@
+name: fastmcp-mw-identity
+
+services:
+  pdp:
+    container_name: fastmcp-mw-identity-pdp
+    image: permitio/pdp-v2:0.9.17
+    environment:
+      PDP_API_KEY: ${PERMIT_API_KEY:?pass an env file that sets PERMIT_API_KEY}
+      PDP_CONTROL_PLANE: ${PERMIT_API_URL:-http://host.docker.internal:8000}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    ports: ['127.0.0.1:${PDP_PORT:-7941}:7000']
+    networks: [default, permit-local]
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:7000/healthy']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+networks:
+  # The local Permit stack's network. A local backend hands the PDP in-cluster hostnames, which
+  # only resolve here.
+  permit-local:
+    external: true
