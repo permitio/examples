@@ -45,7 +45,7 @@ is safe to run again: it updates what exists.
 ## Run it with Docker Compose
 
 You need Docker, the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started)
-(tested with 3.5.0) and a [Permit.io account](https://app.permit.io/).
+(tested with 3.6.0) and a [Permit.io account](https://app.permit.io/).
 
 ```sh
 cp .env.example .env

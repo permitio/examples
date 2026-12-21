@@ -44,7 +44,7 @@ Reading the list needs no sign-in: the app reads the table directly, as in the p
 ## Run it with Docker Compose
 
 You need Docker, the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started)
-(tested with 3.5.0) and a [Permit.io account](https://app.permit.io/).
+(tested with 3.6.0) and a [Permit.io account](https://app.permit.io/).
 
 ```sh
 cp .env.example .env
