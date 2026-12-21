@@ -82,7 +82,7 @@
         "environment_id": "fake-environment"
       }
     },
-    "GET /v2/facts/fake-project/fake-environment/resource_instances?tenant=riders-of-rohan-llc&resource=ean": {
+    "GET /v2/facts/fake-project/fake-environment/resource_instances?tenant=riders-of-rohan-llc&resource=ean&page=1&per_page=100": {
       "status": 200,
       "body": []
     },

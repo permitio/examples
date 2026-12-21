@@ -3,7 +3,6 @@ import {
   type ConditionSetRuleCreate,
   type Permit,
   PermitApiError,
-  type RoleAssignmentRead,
 } from 'permitio';
 import {
   ACTION,
@@ -26,11 +25,7 @@ export interface PolicyApi {
   conditionSets: Pick<Api['conditionSets'], 'create' | 'update'>;
   conditionSetRules: Pick<Api['conditionSetRules'], 'create'>;
   users: Pick<Api['users'], 'sync'>;
-  roleAssignments: {
-    list(params: { user: string; tenant: string }): Promise<RoleAssignmentRead[]>;
-    assign: Api['roleAssignments']['assign'];
-    unassign: Api['roleAssignments']['unassign'];
-  };
+  roleAssignments: Pick<Api['roleAssignments'], 'list' | 'assign' | 'unassign'>;
 }
 
 export type Log = (line: string) => void;

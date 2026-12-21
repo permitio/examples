@@ -28,11 +28,11 @@ export function fakePermit(initialRoles: Record<string, string[]> = {}) {
   const bulkCheck = vi.fn<Permit['bulkCheck']>(async (checks) =>
     checks.map((c) => answer(c.user, String(c.action), c.resource)),
   );
-  const sync = vi.fn<Users['sync']>(async (user) => {
+  const sync = vi.fn(async (user: UserCreate) => {
     const created = !users.has(user.key);
     users.set(user.key, user);
     return { user: { ...user, id: user.key } as UserRead, created };
-  });
+  }) as unknown as Users['sync'] & ReturnType<typeof vi.fn>;
   const getAssignedRoles = vi.fn(async ({ user }: { user: string }) =>
     (roles.get(user) ?? []).map(
       (role) => ({ role, user, tenant: 'default' }) as RoleAssignmentRead,

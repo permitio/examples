@@ -30,8 +30,6 @@ export interface PolicyApi {
   users: Pick<Api['users'], 'sync' | 'getAssignedRoles' | 'assignRole' | 'unassignRole'>;
 }
 
-type RuleFilter = Parameters<Api['conditionSetRules']['list']>[0];
-
 export type Log = (line: string) => void;
 
 /** Permit's built-in resource that holds the user attributes. */
@@ -153,12 +151,11 @@ export async function writePolicy(api: PolicyApi, log: Log): Promise<void> {
 
   const granted: ConditionSetRuleRead[] = [];
   for (const { key: userSet } of USER_SETS) {
-    // The SDK's type asks for all three filters, but the API takes each on its own and the SDK
-    // leaves out the ones that are undefined.
-    const filter = { userSetKey: userSet } as RuleFilter;
     // Permit read: the user set's rules (api.conditionSetRules.list).
     granted.push(
-      ...(await step(`list rules of ${userSet}`, () => api.conditionSetRules.list(filter))),
+      ...(await step(`list rules of ${userSet}`, () =>
+        api.conditionSetRules.list({ userSetKey: userSet }),
+      )),
     );
   }
   const grantedLabels = new Set(granted.map(ruleLabel));

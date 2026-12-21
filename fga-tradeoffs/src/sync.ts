@@ -61,13 +61,12 @@ export async function clearExampleData(api: PermitApi): Promise<number> {
       writes++;
     }
   }
-  // The filters are optional in the API, but the SDK's type requires all three. The permission
-  // filter is left out: Permit's API matches it against the action key alone (`read`), not the
-  // `visit:read` form the SDK documents, so the rule is picked out here instead.
-  const filters = { userSetKey: ROLE_USER_SET, resourceSetKey: ALLOWED_VISIT_RULE.resource_set };
-  const rules = await api.conditionSetRules.list(
-    filters as Parameters<PermitApi['conditionSetRules']['list']>[0],
-  );
+  // The permission filter is left out: it matches the action key alone (`read`), not the
+  // `visit:read` form a rule has, so the rule is picked out here instead.
+  const rules = await api.conditionSetRules.list({
+    userSetKey: ROLE_USER_SET,
+    resourceSetKey: ALLOWED_VISIT_RULE.resource_set,
+  });
   if (rules.some((rule) => rule.permission === ALLOWED_VISIT_RULE.permission)) {
     await api.conditionSetRules.delete(ALLOWED_VISIT_RULE);
     writes++;

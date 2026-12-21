@@ -138,7 +138,7 @@ git grep -n "// Permit \(check\|read\|write\):" src
 ## Changes from the original
 
 - TypeScript and ESM on Node 24, without a build step; Express 5, which passes a rejected
-  middleware promise to the error handler; permitio 2.7.7
+  middleware promise to the error handler; permitio 3.1.0
   (was 1.1.5). `body-parser`, `dotenv`, `jsdom`, `http-errors` and `nodemon` are gone: Express and
   Node do their jobs, or nothing used them. Jest is replaced with Vitest.
 - The environment variables are the SDK's: `PERMIT_API_KEY` (was `PERMIT_SDK_SECRET`) and

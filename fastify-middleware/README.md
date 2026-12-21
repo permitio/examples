@@ -139,7 +139,7 @@ The policy setup wrote, in Permit's policy editor: `writer` may create only in t
 
 ## Changes from the original
 
-- Fastify 5.12.9 (was 4.15), permitio 2.7.7 (was 1.1.5), TypeScript ESM on Node 24 without a build
+- Fastify 5.12.9 (was 4.15), permitio 3.1.0 (was 1.1.5), TypeScript ESM on Node 24 without a build
   step (was CommonJS compiled by `tsc`). `dotenv` and `tsup` are gone: Node reads `.env` and runs
   the TypeScript sources.
 - The authorization hook was an `async` function that also took Fastify's `done` callback, and

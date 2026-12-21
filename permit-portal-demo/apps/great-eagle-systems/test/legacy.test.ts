@@ -74,6 +74,14 @@ const askingPermit =
   (grants: readonly Grant[]) => async (pairs: ReadonlyArray<{ user: string; account: string }>) =>
     pairs.map((p) => permitAllows(grants, p.user, account(p.account)));
 
+/** The page of role assignments the legacy app asks for. */
+interface RolePage {
+  user: string;
+  tenant: string;
+  page: number;
+  perPage: number;
+}
+
 /**
  * The Permit SDK as the legacy app uses it, over a directory of users and role assignments. It
  * starts as Permit does after the seed: Sam and Frodo hold what mapping v1 gives them. It records
@@ -164,7 +172,7 @@ class FakePermit implements LegacyPermit {
       },
     },
     roleAssignments: {
-      list: async ({ user, tenant, page, perPage }) => {
+      list: (async ({ user, tenant, page, perPage }: RolePage) => {
         this.reachable();
         if (this.assignmentsDown) throw this.assignmentsDown;
         this.assignmentsRead.push(user);
@@ -176,7 +184,7 @@ class FakePermit implements LegacyPermit {
                 .map((g) => ({ role: g.role, resource_instance: g.resource ?? null }))
             : [];
         return rows.slice((page - 1) * perPage, page * perPage);
-      },
+      }) as unknown as LegacyPermit['api']['roleAssignments']['list'],
     },
   };
 
