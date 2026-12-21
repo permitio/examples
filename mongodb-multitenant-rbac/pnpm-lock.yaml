@@ -195,14 +195,14 @@ importers:
         specifier: 5.3.0
         version: 5.3.0
       express-rate-limit:
-        specifier: 8.7.5
-        version: 8.7.5(express@5.3.0)
+        specifier: 8.7.6
+        version: 8.7.6(express@5.3.0)
       jose:
-        specifier: 6.3.0
-        version: 6.3.0
+        specifier: 6.3.1
+        version: 6.3.1
       mongoose:
-        specifier: 9.13.2
-        version: 9.13.2
+        specifier: 9.13.5
+        version: 9.13.5
       permitio:
         specifier: 2.7.7
         version: 2.7.7(debug@4.4.3)
@@ -1001,8 +1001,8 @@ packages:
     resolution: {integrity: sha512-KfYbmpRm0VbLjEvVa9yGwCi9GI34xvi7A/HXYWQO65CSD2u3MczUJSuwXKFIxlGsgBQizV9q5J9NHj4VG0n+pA==}
     engines: {node: '>=12.0.0'}
 
-  express-rate-limit@8.7.5:
-    resolution: {integrity: sha512-wi+v38cx2EqD0JnhE/e74o5tFqKWUOAPFJIgyEiqJ8v2MNpoOAA3kI2hXYOI+YM+HE5yqbdAlVxm2GqOIeYOgA==}
+  express-rate-limit@8.7.6:
+    resolution: {integrity: sha512-dJhOEVq65pkGdDvM1sw/w8FbZTC+zvbfK53sW/7wXLnIaNw6p9lD9R5jz87T1XAyOKrxU8ICDlibW9VvlZ9p4Q==}
     engines: {node: '>= 16'}
     peerDependencies:
       express: '>= 4.11'
@@ -1131,8 +1131,8 @@ packages:
     resolution: {integrity: sha512-XVm7LOeLpTW4jV19QSH38vkswxoLud8sQ57YwJVTPWdiaI9I8keEhGFpBlslyVsgdQy4Opg8QOLb8YRgsyZiQg==}
     engines: {node: '>=10'}
 
-  jose@6.3.0:
-    resolution: {integrity: sha512-LlJZRLi7aBKfJWPFaikQ28HrxWWDU6a0j6zW0L/N+4rpZ5zdTWuf6QlBwGlsJufZuh/rajqt1Hx4JIZ6LaSqFg==}
+  jose@6.3.1:
+    resolution: {integrity: sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg==}
 
   joycon@3.1.1:
     resolution: {integrity: sha512-34wB/Y7MW7bzjKRjUKTa46I2Z7eV62Rkhva+KkopW7Qvv/OSWBqvkSY7vusOPrNuZcUG3tApvdVgNB8POj3SPw==}
@@ -1299,8 +1299,8 @@ packages:
       socks:
         optional: true
 
-  mongoose@9.13.2:
-    resolution: {integrity: sha512-feQdih/gpEsJmbsI/DkC8hHj6Fmh+HAh4ll7nezQx4eiKctKl8Yr6aQnDyQpsWDxCwbA3r/V5mr5vHEWfuwtqA==}
+  mongoose@9.13.5:
+    resolution: {integrity: sha512-+ZuNeMomvOm5A2SkvHZMzk5nllyw9TCT3bcdzeZFkxOBVJGtKgfHQk5aEuRaYcaB4YMKTwFpaPOCrWFiD9f9xg==}
     engines: {node: '>=20.19.0'}
 
   mpath@0.9.0:
@@ -2231,7 +2231,7 @@ snapshots:
 
   expect-type@1.4.0: {}
 
-  express-rate-limit@8.7.5(express@5.3.0):
+  express-rate-limit@8.7.6(express@5.3.0):
     dependencies:
       debug: 4.4.3
       express: 5.3.0
@@ -2387,7 +2387,7 @@ snapshots:
 
   is-retry-allowed@2.2.0: {}
 
-  jose@6.3.0: {}
+  jose@6.3.1: {}
 
   joycon@3.1.1: {}
 
@@ -2487,7 +2487,7 @@ snapshots:
       bson: 7.3.4
       mongodb-connection-string-url: 7.0.3
 
-  mongoose@9.13.2:
+  mongoose@9.13.5:
     dependencies:
       '@standard-schema/spec': 1.1.0
       kareem: 3.4.1
