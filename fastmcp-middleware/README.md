@@ -119,6 +119,12 @@ There are no arguments yet when tools are listed. A tool that the policy allows 
 arguments is therefore left out of the list, although the user can call it. Set `filter_lists` to
 `false` to list everything; calls are still checked.
 
+A resource template is checked with its URI template, like `notes://{id}`, as `resource_uri`. A rule
+on a concrete URI hides the template from the list, but matching reads still work.
+
+Bypassing a list method shows the whole list. Bypassing `tools/call`, `resources/read` or
+`prompts/get` also shows all of those entries, once the user has the `list` action.
+
 ## Rules on tool arguments (ABAC)
 
 Each argument reaches Permit as the resource attribute `arg_<name>`. To allow a tool only for some

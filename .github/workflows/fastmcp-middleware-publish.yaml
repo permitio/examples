@@ -122,6 +122,6 @@ jobs:
         run: |
           version=${TAG#permit-fastmcp-v}
           pypi=https://pypi.org/project/permit-fastmcp/$version/
-          readme=$GITHUB_SERVER_URL/$GH_REPO/blob/$TAG/fastmcp-middleware/README.md
+          changelog=$GITHUB_SERVER_URL/$GH_REPO/blob/$TAG/fastmcp-middleware/CHANGELOG.md
           gh release create "$TAG" dist/* --verify-tag --title "permit-fastmcp $version" \
-            --notes "[PyPI]($pypi) | [README and changelog]($readme)"
+            --notes "[PyPI]($pypi) | [Changelog]($changelog)"

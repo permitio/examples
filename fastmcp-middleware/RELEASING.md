@@ -7,8 +7,8 @@ release.
 
 ## Release a version
 
-1. In a pull request, set the version and commit `pyproject.toml` and `uv.lock`. Update the
-   changelog too.
+1. In a pull request, set the version and commit `pyproject.toml` and `uv.lock`. In
+   [CHANGELOG.md](CHANGELOG.md), describe the version and give it the release date.
 
    ```bash
    cd fastmcp-middleware

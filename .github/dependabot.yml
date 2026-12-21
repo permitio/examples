@@ -1844,3 +1844,10 @@ updates:
         update-types: [minor, patch]
         patterns:
           - '*'
+  # docker-compose.yml pins the PDP.
+  - package-ecosystem: docker-compose
+    directory: /fastmcp-middleware
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
