@@ -188,7 +188,7 @@ The client gets the JSON-RPC error `-32010`, `Unauthorized`. Its `data` is one o
 | `the token names no user`           | The claim `identity_jwt_field` is missing, empty, or neither text nor a whole number |
 | `no identity header`                | `jwt` or `header` mode, and the header is missing          |
 | `malformed identity header`         | The header doesn't match `identity_header_regex`           |
-| `invalid token`                     | The JWT's signature, expiry or audience is wrong           |
+| `invalid token`                     | The JWT's signature, expiry or audience is wrong, or `identity_jwt_secret` or `jwt_algorithms` doesn't fit it. The reason is in the server's log. |
 
 A tool call that Permit allows but whose arguments don't match the tool's input schema gets a tool
 error instead ([why](#rules-on-tool-arguments-abac)).
@@ -203,7 +203,8 @@ PERMIT_MCP_BYPASSED_METHODS='["*"]' fastmcp inspect server.py
 ```
 
 Nothing is allowed when Permit can't be asked, and Permit isn't asked when there is no user.
-Invalid settings raise `ValueError` when the middleware is created.
+Invalid settings raise `ValueError` when the middleware is created. A key or an algorithm that
+doesn't fit your tokens shows only when a token arrives, as `invalid token`.
 
 Decisions are logged by the logger `permit_fastmcp.middleware`: denials as `WARNING`, the rest as
 `INFO`, which Python hides until you configure logging. Each line names the user, the resource and
@@ -265,8 +266,8 @@ The arguments `permit_client`, `permit_api_key`, `permit_pdp_url`, `bypass_metho
    ([how to set it](#how-requests-map-to-permit)). The argument is still sent as the attribute
    `tenant`, which a rule can use.
 10. **Replace an overridden `_extract_principal_info`.** It is no longer called, and a subclass that
-   has it raises `TypeError` when it is created. Put the logic in `verify_token` of a FastMCP
-   `TokenVerifier`, return the user's key as the claim `sub`, and use the `token` mode.
+    has it raises `TypeError` when it is created. Put the logic in `verify_token` of a FastMCP
+    `TokenVerifier`, return the user's key as the claim `sub`, and use the `token` mode.
 11. **Replace removed code.** The global `SETTINGS` is now the `settings=` argument. The setting
     `known_methods`, the user attributes `type` and `header`, `permit_fastmcp.logger_config` and the
     packaged example server are gone.
