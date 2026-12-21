@@ -189,8 +189,8 @@ importers:
   .:
     dependencies:
       '@auth0/nextjs-auth0':
-        specifier: 4.33.0
-        version: 4.33.0(next@16.5.1(@playwright/test@1.65.2)(@types/node@24.19.4)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 4.34.0
+        version: 4.34.0(next@16.5.1(@playwright/test@1.65.2)(@types/node@24.19.4)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@emotion/cache':
         specifier: 11.14.0
         version: 11.14.0
@@ -261,8 +261,8 @@ importers:
 
 packages:
 
-  '@auth0/nextjs-auth0@4.33.0':
-    resolution: {integrity: sha512-GU0hWDgBuDQrLZCj7P/0JgDy9m1/nbwFeHOOcCA/cg/kmUakuEe/p4uGFnrdNADzgXZA6bJKFCyczMMEkojAQA==}
+  '@auth0/nextjs-auth0@4.34.0':
+    resolution: {integrity: sha512-nvQTDBJ90KD12vS8bK3hov4RLcIn1unf+F0yngEmU1Wi3h+3ZTBkmlSW9MewR/sY9F/WINSLegdbsZSLio5c1g==}
     peerDependencies:
       next: ^14.2.35 || ~15.0.7 || ~15.1.11 || ~15.2.8 || ~15.3.8 || ~15.4.10 || ~15.5.9 || ^16.0.10
       react: ^18.0.0 || ~19.0.1 ||  ~19.1.2 || ^19.2.1
@@ -2353,7 +2353,7 @@ packages:
 
 snapshots:
 
-  '@auth0/nextjs-auth0@4.33.0(next@16.5.1(@playwright/test@1.65.2)(@types/node@24.19.4)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@auth0/nextjs-auth0@4.34.0(next@16.5.1(@playwright/test@1.65.2)(@types/node@24.19.4)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@edge-runtime/cookies': 5.0.2
       '@panva/hkdf': 1.2.1
