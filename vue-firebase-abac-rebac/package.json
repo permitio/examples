@@ -28,14 +28,14 @@
     "@primeuix/themes": "2.0.3",
     "@primevue/forms": "4.5.5",
     "express": "5.3.0",
-    "firebase": "13.4.0",
-    "firebase-admin": "14.5.1",
+    "firebase": "13.5.0",
+    "firebase-admin": "14.6.0",
     "permitio": "2.7.7",
     "pinia": "4.1.0",
     "primeicons": "7.0.0",
     "primevue": "4.5.5",
     "vue": "3.5.47",
-    "vue-router": "5.6.1",
+    "vue-router": "5.7.1",
     "yup": "1.7.1"
   },
   "devDependencies": {
