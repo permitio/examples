@@ -6,7 +6,7 @@ terraform {
   required_providers {
     permitio = {
       source  = "permitio/permit-io"
-      version = "0.0.27"
+      version = "1.0.1"
     }
   }
   # The setup passes the state file's path with -backend-config.
