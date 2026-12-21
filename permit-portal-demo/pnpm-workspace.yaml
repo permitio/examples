@@ -2,7 +2,10 @@ packages:
   - apps/*
 engineStrict: true
 ignoreScripts: true
-minimumReleaseAge: 1440
+minimumReleaseAge: 10080
+minimumReleaseAgeExclude:
+  # Permit's own SDK, so new releases need no waiting period.
+  - permitio
 pmOnFail: error
 savePrefix: ''
 autoInstallPeers: false
