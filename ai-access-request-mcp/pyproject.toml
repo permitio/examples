@@ -11,7 +11,7 @@ dependencies = [
     "httpx==0.29.0",
     # The pinned permit-mcp imports mcp.server.fastmcp, which mcp 2.0 removed: stay on 1.x.
     "mcp==1.30.0",
-    "permit==3.2.1",
+    "permit==4.0.1",
     "permit-mcp",
     "pydantic-settings==2.16.4",
     "pyjwt==2.15.1",
@@ -36,6 +36,8 @@ dev = [
 [tool.uv]
 # Only releases that have been public for a week: a compromised release is usually caught sooner.
 exclude-newer = "7 days"
+# permit is Permit's own package, so a new release needs no waiting period.
+exclude-newer-package = { permit = false }
 package = false
 
 [tool.uv.sources]

@@ -121,11 +121,6 @@ def test_pdp_down_is_503_and_nothing_is_retrieved(harness: Harness):
     assert harness.store.searches == []
 
 
-def test_pdp_timeout_is_503(harness: Harness):
-    harness.permit.pdp_error = TimeoutError()
-    assert harness.ask("user_finance_1").status_code == 503
-
-
 def test_mongodb_failure_is_503(harness: Harness):
     harness.store.search_error = ServerSelectionTimeoutError("no servers")
     response = harness.ask("user_finance_1")

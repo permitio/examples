@@ -5,15 +5,12 @@ Access Request MCP server (permit-mcp) reads PROJECT_ID, ENV_ID, TENANT, RESOURC
 Elements config IDs from the environment when it is imported, so the app sets those too.
 """
 
-from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any
 
 import permit_mcp.server as permit_mcp_server
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
-from mcp.types import AnyFunction
 from permit import Permit
 from permit.api.models import RoleAssignmentRemove
 from permit.exceptions import PermitNotFoundError
@@ -25,20 +22,6 @@ from app.config import get_settings
 from app.permit_api import DEFAULT_API_URL, client_factory
 
 
-class TextResultsFastMCP(FastMCP):
-    """FastMCP that registers tools without an output schema, so results go out as text.
-
-    permit-mcp's list tools are typed `List[Dict]` but put the Permit SDK's pydantic v1 models in
-    the dicts. With an output schema FastMCP (since mcp 1.10) fails to serialize them ("Unable to
-    serialize unknown type"); as text it falls back to str().
-    """
-
-    def tool(self, *args: Any, **kwargs: Any) -> Callable[[AnyFunction], AnyFunction]:  # noqa: ANN401
-        """FastMCP.tool, with structured output off unless asked for."""
-        kwargs.setdefault("structured_output", False)
-        return super().tool(*args, **kwargs)
-
-
 def build_server(permit: Permit, db_path: Path, tenant: str) -> FastMCP:
     """The MCP server with permit-mcp's tools and the two food-ordering tools.
 
@@ -47,7 +30,7 @@ def build_server(permit: Permit, db_path: Path, tenant: str) -> FastMCP:
         db_path: The app's SQLite database.
         tenant: The Permit tenant of the restaurants.
     """
-    mcp = TextResultsFastMCP("family_food_ordering_system")
+    mcp = FastMCP("family_food_ordering_system")
     access_request_server = PermitServer(mcp)
     # permit-mcp builds its own client without an API URL; its tools read this attribute.
     access_request_server.permit = permit

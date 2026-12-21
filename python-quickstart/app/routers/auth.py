@@ -30,7 +30,16 @@ async def sign_up(body: SignUpRequest, session: SessionDep, permit: PermitDep) -
     await session.flush()
 
     # Permit write: the user, then their role. Permit decides with both.
-    await permit.api.users.sync({"key": body.email, "email": body.email, "first_name": body.name})
+    try:
+        await permit.api.users.sync(
+            {"key": body.email, "email": body.email, "first_name": body.name}
+        )
+    except ValueError as error:
+        # The SDK refuses a key that can't go in a URL path, such as an email with a `/`.
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=f"{body.email} can't be used as a Permit user key",
+        ) from error
     await permit.api.users.assign_role({"user": body.email, "role": body.role, "tenant": TENANT})
 
     await session.commit()

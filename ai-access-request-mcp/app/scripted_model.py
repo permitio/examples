@@ -76,8 +76,8 @@ def requester(item: dict[str, object]) -> str:
     first_name = item.get("requesting_user_first_name")
     if isinstance(first_name, str) and first_name:
         return first_name.lower()
-    match = re.search(r"key='([^']+)'", str(item.get("requesting_user", "")))
-    return match.group(1) if match else "someone"
+    user = item.get("requesting_user")
+    return str(user["key"]) if isinstance(user, dict) else "someone"
 
 
 def restaurant_name(key: object) -> str:

@@ -101,7 +101,7 @@ def test_approving_lists_first_then_approves_the_named_users_request() -> None:
     ]
     pending = [
         {"id": "r-rose", "requesting_user_first_name": "Rose"},
-        {"id": "r-henry", "requesting_user": "key='henry' id=UUID('1')"},
+        {"id": "r-henry", "requesting_user": {"key": "henry", "id": "1"}},
     ]
     second = plan(request, [result("list_access_requests", pending)], PARENT)
     assert calls(second) == [("approve_access_request", {"access_request_id": "r-henry"})]

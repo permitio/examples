@@ -182,7 +182,7 @@ async def filter_prompt(permit: Permit, user_id: str, question: str) -> str | No
                 'attributes': {'is_ai_generated': is_seeking_advice},
             },
         )
-    except (PermitConnectionError, TimeoutError) as e:
+    except PermitConnectionError as e:
         msg = f'Prompt filtering check failed for {user_id}: {e}'
         raise SecurityError(msg) from e
     if permitted:
@@ -228,7 +228,7 @@ async def access_financial_knowledge(
         allowed = await ctx.deps.permit.filter_objects(
             user=ctx.deps.user_id, action='read', context={}, resources=resources
         )
-    except (PermitConnectionError, TimeoutError) as e:
+    except PermitConnectionError as e:
         msg = f'Document filtering failed for {ctx.deps.user_id}: {e}'
         raise SecurityError(msg) from e
     allowed_ids = {resource['key'] for resource in allowed}
@@ -256,7 +256,7 @@ async def manage_portfolio(
             action=action,
             resource={'type': 'portfolio', 'key': portfolio_id},
         )
-    except (PermitConnectionError, TimeoutError) as e:
+    except PermitConnectionError as e:
         msg = f'Portfolio {action} check failed for {ctx.deps.user_id}: {e}'
         raise SecurityError(msg) from e
     if not permitted:
@@ -297,7 +297,7 @@ async def validate_financial_response(
                 'attributes': {'contains_advice': contains_advice},
             },
         )
-    except (PermitConnectionError, TimeoutError) as e:
+    except PermitConnectionError as e:
         msg = f'Response enforcement check failed for {ctx.deps.user_id}: {e}'
         raise SecurityError(msg) from e
     if requires_disclaimer:

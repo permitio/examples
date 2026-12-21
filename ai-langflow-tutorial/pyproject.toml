@@ -6,7 +6,7 @@ license = "MIT"
 requires-python = "==3.13.*"
 dependencies = [
     "langflow==1.14.0",
-    "permit==3.2.1",
+    "permit==4.0.1",
     "permit-langflow==0.2.1",
     "pyjwt[crypto]==2.15.1",
 ]
@@ -28,7 +28,7 @@ dev = [
 # Only releases that have been public for a week: a compromised release is usually caught sooner.
 exclude-newer = "7 days"
 # permit-langflow is Permit's own package; 0.2.1 is the release this example is written for.
-exclude-newer-package = { permit-langflow = false }
+exclude-newer-package = { permit-langflow = false, permit = false }
 package = false
 
 [tool.ruff]

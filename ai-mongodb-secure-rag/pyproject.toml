@@ -9,7 +9,7 @@ dependencies = [
     "langchain-core==1.9.5",
     "langchain-mongodb==0.12.1",
     "langchain-openai==1.8.10",
-    "permit==3.2.1",
+    "permit==4.0.1",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
     "pymongo==4.20.3",
@@ -35,6 +35,8 @@ dev = [
 [tool.uv]
 # Only releases that have been public for a week: a compromised release is usually caught sooner.
 exclude-newer = "7 days"
+# permit is Permit's own package, so a new release needs no waiting period.
+exclude-newer-package = { permit = false }
 package = false
 # Leaves orjson out: every orjson release up to 3.13.0 has open advisories (GHSA-8w9h-qcf8-jg86,
 # GHSA-gxwc-9pfr-x84p, GHSA-xx49-6mph-j9xm, GHSA-x24x-6cph-g679) and none has a fix yet.

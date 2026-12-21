@@ -12,7 +12,7 @@ dependencies = [
     "langchain-permit==0.3.0",
     # InMemoryVectorStore ranks with numpy, which langchain-core leaves optional.
     "numpy==2.5.5",
-    "permit==3.2.1",
+    "permit==3.2.2",
     "pydantic==2.14.4",
     "uvicorn==0.57.0",
 ]
@@ -34,7 +34,7 @@ dev = [
 exclude-newer = "7 days"
 # langchain-permit is Permit's own package; 0.3.0, the release this example is written for, is
 # under 7 days old.
-exclude-newer-package = { langchain-permit = false }
+exclude-newer-package = { langchain-permit = false, permit = false }
 package = false
 
 [tool.ruff]

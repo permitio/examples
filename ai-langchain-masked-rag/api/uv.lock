@@ -8,6 +8,7 @@ exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
 langchain-permit = false
+permit = false
 
 [[package]]
 name = "ai-langchain-masked-rag"
@@ -46,7 +47,7 @@ requires-dist = [
     { name = "langchain-openai", specifier = "==1.8.10" },
     { name = "langchain-permit", specifier = "==0.3.0" },
     { name = "numpy", specifier = "==2.5.5" },
-    { name = "permit", specifier = "==3.2.1" },
+    { name = "permit", specifier = "==3.2.2" },
     { name = "pydantic", specifier = "==2.14.4" },
     { name = "uvicorn", specifier = "==0.57.0" },
 ]
@@ -991,7 +992,7 @@ wheels = [
 
 [[package]]
 name = "permit"
-version = "3.2.1"
+version = "3.2.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -1003,9 +1004,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "yarl" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/bf/21/db0bda1d04d6bf000e8531341e7c0756320509f5cae7846e271f191713b5/permit-3.2.1.tar.gz", hash = "sha256:cb9c7a769fe2087130ec8b71621485ad821bc7b6e9c3f6771e36a4c943518d53", size = 264357, upload-time = "2026-12-13T02:54:10.943Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/09/11/7b78fdf89bad1eff07dddd7ad0c4727af7f31c8080d03d68fc190739ac87/permit-3.2.2.tar.gz", hash = "sha256:f8bf124c77bfc8a070391785c6f1c3fafd37319f9b494b4af7b24dc367185e68", size = 264594, upload-time = "2026-12-17T01:30:27.717Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/93/72/b3e37bb45e0bfcefa55636e4c5276243a2d326d529ab1be5403434f8b36a/permit-3.2.1-py3-none-any.whl", hash = "sha256:1f6697f69f49d9847461c83686256c95c86caf9d9e739285a9ef58092087bcc5", size = 233317, upload-time = "2026-12-13T02:54:09.147Z" },
+    { url = "https://files.pythonhosted.org/packages/a9/55/21dfe7c0d45b67c240c8899e84b79768c2647215007c65da0b0a300057ab/permit-3.2.2-py3-none-any.whl", hash = "sha256:825782bab4ed918120503c1b24d7da5b54617de802ca861803f41e12f39f8a28", size = 233324, upload-time = "2026-12-17T01:30:26.049Z" },
 ]
 
 [[package]]
