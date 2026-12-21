@@ -145,7 +145,7 @@ jobs:
         run: |
           docker run --rm --entrypoint /app/bin/opa \
             --volume "$PWD/policy:/policy:ro" \
-            permitio/pdp-v2:0.9.16 test --v0-compatible --verbose /policy
+            permitio/pdp-v2:0.9.17 test --v0-compatible --verbose /policy
 
   images:
     name: Docker image

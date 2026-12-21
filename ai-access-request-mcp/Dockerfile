@@ -1,5 +1,5 @@
 # One image for both Compose services: `setup` (python -m scripts.setup_permit) and `app`.
-FROM ghcr.io/astral-sh/uv:0.13.14 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.15 AS uv
 
 # Builds the virtual environment. permit-mcp comes from its Git repository at the commit uv.lock
 # pins, so this stage needs git; the final image doesn't.

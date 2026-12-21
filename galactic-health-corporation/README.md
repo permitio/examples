@@ -135,7 +135,7 @@ Permit's policy editor cannot express "this derived role holds only between two 
 `policy/custom_test.rego` tests the policy with the OPA in the PDP image:
 
 ```
-docker run --rm --entrypoint /app/bin/opa -v "$PWD/policy:/policy:ro" permitio/pdp-v2:0.9.16 test --v0-compatible /policy
+docker run --rm --entrypoint /app/bin/opa -v "$PWD/policy:/policy:ro" permitio/pdp-v2:0.9.17 test --v0-compatible /policy
 ```
 
 ## Screenshots

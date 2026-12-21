@@ -273,7 +273,7 @@ filtered by user. The decision record carries `debug.acting_org` (`same_org`, `o
 - The facts API clients (resource instances, relationship tuples, role assignments) have no HTTP
   timeout. Every API call here runs with a 20-second timeout and retries.
 
-### Notes on the PDP (pdp-v2 0.9.16)
+### Notes on the PDP (observed on pdp-v2 0.9.16)
 
 - After an instance is deleted, the PDP keeps a stub without a tenant. The tenant-isolation rule
   therefore fails closed for unknown instances.

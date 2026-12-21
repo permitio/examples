@@ -1,7 +1,7 @@
 name: supertokens
 services:
   pdp:
-    image: permitio/pdp-v2:0.9.16
+    image: permitio/pdp-v2:0.9.17
     environment:
       PDP_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
       PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
@@ -43,7 +43,7 @@ services:
       retries: 30
 
   supertokens:
-    image: supertokens/supertokens-postgresql:12.5.1
+    image: supertokens/supertokens-postgresql:12.5.2
     environment:
       POSTGRESQL_CONNECTION_URI: postgresql://supertokens:supertokens@supertokens-db:5432/supertokens
     # Published on localhost only, for `pnpm dev`.

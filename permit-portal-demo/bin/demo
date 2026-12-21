@@ -47,7 +47,7 @@ node24() {
     exit 2
   }
 }
-pdp_image="permitio/pdp-v2:0.9.16"
+pdp_image="permitio/pdp-v2:0.9.17"
 # Preflight check 1: the running pdp container uses the pinned image. No container means it could not run (2).
 pdp_image_check() {
   local id image
