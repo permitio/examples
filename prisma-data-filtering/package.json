@@ -23,7 +23,7 @@
     "fix": "oxlint --fix . && oxfmt --write ."
   },
   "dependencies": {
-    "@permitio/permit-prisma": "file:vendor/permitio-permit-prisma-0.1.0-1bfef95.tgz",
+    "@permitio/permit-prisma": "0.1.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "express": "5.3.0",

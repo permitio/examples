@@ -182,7 +182,6 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@permitio/permit-prisma>permitio': 3.1.0
   effect: 3.22.6
 
 importers:
@@ -190,8 +189,8 @@ importers:
   .:
     dependencies:
       '@permitio/permit-prisma':
-        specifier: file:vendor/permitio-permit-prisma-0.1.0-1bfef95.tgz
-        version: file:vendor/permitio-permit-prisma-0.1.0-1bfef95.tgz(@prisma/client@7.10.1(prisma@7.10.1(@types/node@24.19.5)(@types/react@19.3.3)(typescript@7.0.2))(typescript@7.0.2))(debug@4.4.3)
+        specifier: 0.1.0
+        version: 0.1.0(@prisma/client@7.10.1(prisma@7.10.1(@types/node@24.19.5)(@types/react@19.3.3)(typescript@7.0.2))(typescript@7.0.2))(debug@4.4.3)
       '@prisma/adapter-pg':
         specifier: 7.10.1
         version: 7.10.1
@@ -540,9 +539,8 @@ packages:
   '@paralleldrive/cuid2@2.3.1':
     resolution: {integrity: sha512-XO7cAxhnTZl0Yggq6jOgjiOHhbgcO4NqFqwSmQpjK3b6TEE6Uj/jfSk6wzYyemh3+I0sHirKSetjQwn5cZktFw==}
 
-  '@permitio/permit-prisma@file:vendor/permitio-permit-prisma-0.1.0-1bfef95.tgz':
-    resolution: {integrity: sha512-BIbaxQlsipAIzuiZppcLA0zwBsayVJ4HFyMcf86bWOPhcOJ/7akg9ya6gYrHlgdmfvvs7hCS/GF9vyDJ2C5wjQ==, tarball: file:vendor/permitio-permit-prisma-0.1.0-1bfef95.tgz}
-    version: 0.1.0
+  '@permitio/permit-prisma@0.1.0':
+    resolution: {integrity: sha512-PdXxdIZknqoMIk7+7EvKJsb3EAuquHkAuu1qw0DKlPmE69TTkl4j/eha7xhIiRfiUVp4gSkY+QgqxPKQBhrTpw==}
     engines: {node: '>=22.13.0'}
     peerDependencies:
       '@prisma/client': ^6.0.0 || ^7.0.0
@@ -2405,7 +2403,7 @@ snapshots:
     dependencies:
       '@noble/hashes': 1.8.2
 
-  '@permitio/permit-prisma@file:vendor/permitio-permit-prisma-0.1.0-1bfef95.tgz(@prisma/client@7.10.1(prisma@7.10.1(@types/node@24.19.5)(@types/react@19.3.3)(typescript@7.0.2))(typescript@7.0.2))(debug@4.4.3)':
+  '@permitio/permit-prisma@0.1.0(@prisma/client@7.10.1(prisma@7.10.1(@types/node@24.19.5)(@types/react@19.3.3)(typescript@7.0.2))(typescript@7.0.2))(debug@4.4.3)':
     dependencies:
       '@prisma/client': 7.10.1(prisma@7.10.1(@types/node@24.19.5)(@types/react@19.3.3)(typescript@7.0.2))(typescript@7.0.2)
       permitio: 3.1.0(debug@4.4.3)

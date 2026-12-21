@@ -2,15 +2,13 @@ engineStrict: true
 ignoreScripts: true
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
-  # Permit's own SDK, so new releases need no waiting period.
+  # Permit's own packages, so new releases need no waiting period.
+  - '@permitio/permit-prisma'
   - permitio
 pmOnFail: error
 savePrefix: ''
 autoInstallPeers: false
 overrides:
-  # The vendored permit-prisma build asks for permitio ^2.7.7. The calls it makes work the same in
-  # 3.1.0 (test/api.test.ts runs them), so the app installs one SDK version.
-  '@permitio/permit-prisma>permitio': 3.1.0
   # Prisma 7.10.1's config loader pins effect 3.20.0, which has GHSA-7589-6fvf-x4pw. 3.22.6 is the
   # newest 3.x, the major the loader is written for.
   effect: 3.22.6
