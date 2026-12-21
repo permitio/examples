@@ -7,22 +7,14 @@ import sys
 from fastmcp import FastMCP
 from fastmcp.server.auth.providers.jwt import JWTVerifier
 from fastmcp.server.dependencies import get_access_token
-from permit import Permit
 
-from permit_fastmcp.middleware.config import Settings
 from permit_fastmcp.middleware.middleware import PermitMcpMiddleware
 
-PDP_TIMEOUT_SECONDS = 3
-
 logging.basicConfig(level=logging.INFO)
-settings = Settings()
-permit = Permit(
-    token=settings.permit_api_key, pdp=settings.permit_pdp_url, pdp_timeout=PDP_TIMEOUT_SECONDS
-)
 mcp = FastMCP(
     "Failure harness",
     auth=JWTVerifier(public_key=os.environ["DEMO_JWT_SECRET"], algorithm="HS256"),
-    middleware=[PermitMcpMiddleware(permit, settings=settings)],
+    middleware=[PermitMcpMiddleware()],
 )
 
 

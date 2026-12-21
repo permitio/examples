@@ -113,27 +113,27 @@ class Policy:
             await self.wait_until_allowed(user, "refund", {"type": self.name}, tenant)
         return user
 
-    async def allow_clerks_to_refund_up_to(self, amount: int) -> None:
-        """Add the attribute rule: clerks may call refund when its ``amount`` is small enough."""
+    async def allow_clerks_to_refund(
+        self, operator: Literal["less-than-equals", "greater-than"], amount: int
+    ) -> None:
+        """Add the attribute rule: clerks may call refund when its ``amount`` meets this."""
         api = self.permit.api
-        small = self.key("small-refunds")
+        refunds = self.key("some-refunds")
         await api.condition_sets.create(
             ConditionSetCreate(
-                key=small,
-                name=small,
+                key=refunds,
+                name=refunds,
                 type=ConditionSetType.resourceset,
                 resource_id=self.name,
-                conditions={
-                    "allOf": [{"allOf": [{"resource.arg_amount": {"less-than-equals": amount}}]}]
-                },
+                conditions={"allOf": [{"allOf": [{"resource.arg_amount": {operator: amount}}]}]},
             )
         )
-        self.undo.push_async_callback(api.condition_sets.delete, small)
+        self.undo.push_async_callback(api.condition_sets.delete, refunds)
         rule = {
             # The user set Permit keeps for every role.
             "user_set": f"__autogen_{self.key('clerk')}",
             "permission": f"{self.name}:refund",
-            "resource_set": small,
+            "resource_set": refunds,
         }
         await api.condition_set_rules.create(ConditionSetRuleCreate(**rule))
         self.undo.push_async_callback(

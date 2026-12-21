@@ -72,8 +72,8 @@ async def test_a_frozen_pdp_refuses_requests_after_the_timeout(pdp, permit, tmp_
                     started = time.monotonic()
                     assert await refusal(client.call_tool("whoami")) == UNAVAILABLE
                     elapsed = time.monotonic() - started
-                # server.py gives its Permit client a timeout of 3 seconds.
-                assert 2.5 < elapsed < 10
+                # The middleware's own client waits 10 seconds.
+                assert 9.5 < elapsed < 15
                 await client.call_tool("whoami")
 
 

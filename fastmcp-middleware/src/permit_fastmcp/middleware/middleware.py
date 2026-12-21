@@ -33,6 +33,9 @@ logger = logging.getLogger("permit_fastmcp.middleware")
 
 UNAUTHORIZED = -32010
 
+# The Permit SDK's own limit is 300 seconds, and every request to the server waits for the PDP.
+PDP_TIMEOUT_SECONDS = 10
+
 # FastMCP gives each of these its own hook. Every other method is checked in on_message.
 _COMPONENT_METHODS = frozenset(
     {
@@ -119,7 +122,8 @@ class PermitMcpMiddleware(Middleware):
     over the same setting.
 
     Args:
-        permit_client: The Permit client to use. By default one is made from the settings.
+        permit_client: The Permit client to use. By default one is made from the settings, which
+            waits up to 10 seconds for the PDP.
         enable_audit_logging: Whether to log each decision.
         bypass_methods: The methods that skip authorization. An empty list skips none.
         permit_pdp_url: The PDP's address.
@@ -164,7 +168,9 @@ class PermitMcpMiddleware(Middleware):
                 msg = "set PERMIT_MCP_PERMIT_API_KEY, or pass permit_api_key or permit_client"
                 raise ValueError(msg)
             permit_client = Permit(
-                token=api_key, pdp=permit_pdp_url or self._settings.permit_pdp_url
+                token=api_key,
+                pdp=permit_pdp_url or self._settings.permit_pdp_url,
+                pdp_timeout=PDP_TIMEOUT_SECONDS,
             )
         self._permit = permit_client
 

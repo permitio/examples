@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import secrets
 from collections.abc import Callable
@@ -118,6 +119,27 @@ async def test_a_pdp_failure_refuses_without_leaking_its_cause(request_name, mod
     async with Client(server(BrokenPermit()), mode=mode) as client:
         with pytest.raises(McpError) as refusal:
             await REQUESTS[request_name](client)
+    assert refusal.value.error.data == "authorization service unavailable"
+
+
+async def test_a_pdp_that_never_answers_refuses_the_request(monkeypatch):
+    monkeypatch.setattr("permit_fastmcp.middleware.middleware.PDP_TIMEOUT_SECONDS", 1)
+    never = asyncio.Event()
+
+    async def accept(_, writer):
+        await never.wait()
+        writer.close()
+
+    silent_pdp = await asyncio.start_server(accept, "127.0.0.1", 0)
+    host, port = silent_pdp.sockets[0].getsockname()
+    middleware = PermitMcpMiddleware(
+        permit_pdp_url=f"http://{host}:{port}", permit_api_key="key", settings=FIXED
+    )
+    async with silent_pdp, Client(FastMCP("test", middleware=[middleware])) as client:
+        async with asyncio.timeout(10):
+            with pytest.raises(McpError) as refusal:
+                await client.list_tools()
+        never.set()
     assert refusal.value.error.data == "authorization service unavailable"
 
 

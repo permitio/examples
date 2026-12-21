@@ -1,8 +1,10 @@
 import secrets
 
 import pytest
+from mcp_types import PromptReference, ResourceTemplateReference
 
 from harness.policy.support import (
+    COMPLETE,
     DENIED,
     LIST_PROMPTS,
     LIST_RESOURCES,
@@ -63,9 +65,27 @@ async def test_getting_a_prompt_needs_the_read_action(policy):
     async with serve(policy, reader, lister) as server:
         async with server.client(reader) as client:
             prompt = await client.get_prompt("summarize")
-            assert prompt.messages[0].content.text == "Summarize the report"
+            assert prompt.messages[0].content.text == "Summarize the 2025 report"
         async with server.client(lister) as client:
             assert await refusal(client.get_prompt("summarize")) == DENIED
+
+
+async def test_a_completion_needs_the_read_action_on_what_it_completes(policy):
+    prompt = PromptReference(name="summarize")
+    template = ResourceTemplateReference(uri="data://reports/{year}")
+    year = {"name": "year", "value": ""}
+    prompts = await policy.user("prompts", COMPLETE, READ_PROMPTS)
+    resources = await policy.user("resources", COMPLETE, READ_RESOURCES)
+    reader = await policy.user("reader", READ_PROMPTS, READ_RESOURCES)
+    async with serve(policy, prompts, resources, reader) as server:
+        async with server.client(prompts) as client:
+            assert (await client.complete(prompt, year)).values == ["2024", "2025"]
+            assert await refusal(client.complete(template, year)) == DENIED
+        async with server.client(resources) as client:
+            assert (await client.complete(template, year)).values == ["2024", "2025"]
+            assert await refusal(client.complete(prompt, year)) == DENIED
+        async with server.client(reader) as client:
+            assert await refusal(client.complete(prompt, year)) == DENIED
 
 
 async def test_a_list_holds_only_what_the_user_may_use(policy):

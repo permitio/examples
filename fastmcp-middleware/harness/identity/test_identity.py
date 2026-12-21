@@ -7,6 +7,7 @@ from typing import Literal
 import httpx2
 import jwt
 import pytest
+from fastmcp.exceptions import ToolError
 from fastmcp.server.auth.providers.jwt import JWTVerifier, RSAKeyPair
 
 from harness.identity.support import Caller, Policy, serve
@@ -169,7 +170,7 @@ async def test_the_permit_client_decides_the_tenant(policy: Policy) -> None:
 
 async def test_an_attribute_rule_decides_on_a_tool_argument(policy: Policy) -> None:
     """A clerk may refund up to 100. The tool is left out of the list, but still callable."""
-    await policy.allow_clerks_to_refund_up_to(100)
+    await policy.allow_clerks_to_refund("less-than-equals", 100)
     alice = await policy.add_user(policy.key("alice"), "clerk")
     small_refund = {"type": policy.name, "attributes": {"arg_amount": 1}}
     await policy.wait_until_allowed(alice, "refund", small_refund)
@@ -183,3 +184,24 @@ async def test_an_attribute_rule_decides_on_a_tool_argument(policy: Policy) -> N
         assert await server.refusal(caller) == DENIED
         async with server.client(caller) as client:
             assert [tool.name for tool in await client.list_tools()] == ["balance"]
+
+
+async def test_a_number_sent_as_text_does_not_pass_an_attribute_rule(policy: Policy) -> None:
+    """The PDP finds the text "5" greater than 10, so the middleware refuses it after the PDP."""
+    await policy.allow_clerks_to_refund("greater-than", 10)
+    alice = await policy.add_user(policy.key("alice"), "clerk")
+    as_text = {"type": policy.name, "attributes": {"arg_amount": "5"}}
+    await policy.wait_until_allowed(alice, "refund", as_text)
+    settings = Settings(
+        mcp_server_name=policy.name, identity_mode=IdentityMode.header, identity_header="X-User"
+    )
+    caller = Caller(headers={"X-User": alice})
+    async with serve(settings) as server:
+        await server.call(caller, arguments={"amount": 11})
+        assert await server.refusal(caller, arguments={"amount": 5}) == DENIED
+        async with server.client(caller) as client:
+            server.ran.clear()
+            for amount in ("5", "5.0", "-1"):
+                with pytest.raises(ToolError, match=r"\$\.amount: .* is not of type 'integer'"):
+                    await client.call_tool("refund", {"amount": amount})
+        assert server.ran == []

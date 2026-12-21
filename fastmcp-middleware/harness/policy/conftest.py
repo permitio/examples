@@ -15,7 +15,7 @@ def pdp_url():
     """A PDP of the harness's own, removed at the end."""
     missing = [name for name in ("PERMIT_API_KEY", "PDP_PORT") if not os.environ.get(name)]
     if missing:
-        pytest.fail(f"set {' and '.join(missing)}: see harness/policy/STATUS.md")
+        pytest.fail(f"set {' and '.join(missing)}: see harness/README.md")
     try:
         subprocess.run([*COMPOSE, "up", "--detach"], check=True)
         yield f"http://localhost:{os.environ['PDP_PORT']}"

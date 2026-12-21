@@ -183,7 +183,7 @@ The client gets the JSON-RPC error `-32010`, `Unauthorized`. Its `data` is one o
 | `data`                              | Meaning                                                    |
 | ----------------------------------- | ---------------------------------------------------------- |
 | `denied by policy`                  | Permit said no                                             |
-| `authorization service unavailable` | The PDP didn't answer. The reason is in the server's log.  |
+| `authorization service unavailable` | The PDP didn't answer, or not within 10 seconds. The reason is in the server's log. |
 | `no verified access token`          | `token` mode, and the server has no `auth` or uses stdio   |
 | `the token names no user`           | The claim `identity_jwt_field` is missing, empty, or neither text nor a whole number |
 | `no identity header`                | `jwt` or `header` mode, and the header is missing          |
@@ -238,6 +238,9 @@ the working directory. Lists are JSON. To set them in code, pass
 | `jwt_algorithms`                   | `["HS256"]`                                                   | The accepted algorithms: all shared secret or all public key (`jwt`)             |
 | `identity_fixed_value`             | `client`                                                      | The user's key (`fixed`)                                                         |
 | `enable_audit_logging`             | `true`                                                        | Whether decisions are logged                                                     |
+
+To wait longer or shorter than 10 seconds for the PDP, pass a client:
+`PermitMcpMiddleware(Permit(token=..., pdp=..., pdp_timeout=3))`.
 
 The arguments `permit_client`, `permit_api_key`, `permit_pdp_url`, `bypass_methods` and
 `enable_audit_logging` of `PermitMcpMiddleware` win over the settings.

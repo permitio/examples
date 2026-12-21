@@ -32,6 +32,7 @@ LIST_RESOURCES = "_resources:list"
 READ_RESOURCES = "_resources:read"
 LIST_PROMPTS = "_prompts:list"
 READ_PROMPTS = "_prompts:read"
+COMPLETE = "_completion:complete"
 
 # The action keys are written out, so that the harness doesn't trust the library's mapping.
 TOOL_ACTIONS = {
@@ -46,6 +47,7 @@ _ACTIONS = {
     "_tools": ["list"],
     "_resources": ["list", "read"],
     "_prompts": ["list", "read"],
+    "_completion": ["complete"],
 }
 
 
@@ -203,8 +205,12 @@ async def serve(policy: Policy, *users: str) -> AsyncGenerator[Server]:
         return f"the {year} report"
 
     @mcp.prompt
-    def summarize() -> str:
-        return "Summarize the report"
+    def summarize(year: str = "2025") -> str:
+        return f"Summarize the {year} report"
+
+    @mcp.completion
+    def years(ref: object, argument: object, context: object) -> list[str]:
+        return ["2024", "2025"]
 
     async with run_server_async(mcp) as url:
         yield Server(url, ran)

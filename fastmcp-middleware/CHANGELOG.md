@@ -50,5 +50,6 @@ says what to change.
   read, and an empty `bypass_methods` bypasses nothing.
 - The attributes `tool_name` and `mcp_method` always describe the request itself.
 - When the PDP can't be asked, the client gets a general message and the log has the details.
+- A PDP that doesn't answer within 10 seconds refuses the request. It could take 300 seconds.
 - The log names the MCP method.
 - Unrelated variables in `.env` are ignored.
