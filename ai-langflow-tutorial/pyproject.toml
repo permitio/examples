@@ -7,7 +7,7 @@ requires-python = "==3.13.*"
 dependencies = [
     "langflow==1.14.0",
     "permit==4.0.1",
-    "permit-langflow==0.2.1",
+    "permit-langflow==0.2.2",
     "pyjwt[crypto]==2.15.1",
 ]
 
@@ -27,7 +27,7 @@ dev = [
 [tool.uv]
 # Only releases that have been public for a week: a compromised release is usually caught sooner.
 exclude-newer = "7 days"
-# permit-langflow is Permit's own package; 0.2.1 is the release this example is written for.
+# permit-langflow is Permit's own package; 0.2.2 is the release this example is written for.
 exclude-newer-package = { permit-langflow = false, permit = false }
 # transformers has the fix for CVE-2026-145808 from 5.25.0, which needs huggingface-hub 2.4.0 or
 # newer. Langflow 1.14.0 pins litellm below 1.110, and that litellm asks for huggingface-hub below
