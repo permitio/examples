@@ -30,6 +30,10 @@ dev = [
 exclude-newer = "7 days"
 # permit is Permit's own package, so a new release needs no waiting period.
 exclude-newer-package = { permit = false }
+# transformers has the fix for CVE-2026-145808 from 5.25.0, which needs huggingface-hub 2.4.0 or
+# newer. Langflow 1.14.0 pins litellm below 1.110, and that litellm asks for huggingface-hub below
+# 2.0; newer litellm releases accept 2.x. Remove this once Langflow accepts such a litellm.
+override-dependencies = ["huggingface-hub>=2.4.0,<3.0"]
 package = false
 
 [tool.ruff]
