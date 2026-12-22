@@ -95,7 +95,11 @@ func run() int {
 	}
 
 	fmt.Println("Restarting the PDP so it loads the policy now…")
-	client := pdp.New(s, settings.Client(s))
+	permitClient, err := settings.Client(s)
+	if err != nil {
+		return fail(err)
+	}
+	client := pdp.New(s, permitClient)
 	if err := client.Restart(); err != nil {
 		return fail(err)
 	}

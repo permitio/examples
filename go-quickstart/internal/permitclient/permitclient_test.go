@@ -3,13 +3,12 @@ package permitclient_test
 import (
 	"context"
 	"errors"
-	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 
-	permiterrors "github.com/permitio/permit-golang/pkg/errors"
+	"github.com/permitio/permit-golang/v2"
 
 	"goquickstart/internal/config"
 	"goquickstart/internal/permitclient"
@@ -49,7 +48,11 @@ func TestResourceExists(t *testing.T) {
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
-			client := permitclient.New(stubAPI(t, c.status))
+			client, err := permitclient.New(stubAPI(t, c.status))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer client.Close()
 			got, err := client.ResourceExists(context.Background(), "blog")
 			if (err != nil) != c.wantErr || got != c.want {
 				t.Errorf("ResourceExists = %v, %v; want %v, error %v", got, err, c.want, c.wantErr)
@@ -58,25 +61,11 @@ func TestResourceExists(t *testing.T) {
 	}
 }
 
-func TestIsAlreadyExists(t *testing.T) {
-	cases := map[string]struct {
-		err  error
-		want bool
-	}{
-		"conflict":         {permiterrors.NewPermitConflictError(nil), true},
-		"duplicate entity": {permiterrors.NewPermitDuplicateEntityError(nil, nil), true},
-		"wrapped conflict": {
-			fmt.Errorf("assigning: %w", permiterrors.NewPermitConflictError(nil)), true,
-		},
-		"not found":   {permiterrors.NewPermitNotFoundError(nil, nil), false},
-		"other error": {errors.New("conflict"), false},
-		"nil":         {nil, false},
-	}
-	for name, c := range cases {
-		t.Run(name, func(t *testing.T) {
-			if got := permitclient.IsAlreadyExists(c.err); got != c.want {
-				t.Errorf("IsAlreadyExists = %v, want %v", got, c.want)
-			}
-		})
+func TestNewRefusesAURLWithoutAScheme(t *testing.T) {
+	_, err := permitclient.New(config.Settings{
+		APIKey: "test-key-not-a-secret", APIURL: "http://localhost:8000", PDPURL: "localhost:7766",
+	})
+	if !errors.Is(err, permit.ErrInvalidConfig) {
+		t.Errorf("New = %v, want an invalid configuration", err)
 	}
 }

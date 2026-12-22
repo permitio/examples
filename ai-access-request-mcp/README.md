@@ -178,13 +178,9 @@ sequenceDiagram
   seconds the PDP can still allow `operate`; the role is already gone in the API, which refuses the
   removal, and the order is refused.
 
-Two things in `app/food_ordering_mcp.py` work around permit-mcp at the pinned commit:
-
-- permit-mcp's list tools return dicts holding the Permit SDK's pydantic v1 models, which MCP's
-  structured output (mcp 1.10 and later) cannot serialize. `TextResultsFastMCP` registers the tools
-  without an output schema, so their results go out as text.
-- permit-mcp sends its Permit API calls to `https://api.permit.io` whatever `PERMIT_API_URL` says.
-  When `PERMIT_API_URL` is another address, `app/permit_api.py` redirects those calls there.
+`app/food_ordering_mcp.py` works around permit-mcp at the pinned commit: permit-mcp sends its
+Permit API calls to `https://api.permit.io` whatever `PERMIT_API_URL` says. When `PERMIT_API_URL` is
+another address, `app/permit_api.py` redirects those calls there.
 
 ## Checks
 

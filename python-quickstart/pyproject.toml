@@ -9,7 +9,7 @@ dependencies = [
     "asyncpg==0.32.0",
     "email-validator==2.4.0",
     "fastapi==0.168.1",
-    "permit==3.2.1",
+    "permit==4.0.1",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
     "pyjwt==2.15.1",
@@ -35,6 +35,8 @@ dev = [
 [tool.uv]
 # Only releases that have been public for a week: a compromised release is usually caught sooner.
 exclude-newer = "7 days"
+# permit is Permit's own package, so a new release needs no waiting period.
+exclude-newer-package = { permit = false }
 package = false
 
 [tool.ruff]

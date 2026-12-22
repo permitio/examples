@@ -3,7 +3,7 @@
 Fleet Ops is a small multi-tenant fleet operations app. Customer organizations own regions, sites,
 trucks and teams; partner organizations get access to single trucks; a platform operator manages
 every organization. Every page and every write is decided by a Permit PDP container running next to
-the app, through the Permit Go SDK (`github.com/permitio/permit-golang` v1.2.8).
+the app, through the Permit Go SDK (`github.com/permitio/permit-golang/v2` v2.0.1).
 
 You sign in as a person, pick the organization you act for, and work with trucks, sites and people.
 The acting organization goes into every check as its tenant. A panel beside each page lists every
@@ -234,7 +234,7 @@ filtered by user. The decision record carries `debug.acting_org` (`same_org`, `o
 
 | Path | What it is |
 |---|---|
-| `cmd/server`, `internal/server` | The app: loads authorization data from Permit at start, asks the PDP before showing anything, checks every write again before making it, writes through the SDK's API client, and returns each check for the panel. Pages: fleet, truck, site, people, access, organizations |
+| `cmd/server`, `internal/server` | The app: loads authorization data from Permit at start, asks the PDP before showing anything, checks every write again before making it, writes through the SDK, and returns each check for the panel. Pages: fleet, truck, site, people, access, organizations |
 | `web/` | The page (`index.html`, `app.js`, `styles.css`), built into the binary |
 | `internal/schema` | The Permit schema: resource types, actions, roles and derivations, the two org-level roles and the attribute rules |
 | `internal/model` | Seed data: 5 organizations (the platform operator and four customers), 13 people, 30 resources, 25 parent links, 22 role assignments, team members and starting activity |
@@ -244,7 +244,7 @@ filtered by user. The decision record carries `debug.acting_org` (`same_org`, `o
 | `internal/explain` | Turns the PDP's debug output into the reason, route, rule conditions and fleet rules in the panel |
 | `internal/checks`, `cmd/verify` | The 53 pre-flight checks behind `make verify` |
 | `cmd/apply-policy` | Installs the custom rules in the GitOps branch, restarts the PDP and waits for the new version |
-| `internal/permitapi` | A timeout, retries and paging around every API call |
+| `internal/permitapi` | Helpers for API calls: treat "already exists" as a result, read whole lists, create again what was just deleted |
 | `gitops/` | The schema as Terraform, and the CI for a policy repository: plan on pull requests, apply on push, restore after a revert |
 | `e2e/` | The browser test, and `mockpermit`: the stand-in for Permit's API, the PDP and its OPA that it runs against |
 
@@ -252,26 +252,28 @@ filtered by user. The decision record carries `debug.acting_org` (`same_org`, `o
 
 - Decisions: `permitClient.Check` and `permitClient.BulkCheck` in
   [`internal/pdp/pdp.go`](internal/pdp/pdp.go).
-- Writes from the app: `Api.ResourceInstances`, `Api.RelationshipTuples`, `Api.Users` (assign and
-  unassign resource roles, update attributes, delete), `Api.Tenants.Delete` and
-  `Api.Roles.BulkAssignRole` in [`internal/server`](internal/server).
-- Setup and reset: `Api.Resources`, `ResourceActions`, `ResourceAttributes`, `ResourceRelations`,
-  `ResourceRoles`, `ImplicitGrants`, `Roles`, `ConditionSets`, `Tenants`, `Users.SyncUser`,
-  `Roles.BulkAssignRole` and `BulkUnAssignRole` in [`cmd/sync/main.go`](cmd/sync/main.go), with
-  their `Delete` methods to remove what the schema or the seed doesn't have.
+- Writes from the app: `ResourceInstances`, `RelationshipTuples`, `Users` (assign and unassign
+  resource roles, update attributes, delete), `Tenants.Delete` and `RoleAssignments.BulkAssign` in
+  [`internal/server`](internal/server).
+- Setup and reset: `Resources`, `ResourceActions`, `ResourceAttributes`, `ResourceRelations`,
+  `ResourceRoles`, `ImplicitGrants`, `UserAttributes`, `Roles`, `ConditionSets`,
+  `ConditionSetRules`, `Tenants`, `Users.Sync`, `RoleAssignments.BulkAssign` and `BulkUnassign` in
+  [`cmd/sync/main.go`](cmd/sync/main.go), with their `Delete` methods to remove what the schema or
+  the seed doesn't have.
 
-### Notes on the Go SDK (v1.2.8)
+### Notes on the Go SDK (v2.0.1)
 
-- `BulkCheck` splits the checks by tenant and sends one `/allowed/bulk` request per tenant.
-- `ResourceRoleUpdate` has no `granted_to`, so role derivations are created one rule at a time with
-  `Api.ImplicitGrants.Create`, and removed with `Api.ImplicitGrants.Delete`. `Delete` names its
-  arguments `(roleId, resourceId)` but builds the URL from them as resource then role, the same order
-  as `Create`.
-- `ConditionSets.ListSetPermissions` always sends its three filters, and empty filters match
-  nothing; `ConditionSets.List` expects a paginated answer and reads the API's plain list as empty.
-  `cmd/sync` reads both collections from the REST API instead.
-- The facts API clients (resource instances, relationship tuples, role assignments) have no HTTP
-  timeout. Every API call here runs with a 20-second timeout and retries.
+- The client sends a request again by itself after a rate limit, and after a server error or a
+  failed connection when that is safe. [`internal/settings`](internal/settings/settings.go) gives a
+  decision 5 seconds in all, and a call to the API 2 minutes, enough to wait out a rate limit.
+- `BulkCheck` sends one `/allowed/bulk` request for all the checks, whatever their tenants. An
+  answer that doesn't hold a decision for each check is an error, never an allow.
+- Every `All` method reads a list page by page. A page that fails ends the list with an error, so
+  `cmd/sync` never deletes on the strength of half a list.
+- `Delete` of an object that is already gone returns no error. `ImplicitGrants.Delete`,
+  `ConditionSetRules.Delete` and `Users.UnassignRole` return `permit.ErrNotFound`.
+- A number in an attribute decodes as a `json.Number`, not a `float64`: the app reads the expiry of
+  a break-glass grant that way.
 
 ### Notes on the PDP (observed on pdp-v2 0.9.16)
 

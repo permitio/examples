@@ -51,8 +51,10 @@ def server(permit: FakePermit, db_path: Path) -> FastMCP:
 
 async def call(mcp: FastMCP, name: str, **args: Any) -> list[str]:
     result = await mcp.call_tool(name, args)
-    assert isinstance(result, list)
-    return [block.text for block in result if isinstance(block, TextContent)]
+    # A tool with an output schema gives its content blocks and its structured result.
+    assert isinstance(result, tuple)
+    content, _structured = result
+    return [block.text for block in content if isinstance(block, TextContent)]
 
 
 async def test_the_server_has_permit_mcps_tools_and_the_food_tools(db_path: Path) -> None:
@@ -63,11 +65,6 @@ async def test_the_server_has_permit_mcps_tools_and_the_food_tools(db_path: Path
         "create_access_request",
         "list_resource_instances",
     } <= names
-
-
-async def test_tools_have_no_output_schema(db_path: Path) -> None:
-    for tool in await server(FakePermit(), db_path).list_tools():
-        assert tool.outputSchema is None, tool.name
 
 
 async def test_list_dishes_when_permitted(db_path: Path) -> None:

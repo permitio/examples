@@ -6,6 +6,9 @@ requires-python = "==3.13.*"
 exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
 exclude-newer-span = "P7D"
 
+[options.exclude-newer-package]
+permit = false
+
 [[package]]
 name = "aiohappyeyeballs"
 version = "2.7.1"
@@ -605,7 +608,7 @@ wheels = [
 
 [[package]]
 name = "permit"
-version = "3.2.1"
+version = "4.0.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -617,9 +620,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "yarl" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/bf/21/db0bda1d04d6bf000e8531341e7c0756320509f5cae7846e271f191713b5/permit-3.2.1.tar.gz", hash = "sha256:cb9c7a769fe2087130ec8b71621485ad821bc7b6e9c3f6771e36a4c943518d53", size = 264357, upload-time = "2026-12-13T02:54:10.943Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/66/38/65b8b449c4ddacca73c6309240f3f8d85b59003803ef3009499991f20e3f/permit-4.0.1.tar.gz", hash = "sha256:77b9ee762497a15bec1f226d17d67771a36a8cf1be5a1d4d63a33fc45b03cb0c", size = 287746, upload-time = "2026-12-16T15:38:39.006Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/93/72/b3e37bb45e0bfcefa55636e4c5276243a2d326d529ab1be5403434f8b36a/permit-3.2.1-py3-none-any.whl", hash = "sha256:1f6697f69f49d9847461c83686256c95c86caf9d9e739285a9ef58092087bcc5", size = 233317, upload-time = "2026-12-13T02:54:09.147Z" },
+    { url = "https://files.pythonhosted.org/packages/cf/02/ae93a5d3a5f812f1ff769afe59834a50d487d7607ecc066d1293cf569556/permit-4.0.1-py3-none-any.whl", hash = "sha256:be7f68d32cf6ac55f49baba7ce148d5657104339fc35d3137b8ae1f956358bd0", size = 235384, upload-time = "2026-12-16T15:38:37.368Z" },
 ]
 
 [[package]]
@@ -933,7 +936,7 @@ requires-dist = [
     { name = "asyncpg", specifier = "==0.32.0" },
     { name = "email-validator", specifier = "==2.4.0" },
     { name = "fastapi", specifier = "==0.168.1" },
-    { name = "permit", specifier = "==3.2.1" },
+    { name = "permit", specifier = "==4.0.1" },
     { name = "pydantic", specifier = "==2.14.4" },
     { name = "pydantic-settings", specifier = "==2.16.4" },
     { name = "pyjwt", specifier = "==2.15.1" },

@@ -68,6 +68,18 @@ async def test_sign_up_saves_nothing_when_permit_refuses_the_role(
     assert await session.get(User, "new@example.com") is None
 
 
+async def test_sign_up_saves_nothing_when_the_email_cannot_be_a_permit_key(
+    client: AsyncClient, permit: FakePermit, session: AsyncSession
+) -> None:
+    permit.errors["users.sync"] = ValueError("user['key'] must not contain '/'")
+
+    response = await client.post("/auth/signup", json={**SIGN_UP, "email": "a/b@example.com"})
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": "a/b@example.com can't be used as a Permit user key"}
+    assert await session.get(User, "a/b@example.com") is None
+
+
 async def test_sign_in_returns_a_token_for_the_user(
     client: AsyncClient, session: AsyncSession
 ) -> None:

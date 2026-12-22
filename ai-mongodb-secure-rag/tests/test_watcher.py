@@ -59,6 +59,23 @@ async def _refuse(data: object) -> None:
     raise PermitConnectionError("PDP down")
 
 
+async def test_a_file_name_the_sdk_refuses_as_a_key_is_logged(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+):
+    permit, store = FakePermit(), FakeStore()
+    permit.api.resource_instances.delete = _refuse_key
+    with caplog.at_level(logging.ERROR):
+        await apply_change(
+            as_permit(permit), as_store(store), tmp_path / "finance" / "50%.md", tmp_path
+        )
+    assert "must not contain" in caplog.text
+
+
+async def _refuse_key(instance_key: str) -> None:
+    msg = f"instance_key must not contain '%': {instance_key}"
+    raise ValueError(msg)
+
+
 async def test_handler_queues_markdown_files_only(tmp_path: Path):
     queue: asyncio.Queue[Path] = asyncio.Queue()
     handler = QueueingHandler(asyncio.get_running_loop(), queue)

@@ -19,7 +19,7 @@ from watchdog.observers import Observer
 
 from app.authz import create_permit
 from app.config import get_settings
-from app.documents import DocumentError, document_id, is_markdown
+from app.documents import document_id, is_markdown
 from app.embeddings import create_embedding_model
 from app.store import DocumentStore, documents_collection
 from scripts.sync_documents import remove_document, sync_file
@@ -57,7 +57,8 @@ async def apply_change(permit: Permit, store: DocumentStore, path: Path, docs_di
             await sync_file(permit, store, path, docs_dir)
         else:
             await remove_document(permit, store, document_id(path, docs_dir))
-    except (DocumentError, PermitError, PyMongoError, OSError) as error:
+    except (ValueError, PermitError, PyMongoError, OSError) as error:
+        # A ValueError is a DocumentError, or a file name the SDK refuses as a key: `50%.md`.
         logger.error("Could not sync %s: %s", path, error)
 
 

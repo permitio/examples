@@ -4,7 +4,7 @@ A Go HTTP API (`net/http`) whose blog routes ask Permit before they act, with th
 
 - an RBAC (role-based access control) policy: what owners, editors and viewers may do with blogs;
 - an ABAC (attribute-based access control) rule: an editor may delete the blogs it wrote. The app sends the blog's `author` with the check;
-- checks in a tenant (`WithTenant("default")`);
+- checks in a tenant (`Tenant: "default"`);
 - user sync and role assignment through the SDK;
 - the policy as code, applied with the Permit Terraform provider.
 
@@ -39,33 +39,35 @@ The app starts with two blogs: `1` by `owner@example.com` and `2` by `editor@exa
 `internal/permitclient` creates the client as the quickstart does, with the PDP's URL:
 
 ```go
-permitConfig := config.NewConfigBuilder(settings.APIKey).
-	WithApiUrl(settings.APIURL).
-	WithPdpUrl(settings.PDPURL).
-	Build()
-permitClient := permit.NewPermit(permitConfig)
+client, err := permit.New(
+	permit.WithAPIKey(settings.APIKey),
+	permit.WithAPIURL(settings.APIURL),
+	permit.WithPDPURL(settings.PDPURL),
+	permit.WithTimeout(5*time.Second),
+)
 ```
 
 `internal/server` checks every blog route. Creating a blog checks `write` on the `blog` type in the `default` tenant:
 
 ```go
-user := enforcement.UserBuilder("editor@example.com").Build()
-resource := enforcement.ResourceBuilder("blog").WithTenant("default").Build()
-permitted, err := permitClient.Check(user, "write", resource)
+user := permit.User{Key: "editor@example.com"}
+resource := permit.Resource{Type: "blog", Tenant: "default"}
+permitted, err := client.Check(ctx, user, "write", resource)
 ```
 
 Deleting a blog sends the blog's key and its `author` attribute with the check, so the PDP can apply the ABAC rule:
 
 ```go
-resource := enforcement.ResourceBuilder("blog").
-	WithKey("2").
-	WithTenant("default").
-	WithAttributes(map[string]any{"author": "editor@example.com"}).
-	Build()
-permitted, err := permitClient.Check(user, "delete", resource)
+resource := permit.Resource{
+	Type:       "blog",
+	Key:        "2",
+	Tenant:     "default",
+	Attributes: map[string]any{"author": "editor@example.com"},
+}
+permitted, err := client.Check(ctx, user, "delete", resource)
 ```
 
-The PDP allows the check if any rule does: the role (RBAC) or the attributes (ABAC). `POST /signup` calls `permitClient.SyncUser` and `permitClient.Api.Users.AssignRole`.
+The PDP allows the check if any rule does: the role (RBAC) or the attributes (ABAC). `POST /signup` calls `client.Users.Sync` and `client.Users.AssignRole`.
 
 ## Requirements
 

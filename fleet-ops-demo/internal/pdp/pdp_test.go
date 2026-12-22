@@ -35,6 +35,53 @@ func unreachable(t *testing.T) *Client {
 	return New(settings.Settings{APIKey: "permit_key_test", PDPURL: url, OPAURL: url}, nil)
 }
 
+// Only an answer that says "allow": true allows. An error never does.
+func TestCheckFailsClosed(t *testing.T) {
+	c := NewCheck("sam", "view", "asset:acme-hou-01", "acme")
+	withSDK := func(p *Client) *Client {
+		t.Helper()
+		sdk, err := settings.Client(settings.Settings{APIKey: "permit_key_test", APIURL: p.settings.PDPURL, PDPURL: p.settings.PDPURL})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return New(p.settings, sdk)
+	}
+	one := func(status int, body string) *Client {
+		return withSDK(fakeOPA(t, func(path string) (int, string) {
+			if path == "/allowed/bulk" && status == 200 {
+				return status, `{"allow":[` + body + `]}`
+			}
+			return status, body
+		}))
+	}
+	for name, tc := range map[string]struct {
+		client *Client
+		allow  bool
+		fails  bool
+	}{
+		"allowed":         {one(200, `{"allow":true}`), true, false},
+		"denied":          {one(200, `{"allow":false}`), false, false},
+		"no decision":     {one(200, `{}`), false, true},
+		"wrong key":       {one(401, `{"allow":true}`), false, true},
+		"PDP unreachable": {withSDK(unreachable(t)), false, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			allow, err := tc.client.Check(c)
+			if allow != tc.allow || (err != nil) != tc.fails {
+				t.Errorf("Check: got %v, %v", allow, err)
+			}
+			many, err := tc.client.BulkCheck([]Check{c})
+			if (err != nil) != tc.fails {
+				t.Fatalf("BulkCheck: got %v, %v", many, err)
+			}
+			if err == nil && (len(many) != 1 || many[0] != tc.allow) || err != nil && many != nil {
+				t.Errorf("BulkCheck: got %v, %v", many, err)
+			}
+		})
+	}
+}
+
 func TestOPAData(t *testing.T) {
 	p := fakeOPA(t, func(path string) (int, string) {
 		switch path {

@@ -31,7 +31,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/permitio/permit-golang/pkg/models"
+	"github.com/permitio/permit-golang/v2/models"
 
 	"fleetops/internal/model"
 	"fleetops/policy"
@@ -47,7 +47,7 @@ const (
 )
 
 // seededAt stamps the timestamps the SDK's read models require.
-var seededAt = time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+var seededAt = models.Time{Time: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)}
 
 type check struct {
 	User struct {
@@ -269,47 +269,58 @@ func serveFacts(w http.ResponseWriter, r *http.Request) {
 	case "tenants":
 		list := []models.TenantRead{}
 		for _, t := range model.Tenants {
-			list = append(list, *models.NewTenantRead(t.Key, "id-"+t.Key, orgID, projectID, envID, seededAt, seededAt, seededAt, t.Name))
+			list = append(list, models.TenantRead{
+				Key: t.Key, ID: "id-" + t.Key, Name: t.Name,
+				OrganizationID: orgID, ProjectID: projectID, EnvironmentID: envID,
+				CreatedAt: seededAt, UpdatedAt: seededAt, LastActionAt: seededAt,
+			})
 		}
 		items = list
 	case "resource_instances":
 		list := []models.ResourceInstanceRead{}
 		for _, i := range model.Instances {
-			row := models.NewResourceInstanceRead(i.Key, i.Type, "id-"+i.ID(), orgID, projectID, envID, seededAt, seededAt, "id-"+i.Type)
-			row.Tenant = &i.Tenant
-			row.Attributes = maps.Clone(i.Attributes)
-			list = append(list, *row)
+			list = append(list, models.ResourceInstanceRead{
+				Key: i.Key, Resource: i.Type, Tenant: i.Tenant, Attributes: i.Attributes,
+				ID: "id-" + i.ID(), ResourceID: "id-" + i.Type, TenantID: "id-" + i.Tenant,
+				OrganizationID: orgID, ProjectID: projectID, EnvironmentID: envID,
+				CreatedAt: seededAt, UpdatedAt: seededAt,
+			})
 		}
 		items = list
 	case "relationship_tuples":
 		list := []models.RelationshipTupleRead{}
 		for _, t := range model.Tuples {
-			list = append(list, *models.NewRelationshipTupleRead(t.Subject, t.Relation, t.Object, "id-"+t.Object, t.Tenant,
-				"id-"+t.Subject, "id-"+t.Relation, "id-"+t.Object, "id-"+t.Tenant, orgID, projectID, envID, seededAt, seededAt))
+			list = append(list, models.RelationshipTupleRead{
+				Subject: t.Subject, Relation: t.Relation, Object: t.Object, Tenant: t.Tenant, ID: "id-" + t.Object,
+				SubjectID: "id-" + t.Subject, RelationID: "id-" + t.Relation, ObjectID: "id-" + t.Object, TenantID: "id-" + t.Tenant,
+				OrganizationID: orgID, ProjectID: projectID, EnvironmentID: envID,
+				CreatedAt: seededAt, UpdatedAt: seededAt,
+			})
 		}
 		items = list
 	case "role_assignments":
 		list := []models.RoleAssignmentRead{}
 		for n, ra := range model.RoleAssignments {
-			row := models.NewRoleAssignmentRead(fmt.Sprintf("ra-%d", n), ra.User, ra.Role, ra.Tenant,
-				"id-"+ra.User, "id-"+ra.Role, "id-"+ra.Tenant, orgID, projectID, envID, seededAt)
-			if ra.ResourceInstance != "" {
-				row.ResourceInstance = &ra.ResourceInstance
-			}
-			list = append(list, *row)
+			list = append(list, models.RoleAssignmentRead{
+				User: ra.User, Role: ra.Role, Tenant: ra.Tenant, ResourceInstance: ra.ResourceInstance, ID: fmt.Sprintf("ra-%d", n),
+				UserID: "id-" + ra.User, RoleID: "id-" + ra.Role, TenantID: "id-" + ra.Tenant,
+				OrganizationID: orgID, ProjectID: projectID, EnvironmentID: envID, CreatedAt: seededAt,
+			})
 		}
 		items = list
 	case "users":
 		list := []models.UserRead{}
 		for _, u := range model.Users {
-			row := models.NewUserRead(u.Key, "id-"+u.Key, orgID, projectID, envID)
-			row.Attributes = map[string]any{"home_tenant": u.HomeTenant, "certifications": u.Certifications}
-			list = append(list, *row)
+			list = append(list, models.UserRead{
+				Key: u.Key, ID: "id-" + u.Key, OrganizationID: orgID, ProjectID: projectID, EnvironmentID: envID,
+				CreatedAt: seededAt, UpdatedAt: seededAt,
+				Attributes: map[string]any{"home_tenant": u.HomeTenant, "certifications": u.Certifications},
+			})
 		}
 		if !firstPage {
 			list = []models.UserRead{}
 		}
-		writeJSON(w, http.StatusOK, models.NewPaginatedResultUserRead(list, int32(len(list))))
+		writeJSON(w, http.StatusOK, map[string]any{"data": list, "total_count": len(model.Users), "page_count": 1})
 		return
 	default:
 		writeJSON(w, http.StatusNotImplemented, map[string]string{"detail": "the e2e mock doesn't list " + collection})

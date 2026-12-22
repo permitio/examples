@@ -31,13 +31,18 @@ func run(log *slog.Logger) error {
 	if err != nil {
 		return err
 	}
+	client, err := permitclient.New(settings)
+	if err != nil {
+		return err
+	}
+	defer client.Close()
 	blogs := blog.NewStore()
 	for _, seed := range demo.Blogs {
 		blogs.Create(seed.Title, seed.Author)
 	}
 	httpServer := &http.Server{
 		Addr:              ":" + settings.Port,
-		Handler:           server.New(permitclient.New(settings), blogs, log),
+		Handler:           server.New(client, blogs, log),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,
