@@ -23,6 +23,8 @@ def auth0(monkeypatch: pytest.MonkeyPatch) -> FakeAuth0:
 
     def handle(_: httpx.HTTPTransport, request: httpx.Request) -> httpx.Response:
         assert request.url.host == AUTH0_DOMAIN
+        if request.url.path in fake.unreachable:
+            raise httpx.ConnectError("Connection refused")
         status, headers, body = fake.respond(str(request.url), request.headers.get("authorization"))
         return httpx.Response(status, headers=headers, json=body)
 

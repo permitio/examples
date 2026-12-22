@@ -137,6 +137,19 @@ def test_a_user_that_stays_rate_limited_fails(
     assert set(permit.users) == {GRACE}
 
 
+def test_a_failed_connection_fails_only_that_user(
+    run: RunScript, auth0: FakeAuth0, permit: FakePermit, sleeps: list[float]
+):
+    auth0.unreachable = {f"/api/v2/users/{ADA}/roles"}
+
+    result = run(HEADER + ADA_ROW + GRACE_ROW, "--yes")
+
+    assert result.exit_code == 1
+    assert "auth0|ada: FAILED, Auth0 did not answer (ConnectError" in result.output
+    assert len(sleeps) == 5
+    assert set(permit.users) == {GRACE}
+
+
 def test_role_names_become_valid_keys(run: RunScript, auth0: FakeAuth0, permit: FakePermit):
     symbols = auth0_role("管理者")
     auth0.roles = [auth0_role("Sales Team (EU)"), auth0_role("read:reports"), symbols]

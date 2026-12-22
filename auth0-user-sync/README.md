@@ -26,7 +26,8 @@ nothing. It never deletes or unassigns anything, so a role you take away in Auth
 - [uv](https://docs.astral.sh/uv/), which installs Python 3.13 and the dependencies.
 - A Permit.io environment and its environment API key (Settings > API Keys in the
   [Permit dashboard](https://app.permit.io)).
-- An Auth0 Management API token with the scopes `read:users` and `read:roles`.
+- An Auth0 Management API token with the scopes `read:users`, `read:roles` and
+  `read:role_members`.
 - A CSV export of the Auth0 users with the columns `email`, `user_id`, `given_name` and
   `family_name`. Other columns are ignored. `users.example.csv` shows the format. Auth0's
   [bulk user export](https://auth0.com/docs/manage-users/user-migration/bulk-user-exports) is not

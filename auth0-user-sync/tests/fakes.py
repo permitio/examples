@@ -33,6 +33,7 @@ class FakeAuth0:
         self.max_per_page = 100
         self.requests: list[str] = []
         self.rate_limited: dict[str, int] = {}  # path -> how many requests to refuse with a 429
+        self.unreachable: set[str] = set()  # paths whose connection fails
         self.expired_after: int | None = None  # refuse the token after this many requests
 
     def respond(self, url: str, authorization: str | None) -> Answer:

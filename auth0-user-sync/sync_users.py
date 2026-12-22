@@ -175,7 +175,7 @@ def describe(error: Exception) -> str:
         )
     if isinstance(error, PermitError):
         return f"Permit: {' '.join(str(error).splitlines()[:2])}"
-    return f"{type(error).__name__}: {error}"
+    return f"Auth0 did not answer ({type(error).__name__}: {error})"
 
 
 def sync_users(
