@@ -8,6 +8,7 @@ package pdp
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -16,8 +17,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/permitio/permit-golang/pkg/enforcement"
-	"github.com/permitio/permit-golang/pkg/permit"
+	"github.com/permitio/permit-golang/v2"
 
 	"fleetops/internal/permitapi"
 	"fleetops/internal/settings"
@@ -55,27 +55,27 @@ func NewCheck(user, action, resource, actingOrg string) Check {
 }
 
 // Request is the check as the SDK takes it.
-func (c Check) Request() enforcement.CheckRequest {
-	return enforcement.CheckRequest{
-		User:     enforcement.UserBuilder(c.User).Build(),
-		Action:   enforcement.Action(c.Action),
-		Resource: enforcement.ResourceBuilder(c.Resource.Type).WithKey(c.Resource.Key).WithTenant(c.Resource.Tenant).Build(),
+func (c Check) Request() permit.CheckRequest {
+	return permit.CheckRequest{
+		User:     permit.User{Key: c.User},
+		Action:   c.Action,
+		Resource: permit.Resource{Type: c.Resource.Type, Key: c.Resource.Key, Tenant: c.Resource.Tenant},
 	}
 }
 
 // Code is the SDK call for this check, as the log shows it: gofmt layout, one argument per line, so
 // it reads well in the narrow log panel.
 func Code(c Check) string {
-	return fmt.Sprintf("permitClient.Check(\n  enforcement.UserBuilder(%q).Build(),\n  %q,\n  enforcement.ResourceBuilder(%q).\n    WithKey(%q).WithTenant(%q).Build())",
+	return fmt.Sprintf("permitClient.Check(ctx,\n  permit.User{Key: %q},\n  %q,\n  permit.Resource{\n    Type:   %q,\n    Key:    %q,\n    Tenant: %q,\n  })",
 		c.User, c.Action, c.Resource.Type, c.Resource.Key, c.Resource.Tenant)
 }
 
 // BulkCode is the SDK call for a bulk of checks, as the log shows it.
 func BulkCode(n int) string {
 	if n == 1 {
-		return "permitClient.BulkCheck(requests...) // 1 check"
+		return "permitClient.BulkCheck(ctx, requests) // 1 check"
 	}
-	return fmt.Sprintf("permitClient.BulkCheck(requests...) // %d checks", n)
+	return fmt.Sprintf("permitClient.BulkCheck(ctx, requests) // %d checks", n)
 }
 
 // Client checks through the SDK and fetches the PDP's reasons and loaded data over HTTP.
@@ -91,18 +91,18 @@ func New(s settings.Settings, p *permit.Client) *Client {
 
 func (p *Client) Check(c Check) (bool, error) {
 	r := c.Request()
-	return p.Permit.Check(r.User, r.Action, r.Resource)
+	return p.Permit.Check(context.Background(), r.User, r.Action, r.Resource)
 }
 
 func (p *Client) BulkCheck(checks []Check) ([]bool, error) {
 	if len(checks) == 0 {
 		return []bool{}, nil
 	}
-	requests := make([]enforcement.CheckRequest, len(checks))
+	requests := make([]permit.CheckRequest, len(checks))
 	for n, c := range checks {
 		requests[n] = c.Request()
 	}
-	return p.Permit.BulkCheck(requests...)
+	return p.Permit.BulkCheck(context.Background(), requests)
 }
 
 // Debug is the PDP's explanation of a check: the debug block of its /allowed response. It is nil,
@@ -119,7 +119,7 @@ func (p *Client) Debug(c Check) (map[string]any, error) {
 
 // DebugMany is the same for a bulk of checks: the debug block of each item in /allowed/bulk.
 func (p *Client) DebugMany(checks []Check) ([]map[string]any, error) {
-	requests := make([]enforcement.CheckRequest, len(checks))
+	requests := make([]permit.CheckRequest, len(checks))
 	for n, c := range checks {
 		requests[n] = c.Request()
 	}

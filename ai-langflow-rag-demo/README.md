@@ -207,7 +207,7 @@ text, or with an ID seen before.
 The original `PermitFilter.py` did not load in Langflow (it used `DataInput` without importing
 it), declared a `Data` output but returned a list, sent the Permit key as plain text, and checked
 `Diagnosis:None` for a record without an ID. `CreateListComponent.py` accepted repeated IDs. Both
-now use the `lfx` component API of Langflow 1.13. `pipInstall.py` is gone: the image installs the
+now use the `lfx` component API of Langflow 1.14. `pipInstall.py` is gone: the image installs the
 Permit SDK from `uv.lock`, and `ngrok` is gone because Langflow reaches the PDP on the Compose
 network.
 

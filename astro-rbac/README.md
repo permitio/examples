@@ -18,7 +18,7 @@ It was moved here from
 written by [Gabriel Manor](https://github.com/gemanor), and updated to Astro 7, React 19 and the
 current Permit SDK.
 
-Stack: Astro 7 (server output, Node adapter), React 19, `permitio` 2.7, a local PDP
+Stack: Astro 7 (server output, Node adapter), React 19, `permitio` 3.1, a local PDP
 (`permitio/pdp-v2`) in Docker Compose.
 
 ## The policy
@@ -110,7 +110,7 @@ not only before changing the page.
 
 ## Changes from the original
 
-- Astro 7 (was 4), React 19 (was 18), `permitio` 2.7.7 (was 2.4), TypeScript with the strictest
+- Astro 7 (was 4), React 19 (was 18), `permitio` 3.1.0 (was 2.4), TypeScript with the strictest
   settings, pnpm. The Vercel adapter, Supabase, nanostores and jwt-decode, which nothing used, are
   gone; the app runs on the Node adapter, in Docker too.
 - The API route took the user key from the query string, so any caller could ask as any user. It

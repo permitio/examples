@@ -1,6 +1,6 @@
-import { ApiKeyLevel, PermitApiError, type ResourceAttributeCreate } from 'permitio';
+import { PermitApiError } from 'permitio';
 import { TENANT } from '#lib/model';
-import { permit, permitSettings } from '#lib/permit';
+import { permit } from '#lib/permit';
 import {
   conditionSetRules,
   conditionSets,
@@ -72,32 +72,6 @@ async function ensure(label: string, write: () => Promise<unknown>, log: Log): P
   log(`ensured ${label}`);
 }
 
-/** The SDK has no user-attribute API, so this one call goes to the REST API directly. */
-async function createUserAttribute(attribute: ResourceAttributeCreate, log: Log): Promise<void> {
-  const { apiUrl, token } = permitSettings();
-  const scope = `read the API key's environment from ${apiUrl}`;
-  await attempt(`${scope} (are PERMIT_API_URL and the key right?)`, () =>
-    permit().api.ensureAccessLevel(ApiKeyLevel.ENVIRONMENT_LEVEL_API_KEY),
-  );
-  const { projId, envId } = permit().config.apiContext.environmentContext;
-  const response = await attempt(`create user attribute ${attribute.key}`, () =>
-    fetch(`${apiUrl}/v2/schema/${projId}/${envId}/users/attributes`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(attribute),
-    }),
-  );
-  if (response.status === 409) {
-    log(`kept user attribute ${attribute.key}`);
-    return;
-  }
-  if (!response.ok) {
-    const body = await response.text();
-    throw new Error(`Could not create user attribute ${attribute.key}: ${response.status} ${body}`);
-  }
-  log(`created user attribute ${attribute.key}`);
-}
-
 const assignmentId = (a: { user: string; role: string; resource_instance?: string | null }) =>
   `${a.user} ${a.role} ${a.resource_instance ?? ''}`;
 
@@ -130,7 +104,14 @@ async function resetRoleAssignments(log: Log): Promise<void> {
 export async function runSetup(log: Log): Promise<void> {
   const api = permit().api;
 
-  for (const attribute of userAttributes) await createUserAttribute(attribute, log);
+  for (const attribute of userAttributes) {
+    await createOrUpdate(
+      `user attribute ${attribute.key}`,
+      () => api.userAttributes.create(attribute),
+      undefined,
+      log,
+    );
+  }
 
   // One at a time, in order: a resource's roles and relations refer to the resources before it.
   for (const { key, ...resource } of resources) {

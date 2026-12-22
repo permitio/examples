@@ -15,6 +15,8 @@ from app.redaction import LEVELS, Level
 from app.settings import PermitSettings
 
 TENANT = "default"
+# How long a check may take. The SDK's default is 300 seconds, a long wait on a hung PDP.
+PDP_TIMEOUT_SECONDS = 5
 
 ShareLevel = Literal["full", "summary"]
 # A share is one direct role on one document. No derivation grants these two roles.
@@ -32,6 +34,7 @@ def create_permit(settings: PermitSettings) -> Permit:
         token=settings.api_key.get_secret_value(),
         pdp=settings.pdp_url,
         api_url=settings.api_url,
+        pdp_timeout=PDP_TIMEOUT_SECONDS,
         proxy_facts_via_pdp=True,
         facts_sync_timeout=10,
         facts_sync_timeout_policy="fail",

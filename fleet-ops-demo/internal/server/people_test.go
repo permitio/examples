@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 // The People page shows an organization's roster, roles and certifications only to someone the PDP
@@ -61,7 +62,13 @@ func TestCertifyReadsPermitsAttributes(t *testing.T) {
 // grants changed.
 func TestBreakglassKeepsPermitsOtherAttributes(t *testing.T) {
 	shortWaits(t)
-	pdp := &fake{users: map[string]map[string]any{"pat": {"certifications": []any{"tier1"}, "home_tenant": "mesa"}}}
+	granted := func(incident string, expires time.Time) map[string]any {
+		return map[string]any{"tenant": "lonestar", "incident_id": incident, "expires_at": expires.Unix(), "granted_by": "olivia"}
+	}
+	pdp := &fake{users: map[string]map[string]any{"pat": {
+		"certifications": []any{"tier1"}, "home_tenant": "mesa",
+		"breakglass": []any{granted("INC-ACTIVE", time.Now().Add(time.Hour)), granted("INC-EXPIRED", time.Now().Add(-time.Hour))},
+	}}}
 	a, h := newTestApp(t, pdp)
 	a.userAttrs["pat"] = map[string]any{"certifications": []any{"tier1", "tier3"}} // stale
 
@@ -77,5 +84,8 @@ func TestBreakglassKeepsPermitsOtherAttributes(t *testing.T) {
 	}
 	if !strings.Contains(update, `"certifications":["tier1"]`) || !strings.Contains(update, `"home_tenant":"mesa"`) || !strings.Contains(update, `"incident_id":"INC-1"`) {
 		t.Errorf("the update was %q, want Permit's attributes with the new grant", update)
+	}
+	if !strings.Contains(update, "INC-ACTIVE") || strings.Contains(update, "INC-EXPIRED") {
+		t.Errorf("the update was %q, want the grant that still runs kept and the expired one dropped", update)
 	}
 }

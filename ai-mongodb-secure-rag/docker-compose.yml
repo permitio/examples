@@ -12,7 +12,7 @@ x-app-env: &app-env
 services:
   # Permit's policy decision point, connected to the environment PERMIT_API_KEY belongs to.
   pdp:
-    image: permitio/pdp-v2:0.9.16
+    image: permitio/pdp-v2:0.9.17
     environment:
       PDP_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
       PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
@@ -28,7 +28,7 @@ services:
   # MongoDB with Atlas Vector Search, on your machine. Set MONGODB_URI to use an Atlas cluster
   # instead.
   mongodb:
-    image: mongodb/mongodb-atlas-local:9.0.8-20261124T121746Z
+    image: mongodb/mongodb-atlas-local:9.0.9-20261214T150340Z
     ports: ['127.0.0.1:${MONGODB_PORT:-27017}:27017']
     volumes:
       - mongodb-data:/data/db

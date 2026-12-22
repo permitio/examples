@@ -20,15 +20,6 @@ code never filters or masks.
 
 Express, Prisma 7 with PostgreSQL, and a plain HTML page.
 
-> [!NOTE]
-> Field masking is in permit-prisma's `main` branch
-> ([commit 1bfef95](https://github.com/permitio/permit-prisma/commit/1bfef959209ce7eb44a5fb63f7088fe5f738ca09)),
-> but npm has only 0.0.2, which predates it. Until a release with it is on npm, the example installs
-> `vendor/permitio-permit-prisma-0.1.0-1bfef95.tgz`, built from that commit by
-> `tools/build-permit-prisma.sh` (sha256
-> `e9d8ae210855e8a0092d308aa2f370501c85f69ef082378ad0a3d2a36ae193ba`). Once the release is out,
-> depend on it from npm and delete `vendor/` and the script.
-
 ## What's in it
 
 - **The app** (`src/`, `public/`): an Express server on http://localhost:3000 that serves the

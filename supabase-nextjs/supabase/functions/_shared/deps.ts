@@ -3,7 +3,7 @@
  * in handlers.ts, and the HTTP wrapper every function's index.ts uses.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
-import { Permit } from 'npm:permitio@2.7.7';
+import { Permit } from 'npm:permitio@3.1.0';
 import type { Deps, PermitPort, Result } from './handlers.ts';
 
 function env(name: string): string {

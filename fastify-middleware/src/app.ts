@@ -4,7 +4,7 @@ import Fastify, {
   type FastifyRequest,
   type FastifyServerOptions,
 } from 'fastify';
-import { PermitConnectionError, PermitPDPStatusError } from 'permitio';
+import { PermitConnectionError } from 'permitio';
 import { authenticate } from '#src/plugins/authentication';
 import { withPermitMiddleware } from '#src/plugins/authorize';
 
@@ -32,7 +32,8 @@ export function buildApp(
   const server = Fastify(options);
 
   server.setErrorHandler((error, request, reply) => {
-    if (error instanceof PermitConnectionError || error instanceof PermitPDPStatusError) {
+    // No answer from the PDP, or an error answer (its subclass PermitPDPStatusError).
+    if (error instanceof PermitConnectionError) {
       request.log.error({ err: error }, 'the PDP did not answer');
       return reply.code(502).send({ error: 'The authorization service did not answer' });
     }

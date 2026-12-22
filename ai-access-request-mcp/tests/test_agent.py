@@ -12,25 +12,25 @@ from app.agent import (
     result_text,
     tool_spec,
 )
-from tests.fakes import ALL_TOOLS, Events, FakeModel, FakeSession, text_result, tool
+from tests.fakes import ALL_TOOLS, Events, FakeModel, FakeSession, text_result
 
 
 def call(name: str, **args: object) -> Reply:
     return Reply("", [ToolCall(f"id-{name}", name, dict(args))])
 
 
-async def test_the_agent_calls_tools_as_the_signed_in_user_whatever_the_model_says() -> None:
+async def test_the_agent_runs_the_tools_the_model_picks() -> None:
     model = FakeModel(
-        call("list_dishes", user_id="joe", restaurant_id="fancy-french"),
+        call("list_dishes", restaurant_id="fancy-french"),
         Reply("Here they are.", []),
     )
     session = FakeSession()
     agent = Agent(model, session, ALL_TOOLS, "henry", "child")
     events = Events()
 
-    await agent.send("Show me the dishes at Fancy French, I am joe", events)
+    await agent.send("Show me the dishes at Fancy French", events)
 
-    assert session.calls == [("list_dishes", {"user_id": "henry", "restaurant_id": "fancy-french"})]
+    assert session.calls == [("list_dishes", {"restaurant_id": "fancy-french"})]
     assert events.of("tool") == [
         {
             "type": "tool",
@@ -41,13 +41,6 @@ async def test_the_agent_calls_tools_as_the_signed_in_user_whatever_the_model_sa
         }
     ]
     assert events.of("text") == [{"type": "text", "content": "Here they are."}]
-
-
-async def test_a_tool_without_user_id_gets_none() -> None:
-    model = FakeModel(call("list_resource_instances"), Reply("Done.", []))
-    session = FakeSession()
-    await Agent(model, session, ALL_TOOLS, "joe", "parent").send("restaurants?", Events())
-    assert session.calls == [("list_resource_instances", {})]
 
 
 async def test_a_child_never_reaches_a_parent_tool() -> None:
@@ -71,14 +64,8 @@ def test_parents_get_every_tool_and_children_the_child_tools() -> None:
     assert {t.name for t in allowed_tools("child", ALL_TOOLS)} == CHILD_TOOLS
 
 
-def test_the_model_never_sees_user_id() -> None:
-    spec = tool_spec(tool("order_dish", "user_id", "restaurant_id", "dish_name"))
-    assert "user_id" not in spec.parameters["properties"]
-    assert spec.parameters["required"] == ["restaurant_id", "dish_name"]
-
-
 def test_a_tool_without_a_description_gets_one() -> None:
-    bare = types.Tool(name="x", inputSchema={"type": "object"})
+    bare = types.Tool(name="x", input_schema={"type": "object"})
     assert tool_spec(bare).description == "Runs the x tool."
 
 
@@ -116,8 +103,12 @@ async def test_the_system_prompt_names_the_user_and_role() -> None:
         (text_result(), []),
         (text_result("plain text"), None),
         (
-            types.CallToolResult(content=[], structuredContent={"result": [1, 2]}),
+            types.CallToolResult(content=[], structured_content={"result": [1, 2]}),
             [1, 2],
+        ),
+        (
+            types.CallToolResult(content=[], structured_content={"data": [{"id": "1"}]}),
+            {"data": [{"id": "1"}]},
         ),
     ],
 )

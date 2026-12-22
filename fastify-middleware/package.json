@@ -22,18 +22,18 @@
   "dependencies": {
     "fastify": "5.12.9",
     "fastify-plugin": "6.0.1",
-    "permitio": "2.7.7"
+    "permitio": "3.1.0"
   },
   "devDependencies": {
-    "@types/node": "24.19.4",
-    "oxfmt": "0.82.0",
-    "oxlint": "1.97.0",
+    "@types/node": "24.19.5",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
     "typescript": "7.0.2",
-    "vite": "8.4.1",
+    "vite": "8.4.3",
     "vitest": "5.1.2"
   },
   "engines": {
     "node": ">=24 <25"
   },
-  "packageManager": "pnpm@12.27.0"
+  "packageManager": "pnpm@12.29.0"
 }

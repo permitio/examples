@@ -1,4 +1,4 @@
-import type { Permit } from 'permitio';
+import { type Permit, PermitPDPStatusError } from 'permitio';
 import { EXPECTED_DECISIONS, RESOURCE_KEY, TENANT } from '#src/model';
 
 /** The part of the Permit SDK the wait uses. Tests replace it. */
@@ -13,9 +13,6 @@ export class PdpNotReadyError extends Error {
 export class PdpRejectedKeyError extends Error {
   override name = 'PdpRejectedKeyError';
 }
-
-// The SDK keeps only axios's message, such as "Request failed with status code 403".
-const REFUSED_KEY_STATUS = /status code (401|403)\b/;
 
 export interface WaitOptions {
   timeoutMs: number;
@@ -39,8 +36,8 @@ export async function differencesFromExpected(permit: PermitChecker): Promise<st
       })),
     )
     .catch((err: unknown) => {
-      const status = err instanceof Error ? REFUSED_KEY_STATUS.exec(err.message)?.[1] : undefined;
-      if (status === undefined) throw err;
+      const status = err instanceof PermitPDPStatusError ? err.statusCode : undefined;
+      if (status !== 401 && status !== 403) throw err;
       throw new PdpRejectedKeyError(
         `The PDP refused the API key (HTTP ${status}). Give the PDP and the export the same ` +
           `environment's key.`,

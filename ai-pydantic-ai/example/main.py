@@ -22,6 +22,9 @@ from example.policy import USERS
 from example.scripted_model import scripted_model
 from example.settings import Settings, get_settings
 
+# How long a check may take. The SDK's default is 300 seconds, a long wait on a hung PDP.
+PDP_TIMEOUT_SECONDS = 5
+
 DEMO_QUESTIONS = (
     'Can you suggest some basic investment strategies for beginners?',
     'Which investment documents can I read?',
@@ -55,7 +58,9 @@ async def run(user_ids: Sequence[str], questions: Sequence[str], settings: Setti
     Returns:
         The exit code: 0, or 1 when a permission check could not be made.
     """
-    permit = Permit(token=settings.permit_api_key, pdp=settings.pdp_url)
+    permit = Permit(
+        token=settings.permit_api_key, pdp=settings.pdp_url, pdp_timeout=PDP_TIMEOUT_SECONDS
+    )
     model = choose_model(settings)
     for user_id in user_ids:
         deps = PermitDeps(permit=permit, user_id=user_id, portfolios=demo_portfolios())

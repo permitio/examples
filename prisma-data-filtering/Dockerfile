@@ -6,8 +6,6 @@ RUN apt-get update \
   && rm -rf /var/lib/apt/lists/*
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
-# permit-prisma with field masking, built from GitHub (tools/build-permit-prisma.sh).
-COPY vendor/ vendor/
 RUN pnpm install --frozen-lockfile --prod
 COPY prisma.config.ts ./
 COPY prisma/ prisma/

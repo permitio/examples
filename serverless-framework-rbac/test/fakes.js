@@ -46,7 +46,7 @@ export const permit = {
     ) => false,
   ),
   api: {
-    syncUser: vi.fn(async (/** @type {unknown} */ _user) => ({})),
+    users: { sync: vi.fn(async (/** @type {unknown} */ _user) => ({})) },
     resourceInstances: { create: vi.fn(async (/** @type {unknown} */ _instance) => ({})) },
     roleAssignments: { assign: vi.fn(async (/** @type {unknown} */ _assignment) => ({})) },
     relationshipTuples: { create: vi.fn(async (/** @type {unknown} */ _tuple) => ({})) },

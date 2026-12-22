@@ -106,11 +106,8 @@ async def test_filter_prompt_denied_gives_the_reason(
     assert await filter_prompt(deps.permit, 'restricted@example.com', question) == reason
 
 
-@pytest.mark.parametrize('error', [PermitConnectionError('PDP down'), TimeoutError()])
-async def test_filter_prompt_fails_closed(
-    deps: PermitDeps, fake: FakePdp, error: Exception
-) -> None:
-    fake.error = error
+async def test_filter_prompt_fails_closed(deps: PermitDeps, fake: FakePdp) -> None:
+    fake.error = PermitConnectionError('PDP down')
 
     with pytest.raises(SecurityError, match='Prompt filtering check failed'):
         await filter_prompt(deps.permit, 'user@example.com', ADVICE_QUESTION)

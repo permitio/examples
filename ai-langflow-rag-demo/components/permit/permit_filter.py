@@ -15,6 +15,8 @@ from permit import Permit, PermitConnectionError
 from permit.enforcement.enforcer import CheckQuery
 
 DEFAULT_PDP_URL = os.environ.get('PERMIT_PDP_URL', 'http://localhost:7766')
+# How long a check may take. The SDK's default is 300 seconds, a long wait on a hung PDP.
+PDP_TIMEOUT_SECONDS = 5
 
 
 class PermitFilterComponent(Component):
@@ -108,7 +110,7 @@ class PermitFilterComponent(Component):
             }
             for _, key in keyed
         ]
-        permit = Permit(token=self.api_key, pdp=str(self.pdp_url))
+        permit = Permit(token=self.api_key, pdp=str(self.pdp_url), pdp_timeout=PDP_TIMEOUT_SECONDS)
         try:
             decisions = await permit.bulk_check(checks)
         except PermitConnectionError as e:

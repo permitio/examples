@@ -10,10 +10,9 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
-	permitconfig "github.com/permitio/permit-golang/pkg/config"
-	"github.com/permitio/permit-golang/pkg/permit"
-	"go.uber.org/zap"
+	"github.com/permitio/permit-golang/v2"
 )
 
 type Settings struct {
@@ -90,15 +89,28 @@ func MustLoad() Settings {
 	return s
 }
 
+// The SDK's limits on one call, its retries and the waits between them included. A decision answers
+// or fails quickly. A call to the API has time to wait out a rate limit: `make setup` and `make
+// reset` make a few hundred calls in a row.
+const (
+	pdpTimeout = 5 * time.Second
+	apiTimeout = 2 * time.Minute
+	maxRetries = 8
+	maxBackoff = 30 * time.Second
+)
+
 // Client is the Permit SDK client. The environment-scoped key lets the SDK resolve the project and
-// environment by itself. The SDK's own logger is silenced; callers report errors.
-func Client(s Settings) *permit.Client {
-	cfg := permitconfig.NewConfigBuilder(s.APIKey).
-		WithPdpUrl(s.PDPURL).
-		WithApiUrl(s.APIURL).
-		WithLogger(zap.NewNop()).
-		Build()
-	return permit.New(cfg)
+// environment by itself. It sends no request, and fails when a setting is not usable, such as a URL
+// without http:// or https://.
+func Client(s Settings) (*permit.Client, error) {
+	return permit.New(
+		permit.WithAPIKey(s.APIKey),
+		permit.WithAPIURL(s.APIURL),
+		permit.WithPDPURL(s.PDPURL),
+		permit.WithPDPTimeout(pdpTimeout),
+		permit.WithAPITimeout(apiTimeout),
+		permit.WithRetry(permit.RetryPolicy{MaxRetries: maxRetries, MaxBackoff: maxBackoff}),
+	)
 }
 
 // find returns the first dirs/name that exists.

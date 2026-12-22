@@ -30,13 +30,31 @@ ELEMENT_ROLES = {"_Approved_": {"operate"}, "_Reviewer_": {"review", "approve", 
 SEGMENT = r"[^/]+"
 FACTS = rf"/v2/facts/{SEGMENT}/{SEGMENT}"
 ELEMENTS = rf"/v2/elements/{SEGMENT}/{SEGMENT}"
-ACCESS_REQUESTS = rf"{FACTS}/access_requests/{SEGMENT}/user/(?P<user>{SEGMENT})/tenant/{SEGMENT}"
-OPERATION_APPROVALS = rf"{ELEMENTS}/config/{SEGMENT}/operation_approval"
+ACCESS_REQUESTS = (
+    rf"{FACTS}/access_requests/(?P<element>{SEGMENT})/user/(?P<user>{SEGMENT})/tenant/{SEGMENT}"
+)
+OPERATION_APPROVALS = rf"{ELEMENTS}/config/(?P<element>{SEGMENT})/operation_approval"
+REVIEW = rf"/(?P<id>{SEGMENT})/(?P<verdict>approve|deny)"
+ELEMENT_REQUEST = (
+    rf"{ELEMENTS}/config/{SEGMENT}/(?P<kind>access_request|operation_approval)s?/(?P<id>{SEGMENT})"
+)
+# The objects whose IDs permit-mcp looks up, to check that a request belongs to its settings.
+METADATA = rf"(?:{ELEMENTS}/config|{FACTS}/tenants|/v2/schema/{SEGMENT}/{SEGMENT}/resources)"
+
+
+def object_id(key: str) -> str:
+    """The ID of the Element, tenant or resource with that key."""
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, key))
 
 
 def now() -> str:
     """The time, as Permit formats it."""
     return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def public(request: dict[str, Any]) -> dict[str, Any]:
+    """A request as the API returns it, without the mock's own fields."""
+    return {k: v for k, v in request.items() if not k.startswith("_")}
 
 
 class State:
@@ -45,6 +63,7 @@ class State:
     def __init__(self) -> None:
         self.lock = threading.Lock()
         self.permissions: dict[str, set[str]] = {k: set(v) for k, v in ELEMENT_ROLES.items()}
+        self.elements: dict[str, dict[str, Any]] = {}
         self.instances: dict[str, dict[str, Any]] = {}
         self.users: dict[str, dict[str, Any]] = {}
         self.assignments: set[tuple[str, str, str]] = set()
@@ -82,9 +101,10 @@ class State:
         return None
 
     def create_request(
-        self, kind: str, user: str, details: dict[str, Any], reason: str
+        self, kind: str, element: str, user: str, body: dict[str, Any]
     ) -> dict[str, Any] | None:
         """A new pending request, or None if the same one is pending already."""
+        details = body["access_request_details"]
         instance = str(details.get("resource_instance", ""))
         role = details.get("role", "_Approved_")
         for existing in self.requests:
@@ -97,13 +117,22 @@ class State:
                 return None
         record = self.user(user)
         request = {
-            "id": uuid.uuid4().hex,
+            "id": str(uuid.uuid4()),
+            "organization_id": ORG,
+            "project_id": PROJECT,
+            "environment_id": ENV,
             "type": kind,
             "status": "pending",
-            "reason": reason,
+            "reason": body.get("reason", ""),
             "requesting_user_id": record["id"],
             "requesting_user_first_name": record.get("first_name"),
-            "access_request_details": details,
+            # Permit stores the IDs of these, whatever the request named them by.
+            "access_request_details": {
+                **details,
+                "tenant": object_id(details["tenant"]),
+                "resource": object_id(details["resource"]),
+                "element_config_id": object_id(element),
+            },
             "created_at": now(),
             "_user": user,
             "_instance": instance,
@@ -118,12 +147,18 @@ class State:
         """The requests of one kind, filtered as the API filters them."""
         instance = query.get("resource_instance_id") or query.get("resource_instance")
         return [
-            {k: v for k, v in r.items() if not k.startswith("_")}
+            public(r)
             for r in self.requests
             if r["type"] == kind
             and (not query.get("status") or r["status"] == query["status"])
             and (not instance or r["_instance"] == instance)
         ]
+
+    def request(self, kind: str, request_id: str) -> dict[str, Any] | None:
+        """One request, by ID."""
+        return next(
+            (public(r) for r in self.requests if (r["type"], r["id"]) == (kind, request_id)), None
+        )
 
     def review(self, kind: str, request_id: str, verdict: str) -> bool:
         """Approves or denies a pending request; an approval assigns its role."""
@@ -168,6 +203,19 @@ class Handler(BaseHTTPRequestHandler):
                     self._send(HTTPStatus.OK, {"data": state.listed("access_request", query)})
             elif re.fullmatch(OPERATION_APPROVALS, path):
                 self._send(HTTPStatus.OK, {"data": state.listed("operation_approval", query)})
+            elif match := re.fullmatch(rf"{METADATA}/(?P<key>{SEGMENT})", path):
+                scope = {"organization_id": ORG, "project_id": PROJECT, "environment_id": ENV}
+                key = match["key"]
+                found = {**state.elements.get(key, {}), **scope, "id": object_id(key), "key": key}
+                self._send(HTTPStatus.OK, found)
+            elif match := re.fullmatch(ELEMENT_REQUEST, path):
+                request = state.request(match["kind"], match["id"])
+                if self._elements_user() is None:
+                    self._send(HTTPStatus.UNAUTHORIZED, {"title": "Not logged in to Elements"})
+                elif request is None:
+                    self._not_found()
+                else:
+                    self._send(HTTPStatus.OK, request)
             else:
                 self._not_found()
 
@@ -187,6 +235,7 @@ class Handler(BaseHTTPRequestHandler):
                     state.permissions[body["key"]] = set(body.get("permissions", []))
                 self._send(HTTPStatus.OK, {"id": uuid.uuid4().hex, **body})
             elif re.fullmatch(rf"{ELEMENTS}/config", path):
+                state.elements[body["key"]] = body
                 self._send(HTTPStatus.OK, {"id": uuid.uuid4().hex, **body})
             elif re.fullmatch(rf"{FACTS}/resource_instances", path):
                 key = f"{body['resource']}:{body['key']}"
@@ -202,14 +251,13 @@ class Handler(BaseHTTPRequestHandler):
                 login = {"redirect_url": "http://mock/login", "element_bearer_token": token}
                 self._send(HTTPStatus.OK, login)
             elif match := re.fullmatch(ACCESS_REQUESTS, path):
-                self._create("access_request", match["user"], body)
-            elif re.fullmatch(OPERATION_APPROVALS, path):
-                token = self.headers.get("Authorization", "").removeprefix("Bearer ")
-                user = state.tokens.get(token)
+                self._create("access_request", match["element"], match["user"], body)
+            elif match := re.fullmatch(OPERATION_APPROVALS, path):
+                user = self._elements_user()
                 if user is None:
                     self._send(HTTPStatus.UNAUTHORIZED, {"title": "Not logged in to Elements"})
                 else:
-                    self._create("operation_approval", user, body)
+                    self._create("operation_approval", match["element"], user, body)
             else:
                 self._not_found()
 
@@ -237,13 +285,13 @@ class Handler(BaseHTTPRequestHandler):
             if match := re.fullmatch(rf"{FACTS}/users/(?P<key>{SEGMENT})", path):
                 state.users.setdefault(match["key"], {}).update(body)
                 self._send(HTTPStatus.OK, state.user(match["key"]))
-            elif match := re.fullmatch(
-                rf"(?:{ACCESS_REQUESTS}|{OPERATION_APPROVALS})/(?P<id>{SEGMENT})/(?P<verdict>approve|deny)",
-                path,
+            elif match := (
+                re.fullmatch(ACCESS_REQUESTS + REVIEW, path)
+                or re.fullmatch(OPERATION_APPROVALS + REVIEW, path)
             ):
                 kind = "access_request" if "/access_requests/" in path else "operation_approval"
                 if state.review(kind, match["id"], match["verdict"]):
-                    self._send(HTTPStatus.OK, {"id": match["id"], "status": match["verdict"]})
+                    self._send(HTTPStatus.OK, state.request(kind, match["id"]))
                 else:
                     self._send(HTTPStatus.CONFLICT, {"title": "The request is not pending"})
             else:
@@ -270,13 +318,17 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self._not_found()
 
-    def _create(self, kind: str, user: str, body: dict[str, Any]) -> None:
-        details = body.get("access_request_details", {})
-        request = self.state.create_request(kind, user, details, body.get("reason", ""))
+    def _elements_user(self) -> str | None:
+        """The user whose Elements login the request carries."""
+        token = self.headers.get("Authorization", "").removeprefix("Bearer ")
+        return self.state.tokens.get(token)
+
+    def _create(self, kind: str, element: str, user: str, body: dict[str, Any]) -> None:
+        request = self.state.create_request(kind, element, user, body)
         if request is None:
             self._send(HTTPStatus.CONFLICT, {"title": "This accessrequest already exists"})
         else:
-            self._send(HTTPStatus.OK, {k: v for k, v in request.items() if not k.startswith("_")})
+            self._send(HTTPStatus.OK, public(request))
 
     def _target(self) -> tuple[str, dict[str, str]]:
         parts = urlsplit(self.path)

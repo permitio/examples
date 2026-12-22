@@ -1,7 +1,6 @@
 package server
 
 import (
-	"context"
 	"fmt"
 	"log"
 	"maps"
@@ -9,7 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/permitio/permit-golang/pkg/models"
+	"github.com/permitio/permit-golang/v2"
+	"github.com/permitio/permit-golang/v2/models"
 
 	"fleetops/internal/model"
 	"fleetops/internal/permitapi"
@@ -33,8 +33,6 @@ type actBody struct {
 	Minutes        int      `json:"minutes"`
 	Target         string   `json:"target"`
 }
-
-func ptr[T any](v T) *T { return &v }
 
 // truckAction runs one action on a truck. Each is enforced with a PDP check before anything is written.
 func (a *App) truckAction(body actBody, key string) (obj, error) {
@@ -88,10 +86,7 @@ func (a *App) truckAction(body actBody, key string) (obj, error) {
 		}
 		attrs := maps.Clone(truck.Attributes)
 		attrs["lifecycle_state"] = state
-		if err := permitapi.Call(func(ctx context.Context) error {
-			_, err := a.api.ResourceInstances.Update(ctx, id, models.ResourceInstanceUpdate{Attributes: attrs})
-			return err
-		}); err != nil {
+		if _, err := a.permit.ResourceInstances.Update(ctx, id, models.ResourceInstanceUpdate{Attributes: models.Some(models.Attributes(attrs))}); err != nil {
 			return nil, fmt.Errorf("updating the attributes of %s: %w", id, err)
 		}
 		truck.Attributes = attrs
@@ -113,15 +108,10 @@ func (a *App) truckAction(body actBody, key string) (obj, error) {
 			return r.refuse(err)
 		}
 		old := site
-		if err := permitapi.Call(func(ctx context.Context) error {
-			return a.api.RelationshipTuples.Delete(ctx, *models.NewRelationshipTupleDelete(old.ID(), "parent", id))
-		}); err != nil {
+		if err := a.permit.RelationshipTuples.Delete(ctx, models.RelationshipTupleDelete{Subject: old.ID(), Relation: "parent", Object: id}); err != nil {
 			return nil, fmt.Errorf("unlinking %s from %s: %w", id, old.ID(), err)
 		}
-		if err := permitapi.Call(func(ctx context.Context) error {
-			_, err := a.api.RelationshipTuples.Create(ctx, models.RelationshipTupleCreate{Subject: target.ID(), Relation: "parent", Object: id, Tenant: ptr(truck.Tenant)})
-			return err
-		}); err != nil {
+		if _, err := a.permit.RelationshipTuples.Create(ctx, models.RelationshipTupleCreate{Subject: target.ID(), Relation: "parent", Object: id, Tenant: truck.Tenant}); err != nil {
 			return nil, fmt.Errorf("linking %s to %s: %w", id, target.ID(), err)
 		}
 		truck.Parent = target.ID()
@@ -173,15 +163,15 @@ func (a *App) truckAction(body actBody, key string) (obj, error) {
 		}
 		if !grant {
 			// Nothing left behind: no partner role on this truck.
-			held, err := permitapi.ListAll(func(ctx context.Context, page, perPage int) ([]models.RoleAssignmentRead, error) {
-				return permitapi.Deref(a.api.RoleAssignments.List(ctx, page, perPage, partner.Key, "partner_technician", truck.Tenant))
-			})
+			held, err := permitapi.Collect(a.permit.RoleAssignments.All(ctx, &permit.RoleAssignmentsListOptions{
+				Users: []string{partner.Key}, Roles: []string{"partner_technician"}, Tenants: []string{truck.Tenant},
+			}))
 			if err != nil {
 				return nil, fmt.Errorf("listing the role assignments of %s: %w", partner.Key, err)
 			}
 			left := 0
 			for _, h := range held {
-				if h.GetResourceInstance() == id {
+				if h.ResourceInstance == id {
 					left++
 				}
 			}
@@ -203,10 +193,7 @@ func (a *App) truckAction(body actBody, key string) (obj, error) {
 		before := truck.Attributes
 		attrs := maps.Clone(truck.Attributes)
 		attrs["region"], attrs["served_account"] = region, account
-		if err := permitapi.Call(func(ctx context.Context) error {
-			_, err := a.api.ResourceInstances.Update(ctx, id, models.ResourceInstanceUpdate{Attributes: attrs})
-			return err
-		}); err != nil {
+		if _, err := a.permit.ResourceInstances.Update(ctx, id, models.ResourceInstanceUpdate{Attributes: models.Some(models.Attributes(attrs))}); err != nil {
 			return nil, fmt.Errorf("updating the attributes of %s: %w", id, err)
 		}
 		truck.Attributes = attrs
@@ -249,7 +236,7 @@ func (a *App) truckAction(body actBody, key string) (obj, error) {
 		}
 		// An instance can't change organization: delete it (its links and grants go with it) and create it
 		// again in the new one.
-		if err := permitapi.Call(func(ctx context.Context) error { return a.api.ResourceInstances.Delete(ctx, id) }, 404); err != nil {
+		if err := a.permit.ResourceInstances.Delete(ctx, id); err != nil {
 			return nil, fmt.Errorf("deleting %s: %w", id, err)
 		}
 		// When the PDP still has it, a late deletion may strip the new link; holdLinks below repairs that.
@@ -258,16 +245,13 @@ func (a *App) truckAction(body actBody, key string) (obj, error) {
 		}
 		attrs := maps.Clone(truck.Attributes)
 		attrs["owner_org"], attrs["operator_org"], attrs["lifecycle_state"] = to, to, "active"
-		if err := permitapi.CreateAgain(func(ctx context.Context) error {
-			_, err := a.api.ResourceInstances.Create(ctx, models.ResourceInstanceCreate{Key: truck.Key, Resource: "asset", Tenant: ptr(to), Attributes: attrs})
+		if err := permitapi.CreateAgain(func() error {
+			_, err := a.permit.ResourceInstances.Create(ctx, models.ResourceInstanceCreate{Key: truck.Key, Resource: "asset", Tenant: to, Attributes: attrs})
 			return err
 		}); err != nil {
 			return nil, fmt.Errorf("creating %s in %s: %w", id, to, err)
 		}
-		if err := permitapi.Call(func(ctx context.Context) error {
-			_, err := a.api.RelationshipTuples.Create(ctx, models.RelationshipTupleCreate{Subject: target.ID(), Relation: "parent", Object: id, Tenant: ptr(to)})
-			return err
-		}); err != nil {
+		if _, err := a.permit.RelationshipTuples.Create(ctx, models.RelationshipTupleCreate{Subject: target.ID(), Relation: "parent", Object: id, Tenant: to}); err != nil {
 			return nil, fmt.Errorf("linking %s to %s: %w", id, target.ID(), err)
 		}
 		truck.Tenant, truck.Parent, truck.Attributes = to, target.ID(), attrs
@@ -333,19 +317,15 @@ func (a *App) withTenantRole(role, tenant string) []string {
 // writeAssignment assigns or unassigns a resource role through the SDK and keeps the app's copy in step.
 func (a *App) writeAssignment(ra model.RoleAssignment, assign bool) error {
 	if assign {
-		if err := permitapi.Call(func(ctx context.Context) error {
-			_, err := a.api.Users.AssignResourceRole(ctx, ra.User, ra.Role, ra.Tenant, ra.ResourceInstance)
-			return err
-		}, 409); err != nil {
+		_, err := a.permit.Users.AssignRole(ctx, ra.User, models.UserRoleCreate{Role: ra.Role, Tenant: ra.Tenant, ResourceInstance: ra.ResourceInstance})
+		if err := permitapi.Ignore(err, permit.ErrConflict); err != nil {
 			return fmt.Errorf("assigning %s the %s role on %s: %w", ra.User, ra.Role, ra.ResourceInstance, err)
 		}
 		a.assignments = append(a.assignments, ra)
 		return nil
 	}
-	if err := permitapi.Call(func(ctx context.Context) error {
-		_, err := a.api.Users.UnassignResourceRole(ctx, ra.User, ra.Role, ra.Tenant, ra.ResourceInstance)
-		return err
-	}, 404); err != nil {
+	err := a.permit.Users.UnassignRole(ctx, ra.User, models.UserRoleRemove{Role: ra.Role, Tenant: ra.Tenant, ResourceInstance: ra.ResourceInstance})
+	if err := permitapi.Ignore(err, permit.ErrNotFound); err != nil {
 		return fmt.Errorf("unassigning the %s role on %s from %s: %w", ra.Role, ra.ResourceInstance, ra.User, err)
 	}
 	a.assignments = slices.DeleteFunc(a.assignments, func(x model.RoleAssignment) bool {

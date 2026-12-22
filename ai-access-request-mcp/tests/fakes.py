@@ -15,7 +15,7 @@ def make_settings(tmp_path: Path, **overrides: Any) -> Settings:
     """Settings for a test, without reading .env."""
     values: dict[str, Any] = {
         "permit_api_key": SecretStr("test-key"),
-        "permit_api_url": "http://permit.test",
+        "permit_api_url": "https://permit.test",
         "permit_pdp_url": "http://pdp.test",
         "db_path": tmp_path / "test.db",
         **overrides,
@@ -28,7 +28,7 @@ def tool(name: str, *params: str) -> types.Tool:
     return types.Tool(
         name=name,
         description=f"The {name} tool.",
-        inputSchema={
+        input_schema={
             "type": "object",
             "properties": {param: {"type": "string"} for param in params},
             "required": list(params),
@@ -38,20 +38,20 @@ def tool(name: str, *params: str) -> types.Tool:
 
 ALL_TOOLS = [
     tool("list_resource_instances"),
-    tool("create_access_request", "user_id", "role", "reason", "resource_instance"),
-    tool("list_access_requests", "user_id", "resource_instance"),
-    tool("approve_access_request", "user_id", "access_request_id"),
-    tool("create_operation_approval", "user_id", "reason", "resource_instance"),
-    tool("approve_operation_approval", "user_id", "operation_approval_id"),
-    tool("list_dishes", "user_id", "restaurant_id"),
-    tool("order_dish", "user_id", "restaurant_id", "dish_name"),
+    tool("create_access_request", "role", "reason", "resource_instance"),
+    tool("list_access_requests", "resource_instance"),
+    tool("approve_access_request", "access_request_id"),
+    tool("create_operation_approval", "reason", "resource_instance"),
+    tool("approve_operation_approval", "operation_approval_id"),
+    tool("list_dishes", "restaurant_id"),
+    tool("order_dish", "restaurant_id", "dish_name"),
 ]
 
 
 def text_result(*texts: str, is_error: bool = False) -> types.CallToolResult:
     """A tool result with one text block per text."""
     return types.CallToolResult(
-        content=[types.TextContent(type="text", text=t) for t in texts], isError=is_error
+        content=[types.TextContent(type="text", text=t) for t in texts], is_error=is_error
     )
 
 
@@ -61,6 +61,7 @@ class FakeSession:
     def __init__(self, answers: dict[str, types.CallToolResult] | None = None) -> None:
         self.answers = answers or {}
         self.calls: list[tuple[str, dict[str, Any]]] = []
+        self.usernames: list[str] = []
 
     async def list_tools(self) -> types.ListToolsResult:
         return types.ListToolsResult(tools=ALL_TOOLS)

@@ -8,10 +8,10 @@
     "start:e2e": "firebase emulators:start --only auth --import seed --config firebase.e2e.json"
   },
   "dependencies": {
-    "firebase-tools": "15.38.1"
+    "firebase-tools": "15.39.0"
   },
   "engines": {
     "node": ">=24.15 <25"
   },
-  "packageManager": "pnpm@12.27.0"
+  "packageManager": "pnpm@12.29.0"
 }

@@ -4,7 +4,7 @@ services:
   # Permit's policy decision point. The app sends every check here, and its data writes too: the
   # PDP forwards them to the Permit API and waits until its own copy has them.
   pdp:
-    image: permitio/pdp-v2:0.9.16
+    image: permitio/pdp-v2:0.9.17
     environment:
       PDP_API_KEY: ${PERMIT_API_KEY:?Set PERMIT_API_KEY in .env (copy .env.example)}
       PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}

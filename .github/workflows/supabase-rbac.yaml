@@ -106,7 +106,7 @@ jobs:
       - name: Setup Deno
         uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
-          deno-version: 2.9.8
+          deno-version: 2.9.9
       # The Edge Functions run on Deno, so tsc leaves their entry points to deno check.
       - name: Run deno check on the Edge Functions
         working-directory: supabase-rbac/supabase/functions
@@ -164,7 +164,7 @@ jobs:
       - name: Setup the Supabase CLI
         uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
-          version: 3.5.0
+          version: 3.6.0
       - name: Install locked tools without lifecycle scripts
         run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Install Chromium and its system libraries

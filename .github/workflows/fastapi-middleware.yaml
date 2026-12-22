@@ -38,7 +38,7 @@ jobs:
       - name: Setup uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: 0.13.12
+          version: 0.13.15
           enable-cache: false
       # Installs only pip-audit (the `audit` group), then audits every locked package by hash.
       - name: Audit the lockfile before installing the app's dependencies
@@ -62,7 +62,7 @@ jobs:
       - name: Setup uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: 0.13.12
+          version: 0.13.15
           enable-cache: false
       - name: Install the locked dependencies
         run: uv sync --frozen
@@ -85,7 +85,7 @@ jobs:
       - name: Setup uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: 0.13.12
+          version: 0.13.15
           enable-cache: false
       - name: Install the locked dependencies
         run: uv sync --frozen
@@ -110,7 +110,7 @@ jobs:
       - name: Setup uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: 0.13.12
+          version: 0.13.15
           enable-cache: false
       - name: Install the locked dependencies and Chromium
         run: |

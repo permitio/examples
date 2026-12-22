@@ -21,7 +21,9 @@ const { title, description, author } = blog;
 ---
 
 <MainLayout {title} {description}>
-  <p class="back"><a href="/">← All posts</a></p>
+  <p class="back">
+    <a href="/">← All posts</a>
+  </p>
   <PostHeader {title} {date} {category} {image} {author} />
   <div class="post-content">
     <div class="content">

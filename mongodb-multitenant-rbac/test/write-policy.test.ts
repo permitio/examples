@@ -33,10 +33,11 @@ function fakeApi(
       update: vi.fn<PolicyApi['roles']['update']>(async () => ({}) as RoleRead),
     },
     tenants: {
-      list: vi.fn<PolicyApi['tenants']['list']>(async () =>
+      list: vi.fn(async () =>
         (existing.tenants ?? []).map((key) => ({ key }) as TenantRead),
-      ),
-      create: vi.fn<PolicyApi['tenants']['create']>(async () => ({}) as TenantRead),
+      ) as unknown as PolicyApi['tenants']['list'] & ReturnType<typeof vi.fn>,
+      create: vi.fn(async () => ({}) as TenantRead) as unknown as PolicyApi['tenants']['create'] &
+        ReturnType<typeof vi.fn>,
     },
   } satisfies PolicyApi;
 }

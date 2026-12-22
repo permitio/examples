@@ -58,14 +58,16 @@ function errorResponse(request: NextRequest, error: unknown): Response {
     console.error(`${where}: ${error.message}`);
     return json({ error: error.message }, 500);
   }
+  // Before PermitConnectionError, which it extends: the PDP answered, but with an error.
+  const status = error instanceof PermitPDPStatusError ? error.statusCode : permitStatus(error);
+  if (error instanceof PermitPDPStatusError || status !== undefined) {
+    const detail = describePermitError(error);
+    console.error(`${where}: Permit answered ${status ?? 'an error'}: ${detail}`);
+    return json({ error: 'Permit could not complete the request.', detail }, 502);
+  }
   if (error instanceof PermitConnectionError) {
     console.error(`${where}: the PDP is unreachable: ${error.message}`);
     return json({ error: 'The Permit PDP is not reachable. Is its container running?' }, 503);
-  }
-  if (error instanceof PermitPDPStatusError || permitStatus(error) !== undefined) {
-    const detail = describePermitError(error);
-    console.error(`${where}: Permit answered ${permitStatus(error) ?? 'an error'}: ${detail}`);
-    return json({ error: 'Permit could not complete the request.', detail }, 502);
   }
   console.error(`${where} failed:`, error);
   return json({ error: 'Unexpected error.' }, 500);

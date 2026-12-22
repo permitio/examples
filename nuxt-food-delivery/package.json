@@ -31,22 +31,22 @@
     "h3": "1.15.11",
     "nanoid": "6.0.2",
     "nuxt": "4.7.1",
-    "permitio": "2.7.7",
+    "permitio": "3.1.0",
     "pinia": "4.1.0",
     "primeicons": "7.0.0",
     "primevue": "4.5.5",
     "tailwindcss": "4.3.5",
     "tailwindcss-primeui": "0.6.1",
     "vue": "3.5.47",
-    "vue-router": "5.6.1",
+    "vue-router": "5.7.1",
     "yup": "1.7.1"
   },
   "devDependencies": {
-    "@oxlint/plugins": "1.97.0",
-    "@playwright/test": "1.65.2",
-    "@types/node": "24.19.4",
-    "oxfmt": "0.82.0",
-    "oxlint": "1.97.0",
+    "@oxlint/plugins": "1.98.0",
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
     "typescript": "6.0.3",
     "vitest": "5.1.2",
     "vue-tsc": "3.4.1"
@@ -54,5 +54,5 @@
   "engines": {
     "node": ">=24.15 <25"
   },
-  "packageManager": "pnpm@12.17.0"
+  "packageManager": "pnpm@12.29.0"
 }

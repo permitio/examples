@@ -1,5 +1,5 @@
 // Proves the PDP enforces the model, and that the demo starts clean. Run: bin/demo preflight
-// <profile> (bin/demo first checks that the pdp container runs permitio/pdp-v2:0.9.16.)
+// <profile> (bin/demo first checks that the pdp container runs permitio/pdp-v2:0.9.17.)
 import { isDeepStrictEqual } from 'node:util';
 import type { Permit } from 'permitio';
 import { loadSeed, RESOURCE, type SeedData, TENANT } from '#src/server/model';

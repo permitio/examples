@@ -3,12 +3,12 @@
 # unless cloud.tf is present; in CI it lives in HCP Terraform, one workspace per environment.
 
 terraform {
-  required_version = ">= 1.5"
+  required_version = ">= 1.5.7"
 
   required_providers {
     permitio = {
       source  = "permitio/permit-io"
-      version = "0.0.27"
+      version = "1.2.0"
     }
   }
 }

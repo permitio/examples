@@ -70,7 +70,7 @@ The Elements are iframes that `@permitio/permit-js` logs in to through the app's
 
 ## Run it in dev mode
 
-Requirements: Node 24 (see `.nvmrc`), pnpm (through Corepack), Terraform 1.5 or later, and Docker for the PDP.
+Requirements: Node 24 (see `.nvmrc`), pnpm (through Corepack), Terraform 1.5.7 or later, and Docker for the PDP.
 
 1. Install: `corepack enable && pnpm install --frozen-lockfile`
 2. Copy `.env.example` to `.env` and set `PERMIT_API_KEY`. In dev mode the app runs on your machine, so `PERMIT_API_URL` must be reachable from it (`http://localhost:8000` for a local backend, not `host.docker.internal`).

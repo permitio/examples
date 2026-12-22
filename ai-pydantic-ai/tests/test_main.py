@@ -1,3 +1,5 @@
+import asyncio
+import socket
 from typing import Any
 
 import pytest
@@ -99,6 +101,24 @@ async def test_run_stops_when_a_check_cannot_be_made(
 
     assert code == 1
     assert 'Security check failed: Prompt filtering check failed' in capsys.readouterr().err
+
+
+async def test_run_stops_when_the_pdp_never_answers(
+    monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    monkeypatch.setattr(cli, 'PDP_TIMEOUT_SECONDS', 1)
+    # It accepts connections and nothing reads them.
+    with socket.create_server(('127.0.0.1', 0)) as hung_pdp:
+        url = f'http://127.0.0.1:{hung_pdp.getsockname()[1]}'
+        async with asyncio.timeout(10):
+            code = await cli.run(
+                ['user@example.com'], cli.DEMO_QUESTIONS[:1], settings(pdp_url=url)
+            )
+
+    output = capsys.readouterr()
+    assert code == 1
+    assert 'Security check failed: Prompt filtering check failed' in output.err
+    assert 'A: ' not in output.out
 
 
 def test_demo_portfolios_are_fresh_each_time() -> None:

@@ -2,13 +2,14 @@
 // the local PDP, through the Permit Go SDK.
 //
 // Authorization data (organizations, resources, relationships, role assignments, people's attributes)
-// lives in Permit: it is read at start and written through the SDK's API client. App data (team
+// lives in Permit: it is read at start and written through the SDK. App data (team
 // members, each truck's dispatch and service history, recent activity) lives in memory. Every check
 // the server makes is returned to the browser, which shows it in the PDP log.
 package server
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"maps"
 	"regexp"
@@ -20,8 +21,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/permitio/permit-golang/pkg/api"
-	"github.com/permitio/permit-golang/pkg/models"
+	"github.com/permitio/permit-golang/v2"
 
 	"fleetops/internal/model"
 	"fleetops/internal/pdp"
@@ -56,9 +56,22 @@ type breakglassGrant struct {
 
 func (g breakglassGrant) active(now time.Time) bool { return now.Unix() < g.ExpiresAt }
 
+// attribute is the grant as an item of the `breakglass` attribute, in the types the SDK decodes: a
+// number in an attribute is a json.Number.
+func (g breakglassGrant) attribute() map[string]any {
+	return map[string]any{
+		"tenant": g.Tenant, "incident_id": g.IncidentID, "granted_by": g.GrantedBy,
+		"expires_at": json.Number(strconv.FormatInt(g.ExpiresAt, 10)),
+	}
+}
+
+// ctx is the context of the app's calls to Permit. It isn't the browser request's: a page closed
+// halfway must not leave a transfer or a merge half-written. The SDK's timeouts bound each call.
+var ctx = context.Background()
+
 type App struct {
-	pdp *pdp.Client
-	api *api.PermitApiClient
+	pdp    *pdp.Client
+	permit *permit.Client
 
 	// mu guards the state below: page loads read it (RLock), actions change it (Lock).
 	mu          sync.RWMutex
@@ -76,7 +89,7 @@ type App struct {
 func New(p *pdp.Client) *App {
 	return &App{
 		pdp:       p,
-		api:       p.Permit.Api,
+		permit:    p.Permit,
 		tenants:   map[string]bool{},
 		instances: map[string]*model.Instance{},
 		members:   map[string][]string{},
@@ -89,33 +102,23 @@ func New(p *pdp.Client) *App {
 // Load reads the authorization data from Permit: organizations, resource instances, relationships,
 // role assignments and people's attributes.
 func (a *App) Load() error {
-	tenants, err := permitapi.ListAll(func(ctx context.Context, page, perPage int) ([]models.TenantRead, error) {
-		return a.api.Tenants.List(ctx, page, perPage)
-	})
+	tenants, err := permitapi.Collect(a.permit.Tenants.All(ctx, nil))
 	if err != nil {
 		return fmt.Errorf("listing tenants: %w", err)
 	}
-	rows, err := permitapi.ListAll(func(ctx context.Context, page, perPage int) ([]models.ResourceInstanceRead, error) {
-		return permitapi.Deref(a.api.ResourceInstances.List(ctx, page, perPage, "", "", ""))
-	})
+	rows, err := permitapi.Collect(a.permit.ResourceInstances.All(ctx, nil))
 	if err != nil {
 		return fmt.Errorf("listing resource instances: %w", err)
 	}
-	tuples, err := permitapi.ListAll(func(ctx context.Context, page, perPage int) ([]models.RelationshipTupleRead, error) {
-		return permitapi.Deref(a.api.RelationshipTuples.List(ctx, page, perPage, "", "", "", ""))
-	})
+	tuples, err := permitapi.Collect(a.permit.RelationshipTuples.All(ctx, nil))
 	if err != nil {
 		return fmt.Errorf("listing relationships: %w", err)
 	}
-	roles, err := permitapi.ListAll(func(ctx context.Context, page, perPage int) ([]models.RoleAssignmentRead, error) {
-		return permitapi.Deref(a.api.RoleAssignments.List(ctx, page, perPage, "", "", ""))
-	})
+	roles, err := permitapi.Collect(a.permit.RoleAssignments.All(ctx, nil))
 	if err != nil {
 		return fmt.Errorf("listing role assignments: %w", err)
 	}
-	users, err := permitapi.ListAll(func(ctx context.Context, page, perPage int) ([]models.UserRead, error) {
-		return a.api.Users.List(ctx, page, perPage)
-	})
+	users, err := permitapi.Collect(a.permit.Users.All(ctx, nil))
 	if err != nil {
 		return fmt.Errorf("listing users: %w", err)
 	}
@@ -137,23 +140,15 @@ func (a *App) Load() error {
 		if name == "" {
 			name = defaultName(row.Resource, row.Key)
 		}
-		tenant := ""
-		if row.Tenant != nil {
-			tenant = *row.Tenant
-		}
 		attrs := maps.Clone(row.Attributes)
 		if attrs == nil {
 			attrs = map[string]any{}
 		}
-		a.instances[id] = &model.Instance{Type: row.Resource, Key: row.Key, Tenant: tenant, Name: name, Parent: parentOf[id], Attributes: attrs}
+		a.instances[id] = &model.Instance{Type: row.Resource, Key: row.Key, Tenant: row.Tenant, Name: name, Parent: parentOf[id], Attributes: attrs}
 	}
 	a.assignments = a.assignments[:0]
 	for _, r := range roles {
-		ra := model.RoleAssignment{User: r.User, Role: r.Role, Tenant: r.Tenant}
-		if r.ResourceInstance != nil {
-			ra.ResourceInstance = *r.ResourceInstance
-		}
-		a.assignments = append(a.assignments, ra)
+		a.assignments = append(a.assignments, model.RoleAssignment{User: r.User, Role: r.Role, Tenant: r.Tenant, ResourceInstance: r.ResourceInstance})
 	}
 	for _, u := range users {
 		a.userAttrs[u.Key] = maps.Clone(u.Attributes)
@@ -229,8 +224,11 @@ func breakglassIn(attrs map[string]any) []breakglassGrant {
 	for _, item := range list {
 		m, _ := item.(map[string]any)
 		g := breakglassGrant{IncidentID: str(m["incident_id"]), Tenant: str(m["tenant"]), GrantedBy: str(m["granted_by"])}
-		if secs, ok := m["expires_at"].(float64); ok {
-			g.ExpiresAt = int64(secs)
+		// Anything but a number leaves the expiry at 0: an expired grant.
+		if n, ok := m["expires_at"].(json.Number); ok {
+			if secs, err := n.Float64(); err == nil {
+				g.ExpiresAt = int64(secs)
+			}
 		}
 		grants = append(grants, g)
 	}
@@ -323,12 +321,8 @@ func (a *App) platformStaff(user string) bool {
 // them is decided and written against what Permit holds now, not what the app read when it started:
 // a reset or a dashboard edit since then would otherwise be undone, or decide which checks run.
 func (a *App) storedAttributes(user string) (map[string]any, error) {
-	var read *models.UserRead
-	if err := permitapi.Call(func(ctx context.Context) error {
-		var err error
-		read, err = a.api.Users.Get(ctx, user)
-		return err
-	}); err != nil {
+	read, err := a.permit.Users.Get(ctx, user)
+	if err != nil {
 		return nil, fmt.Errorf("reading %s's attributes from Permit: %w", user, err)
 	}
 	attrs := maps.Clone(read.Attributes)

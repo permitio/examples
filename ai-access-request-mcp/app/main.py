@@ -16,14 +16,14 @@ from fastapi import Depends, FastAPI, HTTPException, Request, WebSocket, WebSock
 from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.staticfiles import StaticFiles
 from mcp import types
+from permit_mcp import Settings as PermitMcpSettings
 
 from app import db
 from app.agent import Agent, Model
 from app.auth import create_token, read_token, verify_password
 from app.config import Settings, get_settings
-from app.mcp_session import open_session, server_parameters
+from app.mcp_session import open_session, server_env, server_parameters
 from app.models import make_model
-from app.permit_api import fetch_scope
 
 logger = logging.getLogger("app")
 
@@ -54,14 +54,15 @@ class Runtime:
     token_secret: str
     model: Model
     model_name: str
-    sessions: Callable[[], AbstractAsyncContextManager[McpSession]]
+    # Starts the MCP server of the user with this username.
+    sessions: Callable[[str], AbstractAsyncContextManager[McpSession]]
 
 
-async def build_runtime(settings: Settings) -> Runtime:
-    """Creates the database, asks Permit for the key's scope, and picks the model."""
+def build_runtime(settings: Settings) -> Runtime:
+    """Checks the settings, creates the database and picks the model."""
+    # Fails here, not in the first chat, when permit-mcp refuses a setting. No server starts.
+    PermitMcpSettings.from_env(server_env(settings, "nobody"))
     db.init_db(settings.db_path)
-    scope = await fetch_scope(settings.permit_api_url, settings.permit_api_key.get_secret_value())
-    parameters = server_parameters(settings, scope)
     model_name = {
         "gemini": settings.gemini_model,
         "ollama": f"ollama:{settings.ollama_model}",
@@ -72,7 +73,7 @@ async def build_runtime(settings: Settings) -> Runtime:
         token_secret=settings.jwt_secret.get_secret_value() or secrets.token_urlsafe(32),
         model=make_model(settings),
         model_name=model_name,
-        sessions=lambda: open_session(parameters),
+        sessions=lambda username: open_session(server_parameters(settings, username)),
     )
 
 
@@ -80,7 +81,7 @@ async def build_runtime(settings: Settings) -> Runtime:
 async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     """Builds the runtime when the app starts."""
     logging.basicConfig(level=logging.INFO, format="%(name)s: %(message)s")
-    app.state.runtime = await build_runtime(get_settings())
+    app.state.runtime = build_runtime(get_settings())
     logger.info("Model: %s", app.state.runtime.model_name)
     yield
 
@@ -145,8 +146,9 @@ async def chat(websocket: WebSocket) -> None:
     if user is None:
         await websocket.close(code=status.WS_1008_POLICY_VIOLATION, reason="Not authenticated")
         return
-    try:
-        async with runtime.sessions() as session:
+    async with runtime.sessions(user.username) as session:
+        # Caught inside the session, which would wrap it in an ExceptionGroup.
+        try:
             tools = (await session.list_tools()).tools
             agent = Agent(runtime.model, session, tools, user.username, user.role)
             await websocket.send_json(
@@ -173,8 +175,8 @@ async def chat(websocket: WebSocket) -> None:
                         {"type": "error", "content": f"The agent failed: {error}"}
                     )
                 await websocket.send_json({"type": "done"})
-    except WebSocketDisconnect:
-        logger.info("%s left the chat", user.username)
+        except WebSocketDisconnect:
+            logger.info("%s left the chat", user.username)
 
 
 app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")

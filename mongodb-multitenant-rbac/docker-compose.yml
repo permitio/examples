@@ -27,7 +27,7 @@ services:
   # one transaction, and MongoDB only runs transactions on a replica set. The health check starts
   # the replica set the first time. Set MONGODB_URI to use an Atlas cluster instead.
   mongodb:
-    image: mongo:9.0.8
+    image: mongo:9.0.9
     command: ['--replSet', 'rs0', '--bind_ip_all']
     ports: ['127.0.0.1:${MONGODB_PORT:-27017}:27017']
     volumes:

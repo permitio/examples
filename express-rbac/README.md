@@ -26,7 +26,7 @@ branch) of the original repository.
 - **The app** (`src/`): the post's API on http://localhost:3000, and a demo page (`public/`) that
   sends each request as each demo user and shows the answers.
 - **A local PDP** (`permitio/pdp-v2`), connected to your Permit environment, which makes the
-  decisions. It has to be a local PDP: Permit's cloud PDP evaluates RBAC only, not ABAC.
+  decisions. It has to be a local PDP: Permit's Cloud PDP doesn't evaluate ABAC.
 - **`setup`**: a one-shot service that writes the roles, the resource and user sets, their grants
   and the four demo users to your Permit environment, then waits until the PDP answers as the policy
   says. It creates what is missing and updates what is there, so it is safe to run again.
@@ -138,7 +138,7 @@ git grep -n "// Permit \(check\|read\|write\):" src
 ## Changes from the original
 
 - TypeScript and ESM on Node 24, without a build step; Express 5, which passes a rejected
-  middleware promise to the error handler; permitio 2.7.7
+  middleware promise to the error handler; permitio 3.1.0
   (was 1.1.5). `body-parser`, `dotenv`, `jsdom`, `http-errors` and `nodemon` are gone: Express and
   Node do their jobs, or nothing used them. Jest is replaced with Vitest.
 - The environment variables are the SDK's: `PERMIT_API_KEY` (was `PERMIT_SDK_SECRET`) and

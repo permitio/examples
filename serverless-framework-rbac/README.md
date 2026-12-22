@@ -147,7 +147,7 @@ serverless-offline runs the authorizer, but it also honours an `sls-offline-auth
 
 ## Changes from the original
 
-- **Upgraded:** Node 24 and the `nodejs24.x` runtime, AWS SDK v3 (from v2), `permitio` 2.7.7, `pdp-v2` 0.9.17, and [osls](https://github.com/oss-serverless/serverless) with serverless-offline in place of the Serverless v3/v4 CLI and its dashboard `org`/`app`. The handlers are ES modules with JSDoc types, checked by `tsc`.
+- **Upgraded:** Node 24 and the `nodejs24.x` runtime, AWS SDK v3 (from v2), `permitio` 3.1.0, `pdp-v2` 0.9.17, and [osls](https://github.com/oss-serverless/serverless) with serverless-offline in place of the Serverless v3/v4 CLI and its dashboard `org`/`app`. The handlers are ES modules with JSDoc types, checked by `tsc`.
 - **Runs without AWS:** DynamoDB Local through `DYNAMODB_ENDPOINT`, tables created from `serverless.yml`, and the IAM resources taken from the stack instead of `${aws:accountId}`.
 - **Security fixes:**
   - Tokens were signed and checked with the user's email as the key, so anyone could forge one. They now use `JWT_SECRET` (32 or more characters) and only HS256.

@@ -251,7 +251,7 @@ This example comes from the `firebase-abac-rebac` branch (commit `18348ec`) of [
 
 Changes from the original:
 
-- Upgraded to Vue 3.5, Vite 8, PrimeVue 4.5, Tailwind CSS 4, Express 5, Firebase 13, `firebase-admin` 14 and `permitio` 2.7, with strict TypeScript, pnpm and exact versions. The backend is TypeScript run by Node 24, in the same package as the app, under `backend/src/`.
+- Upgraded to Vue 3.5, Vite 8, PrimeVue 4.5, Tailwind CSS 4, Express 5, Firebase 13, `firebase-admin` 14 and `permitio` 3.1, with strict TypeScript, pnpm and exact versions. The backend is TypeScript run by Node 24, in the same package as the app, under `backend/src/`.
 - Runs against the Firebase Auth emulator by default, so it needs no Firebase project, config or key. The backend verifies tokens with the project ID alone, with no service account.
 - The backend asks a local PDP from Docker Compose, and reads `PERMIT_API_KEY` from the root `.env` instead of `PERMIT_TOKEN` from `backend/.env`.
 - The backend registers each new order in Permit and assigns its vendor, instead of creating the order instance and its role assignment by hand in the Permit dashboard.

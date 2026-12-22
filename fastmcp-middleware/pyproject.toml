@@ -37,7 +37,7 @@ Source = "https://github.com/permitio/examples/tree/main/fastmcp-middleware"
 Issues = "https://github.com/permitio/examples/issues"
 
 [build-system]
-requires = ["uv_build>=0.13.14,<0.14"]
+requires = ["uv_build>=0.13.15,<0.14"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
@@ -58,6 +58,8 @@ dev = [
 [tool.uv]
 # Only releases that have been public for a week: a compromised release is usually caught sooner.
 exclude-newer = "7 days"
+# permit is our own package, so a new release needs no waiting period.
+exclude-newer-package = { permit = false }
 
 [tool.ruff]
 line-length = 100

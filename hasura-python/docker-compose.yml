@@ -12,7 +12,7 @@ x-app-env: &app-env
 services:
   # Permit's policy decision point, connected to the environment PERMIT_API_KEY belongs to.
   pdp:
-    image: permitio/pdp-v2:0.9.16
+    image: permitio/pdp-v2:0.9.17
     environment:
       PDP_API_KEY: ${PERMIT_API_KEY:?set PERMIT_API_KEY in .env (see .env.example)}
       PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}
@@ -42,7 +42,7 @@ services:
   # Hasura applies hasura/migrations (the `user` table) and hasura/metadata (the table and the
   # `signup` and `login` actions) when it starts. Its console is on HASURA_PORT.
   hasura:
-    image: hasura/graphql-engine:v2.50.10.cli-migrations-v3
+    image: hasura/graphql-engine:v2.51.9.cli-migrations-v3
     environment:
       HASURA_GRAPHQL_METADATA_DATABASE_URL: postgres://postgres:postgres@db:5432/animals
       PG_DATABASE_URL: postgres://postgres:postgres@db:5432/animals
