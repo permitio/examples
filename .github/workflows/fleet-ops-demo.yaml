@@ -42,7 +42,7 @@ jobs:
           cache: false
       # `go run module@version` checks the module against the Go checksum database before running it.
       - name: Check the code and the toolchain for known vulnerabilities it reaches
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.8.0 ./...
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
 
   go:
     name: Go format, vet, build and tests
