@@ -257,7 +257,7 @@ management). `restaurant-requests`, the user management Element, is above them o
 ## Credits
 
 This example comes from
-[`examples/food-ordering-system`](https://github.com/permitio/permit-mcp/tree/release/v1/examples/food-ordering-system)
+[`examples/food-ordering-system`](https://github.com/permitio/permit-mcp/tree/v1.0.0/examples/food-ordering-system)
 in permitio/permit-mcp, written by [Tammibriggs](https://github.com/Tammibriggs), with changes by
 [Daniel Bass](https://github.com/danielbass37) and
 [Eli Moshkovich](https://github.com/EliMoshkovich). Here it runs in Docker Compose with a setup
