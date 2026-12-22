@@ -1,7 +1,7 @@
 # Data filtering and field masking with Prisma and Permit.io
 
 A list of sales deals, read through one Prisma query. The
-[`@permitio/permit-prisma`](https://github.com/permitio/permit-prisma) extension asks
+[`@permitio/permit-prisma`](https://github.com/permitio/integrations/tree/main/permit-prisma) extension asks
 [Permit.io](https://www.permit.io) which deals the user may read and returns only those, then
 masks each deal's price and discount unless the user may read them on that deal. The app's own
 code never filters or masks.

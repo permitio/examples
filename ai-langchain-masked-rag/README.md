@@ -5,7 +5,7 @@
 A product catalog where each person sees each record at one of three levels, **Full**,
 **Masked** or **Name only**, decided by an attribute-based (ABAC) and relationship-based (ReBAC)
 policy in [Permit.io](https://www.permit.io). A chat assistant built on
-[`langchain-permit`](https://github.com/permitio/langchain-permit) answers from the same records at
+[`langchain-permit`](https://github.com/permitio/integrations/tree/main/langchain-permit) answers from the same records at
 the same levels: a value the person may not see is never in the model's prompt.
 
 The company is Dapplewren Toy Co., a made-up toy maker with three product lines (soft toys, kites
