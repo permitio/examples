@@ -1,4 +1,6 @@
+import asyncio
 import json
+import socket
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -10,8 +12,9 @@ from mcp.types import TextContent
 from permit.api.models import ErrorCode, ErrorDetails, RoleAssignmentRemove
 from permit.exceptions import PermitNotFoundError
 
-from app import db
-from app.food_ordering_mcp import build_server
+from app import db, food_ordering_mcp
+from app.food_ordering_mcp import build_server, create_permit
+from tests.fakes import make_settings
 
 
 class FakeUsers:
@@ -188,3 +191,19 @@ async def test_order_refusals(db_path: Path, args: dict[str, str], message: str)
     )
     with pytest.raises(ToolError, match=message):
         await call(server(permit, db_path), "order_dish", **args)
+
+
+async def test_a_pdp_that_never_answers_refuses_within_the_timeout(
+    db_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(food_ordering_mcp, "PDP_TIMEOUT_SECONDS", 1)
+    # It accepts connections and nothing reads them.
+    with socket.create_server(("127.0.0.1", 0)) as hung_pdp:
+        url = f"http://127.0.0.1:{hung_pdp.getsockname()[1]}"
+        permit = create_permit(make_settings(db_path.parent, permit_pdp_url=url))
+        mcp = build_server(permit, db_path, "default")
+        with pytest.raises(ToolError):
+            async with asyncio.timeout(10):
+                await mcp.call_tool(
+                    "list_dishes", {"user_id": "rose", "restaurant_id": "burger-bonanza"}
+                )

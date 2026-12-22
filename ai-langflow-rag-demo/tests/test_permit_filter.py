@@ -1,5 +1,7 @@
 """Permit Filter against the mock PDP over HTTP, through the real Permit SDK."""
 
+import asyncio
+import socket
 from typing import Any
 from unittest.mock import patch
 
@@ -131,3 +133,13 @@ async def test_wrong_api_key_is_an_error_naming_the_pdp(pdp_url):
 async def test_unreachable_pdp_is_an_error_naming_the_pdp(unused_url):
     with pytest.raises(ValueError, match=f'The Permit PDP at {unused_url} did not answer'):
         await make_filter(unused_url, ALL).filter_records()
+
+
+async def test_pdp_that_never_answers_is_an_error_within_the_timeout(monkeypatch):
+    monkeypatch.setattr(permit_filter, 'PDP_TIMEOUT_SECONDS', 1)
+    # It accepts connections and nothing reads them.
+    with socket.create_server(('127.0.0.1', 0)) as hung_pdp:
+        url = f'http://127.0.0.1:{hung_pdp.getsockname()[1]}'
+        with pytest.raises(ValueError, match=f'The Permit PDP at {url} did not answer'):
+            async with asyncio.timeout(10):
+                await make_filter(url, ALL).filter_records()

@@ -1,3 +1,5 @@
+import asyncio
+import socket
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from typing import Any
@@ -7,6 +9,7 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from permit import Permit
 
+import main
 from main import PermissionChecker, create_app
 from settings import get_settings
 
@@ -190,6 +193,27 @@ async def test_an_unreachable_pdp_is_503_not_a_crash() -> None:
 
         assert response.status_code == 503
         assert "PDP" in response.json()["detail"]
+
+
+async def test_a_pdp_that_never_answers_is_503_within_the_timeout(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(main, "PDP_TIMEOUT_SECONDS", 1)
+    # It accepts connections and nothing reads them.
+    with socket.create_server(("127.0.0.1", 0)) as hung_pdp:
+        monkeypatch.setenv("PERMIT_API_KEY", "permit_key_test")
+        monkeypatch.setenv("PERMIT_PDP_URL", f"http://127.0.0.1:{hung_pdp.getsockname()[1]}")
+        get_settings.cache_clear()
+        try:
+            async for client in running(create_app()):
+                async with asyncio.timeout(10):
+                    response = await client.delete("/tasks/1", headers=ADMIN)
+
+                assert response.status_code == 503
+                assert "PDP" in response.json()["detail"]
+                assert (await client.get("/tasks/1")).status_code == 200
+        finally:
+            get_settings.cache_clear()
 
 
 async def test_root_redirects_to_the_swagger_ui(client: AsyncClient) -> None:

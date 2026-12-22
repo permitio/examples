@@ -23,6 +23,9 @@ from pydantic import BaseModel
 
 from settings import get_settings
 
+# How long a check may take. The SDK's default is 300 seconds, a long wait on a hung PDP.
+PDP_TIMEOUT_SECONDS = 5
+
 token_auth_scheme = HTTPBearer()
 Token = Annotated[HTTPAuthorizationCredentials, Depends(token_auth_scheme)]
 
@@ -179,7 +182,11 @@ def create_app(permit: PermissionChecker | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
         if permit is None:
             settings = get_settings()
-            app.state.permit = Permit(pdp=settings.permit_pdp_url, token=settings.permit_api_key)
+            app.state.permit = Permit(
+                pdp=settings.permit_pdp_url,
+                token=settings.permit_api_key,
+                pdp_timeout=PDP_TIMEOUT_SECONDS,
+            )
         else:
             app.state.permit = permit
         app.state.tasks = TaskStore(seed_tasks())

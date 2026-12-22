@@ -18,8 +18,11 @@ from permit_mcp.server import PermitServer
 
 from app import db
 from app.catalog import APPROVED_ROLE, MAX_CHILD_PRICE, RESOURCE
-from app.config import get_settings
+from app.config import Settings, get_settings
 from app.permit_api import DEFAULT_API_URL, client_factory
+
+# How long a check may take. The SDK's default is 300 seconds, a long wait on a hung PDP.
+PDP_TIMEOUT_SECONDS = 5
 
 
 def build_server(permit: Permit, db_path: Path, tenant: str) -> FastMCP:
@@ -101,6 +104,16 @@ def build_server(permit: Permit, db_path: Path, tenant: str) -> FastMCP:
     return mcp
 
 
+def create_permit(settings: Settings) -> Permit:
+    """The Permit client for the environment and the PDP in the settings."""
+    return Permit(
+        pdp=settings.permit_pdp_url,
+        token=settings.permit_api_key.get_secret_value(),
+        api_url=settings.permit_api_url,
+        pdp_timeout=PDP_TIMEOUT_SECONDS,
+    )
+
+
 def main() -> None:
     """Serves the tools over stdio."""
     settings = get_settings()
@@ -108,12 +121,7 @@ def main() -> None:
         permit_mcp_server.httpx = SimpleNamespace(  # ty: ignore[invalid-assignment]
             AsyncClient=client_factory(settings.permit_api_url)
         )
-    permit = Permit(
-        pdp=settings.permit_pdp_url,
-        token=settings.permit_api_key.get_secret_value(),
-        api_url=settings.permit_api_url,
-    )
-    build_server(permit, settings.db_path, settings.tenant).run(transport="stdio")
+    build_server(create_permit(settings), settings.db_path, settings.tenant).run(transport="stdio")
 
 
 if __name__ == "__main__":
