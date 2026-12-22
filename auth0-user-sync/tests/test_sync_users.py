@@ -1,7 +1,9 @@
+"""Runs the whole command, with the real Auth0 and Permit SDKs, against the fakes."""
+
 import pytest
 
 from tests.conftest import RunScript
-from tests.fakes import AUTH0_TOKEN, PERMIT_TOKEN, FakeAuth0, FakePermit, auth0_role
+from tests.fakes import AUTH0_TOKEN, PERMIT_TOKEN, FakeAuth0, FakePermit, auth0_role, stored
 
 HEADER = "email,user_id,given_name,family_name,provider\n"
 ADA = "auth0|ada"
@@ -20,7 +22,7 @@ def tenant(auth0: FakeAuth0) -> None:
     auth0.user_roles = {ADA: [ADMIN, EDITOR], GRACE: [EDITOR]}
 
 
-def test_one_run_creates_the_roles_and_syncs_the_users(run: RunScript, permit: FakePermit):
+def test_one_run_creates_the_roles_and_syncs_the_users(run: RunScript, permit: FakePermit) -> None:
     result = run(HEADER + ADA_ROW + GRACE_ROW, answer="y\n")
 
     assert result.exit_code == 0, result.output
@@ -41,7 +43,16 @@ def test_one_run_creates_the_roles_and_syncs_the_users(run: RunScript, permit: F
     assert "Roles created: 2. Users synced: 2, failed: 0." in result.output
 
 
-def test_a_second_run_changes_nothing(run: RunScript, permit: FakePermit):
+def test_assigns_the_roles_in_the_chosen_tenant(run: RunScript, permit: FakePermit) -> None:
+    permit.tenants.add("acme")
+
+    result = run(HEADER + GRACE_ROW, "--yes", "--tenant_key", "acme")
+
+    assert result.exit_code == 0, result.output
+    assert permit.assignments == {(GRACE, "editor", "acme")}
+
+
+def test_a_second_run_changes_nothing(run: RunScript, permit: FakePermit) -> None:
     run(HEADER + ADA_ROW + GRACE_ROW, "--yes")
     before = (dict(permit.roles), dict(permit.users), set(permit.assignments))
 
@@ -53,7 +64,7 @@ def test_a_second_run_changes_nothing(run: RunScript, permit: FakePermit):
     assert (permit.roles, permit.users, permit.assignments) == before
 
 
-def test_yes_creates_the_roles_without_asking(run: RunScript, permit: FakePermit):
+def test_yes_creates_the_roles_without_asking(run: RunScript, permit: FakePermit) -> None:
     result = run(HEADER, "--yes")
 
     assert result.exit_code == 0, result.output
@@ -64,7 +75,7 @@ def test_yes_creates_the_roles_without_asking(run: RunScript, permit: FakePermit
 @pytest.mark.parametrize("answer", ["n\n", ""], ids=["no", "no input"])
 def test_nothing_is_written_when_the_roles_are_refused(
     run: RunScript, permit: FakePermit, answer: str
-):
+) -> None:
     result = run(HEADER + ADA_ROW, answer=answer)
 
     assert result.exit_code == 1
@@ -72,8 +83,8 @@ def test_nothing_is_written_when_the_roles_are_refused(
     assert permit.writes == []
 
 
-def test_only_missing_roles_are_created(run: RunScript, permit: FakePermit):
-    permit.roles["admin"] = {"key": "admin", "name": "Kept as it is"} | permit._object({})
+def test_only_missing_roles_are_created(run: RunScript, permit: FakePermit) -> None:
+    permit.roles["admin"] = {"key": "admin", "name": "Kept as it is"} | stored({})
 
     result = run(HEADER + ADA_ROW, "--yes")
 
@@ -81,7 +92,7 @@ def test_only_missing_roles_are_created(run: RunScript, permit: FakePermit):
     assert permit.roles["admin"]["name"] == "Kept as it is"
 
 
-def test_reads_every_page_of_roles(run: RunScript, auth0: FakeAuth0, permit: FakePermit):
+def test_reads_every_page_of_roles(run: RunScript, auth0: FakeAuth0, permit: FakePermit) -> None:
     roles = [auth0_role(f"role-{number}") for number in range(230)]
     auth0.roles = roles
     auth0.user_roles = {ADA: roles[:101]}
@@ -98,7 +109,7 @@ def test_reads_every_page_of_roles(run: RunScript, auth0: FakeAuth0, permit: Fak
 
 def test_reads_every_page_when_auth0_sends_smaller_pages(
     run: RunScript, auth0: FakeAuth0, permit: FakePermit
-):
+) -> None:
     auth0.max_per_page = 1
 
     run(HEADER + ADA_ROW, "--yes")
@@ -106,7 +117,7 @@ def test_reads_every_page_when_auth0_sends_smaller_pages(
     assert permit.assignments == {(ADA, "admin", "default"), (ADA, "editor", "default")}
 
 
-def test_asks_auth0_once_for_a_user_with_few_roles(run: RunScript, auth0: FakeAuth0):
+def test_asks_auth0_once_for_a_user_with_few_roles(run: RunScript, auth0: FakeAuth0) -> None:
     run(HEADER + ADA_ROW, "--yes")
 
     assert auth0.requests == ["/api/v2/roles?page=0", f"/api/v2/users/{ADA}/roles?page=0"]
@@ -114,7 +125,7 @@ def test_asks_auth0_once_for_a_user_with_few_roles(run: RunScript, auth0: FakeAu
 
 def test_waits_for_the_reset_after_a_rate_limit(
     run: RunScript, auth0: FakeAuth0, permit: FakePermit, sleeps: list[float]
-):
+) -> None:
     auth0.rate_limited = {"/api/v2/roles": 1, f"/api/v2/users/{ADA}/roles": 3}
 
     result = run(HEADER + ADA_ROW, "--yes")
@@ -125,9 +136,10 @@ def test_waits_for_the_reset_after_a_rate_limit(
     assert len(permit.assignments) == 2
 
 
+@pytest.mark.usefixtures("sleeps")
 def test_a_user_that_stays_rate_limited_fails(
-    run: RunScript, auth0: FakeAuth0, permit: FakePermit, sleeps: list[float]
-):
+    run: RunScript, auth0: FakeAuth0, permit: FakePermit
+) -> None:
     auth0.rate_limited = {f"/api/v2/users/{ADA}/roles": 100}
 
     result = run(HEADER + ADA_ROW + GRACE_ROW, "--yes")
@@ -139,7 +151,7 @@ def test_a_user_that_stays_rate_limited_fails(
 
 def test_a_failed_connection_fails_only_that_user(
     run: RunScript, auth0: FakeAuth0, permit: FakePermit, sleeps: list[float]
-):
+) -> None:
     auth0.unreachable = {f"/api/v2/users/{ADA}/roles"}
 
     result = run(HEADER + ADA_ROW + GRACE_ROW, "--yes")
@@ -150,7 +162,7 @@ def test_a_failed_connection_fails_only_that_user(
     assert set(permit.users) == {GRACE}
 
 
-def test_role_names_become_valid_keys(run: RunScript, auth0: FakeAuth0, permit: FakePermit):
+def test_role_names_become_valid_keys(run: RunScript, auth0: FakeAuth0, permit: FakePermit) -> None:
     symbols = auth0_role("管理者")
     auth0.roles = [auth0_role("Sales Team (EU)"), auth0_role("read:reports"), symbols]
     auth0.user_roles = {ADA: auth0.roles}
@@ -169,7 +181,7 @@ def test_role_names_become_valid_keys(run: RunScript, auth0: FakeAuth0, permit: 
 
 def test_stops_when_two_roles_would_share_a_key(
     run: RunScript, auth0: FakeAuth0, permit: FakePermit
-):
+) -> None:
     auth0.roles = [auth0_role("Sales Team"), auth0_role("Sales-Team")]
 
     result = run(HEADER + ADA_ROW, "--yes")
@@ -179,7 +191,9 @@ def test_stops_when_two_roles_would_share_a_key(
     assert permit.writes == []
 
 
-def test_empty_names_and_email_are_left_out(run: RunScript, auth0: FakeAuth0, permit: FakePermit):
+def test_empty_names_and_email_are_left_out(
+    run: RunScript, auth0: FakeAuth0, permit: FakePermit
+) -> None:
     auth0.user_roles["sms|1"] = []
 
     result = run(HEADER + ""","'sms|1",,,"'sms"\n""", "--yes")
@@ -198,13 +212,22 @@ def test_empty_names_and_email_are_left_out(run: RunScript, auth0: FakeAuth0, pe
 )
 def test_a_quote_that_belongs_to_a_name_is_kept(
     run: RunScript, permit: FakePermit, row: str, last_name: str
-):
+) -> None:
     run("email,user_id,given_name,family_name\n" + row, "--yes")
 
     assert permit.users[ADA]["last_name"] == last_name
 
 
-def test_accepts_a_byte_order_mark(run: RunScript, permit: FakePermit):
+def test_spaces_around_a_value_are_dropped(run: RunScript, permit: FakePermit) -> None:
+    result = run(HEADER + "ada@example.com , auth0|ada , Ada , ,db\n", "--yes")
+
+    assert result.exit_code == 0, result.output
+    assert set(permit.users) == {ADA}
+    assert permit.users[ADA]["first_name"] == "Ada"
+    assert "last_name" not in permit.users[ADA]
+
+
+def test_accepts_a_byte_order_mark(run: RunScript, permit: FakePermit) -> None:
     result = run("\ufeff" + HEADER + ADA_ROW, "--yes")
 
     assert result.exit_code == 0, result.output
@@ -213,7 +236,7 @@ def test_accepts_a_byte_order_mark(run: RunScript, permit: FakePermit):
 
 def test_missing_columns_stop_before_any_request(
     run: RunScript, auth0: FakeAuth0, permit: FakePermit
-):
+) -> None:
     result = run("email,Id\nada@example.com,auth0|ada\n", "--yes")
 
     assert result.exit_code == 1
@@ -222,16 +245,14 @@ def test_missing_columns_stop_before_any_request(
     assert permit.writes == []
 
 
-def test_an_empty_file_is_reported(run: RunScript):
+def test_an_empty_file_is_reported(run: RunScript) -> None:
     result = run("", "--yes")
 
     assert result.exit_code == 1
     assert "has no column user_id" in result.output
 
 
-def test_a_user_that_fails_does_not_stop_the_others(
-    run: RunScript, auth0: FakeAuth0, permit: FakePermit
-):
+def test_a_user_that_fails_does_not_stop_the_others(run: RunScript, permit: FakePermit) -> None:
     permit.failing_users = {ADA}
     rows = [
         ADA_ROW,
@@ -256,7 +277,7 @@ def test_a_user_that_fails_does_not_stop_the_others(
     assert "not-an-email" not in result.output
 
 
-def test_a_rerun_picks_up_the_users_that_failed(run: RunScript, permit: FakePermit):
+def test_a_rerun_picks_up_the_users_that_failed(run: RunScript, permit: FakePermit) -> None:
     permit.failing_users = {ADA}
     run(HEADER + ADA_ROW + GRACE_ROW, "--yes")
     permit.failing_users = set()
@@ -269,7 +290,7 @@ def test_a_rerun_picks_up_the_users_that_failed(run: RunScript, permit: FakePerm
 
 def test_stops_when_the_auth0_token_expires_midway(
     run: RunScript, auth0: FakeAuth0, permit: FakePermit
-):
+) -> None:
     auth0.expired_after = 2
 
     result = run(HEADER + ADA_ROW + GRACE_ROW + GRACE_ROW, "--yes")
@@ -280,9 +301,7 @@ def test_stops_when_the_auth0_token_expires_midway(
     assert len(auth0.requests) == 3
 
 
-def test_stops_on_a_wrong_permit_key(
-    run: RunScript, permit: FakePermit, monkeypatch: pytest.MonkeyPatch
-):
+def test_stops_on_a_wrong_permit_key(run: RunScript, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("PERMIT_SDK_TOKEN", "wrong")
 
     result = run(HEADER + ADA_ROW, "--yes")
@@ -291,7 +310,7 @@ def test_stops_on_a_wrong_permit_key(
     assert "Stopped. Permit: 401" in result.output
 
 
-def test_stops_when_the_tenant_does_not_exist(run: RunScript, auth0: FakeAuth0, permit: FakePermit):
+def test_stops_when_the_tenant_does_not_exist(run: RunScript, permit: FakePermit) -> None:
     permit.tenants = {"acme"}
 
     result = run(HEADER + ADA_ROW, "--yes")
@@ -301,7 +320,7 @@ def test_stops_when_the_tenant_does_not_exist(run: RunScript, auth0: FakeAuth0, 
     assert permit.writes == []
 
 
-def test_names_the_missing_settings(run: RunScript, monkeypatch: pytest.MonkeyPatch):
+def test_names_the_missing_settings(run: RunScript, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("AUTH0_DOMAIN")
     monkeypatch.setenv("PERMIT_SDK_TOKEN", "")
 
@@ -311,7 +330,7 @@ def test_names_the_missing_settings(run: RunScript, monkeypatch: pytest.MonkeyPa
     assert "Set PERMIT_SDK_TOKEN, AUTH0_DOMAIN in .env" in result.output
 
 
-def test_takes_a_domain_pasted_as_a_url(run: RunScript, monkeypatch: pytest.MonkeyPatch):
+def test_takes_a_domain_pasted_as_a_url(run: RunScript, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("AUTH0_DOMAIN", "https://tenant.example.auth0.com/")
 
     result = run(HEADER + ADA_ROW, "--yes")
@@ -319,7 +338,7 @@ def test_takes_a_domain_pasted_as_a_url(run: RunScript, monkeypatch: pytest.Monk
     assert result.exit_code == 0, result.output
 
 
-def test_never_prints_the_tokens(run: RunScript, auth0: FakeAuth0, permit: FakePermit):
+def test_never_prints_the_tokens(run: RunScript, auth0: FakeAuth0, permit: FakePermit) -> None:
     permit.failing_users = {ADA}
     auth0.expired_after = 2
 

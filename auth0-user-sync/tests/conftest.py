@@ -1,3 +1,5 @@
+"""Fixtures: both APIs faked at the network, and a way to run the command."""
+
 import threading
 import time
 from collections.abc import Callable, Iterator
@@ -16,7 +18,7 @@ AUTH0_DOMAIN = "tenant.example.auth0.com"
 RunScript = Callable[..., Result]
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)
 def auth0(monkeypatch: pytest.MonkeyPatch) -> FakeAuth0:
     """Answers the requests the Auth0 SDK sends (it uses httpx, the Permit SDK does not)."""
     fake = FakeAuth0()
@@ -24,7 +26,8 @@ def auth0(monkeypatch: pytest.MonkeyPatch) -> FakeAuth0:
     def handle(_: httpx.HTTPTransport, request: httpx.Request) -> httpx.Response:
         assert request.url.host == AUTH0_DOMAIN
         if request.url.path in fake.unreachable:
-            raise httpx.ConnectError("Connection refused")
+            msg = "Connection refused"
+            raise httpx.ConnectError(msg)
         status, headers, body = fake.respond(str(request.url), request.headers.get("authorization"))
         return httpx.Response(status, headers=headers, json=body)
 
@@ -32,7 +35,7 @@ def auth0(monkeypatch: pytest.MonkeyPatch) -> FakeAuth0:
     return fake
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)
 def permit(monkeypatch: pytest.MonkeyPatch) -> Iterator[FakePermit]:
     """A Permit API on localhost, which the settings point to."""
     fake = FakePermit()
@@ -56,9 +59,7 @@ def sleeps(monkeypatch: pytest.MonkeyPatch) -> list[float]:
 
 
 @pytest.fixture
-def run(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, auth0: FakeAuth0, permit: FakePermit
-) -> RunScript:
+def run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> RunScript:
     """Runs the command with a CSV file of the given text, away from any real `.env`."""
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("PERMIT_SDK_TOKEN", PERMIT_TOKEN)

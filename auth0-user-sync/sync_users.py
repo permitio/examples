@@ -85,7 +85,8 @@ def auth0_roles(auth0: ManagementClient, user_id: str | None = None) -> Iterator
         )
     for page in pager.iter_pages():
         roles = page.items or []
-        yield from roles
+        # auth0-python has no type for `users.roles`, so ty can't tell that these are roles.
+        yield from roles  # ty: ignore[unsound-yield]
         # Left alone, the pager asks for pages until one is empty: an extra request per user.
         if len(roles) < (page.response.limit or PAGE_SIZE):
             return

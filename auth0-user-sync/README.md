@@ -93,9 +93,8 @@ The Auth0 token can read your users. Delete `.env` and the CSV file after the im
 ## Checks
 
 ```sh
-uv run ruff format --check . && uv run ruff check .
-uv run ty check
-uv run pytest
+uv run prek run --all-files    # the lockfile, ruff, ty and pytest, as in CI
+uv run pytest                  # only the tests
 ```
 
 The tests run the whole command with the real Auth0 and Permit SDKs. Only the network is faked:

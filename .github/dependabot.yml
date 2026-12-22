@@ -1856,17 +1856,23 @@ updates:
     directory: /auth0-user-sync
     schedule:
       interval: weekly
+      day: monday
     cooldown:
       default-days: 7
       semver-major-days: 14
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: deps
+      prefix-development: deps-dev
     groups:
-      runtime-dependencies:
-        dependency-type: production
+      tooling:
+        update-types: [minor, patch]
+        patterns: [pip-audit, prek, pytest*, ruff, ty]
+      minor-and-patch:
         update-types: [minor, patch]
         patterns:
           - '*'
-      development-dependencies:
-        dependency-type: development
-        update-types: [minor, patch]
+      security:
+        applies-to: security-updates
         patterns:
           - '*'
