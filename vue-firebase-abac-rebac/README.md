@@ -233,7 +233,7 @@ The tests serve the API in-process with fakes for Firebase and Permit: the Permi
 
 `e2e/smoke.spec.ts` drives the built app in Chromium (1440×900) with [Playwright](https://playwright.dev). It signs in through the emulator's window as each demo user and follows the walk through above, checking each allow and each deny on the page, and that the API answers 401 without a valid token. Any console error, uncaught exception or failed request in the browser fails the test, except the 403s the deny tests expect.
 
-The tests need no Permit account and no `.env`: Playwright starts the Auth emulator (`emulator/firebase.e2e.json`, on port 39099), `e2e/fake-permit.ts` (a stand-in for the PDP and Permit's API, answering from the same policy model), and the built app. The setup service doesn't run, so nothing is written to Permit.
+The tests need no Permit account and no `.env`: Playwright starts the Auth emulator (`emulator/firebase.e2e.json`, on port 23099), `e2e/fake-permit.ts` (a stand-in for the PDP and Permit's API, answering from the same policy model), and the built app. The setup service doesn't run, so nothing is written to Permit.
 
 ```
 pnpm --dir emulator install --frozen-lockfile   # once

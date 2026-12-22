@@ -28,7 +28,7 @@
     "@primeuix/themes": "2.0.3",
     "@primevue/forms": "4.5.5",
     "express": "5.3.0",
-    "firebase": "13.5.0",
+    "firebase": "13.5.1",
     "firebase-admin": "14.6.0",
     "permitio": "3.1.0",
     "pinia": "4.1.0",
