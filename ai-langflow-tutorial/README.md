@@ -52,14 +52,15 @@ The three flows apply the tutorial's perimeters of the
 | `docker-compose.yml`     | The PDP, `setup`, `jwks` and Langflow                                                        |
 | `e2e/`                   | The browser test and the mock PDP it runs against                                            |
 
-The components are not copied here: the image installs `permit-langflow==0.2.1` from PyPI, and
+The components are not copied here: the image installs `permit-langflow==0.2.2` from PyPI, and
 Langflow loads them from the folder `python -m permit_langflow` prints
 (`LANGFLOW_COMPONENTS_PATH`). Langflow lists them under **Permit**.
 
 Where the tutorial suggests an agent, a vector store or an API Request on the allowed path, the
 flows here put a Prompt Template, so they run with no model and no other account. The Permit
-components and their wiring are the tutorial's. To build a full assistant, add those components on
-the If-Else **True** path and set `OPENAI_API_KEY` in `.env`.
+components and their wiring are the tutorial's. To build a full assistant, connect those components
+to the **True** output of If-Else, not to **Case True** (see
+[How the flows are wired](#how-the-flows-are-wired)), and set `OPENAI_API_KEY` in `.env`.
 
 ## The policy
 
@@ -174,10 +175,19 @@ Each flow starts with a **Text Input** (the JWT) and a **Chat Input** (the messa
    If-Else, and the **Denied** output of Permissions Check goes to **Case False**. Both are
    advanced fields of If-Else: in a new If-Else, show them with **Controls** before you connect
    them (the shipped flows have them shown). Without Case True, If-Else passes on its Text Input
-   (the `Permission granted ...` sentence) instead of the message; without Case False, the denied
-   path gets an empty message.
+   (the `Permission granted ...` sentence) instead of the message. Without Denied, If-Else doesn't
+   run for a denied user, and the chat gets no answer.
 5. The **True** and **False** outputs of If-Else go to two **Chat Output** nodes. If-Else stops the
    branch it does not take, so only one of them runs.
+
+**Case True** is an input: what feeds it runs before If-Else decides, for a denied user too. Here
+that is a Prompt Template, which only writes text. Connect a component that must run only for
+allowed users, such as an agent, a vector store or an API Request, to the **True** output.
+
+Permissions Check stops what is connected only to the output it doesn't use, so a component
+connected to **Allowed** alone doesn't run for a denied user. That is new in permit-langflow 0.2.2.
+A flow you saved with an earlier version keeps that version's code: open it in Langflow and click
+**Update** on its Permit components.
 
 Permissions Check emits text, not a boolean: an If-Else that compares with `equals` `True` never
 matches. The inputs and outputs of each component are in the
@@ -224,7 +234,7 @@ The CI audit (`pip-audit`) ignores four orjson advisories (PYSEC-2026-4403 to 44
 release fixes them yet, and Langflow imports orjson directly.
 
 `pyproject.toml` keeps uv to releases that are a week old, except for `permit-langflow`, Permit's
-own package, whose 0.2.1 this example is written for.
+own package, whose 0.2.2 this example is written for.
 
 ## Browser test
 

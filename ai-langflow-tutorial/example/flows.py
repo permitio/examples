@@ -9,8 +9,8 @@ JWT Validator, asks the PDP with Permissions Check, and routes the message with 
   ones a booking API would return, `BOOKING_IDS` here) that the user may create.
 
 Where the tutorial puts an agent, Astra DB, URL or API Request component on the allowed path,
-these flows put a Prompt Template, so they run with no model and no other account. Add those
-components on the If-Else True path in Langflow to get the full tutorial flows.
+these flows put a Prompt Template, so they run with no model and no other account. Connect those
+components to the True output of If-Else in Langflow to get the full tutorial flows.
 
     uv run python -m example.flows         # writes flows/*.json, which Compose's Langflow loads
     uv run python -m example.flows --dev   # writes .flows-dev/*.json for Langflow on your machine

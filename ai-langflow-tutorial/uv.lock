@@ -80,7 +80,7 @@ dev = [
 requires-dist = [
     { name = "langflow", specifier = "==1.14.0" },
     { name = "permit", specifier = "==4.0.1" },
-    { name = "permit-langflow", specifier = "==0.2.1" },
+    { name = "permit-langflow", specifier = "==0.2.2" },
     { name = "pyjwt", extras = ["crypto"], specifier = "==2.15.1" },
 ]
 
@@ -5291,16 +5291,16 @@ wheels = [
 
 [[package]]
 name = "permit-langflow"
-version = "0.2.1"
+version = "0.2.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "lfx" },
     { name = "permit" },
     { name = "pyjwt", extra = ["crypto"] },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/78/03/6884ad6eec77e978116b820a0cf6beb26db785f531743fb39bf6e75ed893/permit_langflow-0.2.1.tar.gz", hash = "sha256:242219aae38ab6c3e9f4474be782652a0dac2049d0cd8efde1749bedefe36782", size = 11860, upload-time = "2026-12-13T02:52:51.76Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/4d/68/9f48e2fca7acc7edc0ee36dbc175599ceffe17a7320b38a23113e2e73800/permit_langflow-0.2.2.tar.gz", hash = "sha256:ee8cbba77b3d2088d3d2a5dbee1a9c3de3adfbc6cd0adef2a50aa7be3f6dc9a8", size = 16616, upload-time = "2026-12-22T19:36:59.888Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c8/b6/508a7ffe498d98e3f6a920226c4a98ba028e487a0fdb77243d3e2acc789f/permit_langflow-0.2.1-py3-none-any.whl", hash = "sha256:623e1d09aa41de8df3bef058e3e6e4813bb2f9480a7c4343e3fbc82a6adfa500", size = 11418, upload-time = "2026-12-13T02:52:50.746Z" },
+    { url = "https://files.pythonhosted.org/packages/83/ab/c0a91adc4347a16541dae925200ddfc4a8f86ecd91a203969eac3ee87e2e/permit_langflow-0.2.2-py3-none-any.whl", hash = "sha256:76aa62f7dc7d7f9318bed56b8e0a10652ebcde1eb4a8edba5460d4faf5bc20e1", size = 13346, upload-time = "2026-12-22T19:36:58.912Z" },
 ]
 
 [[package]]
