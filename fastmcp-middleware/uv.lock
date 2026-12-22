@@ -13,6 +13,9 @@ resolution-markers = [
 exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
 exclude-newer-span = "P7D"
 
+[options.exclude-newer-package]
+permit = false
+
 [[package]]
 name = "aiofile"
 version = "3.14.0"
@@ -1462,7 +1465,7 @@ wheels = [
 
 [[package]]
 name = "permit"
-version = "4.0.0"
+version = "4.0.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -1474,9 +1477,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "yarl" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/17/73/86d9eba1d95b92767a526ca932fbb8c11075438399767e0580a23c048452/permit-4.0.0.tar.gz", hash = "sha256:7b152cc2ef7bf2fb923814529b8a654585b6551772503cea3a60d827c74327dc", size = 281353, upload-time = "2026-12-13T02:41:28.998Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/66/38/65b8b449c4ddacca73c6309240f3f8d85b59003803ef3009499991f20e3f/permit-4.0.1.tar.gz", hash = "sha256:77b9ee762497a15bec1f226d17d67771a36a8cf1be5a1d4d63a33fc45b03cb0c", size = 287746, upload-time = "2026-12-16T15:38:39.006Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/47/be/c527a37dd65028f37145cb8972e55582ce8dc817295234dbffe6699b3012/permit-4.0.0-py3-none-any.whl", hash = "sha256:c4d5c3668c9344049e7e7062b17a695fe8c3febe365ee2c1b462809be4ef9ab0", size = 234854, upload-time = "2026-12-13T02:41:27.33Z" },
+    { url = "https://files.pythonhosted.org/packages/cf/02/ae93a5d3a5f812f1ff769afe59834a50d487d7607ecc066d1293cf569556/permit-4.0.1-py3-none-any.whl", hash = "sha256:be7f68d32cf6ac55f49baba7ce148d5657104339fc35d3137b8ae1f956358bd0", size = 235384, upload-time = "2026-12-16T15:38:37.368Z" },
 ]
 
 [[package]]

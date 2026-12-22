@@ -58,6 +58,8 @@ dev = [
 [tool.uv]
 # Only releases that have been public for a week: a compromised release is usually caught sooner.
 exclude-newer = "7 days"
+# permit is our own package, so a new release needs no waiting period.
+exclude-newer-package = { permit = false }
 
 [tool.ruff]
 line-length = 100
