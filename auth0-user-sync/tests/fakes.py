@@ -149,6 +149,8 @@ def permit_handler(fake: FakePermit) -> type[BaseHTTPRequestHandler]:
 
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
+        # Headers and body are two writes; on Linux, Nagle would hold the second back for 40 ms.
+        disable_nagle_algorithm = True
 
         def _answer(self) -> None:
             raw = self.rfile.read(int(self.headers.get("Content-Length", "0")))
