@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/permitio/permit-golang/pkg/enforcement"
+	"github.com/permitio/permit-golang/v2"
 
 	"goquickstart/internal/blog"
 	"goquickstart/internal/config"
@@ -25,8 +25,8 @@ type pdpRequest struct {
 	User struct {
 		Key string `json:"key"`
 	} `json:"user"`
-	Action   string               `json:"action"`
-	Resource enforcement.Resource `json:"resource"`
+	Action   string          `json:"action"`
+	Resource permit.Resource `json:"resource"`
 }
 
 // stubPDP answers /allowed as the policy in main.tf does, or with failStatus when it is set.
@@ -68,11 +68,15 @@ func newSDKServer(t *testing.T) (*httptest.Server, *stubPDP) {
 	pdpServer := httptest.NewServer(pdp)
 	t.Cleanup(pdpServer.Close)
 
-	client := permitclient.New(config.Settings{
+	client, err := permitclient.New(config.Settings{
 		APIKey: "test-key-not-a-secret",
 		APIURL: "http://127.0.0.1:1",
 		PDPURL: pdpServer.URL,
 	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = client.Close() })
 	blogs := blog.NewStore()
 	for _, seed := range demo.Blogs {
 		blogs.Create(seed.Title, seed.Author)

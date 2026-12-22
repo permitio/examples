@@ -180,7 +180,7 @@ This folder started from the `src/api-with-permit` and `src/client` apps of
 [commit 8fc58cf](https://github.com/permitio/permit-demo-todos-nodejs/tree/8fc58cf62e8c9afe43891ea65f666e71c0875ff7),
 the version the post links to. The idea (one tenant per list, a role per tenant) is the same. The
 code was rewritten for current libraries: Node 24, Express 5, React 19, MUI 9, Vite, Auth0's React
-SDK 2 and Permit's Node SDK 2, with SQLite in place of the in-memory store. Other changes:
+SDK 2 and Permit's Node SDK 3, with SQLite in place of the in-memory store. Other changes:
 
 - **A task belongs to its list.** Updating a task by ID changed it in any list, so a user could
   change another tenant's task through a list where they are admin. Updates and deletes now match

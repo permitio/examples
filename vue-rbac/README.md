@@ -176,7 +176,7 @@ This example comes from the `rbac` branch (commit `fc76c14`) of [permitio/permit
 
 Changes from the original:
 
-- Upgraded to Vue 3.5, Vite 8, PrimeVue 4.5, Tailwind CSS 4, Express 5 and `permitio` 2.7, with strict TypeScript, pnpm and exact versions. The backend is TypeScript run by Node 24, in the same package as the app, under `backend/src/`.
+- Upgraded to Vue 3.5, Vite 8, PrimeVue 4.5, Tailwind CSS 4, Express 5 and `permitio` 3.1, with strict TypeScript, pnpm and exact versions. The backend is TypeScript run by Node 24, in the same package as the app, under `backend/src/`.
 - The backend asks a local PDP from Docker Compose instead of Permit's public cloud PDP, and reads `PERMIT_API_KEY` from the root `.env` instead of `PERMIT_TOKEN` from `backend/.env`.
 - The middleware answers 403 instead of 401 on a deny, 502 when the PDP can't be reached, and 404 on unknown paths (the original called `next()` and then still asked Permit with no action). It maps each route exactly, so `/meals` and `/mealsx` no longer share a check.
 - An **Acting as** list on each page replaces editing the hard-coded user ID in the page's code.

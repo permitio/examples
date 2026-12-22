@@ -13,6 +13,7 @@ import {
 /** The error the SDK throws for a non-2xx answer from Permit's API. */
 function apiError(status: number, data: unknown = { detail: 'error' }) {
   const axiosError = {
+    isAxiosError: true,
     message: `Request failed with status code ${status}`,
     response: { status, data },
   };

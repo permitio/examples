@@ -5,12 +5,13 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from permit_mcp import ConfigError
 from starlette.websockets import WebSocketDisconnect
 
 from app import db
 from app.agent import Message, Reply, ToolCall, ToolSpec
 from app.auth import create_token
-from app.main import Runtime, app
+from app.main import Runtime, app, build_runtime
 from tests.fakes import FakeModel, FakeSession, make_settings, text_result
 
 SECRET = "a-test-secret-of-at-least-32-bytes"
@@ -26,7 +27,8 @@ def runtime(tmp_path: Path, model: Any, session: FakeSession) -> Runtime:
     db.init_db(settings.db_path)
 
     @asynccontextmanager
-    async def sessions() -> AsyncGenerator[FakeSession]:
+    async def sessions(username: str) -> AsyncGenerator[FakeSession]:
+        session.usernames.append(username)
         yield session
 
     return Runtime(settings, SECRET, model, "fake-model", sessions)
@@ -93,9 +95,15 @@ def test_a_chat(client: TestClient, session: FakeSession) -> None:
 
     assert [e["type"] for e in events] == ["tool", "text", "done"]
     assert events[1]["content"] == "Fries, $3.49."
-    assert session.calls == [
-        ("list_dishes", {"restaurant_id": "burger-bonanza", "user_id": "rose"})
-    ]
+    # The MCP server is the one of the user the token names.
+    assert session.usernames == ["rose"]
+    assert session.calls == [("list_dishes", {"restaurant_id": "burger-bonanza"})]
+
+
+def test_the_app_refuses_a_plain_http_api_that_is_not_local(tmp_path: Path) -> None:
+    settings = make_settings(tmp_path, permit_api_url="http://permit.test")
+    with pytest.raises(ConfigError, match=r"PERMIT_API_URL.*must use HTTPS"):
+        build_runtime(settings)
 
 
 def test_a_model_failure_is_reported_and_the_chat_goes_on(

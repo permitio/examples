@@ -84,17 +84,9 @@ ServicesDep = Annotated[Services, Depends(get_services)]
 
 @app.exception_handler(PermitConnectionError)
 async def pdp_unavailable(_: Request, error: PermitConnectionError) -> JSONResponse:
-    """The PDP did not answer: nothing is retrieved without a decision."""
+    """The PDP did not answer, or not in time: nothing is retrieved without a decision."""
     logger.error("PDP request failed: %s", error)
     detail = "The Permit PDP could not be reached. Check that the pdp service is running."
-    return JSONResponse(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, content={"detail": detail})
-
-
-@app.exception_handler(TimeoutError)
-async def pdp_timed_out(_: Request, error: TimeoutError) -> JSONResponse:
-    """The PDP was too slow: permit 3 raises TimeoutError, not PermitConnectionError, for it."""
-    logger.error("PDP request timed out: %s", error)
-    detail = "The Permit PDP did not answer in time. Check that the pdp service is running."
     return JSONResponse(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, content={"detail": detail})
 
 
@@ -130,7 +122,7 @@ async def health(services: ServicesDep) -> HealthResponse:
         # Permit check: any answer, allow or deny, shows the PDP is up.
         await services.permit.check("health-check", "read", DOCUMENT)
         permit_ok = True
-    except (PermitConnectionError, TimeoutError) as error:
+    except PermitConnectionError as error:
         logger.error("PDP health check failed: %s", error)
         permit_ok = False
     status_text = "ok" if mongodb_ok and permit_ok else "degraded"

@@ -1,5 +1,5 @@
 import express, { type ErrorRequestHandler, type RequestHandler } from 'express';
-import { PermitConnectionError, PermitPDPStatusError } from 'permitio';
+import { PermitConnectionError } from 'permitio';
 import demo from '#src/demo';
 import authentication from '#src/middleware/authentication';
 import defaultAuthorization from '#src/middleware/authorization';
@@ -23,7 +23,8 @@ const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
     res.sendStatus(clientError);
     return;
   }
-  const pdpDown = err instanceof PermitConnectionError || err instanceof PermitPDPStatusError;
+  // No answer from the PDP, or an error answer (its subclass PermitPDPStatusError).
+  const pdpDown = err instanceof PermitConnectionError;
   console.error(`${req.method} ${req.path}: ${err instanceof Error ? err.message : String(err)}`);
   res.status(pdpDown ? 502 : 500).json({
     error: pdpDown ? 'The authorization service did not answer' : 'Internal error',

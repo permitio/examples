@@ -94,7 +94,7 @@ func (f *fake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			f.writes = append(f.writes, r.Method+" "+r.URL.Path+" "+string(body))
 			f.mu.Unlock()
 		}
-		// Enough for every SDK read model to decode; RoleAssignmentRead checks its required fields.
+		// Enough for every SDK read model to decode.
 		_, _ = io.WriteString(w, `{"id":"1","key":"k","user":"u","role":"r","tenant":"t","user_id":"1","role_id":"1","tenant_id":"1",`+
 			`"organization_id":"o","project_id":"p","environment_id":"e","created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-01T00:00:00Z"}`)
 	}
@@ -112,7 +112,11 @@ func newTestApp(t *testing.T, f *fake) (*App, http.Handler) {
 	srv := httptest.NewServer(f)
 	t.Cleanup(srv.Close)
 	s := settings.Settings{APIKey: "permit_key_test", APIURL: srv.URL, PDPURL: srv.URL, OPAURL: srv.URL}
-	a := New(pdp.New(s, settings.Client(s)))
+	permitClient, err := settings.Client(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := New(pdp.New(s, permitClient))
 	for _, tenant := range model.Tenants {
 		a.tenants[tenant.Key] = true
 	}

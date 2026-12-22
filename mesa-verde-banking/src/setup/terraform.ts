@@ -49,7 +49,7 @@ function run(args: readonly string[], env: NodeJS.ProcessEnv): Promise<void> {
       reject(
         error.code === 'ENOENT'
           ? new Error(
-              'terraform is not installed. Install Terraform 1.5 or later, or run setup with ' +
+              'terraform is not installed. Install Terraform 1.5.7 or later, or run setup with ' +
                 '`docker compose up`, whose setup image has it.',
             )
           : error,

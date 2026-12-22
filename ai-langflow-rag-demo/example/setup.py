@@ -163,7 +163,7 @@ async def wait_for_pdp(
             while True:
                 try:
                     mismatches = await pdp_mismatches(permit)
-                except (PermitConnectionError, TimeoutError) as e:
+                except PermitConnectionError as e:
                     mismatches = [f'waiting for the PDP: {e}']
                 if not mismatches:
                     break

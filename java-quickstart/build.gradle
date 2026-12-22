@@ -18,7 +18,7 @@ buildscript {
 
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '4.2.0'
+    id 'org.springframework.boot' version '4.2.1'
     id 'net.ltgt.errorprone' version '5.2.0'
 }
 
@@ -57,7 +57,7 @@ configurations {
 dependencies {
     implementation platform(SpringBootPlugin.BOM_COORDINATES)
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
-    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0'
     implementation 'io.permit:permit-sdk-java:2.2.5'
     // The SDK's models carry Gson annotations, but its POM puts Gson in the runtime scope only.
     // javac needs the annotation types to read those classes without a warning.
@@ -68,7 +68,7 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
-    errorprone 'com.google.errorprone:error_prone_core:2.53.0'
+    errorprone 'com.google.errorprone:error_prone_core:2.54.0'
     googleJavaFormat 'com.google.googlejavaformat:google-java-format:2.0.0'
 
     constraints {

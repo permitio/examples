@@ -2,7 +2,7 @@
 # Attribute rules (ABAC) and custom Rego need a container PDP: the cloud PDP doesn't evaluate them.
 services:
   pdp:
-    image: permitio/pdp-v2:0.9.16
+    image: permitio/pdp-v2:0.9.17
     container_name: fleet-ops-pdp
     ports:
       - "127.0.0.1:7766:7000" # PDP API: /allowed, /allowed/bulk, AuthZEN /access/v1/*

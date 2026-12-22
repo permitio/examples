@@ -13,7 +13,7 @@ export const GET = memberRoute(async (_request, { user }) => {
   const caregiverOf = await permit.api.roleAssignments.list({ user: user.id, role: 'caregiver' });
   const owners = new Set(
     caregiverOf.flatMap(({ resource_instance: instance }) => {
-      const owner = instance === undefined ? undefined : ownerOf(instance)?.owner;
+      const owner = instance == null ? undefined : ownerOf(instance)?.owner;
       return owner === undefined ? [] : [owner];
     }),
   );

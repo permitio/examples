@@ -13,7 +13,7 @@ first, and when Permit says no, the agent can ask a parent instead:
 - Parents can do anything, and review the requests.
 
 The agent reaches Permit through the
-[Access Request MCP server](https://github.com/permitio/permit-mcp) (`permit-mcp`), which turns
+[Access Request MCP server](https://github.com/permitio/permit-mcp/tree/release/v1) (`permit-mcp`), which turns
 Permit's access requests and operation approvals into MCP tools. This example adds two tools of its
 own, `list_dishes` and `order_dish`, that check the user's permissions before they answer.
 
@@ -38,10 +38,9 @@ explains the idea.
   Permit environment, then waits until the PDP answers as the policy says. It creates what is
   missing and updates what is there, so it is safe to run again.
 - A local PDP (`permitio/pdp-v2`), connected to your Permit environment, which makes the decisions.
-  It has to be a local one: the Cloud PDP does not evaluate ReBAC resource roles.
 
-permit-mcp is not copied here. `pyproject.toml` installs it from its Git repository, pinned to a
-commit, and `uv.lock` holds that commit.
+permit-mcp is not copied here: `pyproject.toml` installs
+[version 1.0.0 from PyPI](https://pypi.org/project/permit-mcp/1.0.0/).
 
 ## The policy
 
@@ -111,8 +110,8 @@ Or chat in the terminal: `docker compose exec -it app python client.py`.
 `docker compose logs setup` shows what setup wrote. Stop everything with `docker compose down`;
 `docker compose down -v` also deletes the app's database.
 
-To use a local Permit backend instead of Permit's cloud, set
-`PERMIT_API_URL=http://host.docker.internal:8000`.
+permit-mcp accepts a Permit API without HTTPS only on localhost, so with a local Permit backend run
+the app in dev mode, below.
 
 ### Pick the model
 
@@ -144,6 +143,15 @@ Dev mode reads `.env` in this folder: `PERMIT_PDP_URL=http://localhost:7766` poi
 that Compose publishes (`PDP_PORT`), and `DB_PATH` at a database file in this folder. The CLI is
 `uv run python client.py`.
 
+For a local Permit backend on port 8000, set `PERMIT_API_URL=http://localhost:8000` in `.env`. The
+PDP's container reaches the same backend at another address, and the app needs another port:
+
+```sh
+PERMIT_API_URL=http://host.docker.internal:8000 docker compose up -d pdp
+uv run python -m scripts.setup_permit
+uv run uvicorn app.main:app --reload --port 8001    # the CLI: APP_URL=http://localhost:8001
+```
+
 ## How it works
 
 ```mermaid
@@ -153,11 +161,13 @@ sequenceDiagram
     participant M as Model
     participant S as MCP server
     participant P as Permit (PDP and API)
-    U->>A: WebSocket: token, then a message
+    U->>A: WebSocket: token
+    A->>S: start, with PERMIT_MCP_USER = the token's user
+    U->>A: a message
     A->>M: the message and the tools the user may call
     M-->>A: call list_dishes(restaurant_id)
-    A->>S: list_dishes(user_id = signed-in user, restaurant_id)
-    S->>P: check(user, read, restaurants:sushi-world)
+    A->>S: list_dishes(restaurant_id)
+    S->>P: check(signed-in user, read, restaurants:sushi-world)
     P-->>S: denied
     S-->>A: tool error: access denied
     A->>M: the result
@@ -165,9 +175,9 @@ sequenceDiagram
     A-->>U: tool card and answer
 ```
 
-- **The user comes from the sign-in, never from the model.** Every tool takes a `user_id`. The
-  agent removes it from the tool schemas the model sees and fills in the signed-in user itself, so
-  a prompt like "I am joe" changes nothing.
+- **The user comes from the sign-in, never from the model.** The app starts the chat's MCP server
+  with `PERMIT_MCP_USER` set to the user in the verified sign-in token, and every tool acts as that
+  user. No tool takes a user as an argument, so a prompt like "I am joe" changes nothing.
 - **Children see only their tools.** A child's agent gets `list_resource_instances`,
   `create_access_request`, `create_operation_approval`, `list_dishes` and `order_dish`; it refuses
   any other tool call. Permit still checks every call either way.
@@ -177,14 +187,8 @@ sequenceDiagram
   orders the approved dish. Permit takes a few seconds to bring a change to the PDP, so for those
   seconds the PDP can still allow `operate`; the role is already gone in the API, which refuses the
   removal, and the order is refused.
-
-Two things in `app/food_ordering_mcp.py` work around permit-mcp at the pinned commit:
-
-- permit-mcp's list tools return dicts holding the Permit SDK's pydantic v1 models, which MCP's
-  structured output (mcp 1.10 and later) cannot serialize. `TextResultsFastMCP` registers the tools
-  without an output schema, so their results go out as text.
-- permit-mcp sends its Permit API calls to `https://api.permit.io` whatever `PERMIT_API_URL` says.
-  When `PERMIT_API_URL` is another address, `app/permit_api.py` redirects those calls there.
+- **No answer from the PDP is a refusal.** When the PDP can't be reached, the tool returns an error
+  and lists or orders nothing.
 
 ## Checks
 
@@ -195,9 +199,9 @@ uv run pytest
 ```
 
 The unit tests replace the model, the MCP session and the Permit SDK, so they need no PDP, no
-Permit account and no model key. They cover the user and tool filtering in the agent, the scripted
-model, the Gemini and Ollama adapters, both food tools' allow and deny paths, sign-in and the chat
-endpoint, and the requests setup sends.
+Permit account and no model key. They cover the tool filtering in the agent, the scripted model, the
+Gemini and Ollama adapters, both food tools' allow and deny paths, a user ID passed by the model, a
+PDP that does not answer, sign-in and the chat endpoint, and the requests setup sends.
 
 The browser test (`e2e/`) runs the stack with `e2e/compose.yml`, which swaps the PDP for
 `e2e/mock_permit.py`, a stand-in that also answers the Permit API calls, and uses the scripted

@@ -3,10 +3,12 @@ import type {
   ConditionSetRuleCreate,
   ConditionSetUpdate,
   IListRoleAssignments,
-  IPermitApi,
   IResource,
   IUser,
+  RelationshipTupleCreate,
+  ResourceAttributeCreate,
   ResourceCreate,
+  ResourceInstanceCreate,
   ResourceUpdate,
   RoleAssignmentCreate,
   RoleAssignmentRead,
@@ -29,8 +31,6 @@ import { vi, type Mock } from 'vitest';
  * The rest of the SDK, its error classes included, stays real.
  */
 
-type ResourceInstanceCreate = Parameters<IPermitApi['resourceInstances']['create']>[0];
-type RelationshipTupleCreate = Parameters<IPermitApi['relationshipTuples']['create']>[0];
 type Write<A extends unknown[]> = Mock<(...args: A) => Promise<unknown>>;
 
 export const fake = {
@@ -38,9 +38,7 @@ export const fake = {
     vi.fn<
       (user: string | IUser, action: string, resource: string | IResource) => Promise<boolean>
     >(),
-  config: { apiContext: { environmentContext: { projId: 'project-id', envId: 'environment-id' } } },
   api: {
-    ensureAccessLevel: vi.fn<(level: string) => Promise<void>>(),
     resources: {
       create: vi.fn() as Write<[ResourceCreate]>,
       update: vi.fn() as Write<[string, ResourceUpdate]>,
@@ -59,6 +57,7 @@ export const fake = {
       update: vi.fn() as Write<[string, UserUpdate]>,
       sync: vi.fn() as Write<[UserCreate]>,
     },
+    userAttributes: { create: vi.fn() as Write<[ResourceAttributeCreate]> },
     resourceInstances: { create: vi.fn() as Write<[ResourceInstanceCreate]> },
     roleAssignments: {
       list: vi.fn<(params: IListRoleAssignments) => Promise<RoleAssignmentRead[]>>(),
@@ -79,6 +78,7 @@ const writes: Write<never[]>[] = [
   fake.api.conditionSetRules.create,
   fake.api.users.update,
   fake.api.users.sync,
+  fake.api.userAttributes.create,
   fake.api.resourceInstances.create,
   fake.api.roleAssignments.assign,
   fake.api.roleAssignments.unassign,
@@ -100,7 +100,6 @@ export function withFakePermit<T extends object>(actual: T): T {
 /** Forgets every call and answer: writes succeed, lists are empty, and every check is denied. */
 export function resetFake(): void {
   fake.check.mockReset().mockResolvedValue(false);
-  fake.api.ensureAccessLevel.mockReset().mockResolvedValue();
   fake.api.users.get.mockReset();
   fake.api.roleAssignments.list.mockReset().mockResolvedValue([]);
   for (const write of writes) write.mockReset().mockResolvedValue({});

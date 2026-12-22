@@ -9,6 +9,8 @@ services:
     image: python:3.13.18-slim-trixie
     command: ['python', '-I', '/mock/mock_permit.py']
     volumes: ['./e2e/mock_permit.py:/mock/mock_permit.py:ro']
+    # The app's port too: the app shares this container's network.
+    ports: ['127.0.0.1:${APP_PORT:-8000}:8000']
     healthcheck:
       test:
         - CMD
@@ -26,6 +28,12 @@ services:
       PERMIT_API_URL: http://pdp:7000
 
   app:
+    # permit-mcp accepts a Permit API without HTTPS on localhost only, so the app runs in the
+    # stand-in's network.
+    network_mode: service:pdp
+    ports: !reset []
+    extra_hosts: !reset []
     environment:
-      PERMIT_API_URL: http://pdp:7000
+      PERMIT_API_URL: http://localhost:7000
+      PERMIT_PDP_URL: http://localhost:7000
       MODEL_PROVIDER: scripted

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-22)
 
 The library now lives in [permitio/examples](https://github.com/permitio/examples/tree/main/fastmcp-middleware).
 [Upgrade from 0.1.x](https://github.com/permitio/examples/tree/main/fastmcp-middleware#upgrade-from-01x)

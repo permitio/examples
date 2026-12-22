@@ -4,12 +4,15 @@
  * writes it to the environment of the API key; existing objects are updated, so it is safe to
  * re-run.
  */
-import type { Permit, ResourceCreate, RoleCreate } from 'permitio';
+import type {
+  Permit,
+  RelationCreate,
+  ResourceCreate,
+  ResourceRoleCreate,
+  RoleCreate,
+} from 'permitio';
 import { describePermitError, permitStatus } from '@/lib/permit';
 
-// The SDK's package entry does not export these two request types.
-type RelationCreate = Parameters<Permit['api']['resourceRelations']['create']>[1];
-type ResourceRoleCreate = Parameters<Permit['api']['resourceRoles']['create']>[1];
 type Action = Record<string, Record<string, never>>;
 
 function actions(...keys: string[]): Action {

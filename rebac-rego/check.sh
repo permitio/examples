@@ -18,9 +18,9 @@ response="$(curl --fail --silent --show-error --max-time 10 \
 	--retry 15 --retry-connrefused --retry-delay 1 \
 	--header 'Content-Type: application/json' --data "$body" \
 	"$opa_url/v1/data/app/rebac")" || {
-	echo "OPA at $opa_url did not answer. Start it with: docker compose up -d" >&2
-	exit 1
-}
+		echo "OPA at $opa_url did not answer. Start it with: docker compose up -d" >&2
+		exit 1
+	}
 
 jq --raw-output '
 	.result

@@ -17,7 +17,11 @@ import (
 
 func main() {
 	s := settings.MustLoad()
-	app := server.New(pdp.New(s, settings.Client(s)))
+	permitClient, err := settings.Client(s)
+	if err != nil {
+		log.Fatal(err)
+	}
+	app := server.New(pdp.New(s, permitClient))
 	if err := app.Load(); err != nil {
 		log.Fatalf("loading authorization data from Permit: %v", err)
 	}

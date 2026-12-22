@@ -144,7 +144,7 @@ async def _poll_pdp(permit: Permit, interval_seconds: float) -> None:
         try:
             if await pdp_matches_policy(permit):
                 return
-        except (PermitConnectionError, TimeoutError) as e:
+        except PermitConnectionError as e:
             print(f"waiting for the PDP: {e}")
         await asyncio.sleep(interval_seconds)
 

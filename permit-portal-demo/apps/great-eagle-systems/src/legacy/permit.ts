@@ -55,24 +55,14 @@ export interface LegacyPermit {
         search: string;
         page: number;
         perPage: number;
-      }): Promise<{ data: Array<{ key: string; attributes?: Record<string, unknown> }> }>;
+      }): Promise<{ data: Array<{ key: string; attributes?: Record<string, unknown> | null }> }>;
       waitForSync(
         timeout: number,
         policy: 'fail',
       ): { assignRole(write: RoleWrite): Promise<unknown> };
     };
-    roleAssignments: {
-      /**
-       * A page of the roles `user` holds in `tenant`; a role on one resource carries it as
-       * `resource_instance` (`type:key`).
-       */
-      list(params: {
-        user: string;
-        tenant: string;
-        page: number;
-        perPage: number;
-      }): Promise<Array<{ role: string; resource_instance?: string | null }>>;
-    };
+    /** A page of role assignments. One on a resource has its `resource_instance` (`type:key`). */
+    roleAssignments: Pick<Permit['api']['roleAssignments'], 'list'>;
   };
 }
 

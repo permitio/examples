@@ -25,7 +25,7 @@
   },
   "dependencies": {
     "next": "16.5.1",
-    "permitio": "2.7.7",
+    "permitio": "3.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "supertokens-auth-react": "0.51.3",
@@ -33,19 +33,19 @@
     "supertokens-web-js": "0.16.0"
   },
   "devDependencies": {
-    "@oxlint/plugins": "1.97.0",
-    "@playwright/test": "1.65.2",
-    "@types/node": "24.19.4",
-    "@types/react": "19.3.3",
+    "@oxlint/plugins": "1.98.0",
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "oxfmt": "0.82.0",
-    "oxlint": "1.97.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
     "typescript": "7.0.2",
-    "vite": "8.4.1",
+    "vite": "8.4.3",
     "vitest": "5.1.2"
   },
   "engines": {
     "node": ">=24 <25"
   },
-  "packageManager": "pnpm@12.27.0"
+  "packageManager": "pnpm@12.29.0"
 }

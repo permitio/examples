@@ -1,12 +1,9 @@
 import type { Request, RequestHandler } from 'express';
-import type { IResource, Permit } from 'permitio';
+import type { ICheckQuery, IResource } from 'permitio';
 import { TENANT } from '#shared/demo';
 import { badRequest, HttpError } from '#server/errors';
 import type { PermitClient } from '#server/permit';
 import { parseUserKey } from '#server/validate';
-
-/** permitio does not export this one by name. */
-type CheckQuery = Parameters<Permit['bulkCheck']>[0][number];
 
 const MAX_CHECKS = 100;
 
@@ -36,7 +33,7 @@ function resourceOf(entry: unknown): { action: string; resource: IResource } {
 }
 
 /** Builds the checks for one bulk request: `?user=<key>` and a body of `resourcesAndActions`. */
-export function bulkQueries(user: unknown, body: unknown): CheckQuery[] {
+export function bulkQueries(user: unknown, body: unknown): ICheckQuery[] {
   const key = parseUserKey(user);
   const entries = isRecord(body) ? body['resourcesAndActions'] : undefined;
   if (!Array.isArray(entries) || entries.length === 0 || entries.length > MAX_CHECKS) {

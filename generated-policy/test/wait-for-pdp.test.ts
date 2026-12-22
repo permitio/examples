@@ -1,3 +1,4 @@
+import { PermitPDPStatusError } from 'permitio';
 import { describe, expect, it, vi } from 'vitest';
 import { EXPECTED_DECISIONS } from '#src/model';
 import {
@@ -57,6 +58,10 @@ describe('differencesFromExpected', () => {
   });
 });
 
+/** The error the SDK throws when the PDP answers `status`. */
+const pdpAnswered = (status: number) =>
+  new PermitPDPStatusError(`Permit.bulkCheck() got an unexpected status code: ${status}`, status);
+
 describe('decisionsProbe', () => {
   it('is ready when every answer is as expected', async () => {
     expect(await decisionsProbe(checker(EXPECTED).permit)()).toBeUndefined();
@@ -70,19 +75,17 @@ describe('decisionsProbe', () => {
   });
 
   it.each([401, 403])('reports a key the PDP refuses with HTTP %i', async (status) => {
-    const { permit } = checker(
-      new Error(`Permit SDK got error: \n Request failed with status code ${status} \n`),
-    );
+    const { permit } = checker(pdpAnswered(status));
     const probe = decisionsProbe(permit)();
     await expect(probe).rejects.toBeInstanceOf(PdpRejectedKeyError);
     await expect(probe).rejects.toThrow(`The PDP refused the API key (HTTP ${status})`);
   });
 
   it('passes other errors on as they are', async () => {
-    const { permit } = checker(new Error('Request failed with status code 502'));
+    const { permit } = checker(pdpAnswered(502));
     const probe = decisionsProbe(permit)();
     await expect(probe).rejects.not.toBeInstanceOf(PdpRejectedKeyError);
-    await expect(probe).rejects.toThrow('status code 502');
+    await expect(probe).rejects.toThrow('status code: 502');
   });
 });
 
@@ -105,7 +108,7 @@ describe('waitUntilReady', () => {
   });
 
   it('stops at once when the PDP refuses the key', async () => {
-    const { bulkCheck, permit } = checker(new Error('Request failed with status code 403'));
+    const { bulkCheck, permit } = checker(pdpAnswered(403));
     const wait = waitUntilReady(decisionsProbe(permit), vi.fn(), {
       timeoutMs: 5_000,
       intervalMs: 1,

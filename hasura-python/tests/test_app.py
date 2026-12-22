@@ -114,6 +114,18 @@ def test_signup_removes_the_user_again_when_permit_refuses_it(
     assert hasura.users == {}
 
 
+def test_signup_removes_the_user_again_when_the_email_cannot_be_a_permit_key(
+    client: FlaskClient, permit: FakePermit, hasura: FakeHasura
+) -> None:
+    permit.errors["users.sync"] = ValueError("user['key'] must not contain '/'")
+
+    response = client.post("/signup", json=action(email="a/b@example.com", password="Pass123"))
+
+    assert response.status_code == 400
+    assert response.json == {"message": "This email can't be used as a Permit user key"}
+    assert hasura.users == {}
+
+
 def test_signup_removes_the_user_again_when_the_pdp_is_unreachable(
     client: FlaskClient, permit: FakePermit, hasura: FakeHasura
 ) -> None:
@@ -253,14 +265,10 @@ def test_animals_answers_403_when_permit_denies(
     assert response.json == {"message": "Not allowed"}
 
 
-@pytest.mark.parametrize("error", [PermitConnectionError("refused"), TimeoutError()])
 def test_animals_answers_503_when_the_pdp_does_not_answer(
-    client: FlaskClient,
-    permit: FakePermit,
-    add_user: Callable[..., StoredUser],
-    error: BaseException,
+    client: FlaskClient, permit: FakePermit, add_user: Callable[..., StoredUser]
 ) -> None:
-    permit.check_error = error
+    permit.check_error = PermitConnectionError("refused")
     user = add_user("a@example.com")
 
     response = client.get("/animals", headers=bearer(user))

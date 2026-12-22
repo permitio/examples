@@ -14,7 +14,7 @@ services:
   # Permit's policy decision point. The app's permission checks go here, and it sends its
   # decision logs to Permit, where the Audit Logs element reads them.
   pdp:
-    image: permitio/pdp-v2:0.9.16
+    image: permitio/pdp-v2:0.9.17
     environment:
       PDP_API_KEY: ${PERMIT_API_KEY:?Set PERMIT_API_KEY in .env (copy .env.example)}
       PDP_CONTROL_PLANE: ${PERMIT_API_URL:-https://api.permit.io}

@@ -1,13 +1,17 @@
 """The gate drops what the retrieval should not have returned, and the chat fails closed."""
 
+import socket
+import time
 from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 from langchain_core.callbacks import CallbackManagerForRetrieverRun
 from langchain_core.documents import Document as Passage
 from langchain_core.retrievers import BaseRetriever
 from langchain_core.tools import BaseTool
 
+from app import access
 from app.chat import REFUSAL
 from app.index import passage_for
 from app.records import Catalog, load_catalog
@@ -73,6 +77,21 @@ def test_pdp_down_is_503_and_the_model_is_not_called(
     assert response.status_code == 503
     assert llm.calls == []
     assert client.get("/api/products", headers=as_user("noor")).status_code == 503
+
+
+def test_a_pdp_that_never_answers_is_503_within_the_timeout(
+    make_client: AppFactory, llm: RecordingChatModel, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(access, "PDP_TIMEOUT_SECONDS", 1)
+    # It accepts connections and nothing reads them.
+    with socket.create_server(("127.0.0.1", 0)) as hung_pdp:
+        client = make_client(pdp=f"http://127.0.0.1:{hung_pdp.getsockname()[1]}")
+        started = time.monotonic()
+        chat = client.post("/api/chat", headers=as_user("noor"), json=QUESTION)
+        products = client.get("/api/products", headers=as_user("noor"))
+    assert time.monotonic() - started < 10
+    assert (chat.status_code, products.status_code) == (503, 503)
+    assert llm.calls == []
 
 
 def test_nothing_found_is_the_fixed_refusal_without_a_model_call(

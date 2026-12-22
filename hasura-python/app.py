@@ -158,6 +158,11 @@ def create_app(settings: Settings, permit: Permit, client: HasuraClient) -> Flas
             logger.error("Permit did not take the new user %s: %s", user["email"], error)
             client.delete_user(user["id"])
             return _message("Could not register the user with Permit; try again", 502)
+        except ValueError as error:
+            # The SDK refuses a key that can't go in a URL path, such as an email with a `/`.
+            logger.error("The email of the new user can't be a Permit user key: %s", error)
+            client.delete_user(user["id"])
+            return _message("This email can't be used as a Permit user key", 400)
 
         return jsonify({"id": user["id"], "email": user["email"], "animal": user["animal"]}), 200
 
@@ -186,7 +191,7 @@ def create_app(settings: Settings, permit: Permit, client: HasuraClient) -> Flas
         try:
             # Enforce app-level access with Permit: the policy editor decides, in real time.
             allowed = permit.check(user_key, "list", "animals")
-        except (PermitConnectionError, TimeoutError) as error:
+        except PermitConnectionError as error:
             logger.error("The PDP did not answer: %s", error)
             return _message("The authorization service is unavailable", 503)
         if not allowed:

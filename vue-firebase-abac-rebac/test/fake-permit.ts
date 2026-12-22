@@ -5,9 +5,13 @@ import type { PermitClient } from '#backend/middleware/permissions/permit';
 import type { IdTokenVerifier } from '#backend/middleware/authentication';
 
 /** An error as the SDK throws it when Permit's API answers `status`. */
-export function apiError(status: number): PermitApiError<unknown> {
+export function apiError(status: number): PermitApiError {
   const message = `Request failed with status code ${status}`;
-  const axiosError = { message, response: { status, data: { message: 'from Permit' } } };
+  const axiosError = {
+    isAxiosError: true,
+    message,
+    response: { status, data: { message: 'from Permit' } },
+  };
   return new PermitApiError(
     message,
     axiosError as unknown as ConstructorParameters<typeof PermitApiError>[1],

@@ -63,7 +63,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Check that gradle-wrapper.jar is an official release
-        uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Setup Java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -108,10 +108,10 @@ jobs:
       - name: Install verified shfmt binary
         run: |
           curl --fail --silent --show-error --location --max-time 60 \
-            https://github.com/mvdan/sh/releases/download/v3.14.1/shfmt_v3.14.1_linux_amd64 \
+            https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_linux_amd64 \
             --output "$RUNNER_TEMP/shfmt"
           printf '%s  %s\n' \
-            '76e77641faa025814b77f153b29796b8e6fa2fca03e0c76a691608b86c7ea7bf' \
+            'f2492d84c0608cccadabf7b1f94f0b669352f17c5d19ecac5f1418b6835f5e41' \
             "$RUNNER_TEMP/shfmt" | sha256sum --check
           chmod +x "$RUNNER_TEMP/shfmt"
       - name: Run shellcheck and shfmt

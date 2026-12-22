@@ -1,13 +1,9 @@
 # One image for both Compose services: `setup` (python -m scripts.setup_permit) and `app`.
-FROM ghcr.io/astral-sh/uv:0.13.14 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.15 AS uv
 
-# Builds the virtual environment. permit-mcp comes from its Git repository at the commit uv.lock
-# pins, so this stage needs git; the final image doesn't.
+# Builds the virtual environment, so that uv stays out of the final image.
 FROM python:3.13.18-slim-trixie AS build
 COPY --from=uv /uv /usr/local/bin/uv
-RUN apt-get update \
-    && apt-get install --yes --no-install-recommends git \
-    && rm -rf /var/lib/apt/lists/*
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never \

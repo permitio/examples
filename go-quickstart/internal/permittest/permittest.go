@@ -6,8 +6,8 @@ import (
 	"context"
 	"sync"
 
-	"github.com/permitio/permit-golang/pkg/enforcement"
-	"github.com/permitio/permit-golang/pkg/models"
+	"github.com/permitio/permit-golang/v2"
+	"github.com/permitio/permit-golang/v2/models"
 
 	"goquickstart/internal/demo"
 )
@@ -16,7 +16,7 @@ import (
 type Check struct {
 	User     string
 	Action   string
-	Resource enforcement.Resource
+	Resource permit.Resource
 }
 
 // Assignment is a recorded call to Fake.AssignRole.
@@ -55,23 +55,24 @@ func New() *Fake {
 
 // Check records the call and answers as the policy in main.tf does.
 func (f *Fake) Check(
-	user enforcement.User, action enforcement.Action, resource enforcement.Resource,
+	_ context.Context, user permit.User, action string, resource permit.Resource,
+	_ ...permit.CheckOption,
 ) (bool, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	f.Checks = append(f.Checks, Check{User: user.Key, Action: string(action), Resource: resource})
+	f.Checks = append(f.Checks, Check{User: user.Key, Action: action, Resource: resource})
 	if f.CheckErr != nil {
 		return false, f.CheckErr
 	}
 	if resource.Type != "blog" || resource.Tenant != demo.Tenant {
 		return false, nil
 	}
-	return Allows(f.Roles[user.Key], user.Key, string(action), resource), nil
+	return Allows(f.Roles[user.Key], user.Key, action, resource), nil
 }
 
 // Allows is the policy in main.tf: owners may do anything; editors may read, write and delete
 // the blogs whose author is them (ABAC); viewers may read.
-func Allows(role, userKey, action string, resource enforcement.Resource) bool {
+func Allows(role, userKey, action string, resource permit.Resource) bool {
 	switch role {
 	case "owner":
 		return action == "read" || action == "write" || action == "delete"
@@ -88,14 +89,14 @@ func Allows(role, userKey, action string, resource enforcement.Resource) bool {
 }
 
 // SyncUser records the user.
-func (f *Fake) SyncUser(_ context.Context, user models.UserCreate) (*models.UserRead, error) {
+func (f *Fake) SyncUser(_ context.Context, user models.UserCreate) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.SyncErr != nil {
-		return nil, f.SyncErr
+		return f.SyncErr
 	}
 	f.Synced = append(f.Synced, user)
-	return &models.UserRead{Key: user.Key}, nil
+	return nil
 }
 
 // AssignRole records the assignment and, unless AssignErr is set, gives the user the role.

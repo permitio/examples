@@ -23,7 +23,7 @@ updates:
       pink-mobile-github-actions:
         patterns:
           - '*'
-  # One entry per example. permitio is vendored from a tarball, which Dependabot leaves alone.
+  # One entry per example.
   - package-ecosystem: npm
     versioning-strategy: increase
     directory: /permit-portal-demo
@@ -881,10 +881,10 @@ updates:
       default-days: 7
       semver-major-days: 14
     ignore:
-      # Every lfx-bundles 1.3.x needs lfx>=1.14.0.dev0, but langflow==1.13.5 pins lfx 1.13.5. Drop
-      # this once Langflow 1.14 is released and the example moves to it.
+      # Every lfx-bundles 1.4.x needs lfx>=1.15.0.dev0, but langflow==1.14.0 pins lfx 1.14.0. Drop
+      # this once Langflow 1.15 is released and the example moves to it.
       - dependency-name: 'lfx-bundles*'
-        versions: ['>=1.3.0']
+        versions: ['>=1.4.0']
     groups:
       runtime-dependencies:
         dependency-type: production
@@ -1135,8 +1135,7 @@ updates:
     cooldown:
       default-days: 7
   # ai-access-request-mcp: uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from
-  # locking newer releases. permit-mcp is a Git dependency pinned to a commit, which Dependabot
-  # leaves alone: move the pin by hand.
+  # locking newer releases.
   - package-ecosystem: uv
     directory: /ai-access-request-mcp
     schedule:
@@ -1144,10 +1143,6 @@ updates:
     cooldown:
       default-days: 7
       semver-major-days: 14
-    ignore:
-      # The pinned permit-mcp imports mcp.server.fastmcp, which mcp 2.0 removed: stay on 1.x.
-      - dependency-name: mcp
-        update-types: [version-update:semver-major]
     groups:
       runtime-dependencies:
         dependency-type: production
@@ -1782,7 +1777,6 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
-  # @permitio/permit-prisma is vendored from a tarball, which Dependabot leaves alone.
   - package-ecosystem: npm
     versioning-strategy: increase
     directory: /prisma-data-filtering

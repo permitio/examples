@@ -5,13 +5,15 @@
  * `applyPolicy` writes it to the environment of the API key; existing objects are updated, so it is
  * safe to re-run.
  */
-import type { Permit, ResourceCreate, RoleCreate } from 'permitio';
+import type {
+  ConditionSetCreate,
+  ConditionSetRuleCreate,
+  Permit,
+  ResourceCreate,
+  RoleCreate,
+} from 'permitio';
 import { describePermitError, permitStatus } from '@/lib/permit';
 import { DEFAULT_ROLE, NOTES, TENANT } from '@/lib/policy-keys';
-
-// The SDK's package entry does not export these request types.
-type ConditionSetCreate = Parameters<Permit['api']['conditionSets']['create']>[0];
-type ConditionSetRuleCreate = Parameters<Permit['api']['conditionSetRules']['create']>[0];
 
 export const RESOURCE: ResourceCreate = {
   key: NOTES,

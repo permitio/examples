@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"log/slog"
+	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
@@ -12,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	permiterrors "github.com/permitio/permit-golang/pkg/errors"
+	"github.com/permitio/permit-golang/v2"
 
 	"goquickstart/internal/config"
 	"goquickstart/internal/demo"
@@ -95,7 +96,7 @@ func TestRunOnANewEnvironment(t *testing.T) {
 		if fake.Assigned[i] != want {
 			t.Errorf("assignment %d = %+v, want %+v", i, fake.Assigned[i], want)
 		}
-		if fake.Synced[i].GetEmail() != user.Key {
+		if fake.Synced[i].Email != user.Key {
 			t.Errorf("user %s synced without its email", user.Key)
 		}
 	}
@@ -132,7 +133,7 @@ func TestRunAppliesTerraformWhenThereIsState(t *testing.T) {
 
 func TestRunIgnoresRolesTheUsersAlreadyHave(t *testing.T) {
 	fake := permittest.New()
-	fake.AssignErr = permiterrors.NewPermitConflictError(nil)
+	fake.AssignErr = &permit.Error{StatusCode: http.StatusConflict}
 	if err := setup.Run(context.Background(), options(t, fake, &recorder{})); err != nil {
 		t.Fatal(err)
 	}

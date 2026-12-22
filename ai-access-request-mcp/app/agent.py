@@ -1,6 +1,5 @@
-"""The chat agent: a model picks MCP tools, the agent runs them as the signed-in user."""
+"""The chat agent: a model picks MCP tools, and the agent runs them."""
 
-import copy
 import json
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
@@ -104,18 +103,10 @@ def allowed_tools(role: Role, tools: Sequence[types.Tool]) -> list[types.Tool]:
     return [tool for tool in tools if tool.name in CHILD_TOOLS]
 
 
-def takes_user_id(tool: types.Tool) -> bool:
-    """Whether the tool has a user_id argument, which the agent fills in."""
-    return "user_id" in tool.inputSchema.get("properties", {})
-
-
 def tool_spec(tool: types.Tool) -> ToolSpec:
-    """The tool as the model sees it: without user_id, which the agent fills in itself."""
-    schema = copy.deepcopy(tool.inputSchema)
-    schema.get("properties", {}).pop("user_id", None)
-    if "required" in schema:
-        schema["required"] = [name for name in schema["required"] if name != "user_id"]
-    return ToolSpec(tool.name, tool.description or f"Runs the {tool.name} tool.", schema)
+    """The tool as the model sees it."""
+    description = tool.description or f"Runs the {tool.name} tool."
+    return ToolSpec(tool.name, description, tool.input_schema)
 
 
 def system_prompt(username: str, role: Role) -> str:
@@ -130,15 +121,17 @@ def system_prompt(username: str, role: Role) -> str:
 
 
 def result_text(result: types.CallToolResult) -> str:
-    """The text of a tool result. FastMCP sends a list as one text block per item."""
+    """The text of a tool result. MCPServer sends a list as one text block per item."""
     parts = [block.text for block in result.content if isinstance(block, types.TextContent)]
     return "\n".join(parts) if parts else "(no results)"
 
 
 def result_data(result: types.CallToolResult) -> object:
-    """A tool result as data: a list for a list result, the value otherwise, None for plain text."""
-    if result.structuredContent is not None and "result" in result.structuredContent:
-        return result.structuredContent["result"]
+    """A tool result as data, None for plain text. MCPServer wraps a list or text in `result`."""
+    structured = result.structured_content
+    if structured is not None:
+        wrapped = isinstance(structured, dict) and structured.keys() == {"result"}
+        return structured["result"] if wrapped else structured
     parts = [block.text for block in result.content if isinstance(block, types.TextContent)]
     try:
         values = [json.loads(part) for part in parts]
@@ -160,11 +153,8 @@ class Agent:
     ) -> None:
         self._model = model
         self._session = session
-        self._username = username
         self._system = system_prompt(username, role)
-        usable = allowed_tools(role, tools)
-        self._specs = [tool_spec(tool) for tool in usable]
-        self._with_user_id = {tool.name for tool in usable if takes_user_id(tool)}
+        self._specs = [tool_spec(tool) for tool in allowed_tools(role, tools)]
         self.history: list[Message] = []
 
     @property
@@ -190,18 +180,14 @@ class Agent:
         if call.name not in self.tool_names:
             result = ToolResult(call, f"The tool {call.name} is not available to you.", True)
         else:
-            args = dict(call.args)
-            if call.name in self._with_user_id:
-                # The signed-in user, whatever the model passed: a prompt can't act as someone else.
-                args["user_id"] = self._username
-            outcome = await self._session.call_tool(call.name, args)
-            data = None if outcome.isError else result_data(outcome)
-            result = ToolResult(call, result_text(outcome), outcome.isError, data)
+            outcome = await self._session.call_tool(call.name, call.args)
+            data = None if outcome.is_error else result_data(outcome)
+            result = ToolResult(call, result_text(outcome), outcome.is_error, data)
         await emit(
             {
                 "type": "tool",
                 "name": call.name,
-                "args": {k: v for k, v in call.args.items() if k != "user_id"},
+                "args": call.args,
                 "result": result.text,
                 "is_error": result.is_error,
             }

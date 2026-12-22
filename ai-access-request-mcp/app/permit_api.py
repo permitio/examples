@@ -1,11 +1,8 @@
-"""Where the Permit API is, and which project and environment the API key belongs to."""
+"""Which project and environment the API key belongs to."""
 
-from collections.abc import Callable
 from dataclasses import dataclass
 
 import httpx
-
-DEFAULT_API_URL = "https://api.permit.io"
 
 
 @dataclass(frozen=True)
@@ -39,44 +36,3 @@ async def fetch_scope(
             "PERMIT_API_KEY is not an environment API key: use one from an environment"
         )
     return Scope(body["project_id"], body["environment_id"])
-
-
-class RedirectToApiUrl(httpx.AsyncBaseTransport):
-    """Sends requests for https://api.permit.io to another Permit API, such as a local one.
-
-    permit-mcp builds its Permit API URLs from the fixed https://api.permit.io, so without this
-    its tools would ignore PERMIT_API_URL.
-    """
-
-    def __init__(self, api_url: str, inner: httpx.AsyncBaseTransport | None = None) -> None:
-        self._api_url = api_url.rstrip("/")
-        self._inner = inner or httpx.AsyncHTTPTransport()
-
-    async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
-        """Rewrites the URL of a request for the default API, then sends it."""
-        url = str(request.url)
-        if url == DEFAULT_API_URL or url.startswith(f"{DEFAULT_API_URL}/"):
-            target = httpx.URL(self._api_url + url.removeprefix(DEFAULT_API_URL))
-            headers = request.headers.copy()
-            headers["Host"] = target.netloc.decode()
-            request = httpx.Request(
-                request.method,
-                target,
-                headers=headers,
-                content=request.content,
-                extensions=request.extensions,
-            )
-        return await self._inner.handle_async_request(request)
-
-    async def aclose(self) -> None:
-        """Closes the transport that sends the requests."""
-        await self._inner.aclose()
-
-
-def client_factory(api_url: str) -> Callable[[], httpx.AsyncClient]:
-    """An httpx.AsyncClient maker that sends Permit API calls to `api_url`."""
-
-    def make() -> httpx.AsyncClient:
-        return httpx.AsyncClient(transport=RedirectToApiUrl(api_url))
-
-    return make

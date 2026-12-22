@@ -5,7 +5,7 @@ type AxiosErrorLike = ConstructorParameters<typeof PermitApiError>[1];
 /** The error the SDK throws when Permit's REST API answers `status`. */
 export function apiError(status: number, data: unknown = { message: 'from Permit' }) {
   const message = `Request failed with status code ${status}`;
-  const original = { message, response: { status, data } };
+  const original = { isAxiosError: true, message, response: { status, data } };
   return new PermitApiError(message, original as unknown as AxiosErrorLike);
 }
 

@@ -14,7 +14,7 @@ export const TENANT = 'default';
  * @returns {Promise<void>}
  */
 export async function syncUserWithPermit(user) {
-  await permit.api.syncUser(user);
+  await permit.api.users.sync(user);
 }
 
 /**

@@ -1,9 +1,10 @@
 import type {
   ConditionSetCreate,
   ConditionSetRuleCreate,
-  IPermitApi,
+  RelationshipTupleCreate,
   ResourceAttributeCreate,
   ResourceCreate,
+  ResourceInstanceCreate,
   RoleAssignmentCreate,
   RoleCreate,
   UserCreate,
@@ -14,9 +15,6 @@ import { TENANT, accountKeyOf, MANAGER_KEY } from '#lib/model';
  * The policy and the demo data that `pnpm seed` (the Compose `setup` service) writes to Permit. The
  * checks in `pages/api` and `scripts/check-policy.ts` rely on every key here.
  */
-
-type ResourceInstanceCreate = Parameters<IPermitApi['resourceInstances']['create']>[0];
-type RelationshipTupleCreate = Parameters<IPermitApi['relationshipTuples']['create']>[0];
 
 /** `blocked` is the user attribute the `blocked_users` and `active_users` user sets test. */
 export const userAttributes: ResourceAttributeCreate[] = [

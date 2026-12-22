@@ -2,11 +2,11 @@
 # combine them. `pnpm demo:setup` (or the Compose `setup` service) applies it, then seeds the demo
 # data and the Elements through the API.
 terraform {
-  required_version = ">= 1.5.0"
+  required_version = ">= 1.5.7"
   required_providers {
     permitio = {
       source  = "permitio/permit-io"
-      version = "0.0.27"
+      version = "1.2.0"
     }
   }
   # The setup script passes the state file's path with -backend-config.

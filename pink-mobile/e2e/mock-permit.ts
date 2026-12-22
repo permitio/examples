@@ -48,7 +48,7 @@ const assignments: Assignment[] = roleAssignments.map((assignment) => ({
   user: assignment.user,
   role: assignment.role,
   tenant: assignment.tenant ?? TENANT,
-  ...(assignment.resource_instance === undefined
+  ...(assignment.resource_instance == null
     ? {}
     : { resource_instance: assignment.resource_instance }),
 }));

@@ -38,12 +38,15 @@ jobs:
       - name: Setup uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: 0.13.12
+          version: 0.13.15
           enable-cache: false
       # Installs only pip-audit (the `audit` group), then audits every locked package by hash.
       # The four orjson advisories have no fixed release: 3.13.0, the latest orjson, is affected,
       # and Langflow and lfx import orjson directly, so it cannot be left out. Remove the
       # --ignore-vuln lines once an orjson release fixes them.
+      # CVE-2026-137940 (Pillow) has no fixed release either: 13.0.0, the latest, is affected. The
+      # crash is in ImageMath, which nothing here uses, and Langflow and lfx import Pillow directly.
+      # Remove its line once a Pillow release fixes it.
       - name: Audit the lockfile before installing the app's dependencies
         run: |
           uv sync --frozen --only-group audit
@@ -54,7 +57,8 @@ jobs:
             --ignore-vuln PYSEC-2026-4403 \
             --ignore-vuln PYSEC-2026-4404 \
             --ignore-vuln PYSEC-2026-4405 \
-            --ignore-vuln PYSEC-2026-4406
+            --ignore-vuln PYSEC-2026-4406 \
+            --ignore-vuln CVE-2026-137940
 
   lint:
     name: Lint, format and types
@@ -69,7 +73,7 @@ jobs:
       - name: Setup uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: 0.13.12
+          version: 0.13.15
           enable-cache: false
       - name: Install the locked dependencies
         run: uv sync --frozen
@@ -92,7 +96,7 @@ jobs:
       - name: Setup uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: 0.13.12
+          version: 0.13.15
           enable-cache: false
       - name: Install the locked dependencies
         run: uv sync --frozen
@@ -133,7 +137,7 @@ jobs:
       - name: Setup uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: 0.13.12
+          version: 0.13.15
           enable-cache: false
       - name: Install the locked dependencies
         run: uv sync --frozen

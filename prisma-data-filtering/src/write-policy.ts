@@ -37,7 +37,7 @@ async function listAll<T>(label: string, page: (page: number) => Promise<T[]>): 
   }
 }
 
-const assignmentId = (a: { user: string; role: string; resource_instance?: string | undefined }) =>
+const assignmentId = (a: { user: string; role: string; resource_instance?: string | null }) =>
   `${a.user} ${a.role} ${a.resource_instance ?? ''}`;
 
 /**
@@ -113,7 +113,7 @@ export async function writePolicy(api: PolicyApi, log: Log): Promise<void> {
           user: extra.user,
           role: extra.role,
           tenant: TENANT,
-          ...(extra.resource_instance === undefined
+          ...(extra.resource_instance == null
             ? {}
             : { resource_instance: extra.resource_instance }),
         }),

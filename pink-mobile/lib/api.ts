@@ -40,7 +40,8 @@ function isMethod(value: string | undefined): value is Method {
 /**
  * Turns an SDK error into a reply that says which part of Permit failed: a 404 or 409 from the REST
  * API passes through, any other API error is a 502, and a failed PDP call is a 503. The SDK's
- * `check()` reports every PDP failure, an error answer or no answer, as `PermitConnectionError`.
+ * `check()` reports no answer as `PermitConnectionError`, and an error answer as its subclass
+ * `PermitPDPStatusError`.
  */
 function replyForError<T>(error: unknown): Reply<T> {
   if (error instanceof PermitApiError) {

@@ -1,12 +1,9 @@
 import type { RequestHandler } from 'express';
-import type { IResource, Permit } from 'permitio';
+import type { ICheckQuery, IResource } from 'permitio';
 import { TENANT } from '#shared/demo';
 import { badRequest, HttpError } from '#server/errors';
 import type { PermitClient } from '#server/permit';
 import { parseUserKey } from '#server/validate';
-
-/** permitio does not export this one by name. */
-type ICheckQuery = Parameters<Permit['bulkCheck']>[0][number];
 
 const MAX_CHECKS = 50;
 
