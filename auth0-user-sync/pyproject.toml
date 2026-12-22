@@ -1,0 +1,73 @@
+[project]
+name = "auth0-user-sync"
+version = "0.1.0"
+description = "A script that imports Auth0 users and their roles into Permit.io"
+license = "Apache-2.0"
+requires-python = "==3.13.*"
+dependencies = [
+    "auth0-python==6.12.0",
+    "click==8.5.1",
+    "httpx==0.29.0",
+    "permit==4.0.1",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+]
+
+[dependency-groups]
+# CI's audit job installs only this group, then audits the whole lock file.
+audit = ["pip-audit==2.10.1"]
+dev = [
+    { include-group = "audit" },
+    "prek==0.6.1",
+    "pytest==9.2.0",
+    "pytest-timeout==2.4.0",
+    "ruff==0.17.7",
+    "ty==1.4.0",
+]
+
+[tool.uv]
+required-version = ">=0.12.19"
+# Only releases that have been public for a week: a compromised release is usually caught sooner.
+exclude-newer = "7 days"
+# permit is Permit's own package, so a new release needs no waiting period.
+exclude-newer-package = { permit = false }
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "COM812", # Conflicts with ruff format.
+    "CPY001", # LICENSE covers the whole folder.
+    "D203",   # Conflicts with D211.
+    "D213",   # Conflicts with D212, the Google style.
+]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "D103",    # A test's name says what it checks.
+    "PLR2004", # The expected numbers are clearest in the assertion.
+    "S101",    # assert is how pytest checks.
+    "S105",    # The tokens are fake.
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ty.rules]
+all = "error"
+
+[tool.pytest]
+strict = true
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = ["error"]
+timeout = "60"
+# CI reads this report to check that the tests ran and that none was skipped.
+addopts = ["-q", "--junitxml=.pytest_cache/junit.xml"]

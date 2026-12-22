@@ -1,0 +1,15 @@
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+# Auth0 exports hold personal data. The sample has made-up users.
+*.csv
+*.csv.gz
+!users.example.csv
