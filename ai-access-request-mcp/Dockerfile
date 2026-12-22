@@ -1,5 +1,5 @@
 # One image for both Compose services: `setup` (python -m scripts.setup_permit) and `app`.
-FROM ghcr.io/astral-sh/uv:0.13.15 AS uv
+FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
 
 # Builds the virtual environment, so that uv stays out of the final image.
 FROM python:3.13.18-slim-trixie AS build
