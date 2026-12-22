@@ -1845,3 +1845,28 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+  # uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from locking newer releases.
+  - package-ecosystem: uv
+    directory: /auth0-user-sync
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: deps
+      prefix-development: deps-dev
+    groups:
+      tooling:
+        update-types: [minor, patch]
+        patterns: [pip-audit, prek, pytest*, ruff, ty]
+      minor-and-patch:
+        update-types: [minor, patch]
+        patterns:
+          - '*'
+      security:
+        applies-to: security-updates
+        patterns:
+          - '*'

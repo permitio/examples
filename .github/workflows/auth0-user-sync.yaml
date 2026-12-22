@@ -1,0 +1,77 @@
+name: auth0-user-sync
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'auth0-user-sync/**'
+      - '.github/workflows/auth0-user-sync.yaml'
+  pull_request:
+    paths:
+      - 'auth0-user-sync/**'
+      - '.github/workflows/auth0-user-sync.yaml'
+
+concurrency:
+  # A new push to a PR cancels that PR's superseded run. Pushes to main get a
+  # group per commit, so no merge's run is cancelled or replaced while queued.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+    working-directory: auth0-user-sync
+
+jobs:
+  audit:
+    name: Locked dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.15
+          enable-cache: false
+      # Installs only pip-audit (the `audit` group), then audits every locked package by hash.
+      - name: Audit the lockfile before installing the script's dependencies
+        run: |
+          uv sync --locked --only-group audit
+          uv export --locked --all-groups --format requirements-txt --no-emit-project \
+            --output-file "$RUNNER_TEMP/requirements.txt"
+          # pip-audit passes on an empty file, so make sure that the export has the packages.
+          grep '^auth0-python==' "$RUNNER_TEMP/requirements.txt"
+          uv run --frozen --no-sync pip-audit --strict --disable-pip --require-hashes \
+            --progress-spinner off --requirement "$RUNNER_TEMP/requirements.txt"
+
+  checks:
+    name: Hooks and tests
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.15
+          enable-cache: false
+      - name: Install the locked dependencies
+        run: uv sync --locked
+      # The same hooks as a local `prek run`: the lockfile, ruff, ty and pytest.
+      - name: Run every prek hook
+        run: uv run --frozen --no-sync prek run --all-files --show-diff-on-failure
+      - name: Check that the tests ran and none was skipped
+        run: |
+          grep --extended-regexp --only-matching \
+            'errors="0" failures="0" skipped="0" tests="[1-9][0-9]*"' .pytest_cache/junit.xml

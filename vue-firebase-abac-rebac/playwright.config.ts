@@ -6,10 +6,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
-const PERMIT_PORT = 37766;
-const APP_PORT = 37300;
+// Below 32768: Linux may give any port from there up to an outgoing connection.
+const PERMIT_PORT = 23766;
+const APP_PORT = 23300;
 /** The Auth emulator's port in emulator/firebase.e2e.json. */
-const EMULATOR_PORT = 39099;
+const EMULATOR_PORT = 23099;
 const isCI = Boolean(process.env['CI']);
 const permitUrl = `http://127.0.0.1:${PERMIT_PORT}`;
 

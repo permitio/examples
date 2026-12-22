@@ -3,8 +3,9 @@
 // container or .env needed.
 import { defineConfig, devices } from '@playwright/test';
 
-const PERMIT_PORT = 37766;
-const APP_PORT = 37300;
+// Below 32768: Linux may give any port from there up to an outgoing connection.
+const PERMIT_PORT = 22766;
+const APP_PORT = 22300;
 const isCI = Boolean(process.env['CI']);
 
 export default defineConfig({

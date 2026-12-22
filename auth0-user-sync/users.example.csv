@@ -1,0 +1,4 @@
+email,user_id,given_name,family_name,provider
+"'ada@example.com","'auth0|64b000000000000000000001","'Ada","'Lovelace","'Username-Password-Authentication"
+"'grace@example.com","'auth0|64b000000000000000000002","'Grace","'Hopper","'Username-Password-Authentication"
+"'no-name@example.com","'auth0|64b000000000000000000003",,,"'Username-Password-Authentication"
