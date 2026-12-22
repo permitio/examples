@@ -44,6 +44,9 @@ jobs:
       # The four orjson advisories have no fixed release: 3.13.0, the latest orjson, is affected,
       # and Langflow and lfx import orjson directly, so it cannot be left out. Remove the
       # --ignore-vuln lines once an orjson release fixes them.
+      # CVE-2026-137940 (Pillow) has no fixed release either: 13.0.0, the latest, is affected. The
+      # crash is in ImageMath, which nothing here uses, and Langflow and lfx import Pillow directly.
+      # Remove its line once a Pillow release fixes it.
       - name: Audit the lockfile before installing the app's dependencies
         run: |
           uv sync --frozen --only-group audit
@@ -54,7 +57,8 @@ jobs:
             --ignore-vuln PYSEC-2026-4403 \
             --ignore-vuln PYSEC-2026-4404 \
             --ignore-vuln PYSEC-2026-4405 \
-            --ignore-vuln PYSEC-2026-4406
+            --ignore-vuln PYSEC-2026-4406 \
+            --ignore-vuln CVE-2026-137940
 
   lint:
     name: Lint, format and types
