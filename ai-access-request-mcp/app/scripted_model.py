@@ -63,9 +63,9 @@ def parse(text: str) -> Request:
 
 
 def as_list(data: object) -> list[dict[str, object]]:
-    """A tool's list result. FastMCP sends a one-item list as that item."""
+    """The items of a list result, or of a page of requests (`{"data": [...]}`)."""
     if isinstance(data, dict):
-        return [data]
+        data = data.get("data")
     if isinstance(data, list):
         return [item for item in data if isinstance(item, dict)]
     return []
@@ -74,10 +74,7 @@ def as_list(data: object) -> list[dict[str, object]]:
 def requester(item: dict[str, object]) -> str:
     """The key of the user who sent a request."""
     first_name = item.get("requesting_user_first_name")
-    if isinstance(first_name, str) and first_name:
-        return first_name.lower()
-    user = item.get("requesting_user")
-    return str(user["key"]) if isinstance(user, dict) else "someone"
+    return first_name.lower() if isinstance(first_name, str) and first_name else "someone"
 
 
 def restaurant_name(key: object) -> str:
@@ -100,7 +97,7 @@ def summarize(result: ToolResult) -> str:
     name = result.call.name
     if result.is_error:
         text = result.text.removeprefix(f"Error executing tool {name}: ")
-        if "status code 409" in text:
+        if "returned HTTP 409" in text:
             return "A request like this one is already waiting for a parent."
         if "not permitted" in text:
             return f"{text} I can send an access request for you: tell me the reason."
@@ -122,8 +119,12 @@ def summarize(result: ToolResult) -> str:
             for i in items
         ]
         return "Pending requests: " + "; ".join(lines) + "."
+    if name.startswith("create_"):
+        return "The request is sent. A parent can approve or deny it."
     if name.startswith("approve_"):
-        return f"{result.text} Permit applies it within a few seconds."
+        return "The request is approved. Permit applies it within a few seconds."
+    if name.startswith("deny_"):
+        return "The request is denied."
     return result.text
 
 

@@ -9,10 +9,9 @@ dependencies = [
     "fastapi==0.168.1",
     "google-genai==3.9.0",
     "httpx==0.29.0",
-    # The pinned permit-mcp imports mcp.server.fastmcp, which mcp 2.0 removed: stay on 1.x.
-    "mcp==1.30.0",
+    "mcp==2.3.0",
     "permit==4.0.1",
-    "permit-mcp",
+    "permit-mcp==1.0.0",
     "pydantic-settings==2.16.4",
     "pyjwt==2.15.1",
     "python-multipart==0.0.34",
@@ -36,13 +35,9 @@ dev = [
 [tool.uv]
 # Only releases that have been public for a week: a compromised release is usually caught sooner.
 exclude-newer = "7 days"
-# permit is Permit's own package, so a new release needs no waiting period.
-exclude-newer-package = { permit = false }
+# permit and permit-mcp are Permit's own packages, so a new release needs no waiting period.
+exclude-newer-package = { permit = false, permit-mcp = false }
 package = false
-
-[tool.uv.sources]
-# The Access Request MCP server is not on PyPI: install it from its repository, at a fixed commit.
-permit-mcp = { git = "https://github.com/permitio/permit-mcp", rev = "bfe06ad28a7ec619c4f4a94bed5159bbead4290e" }
 
 [tool.ruff]
 line-length = 100

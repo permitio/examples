@@ -1135,8 +1135,7 @@ updates:
     cooldown:
       default-days: 7
   # ai-access-request-mcp: uv.lock; pyproject.toml's `exclude-newer = "7 days"` also keeps uv from
-  # locking newer releases. permit-mcp is a Git dependency pinned to a commit, which Dependabot
-  # leaves alone: move the pin by hand.
+  # locking newer releases.
   - package-ecosystem: uv
     directory: /ai-access-request-mcp
     schedule:
@@ -1144,10 +1143,6 @@ updates:
     cooldown:
       default-days: 7
       semver-major-days: 14
-    ignore:
-      # The pinned permit-mcp imports mcp.server.fastmcp, which mcp 2.0 removed: stay on 1.x.
-      - dependency-name: mcp
-        update-types: [version-update:semver-major]
     groups:
       runtime-dependencies:
         dependency-type: production
