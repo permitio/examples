@@ -6,7 +6,7 @@ a flight booking assistant in [Langflow](https://www.langflow.org) whose three f
 [Permit.io](https://www.permit.io) before they search flights, answer policy questions or book a
 ticket. It uses the Permit components from the
 [`permit-langflow`](https://pypi.org/project/permit-langflow/) package (source:
-[permit-langflow-framework](https://github.com/permitio/permit-langflow-framework)), and runs with
+[permitio/integrations](https://github.com/permitio/integrations/tree/main/permit-langflow)), and runs with
 Docker Compose.
 
 [![The Flight Search flow in Langflow: Text Input feeds JWT Validator, whose User ID goes to Permissions Check set to search on flight; its Allowed and Denied outputs drive an If-Else that routes to two Chat Outputs](screenshots/canvas-search.png)](screenshots/canvas-search.png)
@@ -181,7 +181,7 @@ Each flow starts with a **Text Input** (the JWT) and a **Chat Input** (the messa
 
 Permissions Check emits text, not a boolean: an If-Else that compares with `equals` `True` never
 matches. The inputs and outputs of each component are in the
-[permit-langflow README](https://github.com/permitio/permit-langflow-framework#the-components).
+[permit-langflow README](https://github.com/permitio/integrations/tree/main/permit-langflow#the-components).
 
 ## Run it in dev mode
 
@@ -218,7 +218,7 @@ The tests run the three flows with lfx, from the code and from `flows/*.json`, f
 user, the denied user and an invalid token, against a real JWKS server and real RS256 tokens with
 the Permit SDK mocked. They also check that `flows/` matches `example/flows.py`, the setup's writes
 and retries, the test JWTs, and the mock PDP. The components' own tests live in
-[permit-langflow-framework](https://github.com/permitio/permit-langflow-framework).
+[permitio/integrations](https://github.com/permitio/integrations/tree/main/permit-langflow).
 
 The CI audit (`pip-audit`) ignores four orjson advisories (PYSEC-2026-4403 to 4406): no orjson
 release fixes them yet, and Langflow imports orjson directly.

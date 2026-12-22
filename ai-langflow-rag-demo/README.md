@@ -13,7 +13,7 @@ It is the demo of the blog post
 [Building AI Applications with Enterprise-Grade Security Using RAG and FGA](https://www.permit.io/blog/building-ai-applications-with-enterprise-grade-security-using-fga-and-rag),
 moved here from [permitio/permit-langflow-example](https://github.com/permitio/permit-langflow-example)
 and rebuilt to run fully on your machine. For production use, see the
-[`permit-langflow` package](https://github.com/permitio/permit-langflow-framework): reusable
+[`permit-langflow` package](https://github.com/permitio/integrations/tree/main/permit-langflow): reusable
 Langflow components for JWT validation, permission checks and data protection.
 
 ## How it works

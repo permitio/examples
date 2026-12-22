@@ -4,6 +4,10 @@ Runnable applications that use [Permit.io](https://www.permit.io) for authorizat
 lives in its own folder, with a README that explains how to run it and a CI workflow that runs only
 when that folder changes.
 
+Packages you install live in [permitio/integrations](https://github.com/permitio/integrations), such
+as [permit-fastmcp](https://github.com/permitio/integrations/tree/main/permit-fastmcp), Permit's
+middleware for FastMCP servers.
+
 | Example                                                    | What it shows                                                                                             | Stack                                                                |
 | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | [ai-access-request-mcp](ai-access-request-mcp)             | A food-ordering chat agent: through Permit's MCP server, children ask parents for access and approvals    | Python, MCP, FastAPI, Gemini or Ollama, Docker, local PDP            |
@@ -20,7 +24,6 @@ when that folder changes.
 | [express-rbac](express-rbac)                               | The blog post's Express middleware: RBAC roles and ABAC sets on a blog API                                | TypeScript, Express, jsonwebtoken, Docker, local PDP                 |
 | [fastapi-middleware](fastapi-middleware)                   | A to-do API whose endpoints share one dependency that asks Permit: RBAC roles and an ABAC delete rule     | Python, FastAPI, Docker, local PDP                                   |
 | [fastify-middleware](fastify-middleware)                   | The blog post's Fastify hook: Permit decides each write by role (RBAC) and a published-post rule (ABAC)   | TypeScript, Fastify, Docker, local PDP                               |
-| [fastmcp-middleware](fastmcp-middleware)                   | The permit-fastmcp library: Permit decides which MCP tools, resources and prompts a user may use          | Python, FastMCP, Permit SDK, PyPI package, local PDP                 |
 | [fga-tradeoffs](fga-tradeoffs)                             | One rule with conditions and relationships, modelled four ways, with the cost of each side by side        | TypeScript, custom Rego, Terraform, Docker, local PDP                |
 | [fine-grained-bot-protection](fine-grained-bot-protection) | Different access for humans, good bots and bad bots, classified by Arcjet                                 | TypeScript, Express, Arcjet, Docker, local PDP                       |
 | [fleet-ops-demo](fleet-ops-demo)                           | A multi-tenant fleet app: roles down a 5-level tree, partner grants, attribute rules and tenant isolation | Go, Permit Go SDK, custom Rego, local PDP                            |
@@ -83,11 +86,6 @@ checks when its folder or its workflow changes.
    with every action pinned to a commit SHA.
 3. Add the folder's package ecosystem to `.github/dependabot.yml`.
 4. Give the folder a `.pre-commit-config.yaml` for its own linters and formatters.
-
-A folder that is also a published package has a `.github/workflows/<folder>-publish.yaml` that runs
-on its own tags, named `<package>-v<version>`. `.github/scripts/check-release-tag.sh` checks the tag,
-and the folder's `RELEASING.md` gives the steps, as in
-[fastmcp-middleware](fastmcp-middleware/RELEASING.md).
 
 API keys never go in the repository: examples read them from gitignored env files. gitleaks, with
 a rule for Permit API keys (`permit_key_…`) in `.gitleaks.toml`, checks every commit locally and
