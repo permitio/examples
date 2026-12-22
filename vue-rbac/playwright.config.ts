@@ -4,8 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
-const PDP_PORT = 37766;
-const APP_PORT = 37300;
+// Below 32768: Linux may give any port from there up to an outgoing connection.
+const PDP_PORT = 25766;
+const APP_PORT = 25300;
 const isCI = Boolean(process.env['CI']);
 
 export default defineConfig({
