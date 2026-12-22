@@ -1,7 +1,7 @@
 # Two images from one file: `app` (the API) and `setup` (Terraform, the seed and the matrix check).
 # The build context is the example's root, so both images get data/ and terraform/.
 FROM hashicorp/terraform:1.17.3 AS terraform
-FROM ghcr.io/astral-sh/uv:0.13.15 AS uv
+FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
 
 FROM python:3.13.18-slim-trixie AS base
 COPY --from=uv /uv /usr/local/bin/uv
