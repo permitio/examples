@@ -26,7 +26,7 @@ branch) of the original repository.
 - **The app** (`src/`): the post's API on http://localhost:3000, and a demo page (`public/`) that
   sends each request as each demo user and shows the answers.
 - **A local PDP** (`permitio/pdp-v2`), connected to your Permit environment, which makes the
-  decisions. It has to be a local PDP: Permit's cloud PDP evaluates RBAC only, not ABAC.
+  decisions. It has to be a local PDP: Permit's Cloud PDP doesn't evaluate ABAC.
 - **`setup`**: a one-shot service that writes the roles, the resource and user sets, their grants
   and the four demo users to your Permit environment, then waits until the PDP answers as the policy
   says. It creates what is missing and updates what is there, so it is safe to run again.

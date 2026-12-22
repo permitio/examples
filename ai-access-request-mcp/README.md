@@ -38,7 +38,6 @@ explains the idea.
   Permit environment, then waits until the PDP answers as the policy says. It creates what is
   missing and updates what is there, so it is safe to run again.
 - A local PDP (`permitio/pdp-v2`), connected to your Permit environment, which makes the decisions.
-  It has to be a local one: the Cloud PDP does not evaluate ReBAC resource roles.
 
 permit-mcp is not copied here: `pyproject.toml` installs
 [version 1.0.0 from PyPI](https://pypi.org/project/permit-mcp/1.0.0/).
