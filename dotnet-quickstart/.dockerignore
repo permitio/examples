@@ -1,0 +1,8 @@
+.env
+.git
+README.md
+bin/
+obj/
+tests/
+terraform/.terraform/
+terraform/terraform.tfstate*

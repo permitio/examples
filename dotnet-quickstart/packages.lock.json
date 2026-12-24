@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "Permit": {
+        "type": "Direct",
+        "requested": "[2.0.0, )",
+        "resolved": "2.0.0",
+        "contentHash": "E1BpG/3pqZYfXskfChXgLwYTlIvUXvm9J2Q/bLVS0KBz7TpBokqpaCmfMWy0IHxkR1VRxNjZqN7nNQJqelOmVQ=="
+      }
+    }
+  }
+}

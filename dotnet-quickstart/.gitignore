@@ -1,0 +1,7 @@
+.env
+bin/
+obj/
+# Terraform's working directory and the state the setup keeps when run from your machine.
+terraform/.terraform/
+terraform/terraform.tfstate
+terraform/terraform.tfstate.backup
