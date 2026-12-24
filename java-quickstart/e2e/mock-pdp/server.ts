@@ -30,9 +30,11 @@ type Json = Record<string, unknown>;
 
 const policy = JSON.parse(readFileSync(new URL('policy.json', import.meta.url), 'utf8')) as Policy;
 const port = Number(process.env['PORT'] ?? '7000');
+const id = '00000000-0000-4000-8000-000000000000';
+const time = '2026-01-01T00:00:00+00:00';
 
 const userRoles = new Map<string, Set<string>>();
-const instances = new Map<string, { key: string; resource: string }>();
+const instances = new Map<string, Json>();
 const instanceRoles: { user: string; role: string; instance: string }[] = [];
 const tuples: { subject: string; relation: string; object: string }[] = [];
 
@@ -121,6 +123,20 @@ function text(body: Json, field: string): string {
   return value;
 }
 
+/** What Permit answers for an object it stored: the request's fields, and the ones it adds. */
+function stored(request: Json, references: string[]): Json {
+  return {
+    id,
+    organization_id: id,
+    project_id: id,
+    environment_id: id,
+    created_at: time,
+    updated_at: time,
+    ...Object.fromEntries(references.map((reference) => [`${reference}_id`, id])),
+    ...request,
+  };
+}
+
 async function route(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const url = new URL(req.url ?? '/', 'http://mock');
   const path = url.pathname;
@@ -139,28 +155,28 @@ async function route(req: IncomingMessage, res: ServerResponse): Promise<void> {
     console.log(`check ${JSON.stringify(body)} -> ${allow}`);
     send(res, 200, { allow });
   } else if (method === 'PUT' && userPath) {
-    send(res, 201, body);
+    send(res, 201, stored(body, []));
   } else if (method === 'POST' && userRolesPath) {
     const user = decodeURIComponent(userRolesPath[1] ?? '');
     const roles = userRoles.get(user) ?? new Set<string>();
     roles.add(text(body, 'role'));
     userRoles.set(user, roles);
-    send(res, 200, { ...body, user });
+    send(res, 200, stored({ ...body, user }, ['user', 'role', 'tenant']));
   } else if (method === 'GET' && path === '/facts/resource_instances') {
     const page = Number(url.searchParams.get('page') ?? '1');
     const perPage = Number(url.searchParams.get('per_page') ?? '100');
     send(res, 200, [...instances.values()].slice((page - 1) * perPage, page * perPage));
   } else if (method === 'POST' && path === '/facts/resource_instances') {
-    const instance = { key: text(body, 'key'), resource: text(body, 'resource') };
-    instances.set(`${instance.resource}:${instance.key}`, instance);
-    send(res, 200, body);
+    const instance = stored(body, ['resource', 'tenant']);
+    instances.set(`${text(body, 'resource')}:${text(body, 'key')}`, instance);
+    send(res, 200, instance);
   } else if (method === 'DELETE' && instancePath) {
     deleteInstance(decodeURIComponent(instancePath[1] ?? ''));
     send(res, 204);
   } else if (method === 'POST' && path === '/facts/role_assignments') {
     const instance = text(body, 'resource_instance');
     instanceRoles.push({ user: text(body, 'user'), role: text(body, 'role'), instance });
-    send(res, 200, body);
+    send(res, 200, stored(body, ['user', 'role', 'tenant', 'resource_instance']));
   } else if (method === 'POST' && path === '/facts/relationship_tuples') {
     const tuple = {
       subject: text(body, 'subject'),
@@ -168,7 +184,7 @@ async function route(req: IncomingMessage, res: ServerResponse): Promise<void> {
       object: text(body, 'object'),
     };
     tuples.push(tuple);
-    send(res, 200, body);
+    send(res, 200, stored(body, ['subject', 'relation', 'object', 'tenant']));
   } else {
     console.error(`not mocked: ${method} ${path}`);
     send(res, 404, { detail: `not mocked: ${method} ${path}` });

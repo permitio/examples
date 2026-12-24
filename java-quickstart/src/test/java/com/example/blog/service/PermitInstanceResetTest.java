@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.example.blog.FakePermitAccess;
-import io.permit.sdk.api.PermitApiError;
+import io.permit.client.PermitApiException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,7 +25,7 @@ class PermitInstanceResetTest {
   }
 
   @Test
-  void deletesOnlyBlogAndCommentInstancesOnEveryPage() throws Exception {
+  void deletesOnlyBlogAndCommentInstancesOnEveryPage() {
     for (int i = 1; i <= 150; i++) {
       permit.addInstance("blog", Integer.toString(i));
     }
@@ -41,7 +41,7 @@ class PermitInstanceResetTest {
   }
 
   @Test
-  void doesNothingInAnEmptyEnvironment() throws Exception {
+  void doesNothingInAnEmptyEnvironment() {
     new PermitInstanceReset(permit.client()).run(new DefaultApplicationArguments());
 
     assertThat(permit.deletedInstances()).isEmpty();
@@ -53,6 +53,6 @@ class PermitInstanceResetTest {
 
     assertThatThrownBy(
             () -> new PermitInstanceReset(permit.client()).run(new DefaultApplicationArguments()))
-        .isInstanceOf(PermitApiError.class);
+        .isInstanceOf(PermitApiException.class);
   }
 }
