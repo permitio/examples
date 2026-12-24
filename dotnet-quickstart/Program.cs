@@ -84,9 +84,21 @@ app.MapPost(
             await permit.Users.SyncAsync(new UserCreate { Key = signup.Key }, cancellationToken);
             if (signup.Role is not null)
             {
-                await permit.AssignDemoRoleAsync(signup.Key, signup.Role, cancellationToken);
+                await permit.Users.AssignRoleAsync(
+                    signup.Key,
+                    new UserRoleCreate { Role = signup.Role, Tenant = Demo.Tenant },
+                    cancellationToken
+                );
             }
             return Results.Json(signup, statusCode: StatusCodes.Status201Created);
+        }
+        catch (ArgumentException)
+        {
+            // The key becomes a part of a URL, so the client refuses some keys and sends nothing.
+            return Results.Problem(
+                "Permit can't take this key, for example because it has a slash.",
+                statusCode: StatusCodes.Status400BadRequest
+            );
         }
         catch (PermitException error)
         {

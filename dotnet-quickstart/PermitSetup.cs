@@ -108,7 +108,11 @@ internal sealed class PermitSetup(Permit permit, IConfiguration settings, ILogge
         foreach (var (user, role) in Demo.Users)
         {
             await permit.Users.SyncAsync(new UserCreate { Key = user, Email = user });
-            await permit.AssignDemoRoleAsync(user, role);
+            // If the user has the role already, this changes nothing.
+            await permit.Users.AssignRoleAsync(
+                user,
+                new UserRoleCreate { Role = role, Tenant = Demo.Tenant }
+            );
             logger.LogInformation("{User} has the role {Role}", user, role);
         }
     }
@@ -172,30 +176,5 @@ internal sealed class PermitSetup(Permit permit, IConfiguration settings, ILogge
             }
         }
         return wrong;
-    }
-}
-
-internal static class PermitExtensions
-{
-    /// <summary>Gives the user the role in the demo tenant, if they don't have it yet.</summary>
-    public static async Task AssignDemoRoleAsync(
-        this Permit permit,
-        string user,
-        string role,
-        CancellationToken cancellationToken = default
-    )
-    {
-        try
-        {
-            await permit.Users.AssignRoleAsync(
-                user,
-                new UserRoleCreate { Role = role, Tenant = Demo.Tenant },
-                cancellationToken
-            );
-        }
-        catch (PermitConflictException)
-        {
-            // The user has the role already.
-        }
     }
 }

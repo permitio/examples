@@ -141,6 +141,7 @@ public sealed class BlogApiTests : IAsyncLifetime
     [Theory]
     [InlineData("/signup", """{"key": " "}""")]
     [InlineData("/signup", """{"role": "editor"}""")]
+    [InlineData("/signup", """{"key": "new/user@example.com"}""")]
     [InlineData("/signup", """{"key": "new@example.com", "role": "admin"}""")]
     [InlineData("/blogs", """{"title": ""}""")]
     [InlineData("/blogs", """{"title": """)]

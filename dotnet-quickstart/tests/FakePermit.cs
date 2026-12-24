@@ -76,16 +76,14 @@ internal sealed class FakePermit : IAsyncDisposable
             {
                 var role = assignment.GetProperty("role").GetString()!;
                 Assert.Equal("default", assignment.GetProperty("tenant").GetString());
-                if (!Roles.TryAdd(user, role))
-                {
-                    return Results.Conflict();
-                }
+                // Permit returns an assignment that exists already, and reports no conflict.
+                Roles.TryAdd(user, role);
                 var reply = Entity();
                 reply["user"] = user;
                 reply["role"] = role;
                 reply["tenant"] = "default";
                 reply["user_id"] = reply["role_id"] = reply["tenant_id"] = Guid.Empty;
-                return Results.Json(reply);
+                return reply;
             }
         );
     }
