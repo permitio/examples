@@ -52,8 +52,8 @@ The PDP allows the check if any rule does: the role (RBAC) or the attributes (AB
 ## Requirements
 
 - Docker with Compose.
-- A Permit.io environment made for this example, and its environment API key (Settings > API Keys). Setup writes the policy into it.
-- For dev mode: the .NET SDK 10 or later, and Terraform 1.5.7 or later.
+- A Permit.io environment made for this example, and its environment API key (Settings > API Keys). Setup writes the policy into it. If the new environment already has a role `editor` or `viewer`, delete it first: Terraform can't create a role that exists.
+- For dev mode: the .NET 10 SDK, or a later SDK with the ASP.NET Core 10 runtime, and Terraform 1.5.7 or later.
 
 ## Run it with Docker Compose
 
@@ -105,7 +105,7 @@ A user who signed up appears in the Permit dashboard under **Directory**. The PD
 | `POST /blogs`        | owners and editors; the blog's author is the user                     |
 | `DELETE /blogs/{id}` | owners, and editors on the blogs they wrote (ABAC)                    |
 
-Without an `X-User` header the blog routes answer 401. A denied check answers 403, a missing blog 404 (before the check), a check that fails 503, and a Permit API write that fails 502.
+Without an `X-User` header the blog routes answer 401. A body that is not valid answers 400, a denied check 403, a missing blog 404 (before the check), a check that fails 503, and a Permit API write that fails 502.
 
 ## Run it in dev mode
 
