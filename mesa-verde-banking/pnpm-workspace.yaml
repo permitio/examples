@@ -4,7 +4,7 @@ minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   # Permit's own SDK, so new releases need no waiting period.
   - permitio
-  # Allow only these verified releases of Permit's browser SDKs.
+  # Allow only these verified releases of the Elements SDK and the UI Permissions SDK.
   - '@permitio/permit-js@1.0.0'
   - permit-fe-sdk@2.0.0
 pmOnFail: error
