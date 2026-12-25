@@ -6,7 +6,8 @@ import { DEMO_PASSWORD, PERSONAS } from '@/lib/personas';
 /**
  * The visual smoke test: each demo persona signs in, opens their accounts, and sees exactly the
  * actions, balance and transactions main.tf gives their role there. In CI the app runs against
- * e2e/permit-mock.ts; the same test passes against a real Permit environment set up by setup.
+ * e2e/permit-mock.ts; all but the Permit Elements test also pass against a real Permit environment
+ * set up by setup.
  */
 
 const ALICE = 'alice@mesaverde.example';
@@ -206,6 +207,34 @@ test('switching back waits for fresh account permissions', async ({ page, baseUR
     release();
   }
   await expect(review).toBeVisible();
+});
+
+test('Permit Elements show Bob the users of the account he opens, until he logs out', async ({
+  page,
+  baseURL,
+}) => {
+  await signIn(page, baseURL, BOB);
+  await openAccountPage(page, BOB);
+  const open = page.getByRole('button', { name: 'Manage Account Users', exact: true });
+  const members = page.getByTitle('Account members').contentFrame();
+
+  await open.click();
+  await expect(members.getByText(BOB)).toBeVisible();
+  await expect(members.getByText(CAROL)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Close' }).click();
+
+  await switchAccount(page, `${ALICE} (beneficiary)`);
+  await open.click();
+  await expect(members.getByText(CAROL)).toBeVisible();
+
+  // The Elements session outlives the page, so logging out has to end it after a reload too.
+  await page.reload();
+  // Without the wait, requests of the page that is still loading are refused after the logout.
+  await expectBalance(page, accountKeyFor(BOB));
+  await expectTransaction(page, 'Dinner', '+£120.00');
+  await page.getByRole('button', { name: 'Log out' }).click();
+  await expect(page).toHaveURL('/');
+  expect(await page.context().cookies()).toEqual([]);
 });
 
 test("Carol, a member of Alice's account, sees its balance but not its transactions", async ({

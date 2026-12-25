@@ -7,14 +7,3 @@ export const ELEMENTS = {
 } as const;
 
 export type ElementKey = (typeof ELEMENTS)[keyof typeof ELEMENTS];
-
-/** The iframe URL of an element: `<embed URL>/<element>?envId=…`, plus the element's options. */
-export function elementUrl(
-  embedUrl: string,
-  element: ElementKey,
-  envId: string,
-  options: Readonly<Record<string, string>> = {},
-): string {
-  const query = new URLSearchParams({ envId, darkMode: 'false', ...options });
-  return `${embedUrl}/${element}?${query.toString()}`;
-}

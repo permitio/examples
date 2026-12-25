@@ -4,11 +4,9 @@ minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   # Permit's own SDK, so new releases need no waiting period.
   - permitio
-  # Allow only this verified release of Permit's frontend SDK.
+  # Allow only these verified releases of Permit's browser SDKs.
+  - '@permitio/permit-js@1.0.0'
   - permit-fe-sdk@2.0.0
 pmOnFail: error
 savePrefix: ''
 autoInstallPeers: false
-overrides:
-  # Keep the Elements client on the same patched axios as the two SDKs.
-  '@permitio/permit-js>axios': 1.22.0
