@@ -108,7 +108,10 @@ Each document has a relationship tuple `Category:<id>` `parent` `Document:<id>`,
 
 ### The frontend
 
-`client/lib/permit.ts` builds the list of every flag the UI needs, on exact instances: three per category and two per document on screen. `getAbility()` sends them to the server in one request with permit-fe-sdk's `loadLocalStateBulk`, keeps the client as `permitState`, and turns the answers into CASL rules (`getCaslJson()`). permit-fe-sdk loads only once per page, so `getAbility()` calls `reset()` first; the app reloads when you switch users and when the documents on screen change.
+`client/lib/permit.ts` builds the flags for each category and document on screen. `getAbility()`
+uses a fresh `permit-fe-sdk` 2.0.0 client for every bulk request. The provider keeps the latest
+client for the current user as `permitState` and derives CASL rules with `getCaslJson()`. Switching
+users or changing the document list reloads the flags. A failed request grants nothing.
 
 Components then read the stored answers. The category page asks `permitState.check('list-documents', 'Category:<id>', {})` before it fetches documents, and the buttons sit inside `<Can I="edit" a="Document:<id>">`. The **Feature flags for you** panel shows the same answers.
 
@@ -136,7 +139,9 @@ This example comes from [permitio/react-feature-flag-rebac](https://github.com/p
 - A user switcher replaces Clerk sign-in, so the example needs no Clerk account.
 - A setup service writes the policy, instances, relationships and roles; the original asked you to build them in the dashboard. Compose runs a local PDP.
 - Adding members needs a new `manage-members` action, held only by category Admins. The original gated it on `create-document`, so an Editor could make anyone an Admin.
-- Fixed: the document routes used an undefined variable; the frontend called a bulk permissions endpoint the server didn't have; the server had no routes to create documents or add members; an update could change a document's id and category; permit-fe-sdk was never reset, so switching users kept the old flags.
+- The document routes now use defined variables. The server handles bulk permissions, document
+  creation and membership changes. Document IDs and categories stay fixed during edits.
+  A user switch discards the previous user's flags.
 - The original's Delete button called a route the server didn't have. No role may delete a document in the policy, so this version has no Delete button.
 
 ## Checks
@@ -166,7 +171,3 @@ pnpm test:e2e
 On a failure, Playwright keeps a screenshot and a trace in `test-results/`; open a trace with `pnpm exec playwright show-trace <trace.zip>`.
 
 CI runs the unit tests, the browser tests, a dependency audit and the Docker build on every push and pull request that changes this folder (`.github/workflows/react-feature-flags-rebac.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
-
-## Dependencies
-
-`pnpm-workspace.yaml` overrides two transitive dependencies to versions that fix open advisories: `permit-fe-sdk`'s axios, and the `pino-pretty` that `permitio` pulls in (for its `help-me` and `glob`).

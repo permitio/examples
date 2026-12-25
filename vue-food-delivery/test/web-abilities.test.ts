@@ -27,7 +27,7 @@ vi.mock('permit-fe-sdk', () => ({
   Permit: ({ loggedInUser }: { loggedInUser: string }) => {
     let rules: Rule[] = [];
     return {
-      reset: () => (rules = []),
+      loggedInUser,
       async loadLocalStateBulk(checks: Array<{ action: string; resource: string }>) {
         sdk.loads.push(`start ${loggedInUser}`);
         await sdk.gate;
@@ -84,7 +84,7 @@ describe('the abilities store', () => {
     expect(abilities.current.rules).toHaveLength(UI_CHECKS.length);
   });
 
-  it('runs one load at a time, so a quick user switch ends with the last user', async () => {
+  it('ignores an older load that finishes after a user switch', async () => {
     const user = useUserStore();
     const abilities = useAbilitiesStore();
     let open = () => {};
@@ -93,13 +93,12 @@ describe('the abilities store', () => {
     const first = abilities.refresh();
     await vi.waitFor(() => expect(sdk.loads).toEqual(['start customer1']));
     user.current = 'rider1';
-    const second = abilities.refresh();
-    await Promise.resolve();
-    expect(sdk.loads).toEqual(['start customer1']);
+    sdk.gate = undefined;
+    expect(await abilities.refresh()).toBe(true);
     open();
-    await Promise.all([first, second]);
+    expect(await first).toBe(false);
 
-    expect(sdk.loads).toEqual(['start customer1', 'end customer1', 'start rider1', 'end rider1']);
+    expect(abilities.current.can('deliver', 'Order')).toBe(true);
     expect(abilities.permit.check('deliver', 'Order', {})).toBe(true);
   });
 

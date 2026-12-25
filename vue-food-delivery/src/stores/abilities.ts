@@ -1,8 +1,8 @@
 import { createMongoAbility, type MongoAbility } from '@casl/ability';
-import { Permit, type ActionResourceSchema, type PermitCheckSchema } from 'permit-fe-sdk';
+import { Permit, type ActionResourceSchema } from 'permit-fe-sdk';
 import { defineStore } from 'pinia';
 import { useToast } from 'primevue/usetoast';
-import { shallowRef } from 'vue';
+import { shallowRef, triggerRef } from 'vue';
 import { useUserStore } from '@/stores/user';
 
 /** Every action and resource the UI shows or hides something for. */
@@ -27,31 +27,26 @@ const backendUrl = '/api/abilities';
 export const useAbilitiesStore = defineStore('abilities', () => {
   const user = useUserStore();
   const toast = useToast();
-  // Until the first load, every check answers false.
-  const permit = shallowRef<PermitCheckSchema>(Permit({ loggedInUser: user.current, backendUrl }));
+  const permit = shallowRef(Permit({ loggedInUser: user.current, backendUrl }));
   const current = shallowRef<MongoAbility>(createMongoAbility());
 
-  const load = async () => {
+  /** A fresh client denies checks until this user's request finishes. */
+  const refresh = async () => {
     const loaded = Permit({ loggedInUser: user.current, backendUrl });
-    loaded.reset();
+    permit.value = loaded;
+    current.value = createMongoAbility();
     try {
       await loaded.loadLocalStateBulk([...UI_CHECKS]);
     } catch (error) {
+      if (permit.value !== loaded) return false;
       const detail = error instanceof Error ? error.message : String(error);
       toast.add({ severity: 'error', summary: 'Could not load permissions', detail, life: 12000 });
     }
-    // permit-fe-sdk keeps its answers where Vue cannot see them change. Replacing the client
-    // re-renders every component that checks.
-    permit.value = loaded;
-    current.value = createMongoAbility(loaded.getCaslJson().map((rule) => ({ ...rule })));
+    if (permit.value !== loaded || loaded.loggedInUser !== user.current) return false;
+    triggerRef(permit);
+    current.value = createMongoAbility(loaded.getCaslJson());
+    return true;
   };
-
-  // permit-fe-sdk keeps one set of answers for the whole page, so loads run one at a time. A load
-  // that failed does not stop the next one.
-  let queue = Promise.resolve();
-
-  /** Asks the server again what the current user may do. */
-  const refresh = () => (queue = queue.then(load, load));
 
   return { current, permit, refresh };
 });
