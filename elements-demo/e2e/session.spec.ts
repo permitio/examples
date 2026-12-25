@@ -41,8 +41,15 @@ test('Logout after a reload ends the session of the earlier page', async ({ page
   await page.goto(hrefOf({ user: BOB }));
   await expectElementOf(page, BOB);
   const calls = watchPermit(page);
+  // React runs the new page once Next.js prefetches its links. A click before that is lost.
+  const isRunning = page.waitForRequest(
+    (request) =>
+      new URL(request.url()).searchParams.has('_rsc') &&
+      new URL(request.frame().url()).pathname === '/logout',
+  );
   await page.getByRole('link', { name: 'Reload, then log out' }).click();
   await expect(page.getByRole('heading', { name: 'Log out after a reload' })).toBeVisible();
+  await isRunning;
   expect((await context.cookies(STUB_URL)).map(({ name }) => name)).toContain('permit_session');
 
   await page.getByRole('button', { name: 'Log out' }).click();
