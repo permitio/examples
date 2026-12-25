@@ -6,7 +6,7 @@ import { Choice } from '@/components/Choice';
 import { useElementsSession } from '@/components/ElementsSession';
 import { LOGIN_METHOD_KEYS, LOGIN_METHODS } from '@/lib/login-methods';
 import { NEW_USER_ROLE, OIDC_USER } from '@/lib/oidc';
-import { mayOpenTenant, PERSONAS, TENANTS } from '@/lib/personas';
+import { DOCUMENTS, mayOpenTenant, PERSONAS, TENANTS } from '@/lib/personas';
 import { hrefWith, type Selection } from '@/lib/selection';
 
 export function Picker({ label, children }: { label: string; children: ReactNode }) {
@@ -69,6 +69,30 @@ export function TenantPicker() {
             : 'Not a tenant of this user: the login is refused'}
         </Choice>
       ))}
+    </Picker>
+  );
+}
+
+/** User Management and Access Request work on a whole tenant, or on one resource instance. */
+export function ScopePicker() {
+  const { selection, hrefOf } = useSelection();
+  const { tenant, scope } = selection;
+  return (
+    <Picker label="Access to">
+      <Choice
+        href={hrefOf({ scope: 'tenant' })}
+        selected={scope === 'tenant'}
+        title="The whole tenant"
+      >
+        The user’s role in the tenant
+      </Choice>
+      <Choice
+        href={hrefOf({ scope: 'document' })}
+        selected={scope === 'document'}
+        title="One document"
+      >
+        The roles on the document {DOCUMENTS[tenant]}, with resourceInstanceKey
+      </Choice>
     </Picker>
   );
 }

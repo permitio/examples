@@ -15,9 +15,30 @@ export async function tenantOf(request: Request): Promise<string | undefined> {
 }
 
 /**
- * Asks Permit to log the signed-in user in to the Elements of a tenant. The user comes from the
- * verified JWT only. The browser names the tenant, so the server checks that the user may open it.
- * Without a login from Permit, the result is the route's error answer.
+ * The signed-in user, or the route's error answer. The user comes from the verified JWT only. The
+ * browser names the tenant, so the server checks that the user may open it.
+ */
+export async function userInTenant(
+  jwt: string | undefined,
+  tenant: string,
+): Promise<string | Response> {
+  if (jwt === undefined) return json({ error: 'Sign in first' }, 401);
+  let user: string;
+  try {
+    user = await userOfJwt(jwt);
+  } catch (error) {
+    console.error(`[api] The JWT was refused: ${describeError(error)}`);
+    return json({ error: 'The JWT was refused' }, 401);
+  }
+  if (!mayOpenTenant(user, tenant)) {
+    return json({ error: 'You are not a member of this tenant' }, 403);
+  }
+  return user;
+}
+
+/**
+ * Asks Permit to log the signed-in user in to the Elements of a tenant. Without a login from
+ * Permit, the result is the route's error answer.
  *
  * Permit refuses a user it doesn't know, or who has no role in the tenant, with the URL of its
  * error page as the login URL. permit-js opens that page like any login URL, and rejects with the
@@ -27,17 +48,8 @@ export async function elementsLogin(
   jwt: string | undefined,
   tenant: string,
 ): Promise<LoginAnswer | Response> {
-  if (jwt === undefined) return json({ error: 'Sign in first' }, 401);
-  let user: string;
-  try {
-    user = await userOfJwt(jwt);
-  } catch (error) {
-    console.error(`[api/elements/login] The JWT was refused: ${describeError(error)}`);
-    return json({ error: 'The JWT was refused' }, 401);
-  }
-  if (!mayOpenTenant(user, tenant)) {
-    return json({ error: 'You are not a member of this tenant' }, 403);
-  }
+  const user = await userInTenant(jwt, tenant);
+  if (user instanceof Response) return user;
   try {
     // Permit write: an Elements login for the user in the tenant
     const login = await getPermit().elements.loginAs({ userId: user, tenantId: tenant });

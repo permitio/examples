@@ -1,5 +1,6 @@
 'use client';
 
+import permit from '@permitio/permit-js';
 import { Button } from '@/components/Button';
 import { useElementsSession } from '@/components/ElementsSession';
 import { ErrorPanel } from '@/components/ErrorPanel';
@@ -28,6 +29,8 @@ const STATUS = {
 export function LoginStep() {
   const { selection, oidc, state, logIn, fail } = useElementsSession();
   const isOver = 'error' in state || state.status === 'logged-out';
+  // During a login or logout the value changes without a new render.
+  const isSettled = state.status !== 'loading' && state.status !== 'logging-out';
   const canSignIn = 'error' in state || state.status === 'needs-sign-in';
   return (
     <Step
@@ -40,6 +43,11 @@ export function LoginStep() {
         <span aria-live="polite" className="text-sm">
           {STATUS[state.status]}
         </span>
+        {isSettled ? (
+          <code className="font-mono text-xs text-zinc-500">
+            permit.elements.isConnected: {String(permit.elements.isConnected)}
+          </code>
+        ) : null}
         {selection.user === OIDC_USER && oidc !== null
           ? canSignIn && (
               <Button onClick={() => void startSignIn(oidc).catch(fail)}>Sign in with OIDC</Button>

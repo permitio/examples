@@ -96,6 +96,13 @@ test('Logout after a private browser login takes the element away, unconfirmed',
   await expect(elementIframe(page)).toBeHidden();
 });
 
+test('isConnected is true after the login, and false after the logout', async ({ page }) => {
+  await page.goto(hrefOf({ user: BOB }));
+  await expect(page.getByText('permit.elements.isConnected: true')).toBeVisible();
+  await page.getByRole('button', { name: 'Log out' }).click();
+  await expect(page.getByText('permit.elements.isConnected: false')).toBeVisible();
+});
+
 test('Tenant switch: a new login() replaces the session, without a logout', async ({ page }) => {
   const calls = watchPermit(page);
   await page.goto(hrefOf({ user: BOB }));

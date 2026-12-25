@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ELEMENTS } from '@/lib/elements';
-import { ROLES } from '@/lib/personas';
+import { DOCUMENT_ROLES, ROLES } from '@/lib/personas';
 import { configureElements, ELEMENT_CONFIGS, linkRequests, upsertRequests } from '@/setup/elements';
 import type { ApiRequest } from '@/setup/permit-rest';
 import { fakeRestClient } from '@/test/fake-rest';
@@ -21,6 +21,25 @@ describe('ELEMENT_CONFIGS', () => {
     });
   });
 
+  it('has each kind of element', () => {
+    const kinds = Object.values(ELEMENT_CONFIGS).map((config) => config.elements_type);
+    expect(new Set(kinds)).toEqual(
+      new Set([
+        'user_management',
+        'audit_log',
+        'approval_flow',
+        'operation_approval',
+        'approval_management',
+      ]),
+    );
+  });
+
+  it('manages the roles on a document in the elements for one document', () => {
+    const { settings, roles_to_levels: levels } = ELEMENT_CONFIGS[ELEMENTS.documentMembers];
+    expect(settings).toMatchObject({ configureType: 'REBAC', resourceTypeSelected: 'document' });
+    expect(Object.values(levels).flat()).toEqual(Object.keys(DOCUMENT_ROLES));
+  });
+
   it('lets only admins read the audit log', () => {
     expect(ELEMENT_CONFIGS[ELEMENTS.auditLogs].roles_to_levels).toEqual({ LEVEL_1: ['admin'] });
   });
@@ -29,11 +48,11 @@ describe('ELEMENT_CONFIGS', () => {
 describe('upsertRequests', () => {
   it('creates the elements that do not exist and updates the ones that do', () => {
     const requests = upsertRequests(scope, ELEMENT_CONFIGS, new Set([ELEMENTS.auditLogs]));
-    expect(requests.map(({ method, path }) => `${method} ${path}`)).toEqual([
-      `POST ${base}`,
-      `PATCH ${base}/${ELEMENTS.auditLogs}`,
-      `POST ${base}`,
-    ]);
+    expect(requests.map(({ method, path }) => `${method} ${path}`)).toEqual(
+      Object.values(ELEMENTS).map((key) =>
+        key === ELEMENTS.auditLogs ? `PATCH ${base}/${key}` : `POST ${base}`,
+      ),
+    );
     expect(requests[0]?.body).toMatchObject({
       key: ELEMENTS.userManagement,
       elements_type: 'user_management',
@@ -42,18 +61,26 @@ describe('upsertRequests', () => {
 });
 
 describe('linkRequests', () => {
-  it('points User Management and Access Request at each other by id', () => {
+  it('points each User Management and its Access Request at each other by id', () => {
     const requests = linkRequests(scope, ELEMENT_CONFIGS, {
       [ELEMENTS.userManagement]: 'um-id',
       [ELEMENTS.accessRequest]: 'ar-id',
+      [ELEMENTS.documentMembers]: 'dm-id',
+      [ELEMENTS.documentAccess]: 'da-id',
     });
     expect(requests.map(({ path }) => path)).toEqual([
       `${base}/${ELEMENTS.userManagement}`,
       `${base}/${ELEMENTS.accessRequest}`,
+      `${base}/${ELEMENTS.documentMembers}`,
+      `${base}/${ELEMENTS.documentAccess}`,
     ]);
     expect(requests[0]?.body).toMatchObject({ settings: { approvalFlowElement: 'ar-id' } });
     expect(requests[1]?.body).toMatchObject({
       settings: { selectedUserManagementElement: 'um-id' },
+    });
+    expect(requests[2]?.body).toMatchObject({ settings: { approvalFlowElement: 'da-id' } });
+    expect(requests[3]?.body).toMatchObject({
+      settings: { selectedUserManagementElement: 'dm-id' },
     });
   });
 
@@ -72,19 +99,20 @@ describe('configureElements', () => {
     return { status: 200, body: { id: `${key}-id`, key } };
   };
 
-  it('creates all three in a fresh environment, then links them', async () => {
+  it('creates them all in a fresh environment, then links them', async () => {
     const { client, sent } = fakeRestClient(answer({ data: [] }));
     await configureElements(client, scope);
+    const creates = Object.values(ELEMENTS).map(() => 'POST');
     expect(sent.map(({ method }) => method)).toEqual([
       'GET',
-      'POST',
-      'POST',
-      'POST',
+      ...creates,
+      'PATCH',
+      'PATCH',
       'PATCH',
       'PATCH',
     ]);
     expect(sent.at(-2)?.body).toMatchObject({
-      settings: { approvalFlowElement: `${ELEMENTS.accessRequest}-id` },
+      settings: { approvalFlowElement: `${ELEMENTS.documentAccess}-id` },
     });
   });
 

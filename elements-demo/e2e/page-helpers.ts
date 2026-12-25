@@ -15,6 +15,11 @@ export function elementIframe(page: Page, key: PageKey = 'userManagement') {
   return page.locator(`iframe[title="${PAGES[key].title}"]`);
 }
 
+/** Starts the operation that needs an approval, on the Operation Approval page. */
+export async function startOperation(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Delete a document' }).click();
+}
+
 /** Waits for the element, which shows whose session it has and in which tenant. */
 export async function expectElementOf(
   page: Page,

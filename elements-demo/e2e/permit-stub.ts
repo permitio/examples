@@ -14,7 +14,8 @@
  * - `POST /v2/auth/<envId>/user_invites/<code>/approve`: gives the invited user their role, or says
  *   why not.
  * - `PUT /v2/facts/…/users/<key>`, and `GET` and `POST /v2/facts/…/role_assignments`: the user sync
- *   after an OIDC sign-in.
+ *   after an OIDC sign-in. The `POST` also takes the reviewer of an approval, who must be an
+ *   admin.
  * - `GET /e2e/users/<key>`: a synced user and their roles, for the test to check.
  * - `POST /e2e/invites`: invites an email address to the default tenant, for the test.
  * - `GET /e2e/session`: whose session the browser has, or whose the element's token names, for the
@@ -72,6 +73,12 @@ const userSchema = z.object({
   last_name: z.string().optional(),
 });
 const roleSchema = z.object({ user: z.string(), role: z.enum(ROLES), tenant: z.string() });
+const reviewerSchema = z.object({
+  user: z.string(),
+  role: z.literal('_Reviewer_'),
+  resource_instance: z.string().startsWith('document:delete-'),
+  tenant: z.string(),
+});
 const inviteSchema = z.object({ email: z.email() });
 
 /** The users the app synced after an OIDC sign-in. */
@@ -178,7 +185,14 @@ async function facts(request: IncomingMessage, response: ServerResponse, url: UR
     return sendJson(response, 200, assigned);
   }
   if (request.method === 'POST' && collection === 'role_assignments' && key === undefined) {
-    const { user, role, tenant } = roleSchema.parse(await readBody(request));
+    const body = await readBody(request);
+    const reviewer = reviewerSchema.safeParse(body).data;
+    if (reviewer !== undefined) {
+      const isAdmin = rolesOf(reviewer.user, reviewer.tenant).includes('admin');
+      if (!isAdmin) return sendJson(response, 422, { detail: 'Not an admin of the tenant' });
+      return sendJson(response, 200, { ...reviewer, id: randomUUID() });
+    }
+    const { user, role, tenant } = roleSchema.parse(body);
     if (!syncedUsers.has(user) || !isTenant(tenant)) {
       return sendJson(response, 404, { detail: 'No such user or tenant' });
     }

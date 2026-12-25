@@ -6,18 +6,21 @@ const read = (query: string, hasOidc = false) => selectionFrom(new URLSearchPara
 describe('selectionFrom', () => {
   it('reads what the query names, and takes the default for the rest', () => {
     expect(read('')).toEqual(DEFAULT_SELECTION);
-    expect(read('user=bob@example.com&tenant=east&method=cookie&embed=iframe')).toEqual({
+    expect(
+      read('user=bob@example.com&tenant=east&method=cookie&embed=iframe&scope=document'),
+    ).toEqual({
       user: 'bob@example.com',
       tenant: 'east',
       method: 'cookie',
       embed: 'iframe',
+      scope: 'document',
     });
   });
 
   it('takes the default for a value that does not exist', () => {
-    expect(read('user=mallory@example.com&tenant=west&method=toString&embed=object')).toEqual(
-      DEFAULT_SELECTION,
-    );
+    expect(
+      read('user=mallory@example.com&tenant=west&method=toString&embed=object&scope=all'),
+    ).toEqual(DEFAULT_SELECTION);
   });
 
   it('takes the OIDC user only when the sign-in is configured', () => {
@@ -44,6 +47,7 @@ describe('hrefWith', () => {
       tenant: 'east',
       method: 'header',
       embed: 'iframe',
+      scope: 'document',
     };
     expect(read(hrefWith('/', selection).slice('/?'.length))).toEqual(selection);
   });

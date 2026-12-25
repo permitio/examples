@@ -1,4 +1,13 @@
-import { DOCUMENT_ACTIONS, ROLE_PERMISSIONS, ROLES, TENANTS, type Persona } from '@/lib/personas';
+import {
+  adminOf,
+  DOCUMENT_ACTIONS,
+  DOCUMENT_ROLES,
+  DOCUMENTS,
+  ROLE_PERMISSIONS,
+  ROLES,
+  TENANTS,
+  type Persona,
+} from '@/lib/personas';
 import type { ApiRequest, EnvironmentScope } from '@/setup/permit-rest';
 
 const CONFLICT = [409] as const;
@@ -7,7 +16,8 @@ const capitalized = (word: string) => `${word.charAt(0).toUpperCase()}${word.sli
 
 /**
  * The policy and the demo data, in the order they must be written: the `document` resource, the
- * three roles with their permissions, the tenants, the users, then their roles. Each call is an
+ * three roles of a tenant and the two of one document with their permissions, the tenants, the
+ * document of each, the users, then their roles, the owners of the documents last. Each call is an
  * upsert or treats "already exists" (409) as done, so setup can run again. A role that already
  * exists keeps the permissions it has.
  */
@@ -41,11 +51,25 @@ export function seedRequests(
       accept: CONFLICT,
     });
   }
+  for (const [role, permissions] of Object.entries(DOCUMENT_ROLES)) {
+    requests.push({
+      method: 'POST',
+      path: `${schema}/resources/document/roles`,
+      body: { key: role, name: capitalized(role), permissions },
+      accept: CONFLICT,
+    });
+  }
   for (const { key, name } of TENANTS) {
     requests.push({
       method: 'POST',
       path: `${facts}/tenants`,
       body: { key, name },
+      accept: CONFLICT,
+    });
+    requests.push({
+      method: 'POST',
+      path: `${facts}/resource_instances`,
+      body: { key: DOCUMENTS[key], resource: 'document', tenant: key },
       accept: CONFLICT,
     });
   }
@@ -65,6 +89,19 @@ export function seedRequests(
         accept: CONFLICT,
       });
     }
+  }
+  for (const { key: tenant } of TENANTS) {
+    requests.push({
+      method: 'POST',
+      path: `${facts}/role_assignments`,
+      body: {
+        user: adminOf(tenant),
+        role: 'owner',
+        resource_instance: `document:${DOCUMENTS[tenant]}`,
+        tenant,
+      },
+      accept: CONFLICT,
+    });
   }
   return requests;
 }

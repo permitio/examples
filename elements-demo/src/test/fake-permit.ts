@@ -25,6 +25,7 @@ export function createFakePermit() {
           vi.fn<(params: { user: string; tenant: string }) => Promise<{ role: string }[]>>(),
         assignRole: vi.fn<Permit['api']['users']['assignRole']>(),
       },
+      roleAssignments: { assign: vi.fn<Permit['api']['roleAssignments']['assign']>() },
     },
   };
 }

@@ -4,7 +4,7 @@ import { LoginStep } from '@/components/LoginStep';
 import { LogoutStep } from '@/components/LogoutStep';
 import { NavigationTabs } from '@/components/NavigationTabs';
 import { PermissionChecks } from '@/components/PermissionChecks';
-import { LoginMethodPicker, TenantPicker, UserPicker } from '@/components/Pickers';
+import { LoginMethodPicker, ScopePicker, TenantPicker, UserPicker } from '@/components/Pickers';
 import { PAGES, type PageKey } from '@/lib/pages';
 
 export function ElementPage({ page }: { page: PageKey }) {
@@ -16,6 +16,7 @@ export function ElementPage({ page }: { page: PageKey }) {
       <NavigationTabs active={page} />
       <UserPicker />
       <TenantPicker />
+      {page === 'userManagement' || page === 'accessRequest' ? <ScopePicker /> : null}
       <LoginMethodPicker />
       <IdentityStep />
       <LoginStep />

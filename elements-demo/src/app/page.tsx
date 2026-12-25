@@ -32,8 +32,8 @@ export default function Home() {
     <>
       <h1 className="mb-4 text-4xl font-extrabold tracking-tight">Permit Elements demo</h1>
       <p className="mb-8 max-w-3xl text-lg text-zinc-600 dark:text-zinc-400">
-        Permit Elements are embeddable UI components for access control. This app embeds three of
-        them, and logs its users in to them with the login method you pick.
+        Permit Elements are embeddable UI components for access control. This app embeds all five
+        kinds, and logs its users in to them with the login method you pick.
       </p>
       <div className="mb-10 grid gap-6 md:grid-cols-3">
         {PAGE_KEYS.map((key) => (

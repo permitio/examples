@@ -25,6 +25,36 @@ describe('seedRequests', () => {
     ]);
   });
 
+  it('creates the roles on one document, and a document in each tenant', () => {
+    const bodiesOf = (path: string) =>
+      requests.filter((request) => request.path.endsWith(path)).map(({ body }) => body);
+    expect(bodiesOf('/resources/document/roles')).toEqual([
+      { key: 'owner', name: 'Owner', permissions: ['read', 'update', 'delete'] },
+      { key: 'contributor', name: 'Contributor', permissions: ['read', 'update'] },
+    ]);
+    expect(bodiesOf('/resource_instances')).toEqual([
+      { key: 'handbook', resource: 'document', tenant: 'default' },
+      { key: 'east-handbook', resource: 'document', tenant: 'east' },
+    ]);
+  });
+
+  it('makes the admin of each tenant the owner of its document, after every user exists', () => {
+    expect(requests.slice(-2).map(({ body }) => body)).toEqual([
+      {
+        user: 'alice@example.com',
+        role: 'owner',
+        resource_instance: 'document:handbook',
+        tenant: 'default',
+      },
+      {
+        user: 'bob@example.com',
+        role: 'owner',
+        resource_instance: 'document:east-handbook',
+        tenant: 'east',
+      },
+    ]);
+  });
+
   it('creates both tenants', () => {
     const tenants = requests.filter(({ path }) => path.endsWith('/tenants'));
     expect(tenants.map(({ body }) => body)).toEqual([

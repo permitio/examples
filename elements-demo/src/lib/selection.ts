@@ -11,6 +11,8 @@ export interface Selection {
   method: LoginMethod;
   /** Whether permit-js mounts the element, or the page renders its own iframe. */
   embed: 'mount' | 'iframe';
+  /** What User Management and Access Request are about: the whole tenant, or its document. */
+  scope: 'tenant' | 'document';
 }
 
 export const DEFAULT_SELECTION: Selection = {
@@ -18,6 +20,7 @@ export const DEFAULT_SELECTION: Selection = {
   tenant: DEFAULT_TENANT,
   method: 'frontendOnly',
   embed: 'mount',
+  scope: 'tenant',
 };
 
 /** Reads the query. What it doesn't name, or names wrongly, gets the default. */
@@ -34,13 +37,14 @@ export function selectionFrom(query: Pick<URLSearchParams, 'get'>, hasOidc: bool
     tenant: isTenant(tenant) ? tenant : DEFAULT_SELECTION.tenant,
     method,
     embed: canUseIframe && query.get('embed') === 'iframe' ? 'iframe' : 'mount',
+    scope: query.get('scope') === 'document' ? 'document' : 'tenant',
   };
 }
 
 /** The address of `path` for a selection. The query names what is not the default. */
 export function hrefWith(path: string, selection: Partial<Selection>): string {
   const query = new URLSearchParams();
-  for (const name of ['user', 'tenant', 'method', 'embed'] as const) {
+  for (const name of ['user', 'tenant', 'method', 'embed', 'scope'] as const) {
     const picked = selection[name] ?? DEFAULT_SELECTION[name];
     if (picked !== DEFAULT_SELECTION[name]) query.set(name, picked);
   }

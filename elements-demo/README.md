@@ -1,6 +1,6 @@
 # Permit Elements demo
 
-A Next.js app that embeds three [Permit Elements](https://docs.permit.io/embeddable-uis/overview), Permit's embeddable access control UIs, with [`@permitio/permit-js`](https://www.npmjs.com/package/@permitio/permit-js) 1.0. You pick the user, the tenant and the [login method](https://docs.permit.io/embeddable-uis/element-login), and each page shows the code it runs. The [Embed Permit Elements](https://docs.permit.io/embeddable-uis/embedding-elements) page of the Permit docs walks through the same steps.
+A Next.js app that embeds all five kinds of [Permit Elements](https://docs.permit.io/embeddable-uis/overview), Permit's embeddable access control UIs, with [`@permitio/permit-js`](https://www.npmjs.com/package/@permitio/permit-js) 1.0. You pick the user, the tenant and the [login method](https://docs.permit.io/embeddable-uis/element-login), and each page shows the code it runs. The [Embed Permit Elements](https://docs.permit.io/embeddable-uis/embedding-elements) page of the Permit docs walks through the same steps.
 
 [![The User Management element as Alice, the admin: Bob, Carol and Alice with their roles](screenshots/admin-user-management.png)](screenshots/admin-user-management.png)
 
@@ -9,6 +9,9 @@ A Next.js app that embeds three [Permit Elements](https://docs.permit.io/embedda
 - **User Management** (`/user-management`): the members of the tenant and their roles. Admins change editors' and viewers' roles, editors change viewers' roles (up to editor, never admin), viewers see the list. Admins and editors can add a user here. Access requests show up here too: an admin picks the role to grant, then approves or denies.
 - **Audit Logs** (`/audit-logs`): the PDP's decisions in the tenant. Only admins may read it.
 - **Access Request** (`/access-request`): a user asks for more access; the request goes to the User Management element.
+- **Access to one document**: the **One document** choice on these two pages is about the roles on one resource instance, `document:handbook` in the default tenant, in place of the roles in the tenant. Both elements get the document's key as `resourceInstanceKey`, and Access Request also gets `resourceKey`.
+- **Operation Approval** (`/operation-approval`): a user asks for one operation, here to delete a document. The app's server first prepares the approval and names its reviewer, an admin of the tenant (`src/app/api/approvals/route.ts`).
+- **Approval Management** (`/approval-management`): the reviewer approves or denies. An approval gives the user the `_Approved_` role on it, whose `operate` permission your server checks before it does the operation. The demo stops at the approval: it deletes nothing.
 - **Checks with the local PDP**: each page asks the PDP what the demo user may do to a `document`. Change a user's role in User Management and check again, and the answer changes; each check is a decision the Audit Logs element lists.
 - **Another tenant**: a user can have another role in each tenant. Picking a tenant calls `login()` again, which replaces the session.
 - **Log out**, also **after a reload** (`/logout`): `logout()` with the `envId` ends the session that an earlier page opened.
@@ -27,9 +30,11 @@ The files in `src/elements/` are what you would write in your own app. The pages
 | `invitation.ts`      | `approve()`, and what to tell the user when it fails.                                                                |
 | `errors.ts`          | What a developer can do about each error `code`.                                                                     |
 
-The app logs in once for its three element pages (`src/components/ElementsSession.tsx`, in the layout of the pages), and again when you pick another user, tenant or login method.
+`src/lib/shown-element.ts` says which options each element gets: `element`, `tenantKey`, `resourceKey` and `resourceInstanceKey`.
 
-Setup does the part that needs no browser code: it sets the environment's JWKS (`src/setup/jwks.ts`) and creates the three elements with their permission levels (`src/setup/elements.ts`).
+The app logs in once for all its element pages (`src/components/ElementsSession.tsx`, in the layout of the pages), and again when you pick another user, tenant or login method. Next to the result of the login, the page shows `permit.elements.isConnected`.
+
+Setup does the part that needs no browser code: it sets the environment's JWKS (`src/setup/jwks.ts`) and creates the elements with their permission levels (`src/setup/elements.ts`).
 
 In your app the user's JWT comes from your identity provider. Here, `POST /api/auth/jwt` stands in for one: it signs a JWT for a demo user with the key setup created. It asks for no credentials, so anyone who reaches the app can log in to the Elements as any demo user, Alice the admin included. Compose publishes the app and the PDP on 127.0.0.1 only; don't expose the app on a network.
 
@@ -57,13 +62,13 @@ To try it with a real identity provider, users can also sign in with Auth0, or a
 
 Pick one at the top of each element page. The tenants are `default` ("Default Tenant") and `east` ("East Office").
 
-| User                 | Role in `default`             | Role in `east` | What to try                                                                                                   |
-| -------------------- | ----------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------- |
-| `alice@example.com`  | admin                         | viewer         | Change Bob's or Carol's role in User Management; read the Audit Logs.                                         |
-| `bob@example.com`    | editor                        | admin          | Make Carol an editor (not an admin). The Audit Logs element refuses him, but not in `east`.                   |
-| `carol@example.com`  | viewer                        | none           | Ask for access in Access Request, then as Alice pick Editor and approve it. Pick East Office: she is refused. |
-| `erin@example.com`   | viewer, once she has accepted | none           | Log in before and after she accepts her invitation.                                                           |
-| `olivia@example.com` | viewer                        | none           | Nothing: her JWT has expired, so every login is refused.                                                      |
+| User                 | Role in `default`             | Role in `east` | What to try                                                                                                                                                                                     |
+| -------------------- | ----------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `alice@example.com`  | admin                         | viewer         | Change Bob's or Carol's role in User Management; read the Audit Logs; decide in Approval Management.                                                                                            |
+| `bob@example.com`    | editor                        | admin          | Make Carol an editor (not an admin). The Audit Logs element refuses him, but not in `east`.                                                                                                     |
+| `carol@example.com`  | viewer                        | none           | Ask for access in Access Request, then as Alice pick Editor and approve it. Do the same for **One document**. Ask to delete a document in Operation Approval. Pick East Office: she is refused. |
+| `erin@example.com`   | viewer, once she has accepted | none           | Log in before and after she accepts her invitation.                                                                                                                                             |
+| `olivia@example.com` | viewer                        | none           | Nothing: her JWT has expired, so every login is refused.                                                                                                                                        |
 
 An access request asks for the lowest role, which Carol has already, so nothing changes unless Alice picks another one.
 
@@ -71,11 +76,11 @@ The tabs of a browser share one Elements session, except with the private browse
 
 Setup invites Erin and prints the link of her invitation, `/invite?invite_code=…`. In your app, the User Management element sends such links by email when its **Email Notification** is on. Permit accepts the invitation only from a user whose JWT has the invited email address, with `email_verified`.
 
-The policy: `admin` may `read`, `update` and `delete` a `document`, `editor` may `read` and `update` it, `viewer` may `read` it.
+The policy: `admin` may `read`, `update` and `delete` a `document`, `editor` may `read` and `update` it, `viewer` may `read` it. On one document there are two more roles: its `owner`, the admin of the tenant, manages its `contributor`s.
 
 ## Run it with Docker Compose
 
-Requirements: Docker with Compose, and a Permit environment made for this example. Setup replaces the environment's JWKS config and adds a resource, three roles, two tenants and five users, one of them invited, so use a fresh one.
+Requirements: Docker with Compose, and a Permit environment made for this example. Setup replaces the environment's JWKS config and adds a resource with two roles of its own, three roles, two tenants with a document each, and five users, one of them invited, so use a fresh one.
 
 1. Copy `.env.example` to `.env` and set `PERMIT_API_KEY` to the environment's API key (Settings > API Keys in Permit).
 2. Start it: `docker compose up --build`
@@ -84,7 +89,7 @@ Requirements: Docker with Compose, and a Permit environment made for this exampl
 Compose starts three services:
 
 - **`pdp`**: Permit's policy decision point (`permitio/pdp-v2`), on http://localhost:7766. The permission checks go to it, and it sends its decision logs to Permit.
-- **`setup`**: runs once and exits. It creates the JWT signing key (kept in the `signing-key` volume) and sets its JWKS on the environment, writes the policy, the tenants and the demo users with their roles, creates or updates the three Elements, and invites Erin. It is safe to run again: the key and the invitation are kept, and the other API calls are upserts. A role that already exists keeps its permissions. If the environment had a JWKS config of its own, setup says what it replaced.
+- **`setup`**: runs once and exits. It creates the JWT signing key (kept in the `signing-key` volume) and sets its JWKS on the environment, writes the policy, the tenants with their documents and the demo users with their roles, creates or updates the Elements, and invites Erin. It is safe to run again: the key and the invitation are kept, and the other API calls are upserts. A role that already exists keeps its permissions. If the environment had a JWKS config of its own, setup says what it replaced.
 - **`app`**: the Next.js app, on http://localhost:3000, started once setup has finished and the PDP is healthy. It reads the signing key from the same volume.
 
 `APP_PORT` and `PDP_PORT` in `.env` change the host ports. `docker compose down -v` also deletes the signing key; the next setup creates a new one and replaces the JWKS.
@@ -136,18 +141,19 @@ Requirements: Node 24 (see `.nvmrc`), pnpm (through Corepack), and Docker for th
 
 ## Where the application asks Permit
 
-| Route or step                      | What it asks Permit                                                                               |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Each page with permit-js           | Reads the environment id from the API key, for the `envId` of the calls                           |
-| Browser, the element pages         | `permit.elements.login()` with the picked method, then the element                                |
-| Browser, **Log out**               | `permit.elements.logout()`                                                                        |
-| Browser, `/invite`                 | `permit.elements.approve()`                                                                       |
-| `/api/elements/login`              | An Elements login for the signed-in user in the picked tenant, with `permit.elements.loginAs()`   |
-| `POST /api/elements/login/private` | The same, for the private browser method: it answers the element's token                          |
-| `GET /api/permissions`             | A bulk check of `read`, `update` and `delete` on `document` in the picked tenant, through the PDP |
-| `POST /api/auth/jwt`               | Nothing: it signs a demo user's JWT with the app's key, as an identity provider would             |
-| `/api/auth/session`                | Nothing: it keeps the user's JWT in the app's session cookie, for the cookie login, or deletes it |
-| `POST /api/auth/oidc/sync`         | Syncs the user of a verified ID token to Permit, and gives a user with no role the `viewer` role  |
+| Route or step                      | What it asks Permit                                                                                      |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Each page with permit-js           | Reads the environment id from the API key, for the `envId` of the calls                                  |
+| Browser, the element pages         | `permit.elements.login()` with the picked method, then the element                                       |
+| Browser, **Log out**               | `permit.elements.logout()`                                                                               |
+| Browser, `/invite`                 | `permit.elements.approve()`                                                                              |
+| `/api/elements/login`              | An Elements login for the signed-in user in the picked tenant, with `permit.elements.loginAs()`          |
+| `POST /api/elements/login/private` | The same, for the private browser method: it answers the element's token                                 |
+| `POST /api/approvals`              | Gives an admin of the tenant the `_Reviewer_` role on a new approval, for the Operation Approval element |
+| `GET /api/permissions`             | A bulk check of `read`, `update` and `delete` on `document` in the picked tenant, through the PDP        |
+| `POST /api/auth/jwt`               | Nothing: it signs a demo user's JWT with the app's key, as an identity provider would                    |
+| `/api/auth/session`                | Nothing: it keeps the user's JWT in the app's session cookie, for the cookie login, or deletes it        |
+| `POST /api/auth/oidc/sync`         | Syncs the user of a verified ID token to Permit, and gives a user with no role the `viewer` role         |
 
 `/api/auth/jwt` and `/api/permissions` answer 400 for a user who is not a demo user, and `/api/permissions` also for an unknown tenant. `/api/permissions` also takes a signed-in OIDC user's ID token as a bearer token, and checks for its `sub`; it and `/api/auth/oidc/sync` answer 401 to a token the provider did not issue to the app, and 404 when OIDC sign-in is not configured. `/api/auth/oidc/sync` answers 502 when Permit does not take the user. `/api/permissions` answers 502 when the PDP does not answer; `/api/auth/jwt` answers 500 when setup has not created the signing key. `/api/auth/session` and both login routes answer 401 to a missing, expired or forged JWT; the login routes answer 403 for a tenant that is not of the user, and 502 when Permit gives no login.
 
@@ -156,21 +162,22 @@ Requirements: Node 24 (see `.nvmrc`), pnpm (through Corepack), and Docker for th
 - `src/elements/`: every call of permit-js (see [What it shows](#what-it-shows)). `src/lib/sources.ts` imports these files as text for the pages.
 - `src/components/ElementsSession.tsx`: the one login of the element pages, and the logout.
 - `src/components/ElementPage.tsx`, `LogoutPage.tsx` and `InvitePage.tsx`: the pages. `ErrorPanel.tsx` shows an error of permit-js.
-- `src/lib/selection.ts`: the user, tenant and login method in the address of a page.
+- `src/lib/selection.ts`: the user, tenant, login method and scope in the address of a page.
 - `scripts/setup.ts` and `src/setup/`: the setup: the JWKS (`jwks.ts`), the policy, tenants and demo users (`seed.ts`), the Elements (`elements.ts`), and Erin's invitation (`invitation.ts`).
 - `src/lib/jwt.ts`: the signing key, its JWKS, and the user JWTs.
 - `src/app/api/elements/login/route.ts`: the login route of the cookie, bearer and header methods.
 - `src/app/api/elements/login/private/route.ts`: the login route of the private browser method.
-- `src/lib/elements-server.ts`: the login both routes ask Permit for.
+- `src/app/api/approvals/route.ts`: prepares an approval for the Operation Approval element.
+- `src/lib/elements-server.ts`: the login both routes ask Permit for, and the check of the user and tenant.
 - `src/lib/app-session.ts`: finds the user a JWT names, for those routes.
 - `src/lib/oidc-browser.ts`, `src/lib/oidc-server.ts` and `src/lib/oidc-user.ts`: the OIDC sign-in in the browser, the ID token's verification on the server, and the user's sync to Permit. `src/components/OidcCallback.tsx` is the callback page.
 - `src/lib/permit.ts`: the Permit SDK client and the PDP checks.
-- `src/lib/personas.ts`: the demo users, tenants, roles and permissions.
+- `src/lib/personas.ts`: the demo users, tenants, documents, roles and permissions.
 - `e2e/`: the browser test and the stand-ins it runs against (see [Tests in the browser](#tests-in-the-browser)).
 
 ## Screenshots
 
-The elements, taken against a local Permit with a device scale factor of 2, before the demo had Erin, Olivia, the second tenant and the form to add a user.
+The elements, taken against a local Permit with a device scale factor of 2. Most are from before the demo had Erin, Olivia, the second tenant and the form to add a user.
 
 User Management as Alice, who may change Bob's and Carol's roles but not her own:
 
@@ -187,6 +194,14 @@ Access Request as Carol:
 Carol's request in User Management, as Alice reviews it with the editor role picked:
 
 ![Carol's access request in the User Management element, with Approve and Deny](screenshots/admin-review-access-request.png)
+
+Operation Approval as Carol, who wants to delete a document:
+
+![The Operation Approval element as Carol, with her reason and the Request Approval button](screenshots/viewer-operation-approval.png)
+
+Her request in Approval Management, as Alice sees it:
+
+![Carol's request in the Approval Management element, with Approve and Deny](screenshots/admin-approval-management.png)
 
 Audit Logs as Alice. It is empty here: the local Permit these were taken against does not run the service that stores the PDP's decision logs.
 
@@ -221,17 +236,17 @@ The tests sign and verify real JWTs, run the OIDC sign-in (PKCE, state, nonce an
 
 `pnpm test:e2e` builds the app, starts its standalone server on http://localhost:4310, and opens it in Chromium, Firefox and WebKit with Playwright. It needs no Permit account; three stand-ins play the other parts:
 
-- `e2e/permit-stub.ts`, on port 4311, for Permit's API and the PDP. It creates the signing key, and answers the API key's environment, the logins, the logout, the user sync, the invitations and the bulk check. It logs users in and out the way Permit does: with a one-time token, a session cookie, the error page's URL for a user it refuses, and a logout page that tells permit-js that the session has ended.
+- `e2e/permit-stub.ts`, on port 4311, for Permit's API and the PDP. It creates the signing key, and answers the API key's environment, the logins, the logout, the user sync, the invitations, the reviewers of approvals and the bulk check. It logs users in and out the way Permit does: with a one-time token, a session cookie, the error page's URL for a user it refuses, and a logout page that tells permit-js that the session has ended.
 - `e2e/embed-stub.ts`, on port 4313, for the site that serves the Elements: a placeholder for each element, which shows whose session the browser has or whose token the page gave it, and the error page.
 - `e2e/oidc-stub.ts`, on port 4312, for an OIDC provider such as Auth0.
 
 Setup does not run. The tests:
 
 - `e2e/login-methods.spec.ts` logs in with each login method, and checks how the JWT was sent and that the element has the user's session. With the private browser method, it gets one without a cookie, on the next page and in dark mode too.
-- `e2e/session.spec.ts` logs out, also after a reload, a refused login and a logout that failed, switches the tenant, and checks that one login serves all element pages, with `mount()` and with `elementUrl()`.
+- `e2e/session.spec.ts` logs out, also after a reload, a refused login and a logout that failed, switches the tenant, reads `isConnected`, and checks that one login serves all element pages, with `mount()` and with `elementUrl()`.
 - `e2e/invitation.spec.ts` accepts an invitation, and is refused with 400, 401, 403, 404 and 422.
 - `e2e/errors.spec.ts` checks what the error panel shows for refused logins, Permit's error page included.
-- `e2e/pages.spec.ts` opens every element page as Alice, Bob and Carol, and checks the iframe's address, the PDP's answers, and dark mode.
+- `e2e/pages.spec.ts` opens every element page as Alice, Bob and Carol, and checks the iframe's address, the PDP's answers, access to one document, the approval of an operation, and dark mode.
 - `e2e/oidc.spec.ts` signs in at the OIDC stub's sign-in page, and checks that the app synced the user with the viewer role, that the Elements login, the iframe and the PDP checks follow, and that **Sign out** ends the session.
 
 A test also fails when the browser logs an error or a request fails. Install the browsers once first with `pnpm exec playwright install chromium firefox webkit`.

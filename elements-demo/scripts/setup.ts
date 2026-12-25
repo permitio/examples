@@ -15,9 +15,9 @@ import { seedRequests } from '@/setup/seed';
  * 1. The app's JWT signing key (kept in JWT_SIGNING_KEY_PATH), and its public half as the
  *    environment's JWKS, so Permit can verify the frontendOnly logins. With OIDC_ISSUER and
  *    OIDC_CLIENT_ID set, the OIDC provider's signing keys too, so Permit accepts its ID tokens.
- * 2. The policy (a `document` resource, three roles), the tenants, and the demo users with their
- *    roles.
- * 3. The three Permit Elements.
+ * 2. The policy (a `document` resource, three roles in a tenant, two on a document), the tenants with
+ *    a document in each, and the demo users with their roles.
+ * 3. The Permit Elements.
  * 4. An invitation for each demo user who has no role yet.
  *
  * Every step can run again: the key is kept, and the API calls are upserts.

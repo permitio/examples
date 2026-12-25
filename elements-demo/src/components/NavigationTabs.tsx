@@ -9,7 +9,7 @@ import { hrefWith } from '@/lib/selection';
 export function NavigationTabs({ active }: { active: PageKey }) {
   const { selection } = useElementsSession();
   return (
-    <nav className="mb-6 flex gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800">
+    <nav className="mb-6 flex flex-wrap gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800">
       {PAGE_KEYS.map((key) => (
         <Link
           key={key}
