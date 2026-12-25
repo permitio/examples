@@ -1,4 +1,4 @@
-import { DOCUMENT_ACTIONS, ROLE_PERMISSIONS, ROLES, TENANT, type Persona } from '@/lib/personas';
+import { DOCUMENT_ACTIONS, ROLE_PERMISSIONS, ROLES, TENANTS, type Persona } from '@/lib/personas';
 import type { ApiRequest, EnvironmentScope } from '@/setup/permit-rest';
 
 const CONFLICT = [409] as const;
@@ -7,7 +7,7 @@ const capitalized = (word: string) => `${word.charAt(0).toUpperCase()}${word.sli
 
 /**
  * The policy and the demo data, in the order they must be written: the `document` resource, the
- * three roles with their permissions, the tenant, the users, then their roles. Each call is an
+ * three roles with their permissions, the tenants, the users, then their roles. Each call is an
  * upsert or treats "already exists" (409) as done, so setup can run again. A role that already
  * exists keeps the permissions it has.
  */
@@ -41,26 +41,30 @@ export function seedRequests(
       accept: CONFLICT,
     });
   }
-  requests.push({
-    method: 'POST',
-    path: `${facts}/tenants`,
-    body: { key: TENANT.key, name: TENANT.name },
-    accept: CONFLICT,
-  });
-  for (const { key, email, firstName, lastName } of personas) {
+  for (const { key, name } of TENANTS) {
+    requests.push({
+      method: 'POST',
+      path: `${facts}/tenants`,
+      body: { key, name },
+      accept: CONFLICT,
+    });
+  }
+  for (const { key, firstName, lastName } of personas) {
     requests.push({
       method: 'PUT',
       path: `${facts}/users/${encodeURIComponent(key)}`,
-      body: { key, email, first_name: firstName, last_name: lastName },
+      body: { key, email: key, first_name: firstName, last_name: lastName },
     });
   }
-  for (const { key, role } of personas) {
-    requests.push({
-      method: 'POST',
-      path: `${facts}/role_assignments`,
-      body: { user: key, role, tenant: TENANT.key },
-      accept: CONFLICT,
-    });
+  for (const { key, roles } of personas) {
+    for (const [tenant, role] of Object.entries(roles)) {
+      requests.push({
+        method: 'POST',
+        path: `${facts}/role_assignments`,
+        body: { user: key, role, tenant },
+        accept: CONFLICT,
+      });
+    }
   }
   return requests;
 }

@@ -1,7 +1,14 @@
 import { createPrivateKey, createPublicKey, type JsonWebKey } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { calculateJwkThumbprint, exportJWK, generateKeyPair, importJWK, SignJWT } from 'jose';
+import {
+  calculateJwkThumbprint,
+  exportJWK,
+  generateKeyPair,
+  importJWK,
+  jwtVerify,
+  SignJWT,
+} from 'jose';
 import { z } from 'zod';
 import { JWT_AUDIENCE, JWT_ISSUER } from '@/lib/jwt-claims';
 
@@ -57,14 +64,17 @@ export function publicJwks({ kid, privateJwk }: SigningKey): { keys: JsonWebKey[
   return { keys: [{ ...publicJwk, kid, alg: ALGORITHM, use: 'sig' }] };
 }
 
-/** A JWT for a user, as an identity provider would issue it after sign-in. */
+/**
+ * A JWT for a user, as an identity provider would issue it after sign-in. A demo user's key is
+ * their email address. Permit accepts an invitation only from a user whose email is verified.
+ */
 export async function signUserJwt(
   key: SigningKey,
   userKey: string,
   now: Date = new Date(),
 ): Promise<string> {
   const privateKey = await importJWK(key.privateJwk, ALGORITHM);
-  return new SignJWT({})
+  return new SignJWT({ email: userKey, email_verified: true })
     .setProtectedHeader({ alg: ALGORITHM, typ: 'JWT', kid: key.kid })
     .setSubject(userKey)
     .setIssuer(JWT_ISSUER)
@@ -72,4 +82,18 @@ export async function signUserJwt(
     .setIssuedAt(now)
     .setExpirationTime(Math.floor(now.getTime() / 1000) + TOKEN_LIFETIME_SECONDS)
     .sign(privateKey);
+}
+
+/**
+ * The user of a JWT the app signed. Throws when the JWT has expired, or was signed with another key
+ * or for another issuer or audience.
+ */
+export async function verifyUserJwt(key: SigningKey, token: string): Promise<string> {
+  const publicKey = createPublicKey(createPrivateKey({ key: key.privateJwk, format: 'jwk' }));
+  const { payload } = await jwtVerify(token, publicKey, {
+    algorithms: [ALGORITHM],
+    issuer: JWT_ISSUER,
+    audience: JWT_AUDIENCE,
+  });
+  return z.string().min(1).parse(payload.sub);
 }

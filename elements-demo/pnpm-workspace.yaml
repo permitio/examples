@@ -2,8 +2,9 @@ engineStrict: true
 ignoreScripts: true
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
-  # Permit's own SDK, so new releases need no waiting period.
+  # Permit's own SDKs, so new releases need no waiting period.
   - permitio
+  - '@permitio/permit-js'
 pmOnFail: error
 savePrefix: ''
 autoInstallPeers: false

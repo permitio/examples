@@ -34,6 +34,8 @@ export const ELEMENT_CONFIGS: Readonly<Record<ElementKey, ElementConfig>> = {
       configureType: 'RBAC',
       isShowUserEmail: 1,
       isShowUserFullName: 1,
+      // The form to add a user, and the text of its button.
+      isShowUserField: 1,
       actionButtonText: 'Add User',
       multiRoleSupport: 'single',
       emailNotifications: 0,

@@ -1,34 +1,28 @@
+import type { DeploymentOptions } from '@permitio/permit-js';
 import { connection } from 'next/server';
-import { elementsSettings, oidcSettings, signingKeyPath } from '@/lib/env';
+import { deploymentSettings, oidcSettings, signingKeyPath } from '@/lib/env';
 import { describeError } from '@/lib/http';
 import { readSigningKey } from '@/lib/jwt';
 import type { OidcClientSettings } from '@/lib/oidc';
 import { getEnvironmentId } from '@/lib/permit';
 
-/** What the browser needs to log in to the Elements and load them. */
+/** What the browser needs to log in to the Elements and show them. */
 export interface ElementsContext {
-  /** The environment id, or null when Permit could not be asked for it. */
-  envId: string | null;
-  embedUrl: string;
-  apiUrl: string;
+  envId: string;
+  /** The addresses of Permit, in one object that every call of permit-js gets. */
+  deployment: DeploymentOptions;
   /** The key id of the app's signing key, or null when setup has not created it. */
   kid: string | null;
   /** The OIDC provider users may sign in with, or null when the sign-in is not configured. */
   oidc: OidcClientSettings | null;
 }
 
+/** What a page needs that calls permit-js without a login. */
+export type PermitEnvironment = Pick<ElementsContext, 'envId' | 'deployment'>;
+
 function oidcClientSettings(): OidcClientSettings | null {
   const settings = oidcSettings();
   return settings === null ? null : { issuer: settings.issuer, clientId: settings.clientId };
-}
-
-async function environmentId(): Promise<string | null> {
-  try {
-    return await getEnvironmentId();
-  } catch (error) {
-    console.error(`[elements] Could not read the environment id: ${describeError(error)}`);
-    return null;
-  }
 }
 
 function signingKeyId(): string | null {
@@ -40,13 +34,27 @@ function signingKeyId(): string | null {
   }
 }
 
-/** Read per request: the settings come from the environment, not from the build. */
-export async function loadElementsContext(): Promise<ElementsContext> {
+async function environmentId(): Promise<string | null> {
+  try {
+    return await getEnvironmentId();
+  } catch (error) {
+    console.error(`[elements] Could not read the environment id: ${describeError(error)}`);
+    return null;
+  }
+}
+
+/**
+ * Read per request: the settings come from the environment, not from the build. Null when Permit
+ * could not be asked for the environment's id.
+ */
+export async function loadElementsContext(): Promise<ElementsContext | null> {
   await connection();
+  const envId = await environmentId();
+  if (envId === null) return null;
   return {
-    envId: await environmentId(),
+    envId,
+    deployment: deploymentSettings(),
     kid: signingKeyId(),
     oidc: oidcClientSettings(),
-    ...elementsSettings(),
   };
 }

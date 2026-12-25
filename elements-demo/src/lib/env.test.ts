@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  elementsSettings,
+  deploymentSettings,
   oidcSettings,
   permitSettings,
   required,
@@ -34,23 +34,25 @@ describe('permitSettings', () => {
   });
 });
 
-describe('elementsSettings', () => {
+describe('deploymentSettings', () => {
   it("defaults to Permit's cloud", () => {
-    expect(elementsSettings({})).toEqual({
+    expect(deploymentSettings({})).toEqual({
+      permitApiUrl: 'https://api.permit.io',
       embedUrl: 'https://embed.permit.io',
-      apiUrl: 'https://api.permit.io',
     });
   });
 
   it('uses PERMIT_API_URL for the browser unless PERMIT_ELEMENTS_API_URL is set', () => {
-    expect(elementsSettings({ PERMIT_API_URL: 'http://api.test' }).apiUrl).toBe('http://api.test');
+    expect(deploymentSettings({ PERMIT_API_URL: 'http://api.test' }).permitApiUrl).toBe(
+      'http://api.test',
+    );
     expect(
-      elementsSettings({
+      deploymentSettings({
         PERMIT_API_URL: 'http://host.docker.internal:8000',
         PERMIT_ELEMENTS_API_URL: 'http://localhost:8000/',
         PERMIT_ELEMENTS_URL: 'http://localhost:3000/embed/',
       }),
-    ).toEqual({ embedUrl: 'http://localhost:3000/embed', apiUrl: 'http://localhost:8000' });
+    ).toEqual({ permitApiUrl: 'http://localhost:8000', embedUrl: 'http://localhost:3000/embed' });
   });
 });
 

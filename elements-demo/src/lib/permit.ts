@@ -1,6 +1,6 @@
 import { ApiKeyLevel, Permit } from 'permitio';
 import { permitSettings } from '@/lib/env';
-import { DOCUMENT_ACTIONS, TENANT, type DocumentAction } from '@/lib/personas';
+import { DOCUMENT_ACTIONS, type DocumentAction } from '@/lib/personas';
 
 let client: Permit | undefined;
 
@@ -33,16 +33,19 @@ export function getEnvironmentId(): Promise<string> {
 export type DocumentPermissions = Record<DocumentAction, boolean>;
 
 /**
- * What the user may do to a document in the demo tenant, asked of the PDP in one bulk call. The PDP
- * logs each decision, so these checks are what the Audit Logs element lists.
+ * What the user may do to a document in the tenant, asked of the PDP in one bulk call. The PDP logs
+ * each decision, so these checks are what the Audit Logs element lists.
  */
-export async function documentPermissions(user: string): Promise<DocumentPermissions> {
+export async function documentPermissions(
+  user: string,
+  tenant: string,
+): Promise<DocumentPermissions> {
   // Permit check: one decision per document action
   const decisions = await getPermit().bulkCheck(
     DOCUMENT_ACTIONS.map((action) => ({
       user,
       action,
-      resource: { type: 'document', tenant: TENANT.key },
+      resource: { type: 'document', tenant },
     })),
   );
   return {

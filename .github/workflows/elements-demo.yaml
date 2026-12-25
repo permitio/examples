@@ -156,9 +156,9 @@ jobs:
           package-manager-cache: false
       - name: Install locked tools without lifecycle scripts
         run: pnpm install --frozen-lockfile --ignore-scripts
-      - name: Install Chromium for Playwright
-        run: pnpm exec playwright install --with-deps chromium
-      # The app's production build against e2e/permit-stub.ts: no Permit key, no network.
+      - name: Install Chromium, Firefox and WebKit for Playwright
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
+      # The app's production build against the stand-ins in e2e/: no Permit key, no network.
       - name: Run the browser test
         run: pnpm test:e2e
       - name: Upload the report, traces and screenshots

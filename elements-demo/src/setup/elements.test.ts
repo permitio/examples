@@ -14,6 +14,13 @@ describe('ELEMENT_CONFIGS', () => {
     expect(levels.toSorted()).toEqual([...ROLES].toSorted());
   });
 
+  it('gives User Management its form to add a user', () => {
+    expect(ELEMENT_CONFIGS[ELEMENTS.userManagement].settings).toMatchObject({
+      isShowUserField: 1,
+      actionButtonText: 'Add User',
+    });
+  });
+
   it('lets only admins read the audit log', () => {
     expect(ELEMENT_CONFIGS[ELEMENTS.auditLogs].roles_to_levels).toEqual({ LEVEL_1: ['admin'] });
   });
