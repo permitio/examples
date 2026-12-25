@@ -81,10 +81,20 @@ describe('permit-fe-sdk against /api/permissions', () => {
   /** The real permit-fe-sdk client, loading the UI's checks (client/lib/permit.ts). */
   async function loadAs(user: string, documentIds: string[] = []) {
     const permit = Permit({ loggedInUser: user, backendUrl: `${server.baseUrl}/api/permissions` });
-    permit.reset();
     await permit.loadLocalStateBulk(uiChecks(documentIds));
     return permit;
   }
+
+  it('keeps concurrent users’ flags separate', async () => {
+    const [lisa, emma] = await Promise.all([
+      loadAs('lisa@example.com'),
+      loadAs('emma@example.com'),
+    ]);
+    expect(lisa.check('list-documents', 'Category:finance')).toBe(true);
+    expect(emma.check('list-documents', 'Category:finance')).toBe(false);
+    expect(lisa.getCaslJson()).toHaveLength(uiChecks([]).length);
+    expect(emma.getCaslJson()).toHaveLength(uiChecks([]).length);
+  });
 
   it('stores the answers for exact instances', async () => {
     const permit = await loadAs('lisa@example.com', ['budget_report', 'salary_report']);

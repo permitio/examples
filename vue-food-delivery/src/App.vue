@@ -18,7 +18,7 @@ const user = useUserStore();
 
 /** Asks what the current user may do, then loads only the lists they may read. */
 const reload = async () => {
-  await abilities.refresh();
+  if (!(await abilities.refresh())) return;
   const { permit } = abilities;
   await Promise.all([
     permit.check('read', 'Meal', {}) ? meals.refresh() : meals.clear(),

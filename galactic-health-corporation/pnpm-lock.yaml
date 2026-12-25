@@ -181,9 +181,6 @@ settings:
   autoInstallPeers: false
   excludeLinksFromLockfile: false
 
-overrides:
-  permit-fe-sdk>axios: 1.22.0
-
 importers:
 
   .:
@@ -225,8 +222,8 @@ importers:
         specifier: 16.5.1
         version: 16.5.1(@playwright/test@1.66.0)(@types/node@24.19.5)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       permit-fe-sdk:
-        specifier: 1.7.2
-        version: 1.7.2(debug@4.4.3)
+        specifier: 2.0.0
+        version: 2.0.0(debug@4.4.3)
       permitio:
         specifier: 3.1.0
         version: 3.1.0(debug@4.4.3)
@@ -2258,8 +2255,9 @@ packages:
     resolution: {integrity: sha512-gDKb8aZMDeD/tZWs9P6+q0J9Mwkdl6xMV8TjnGP3qJVJ06bdMgkbBlLU8IdfOsIsFz2BW1rNVT3XuNEl8zPAvw==}
     engines: {node: '>=8'}
 
-  permit-fe-sdk@1.7.2:
-    resolution: {integrity: sha512-07ISrm4vRpvnDKFQjVslP/qxsYiVhzWmfYR7kX1SM6ZnZkg2bpT/Oj1oq29L/tUtneX5kfgMs6LDRH3SbScOMg==}
+  permit-fe-sdk@2.0.0:
+    resolution: {integrity: sha512-wRgvpzbSBH9Qce6KgLaE6vQs5K038CEr/LpVq407c1VNzLHshU1UYOTwHevcHio1GwD2wHMsr1lFWS8R9sJ72A==}
+    engines: {node: ^22.13.0 || ^24.0.0 || >=26.0.0}
 
   permitio@3.1.0:
     resolution: {integrity: sha512-19IJvuOS4GYhUjBri1B5YE4vSwkclsHule5ieitHt9cGiUhBfIvUkfy005g4BH6dFUpD8SqWGoRR9++9WQOgNw==}
@@ -4044,7 +4042,7 @@ snapshots:
 
   path-type@4.0.0: {}
 
-  permit-fe-sdk@1.7.2(debug@4.4.3):
+  permit-fe-sdk@2.0.0(debug@4.4.3):
     dependencies:
       axios: 1.22.0(debug@4.4.3)
     transitivePeerDependencies:

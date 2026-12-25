@@ -182,6 +182,32 @@ test("Bob, a beneficiary of Alice's account, sends a small transfer but cannot r
   await expectTransaction(page, description, '-£500.00');
 });
 
+test('switching back waits for fresh account permissions', async ({ page, baseURL }) => {
+  await signIn(page, baseURL, BOB);
+  await openAccountPage(page, BOB);
+  const review = page.getByRole('button', { name: 'Review Wire Transfers' });
+  await expect(review).toBeVisible();
+
+  let release = () => {};
+  const pending = new Promise<void>((resolve) => (release = resolve));
+  const permissions = '**/account/api/frontend-permissions/**';
+  await page.route(permissions, async (route) => {
+    await pending;
+    await route.continue();
+  });
+  try {
+    for (const label of [`${ALICE} (beneficiary)`, `${BOB} (owner)`]) {
+      const requested = page.waitForRequest(permissions);
+      await switchAccount(page, label);
+      await requested;
+    }
+    await expect(review).toHaveCount(0);
+  } finally {
+    release();
+  }
+  await expect(review).toBeVisible();
+});
+
 test("Carol, a member of Alice's account, sees its balance but not its transactions", async ({
   page,
   baseURL,

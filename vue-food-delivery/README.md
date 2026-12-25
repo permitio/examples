@@ -83,7 +83,9 @@ Components then read the stored answers with `permit.value.check(action, resourc
 
 The **Fulfill** button and the assign rider form in the same component follow this pattern with the `fulfill` and `assign-rider` actions; `src/components/ManageMeals.vue` and `src/views/CustomerView.vue` do the same for meals and the cart.
 
-`permit-fe-sdk` keeps its answers in one module-wide state that Vue cannot track, so the store loads a new client for each user, one load at a time, and only then replaces the client it exposes. That replacement re-renders every component that checks. It also turns the answers into a CASL ability (`getCaslJson()` into `createMongoAbility()`), which the sidebar reads with `ability.can(action, resource)`.
+With `permit-fe-sdk` 2.0.0, each client has its own cache. On refresh the store starts with no
+grants and loads a new client for the current user. It ignores late answers from older requests.
+The sidebar reads a CASL ability built from the same client's `getCaslJson()` rules.
 
 **Frontend checks hide controls; they do not enforce.** `permit.check()` in the browser reads an answer the server already gave, and anyone can call the API directly. Keep the server check on every route.
 
@@ -160,8 +162,6 @@ Switched to `rider1` on the same page, the cart is gone:
 ## Dependencies
 
 The UI uses PrimeVue 4.5, the last MIT-licensed PrimeVue release. PrimeVue 5 ships under a commercial license that requires a license key.
-
-`pnpm-workspace.yaml` overrides two transitive dependencies to versions that fix open advisories: `permit-fe-sdk`'s axios, and the `help-me` that `permitio` pulls in through `pino-pretty`.
 
 ## Checks
 

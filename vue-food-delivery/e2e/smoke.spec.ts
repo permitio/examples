@@ -81,6 +81,35 @@ const tab = (page: Page, name: string) => page.getByRole('tab', { name, exact: t
 const panel = (page: Page, name: string) => page.getByRole('tabpanel', { name, exact: true });
 
 test.describe('the sidebar', () => {
+  test('a late rider response leaves customer controls intact', async ({ page }) => {
+    await openAs(page, 'customer1', '/customer');
+    let release = () => {};
+    const pending = new Promise<void>((resolve) => (release = resolve));
+    const rider = '**/api/abilities?user=rider1';
+    await page.route(rider, async (route) => {
+      await pending;
+      await route.continue();
+    });
+    const late = abilitiesLoaded(page, 'rider1');
+    try {
+      const requested = page.waitForRequest(rider);
+      await page.getByRole('combobox').click();
+      await page.getByRole('option', { name: 'rider1', exact: true }).click();
+      await requested;
+      await expect(button(page, 'Order Now')).toHaveCount(0);
+      const loaded = abilitiesLoaded(page, 'customer1');
+      await page.getByRole('combobox').click();
+      await page.getByRole('option', { name: 'customer1', exact: true }).click();
+      await loaded;
+      await expectSidebar(page, 'customer1');
+    } finally {
+      release();
+    }
+    await late;
+    await expectSidebar(page, 'customer1');
+    await expect(button(page, 'Order Now')).toBeVisible();
+  });
+
   for (const user of USERS) {
     test(`lists what ${user} may and may not do`, async ({ page }) => {
       await openAs(page, user, '/customer');

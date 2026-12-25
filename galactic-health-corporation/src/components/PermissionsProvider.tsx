@@ -18,14 +18,26 @@ const FEATURES = [
  */
 export function PermissionsProvider({ children }: { children: ReactNode }) {
   const userId = useUserContext().loggedInUser?.id;
+  return (
+    <MemberPermissions key={userId} userId={userId}>
+      {children}
+    </MemberPermissions>
+  );
+}
+
+function MemberPermissions({
+  children,
+  userId,
+}: {
+  children: ReactNode;
+  userId: string | undefined;
+}) {
   const [ability] = useState(() => createMongoAbility());
 
   useEffect(() => {
     if (userId === undefined) return undefined;
     let active = true;
     const permit = Permit({ loggedInUser: userId, backendUrl: '/api/permissions' });
-    // The SDK keeps its answers in module state; start clean for this member.
-    permit.reset();
     // Permit check: POST /api/permissions runs one bulk check for every feature.
     permit.loadLocalStateBulk(FEATURES).then(
       () => {

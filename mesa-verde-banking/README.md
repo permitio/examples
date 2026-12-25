@@ -7,7 +7,9 @@ A banking app whose accounts, transactions and wire transfers are authorized by 
 ## What it shows
 
 - **Multi-tenant RBAC.** Each account is a Permit tenant. A user who signs in for the first time gets an account of their own, as its `AccountOwner`. Owners can add `AccountBeneficiary` and `AccountMember` users to their account.
-- **Feature toggling in the UI.** The account page asks for five decisions in one bulk check (with `permit-fe-sdk`) and shows only the buttons the user may use.
+- **Feature toggling in the UI.** The account page creates a new `permit-fe-sdk` 2.0.0 client
+  for each user and account. It asks for five decisions in one bulk check and shows only
+  the buttons the user may use.
 - **Fine-grained wire transfers**, checked in two steps:
   1. `create` on `Wire_Transfer`, with the amount as a resource attribute. Owners may send any amount; beneficiaries up to £1,000 (the `Small_Wire` resource set). A denied transfer becomes a `Wire_Transfer` instance with the owner as its `_Reviewer_`, and the user asks for approval in the Operation Approval element.
   2. `create` on `Transaction`, with the user's current `location` and `strongAuth` as user attributes. Owners whose location matches the `country` of their registered address (`Safe_Owners`) may send any amount, other owners (`Unsafe_Owners`) up to £1,000, and owners who entered a one-time code (`Strong_Auth_Owners`) any amount. A denied transfer gets a one-time code from Better Auth's email-OTP plugin, and the user sends it again with the code.

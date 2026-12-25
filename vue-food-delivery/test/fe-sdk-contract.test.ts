@@ -19,12 +19,19 @@ const CHECKS = [
 /** The real permit-fe-sdk client, pointed at the in-process server's abilities endpoint. */
 async function loadAs(user: string) {
   const permit = Permit({ loggedInUser: user, backendUrl: `${server.baseUrl}/api/abilities` });
-  permit.reset();
   await permit.loadLocalStateBulk(CHECKS);
   return permit;
 }
 
 describe('permit-fe-sdk against /api/abilities', () => {
+  it('isolates simultaneous requests for two users', async () => {
+    const [vendor, rider] = await Promise.all([loadAs('vendor1'), loadAs('rider1')]);
+    expect(vendor.check('deliver', 'Order')).toBe(false);
+    expect(rider.check('deliver', 'Order')).toBe(true);
+    expect(rider.getCaslJson()).toHaveLength(CHECKS.length);
+    expect(vendor.getCaslJson()).toHaveLength(CHECKS.length);
+  });
+
   it('stores the answers the server gives for the user', async () => {
     const permit = await loadAs('rider1');
 

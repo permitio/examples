@@ -81,6 +81,32 @@ test('switching users while the page still loads shows the new user its own flag
   await expect(page.getByRole('button', { name: 'Edit Budget Report 2024' })).toBeVisible();
 });
 
+test('switching back waits for fresh flags before showing admin controls', async ({ page }) => {
+  await signInAs(page, 'admin@example.com', '/categories/finance');
+  const add = page.getByRole('button', { name: 'Add Member' });
+  await expect(add).toBeVisible();
+
+  let release = () => {};
+  const pending = new Promise<void>((resolve) => (release = resolve));
+  const permissions = '**/api/permissions?**';
+  await page.route(permissions, async (route) => {
+    await pending;
+    await route.continue();
+  });
+  try {
+    for (const user of ['lisa@example.com', 'admin@example.com']) {
+      const requested = page.waitForRequest(permissions);
+      await page.getByLabel('Signed in as').selectOption(user);
+      await requested;
+    }
+    await expect(page.getByText('Loading permissions...')).toBeVisible();
+    await expect(add).toHaveCount(0);
+  } finally {
+    release();
+  }
+  await expect(add).toBeVisible();
+});
+
 test('an editor creates and edits documents in Finance only', async ({ page }) => {
   await signInAs(page, 'lisa@example.com', '/categories/finance');
   await expect(flag(page, 'create-document')).toHaveAttribute('data-on', 'true');
