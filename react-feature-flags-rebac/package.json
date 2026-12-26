@@ -11,7 +11,7 @@
     "#tools/*": "./tools/*.ts"
   },
   "scripts": {
-    "dev": "node --watch-path=server --watch-path=shared --env-file-if-exists=.env server/dev.ts",
+    "dev": "node --watch-path=server --watch-path=shared server/dev.ts",
     "build": "vite build",
     "start": "node server/index.ts",
     "seed": "node --env-file-if-exists=.env setup/setup.ts",
