@@ -85,4 +85,13 @@ describe('elementsDeployment', () => {
       }),
     ).toEqual({ permitApiUrl: 'http://localhost:8000', embedUrl: 'http://localhost:3000/embed' });
   });
+
+  it('leaves the API address out when only PERMIT_ELEMENTS_URL is set, so login() reports it', () => {
+    expect(
+      elementsDeployment({
+        PERMIT_API_URL: 'http://host.docker.internal:8000',
+        PERMIT_ELEMENTS_URL: 'http://localhost:3000',
+      }),
+    ).toEqual({ embedUrl: 'http://localhost:3000' });
+  });
 });

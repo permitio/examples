@@ -80,11 +80,11 @@ export function webhookSecret(env: Env = process.env): string | undefined {
 /**
  * Permit's addresses as the browser reaches them. An address that isn't set stays undefined, and
  * the Elements SDK uses Permit's cloud. A default here would hide that another deployment has only
- * one of its two addresses, which `login()` reports.
+ * one of its two addresses, which `login()` reports. With neither address set, PERMIT_API_URL goes
+ * to the SDK, so that `login()` reports it when it is another deployment's.
  */
 export function elementsDeployment(env: Env = process.env): DeploymentOptions {
-  return {
-    permitApiUrl: read(env, 'PERMIT_ELEMENTS_API_URL') ?? read(env, 'PERMIT_API_URL'),
-    embedUrl: read(env, 'PERMIT_ELEMENTS_URL'),
-  };
+  const embedUrl = read(env, 'PERMIT_ELEMENTS_URL');
+  const fallback = embedUrl === undefined ? read(env, 'PERMIT_API_URL') : undefined;
+  return { permitApiUrl: read(env, 'PERMIT_ELEMENTS_API_URL') ?? fallback, embedUrl };
 }
