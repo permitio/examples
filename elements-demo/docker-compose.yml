@@ -28,7 +28,8 @@ services:
       start_period: 10s
 
   # Creates the JWT signing key and publishes its JWKS to the environment, writes the policy, the
-  # tenant and the demo users, and configures the three Elements, then exits. Safe to run again.
+  # tenants and the demo users, configures the three Elements and invites Erin, then exits. Safe to
+  # run again.
   setup:
     build: { context: ., target: setup }
     environment: *permit-env

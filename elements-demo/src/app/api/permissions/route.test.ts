@@ -10,12 +10,8 @@ vi.mock('permitio', async (original) => ({
 const { GET } = await import('@/app/api/permissions/route');
 const idp = await fakeIdp({ issuer: 'https://permissions-route.test/' });
 
-const get = (user?: string) =>
-  GET(
-    new Request(
-      `http://app.test/api/permissions${user === undefined ? '' : `?user=${encodeURIComponent(user)}`}`,
-    ),
-  );
+const get = (query: Record<string, string>) =>
+  GET(new Request(`http://app.test/api/permissions?${new URLSearchParams(query).toString()}`));
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -24,7 +20,7 @@ beforeEach(() => {
 describe('GET /api/permissions', () => {
   it("answers the PDP's allows and denies for a demo user", async () => {
     fakeClient.bulkCheck.mockResolvedValue([true, false, false]);
-    const response = await get('carol@example.com');
+    const response = await get({ user: 'carol@example.com', tenant: 'default' });
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       user: 'carol@example.com',
@@ -33,15 +29,29 @@ describe('GET /api/permissions', () => {
   });
 
   it('refuses a user who is not a demo user, without asking the PDP', async () => {
-    expect((await get('mallory@example.com')).status).toBe(400);
-    expect((await get()).status).toBe(400);
+    const tenant = 'default';
+    expect((await get({ user: 'mallory@example.com', tenant })).status).toBe(400);
+    expect((await get({ tenant })).status).toBe(400);
     expect(fakeClient.bulkCheck).not.toHaveBeenCalled();
+  });
+
+  it('asks about the tenant that the query names, and refuses one that does not exist', async () => {
+    fakeClient.bulkCheck.mockResolvedValue([true, true, true]);
+    const user = 'bob@example.com';
+    await get({ user, tenant: 'east' });
+    const [checks] = fakeClient.bulkCheck.mock.calls[0] ?? [];
+    expect(checks).toContainEqual(
+      expect.objectContaining({ resource: { type: 'document', tenant: 'east' } }),
+    );
+    expect((await get({ user, tenant: 'west' })).status).toBe(400);
+    expect((await get({ user })).status).toBe(400);
+    expect(fakeClient.bulkCheck).toHaveBeenCalledOnce();
   });
 
   it('answers 502 when the PDP does not answer', async () => {
     fakeClient.bulkCheck.mockRejectedValue(new Error('connect ECONNREFUSED'));
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    const response = await get('alice@example.com');
+    const response = await get({ user: 'alice@example.com', tenant: 'default' });
     expect(response.status).toBe(502);
     expect(await response.json()).toEqual({ error: 'The PDP did not answer' });
     expect(log).toHaveBeenCalledWith(expect.stringContaining('ECONNREFUSED'));
@@ -51,7 +61,9 @@ describe('GET /api/permissions', () => {
 
 describe('GET /api/permissions for a user signed in with OIDC', () => {
   const getAs = (authorization: string) =>
-    GET(new Request('http://app.test/api/permissions', { headers: { authorization } }));
+    GET(
+      new Request('http://app.test/api/permissions?tenant=default', { headers: { authorization } }),
+    );
 
   beforeEach(() => {
     vi.stubGlobal('fetch', idp.fetch);

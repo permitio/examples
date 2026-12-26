@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 import {
   APP_URL,
+  EMBED_ERROR_PATH,
   OIDC_STUB_CLIENT_ID,
   OIDC_STUB_ISSUER,
   SIGNING_KEY_PATH,
@@ -10,11 +11,13 @@ import {
 } from '@e2e/stub-settings';
 
 const isCI = process.env['CI'] !== undefined;
+const viewport = { width: 1440, height: 900 };
 
 /**
- * The browser test: the app's production build, run against `e2e/permit-stub.ts` in place of Permit
- * and the PDP, and `e2e/oidc-stub.ts` in place of an OIDC provider such as Auth0. The app reads the
- * same variables as in Compose; only their values point at the stubs.
+ * The browser test: the app's production build, run against `e2e/permit-stub.ts` and
+ * `e2e/embed-stub.ts` in place of Permit and the PDP, and `e2e/oidc-stub.ts` in place of an OIDC
+ * provider such as Auth0. The app reads the same variables as in Compose; only their values point
+ * at the stubs.
  */
 export default defineConfig({
   testDir: 'e2e',
@@ -30,15 +33,20 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
-    },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport } },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'], viewport } },
+    { name: 'webkit', use: { ...devices['Desktop Safari'], viewport } },
   ],
   webServer: [
     {
       command: 'tsx e2e/oidc-stub.ts',
       url: `${OIDC_STUB_ISSUER}/.well-known/openid-configuration`,
+      reuseExistingServer: false,
+      stdout: 'pipe',
+    },
+    {
+      command: 'tsx e2e/embed-stub.ts',
+      url: `${STUB_EMBED_URL}${EMBED_ERROR_PATH}`,
       reuseExistingServer: false,
       stdout: 'pipe',
     },

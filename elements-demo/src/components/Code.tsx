@@ -1,7 +1,13 @@
-export function Code({ children }: { children: string }) {
+/** Code or JSON. With `file`, the content of that file of the app. */
+export function Code({ children, file }: { children: string; file?: string }) {
   return (
-    <pre className="mb-4 overflow-x-auto rounded bg-zinc-100 p-3 text-xs dark:bg-zinc-800">
-      <code>{children}</code>
-    </pre>
+    <figure className="mb-4">
+      {file === undefined ? null : (
+        <figcaption className="mb-1 font-mono text-xs text-zinc-500">{file}</figcaption>
+      )}
+      <pre className="overflow-x-auto rounded bg-zinc-100 p-3 text-xs dark:bg-zinc-800">
+        <code>{children.trimEnd()}</code>
+      </pre>
+    </figure>
   );
 }

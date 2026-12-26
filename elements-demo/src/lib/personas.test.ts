@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { findPersona, PERSONAS, personaFrom, ROLE_PERMISSIONS, ROLES } from '@/lib/personas';
+import { findPersona, mayOpenTenant, PERSONAS, ROLE_PERMISSIONS } from '@/lib/personas';
 
 describe('personas', () => {
-  it('has one demo user per role, each with a unique key', () => {
-    expect(PERSONAS.map(({ role }) => role)).toEqual([...ROLES]);
+  it('has a demo user for each case that the pages show', () => {
     expect(new Set(PERSONAS.map(({ key }) => key)).size).toBe(PERSONAS.length);
+    expect(PERSONAS.filter(({ isInvited }) => isInvited)).toHaveLength(1);
+    expect(PERSONAS.filter(({ hasExpiredJwt }) => hasExpiredJwt)).toHaveLength(1);
   });
 
   it('gives each role fewer permissions than the one above it', () => {
@@ -13,16 +14,21 @@ describe('personas', () => {
   });
 
   it('finds a demo user by key, and nobody else', () => {
-    expect(findPersona('carol@example.com')?.role).toBe('viewer');
+    expect(findPersona('carol@example.com')?.roles).toEqual({ default: 'viewer' });
     expect(findPersona('mallory@example.com')).toBeUndefined();
   });
 });
 
-describe('personaFrom', () => {
-  it('takes the named demo user, or falls back to the first', () => {
-    expect(personaFrom('bob@example.com').key).toBe('bob@example.com');
-    expect(personaFrom('mallory@example.com').key).toBe('alice@example.com');
-    expect(personaFrom(undefined).key).toBe('alice@example.com');
-    expect(personaFrom(['bob@example.com', 'carol@example.com']).key).toBe('alice@example.com');
+describe('mayOpenTenant', () => {
+  it('lets a demo user open only the tenants they have a role in', () => {
+    expect(mayOpenTenant('bob@example.com', 'east')).toBe(true);
+    expect(mayOpenTenant('carol@example.com', 'default')).toBe(true);
+    expect(mayOpenTenant('carol@example.com', 'east')).toBe(false);
+    expect(mayOpenTenant('alice@example.com', 'toString')).toBe(false);
+  });
+
+  it('lets a user of the OIDC provider open only the default tenant', () => {
+    expect(mayOpenTenant('auth0|123', 'default')).toBe(true);
+    expect(mayOpenTenant('auth0|123', 'east')).toBe(false);
   });
 });

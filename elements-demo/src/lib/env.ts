@@ -1,7 +1,9 @@
+import type { DeploymentOptions } from '@permitio/permit-js';
+
 /** Environment variables, as `process.env` holds them. */
 export type Env = Readonly<Record<string, string | undefined>>;
 
-export const DEFAULT_PERMIT_API_URL = 'https://api.permit.io';
+const DEFAULT_PERMIT_API_URL = 'https://api.permit.io';
 const DEFAULT_PDP_URL = 'http://localhost:7766';
 const DEFAULT_KEY_PATH = 'data/jwt-signing-key.json';
 const DEFAULT_ELEMENTS_URL = 'https://embed.permit.io';
@@ -47,13 +49,6 @@ export function signingKeyPath(env: Env = process.env): string {
   return read(env, 'JWT_SIGNING_KEY_PATH') ?? DEFAULT_KEY_PATH;
 }
 
-export interface ElementsSettings {
-  /** Where the browser loads the Elements iframes from. */
-  embedUrl: string;
-  /** The Permit API URL as the browser reaches it, passed to permit-js as `permitApiUrl`. */
-  apiUrl: string;
-}
-
 /** The OpenID Connect provider users may sign in with, besides the demo users. */
 export interface OidcSettings {
   /**
@@ -86,10 +81,14 @@ export function oidcSettings(env: Env = process.env): OidcSettings | null {
   return { issuer, clientId, jwksUrl: read(env, 'OIDC_JWKS_URL') };
 }
 
-export function elementsSettings(env: Env = process.env): ElementsSettings {
+/**
+ * Where the browser reaches Permit: the addresses that every call of permit-js gets. Permit's cloud
+ * by default. For another deployment, set both.
+ */
+export function deploymentSettings(env: Env = process.env): DeploymentOptions {
   const apiUrl = read(env, 'PERMIT_ELEMENTS_API_URL') ?? read(env, 'PERMIT_API_URL');
   return {
+    permitApiUrl: withoutTrailingSlash(apiUrl ?? DEFAULT_PERMIT_API_URL),
     embedUrl: withoutTrailingSlash(read(env, 'PERMIT_ELEMENTS_URL') ?? DEFAULT_ELEMENTS_URL),
-    apiUrl: withoutTrailingSlash(apiUrl ?? DEFAULT_PERMIT_API_URL),
   };
 }

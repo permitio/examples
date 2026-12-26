@@ -1,3 +1,4 @@
+import type { DeploymentOptions } from '@permitio/permit-js';
 import type { AccountRole } from '@/lib/accounts';
 
 /** The shapes the app's API routes answer with, shared by the routes and the browser code. */
@@ -42,6 +43,5 @@ export type TransferRefusal = { code: 'invalid_code'; error: string } | { code: 
 /** What the browser needs to show Permit Elements; null when Permit could not be reached. */
 export interface ElementsConfig {
   envId: string;
-  embedUrl: string;
-  apiUrl: string;
+  deployment: DeploymentOptions;
 }

@@ -1,7 +1,7 @@
 import type { IdTokenClaims } from '@/lib/oidc-server';
 import { NEW_USER_ROLE } from '@/lib/oidc';
 import { getPermit } from '@/lib/permit';
-import { TENANT } from '@/lib/personas';
+import { DEFAULT_TENANT } from '@/lib/personas';
 
 export interface SyncedUser {
   /** The Permit user key: the ID token's `sub`, the claim Permit reads the Elements user from. */
@@ -34,8 +34,8 @@ export async function syncOidcUser(claims: IdTokenClaims): Promise<SyncedUser> {
     ...(first_name === undefined ? {} : { first_name }),
     ...(last_name === undefined ? {} : { last_name }),
   });
-  const assigned = await permit.api.users.getAssignedRoles({ user: key, tenant: TENANT.key });
+  const assigned = await permit.api.users.getAssignedRoles({ user: key, tenant: DEFAULT_TENANT });
   if (assigned.length > 0) return { key, roles: assigned.map(({ role }) => role) };
-  await permit.api.users.assignRole({ user: key, role: NEW_USER_ROLE, tenant: TENANT.key });
+  await permit.api.users.assignRole({ user: key, role: NEW_USER_ROLE, tenant: DEFAULT_TENANT });
   return { key, roles: [NEW_USER_ROLE] };
 }

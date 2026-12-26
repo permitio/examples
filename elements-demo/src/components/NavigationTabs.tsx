@@ -1,14 +1,19 @@
-import Link from 'next/link';
-import { PAGE_KEYS, PAGES, type PageKey } from '@/lib/pages';
+'use client';
 
-/** The element pages, keeping the selected demo user. */
-export function NavigationTabs({ active, user }: { active: PageKey; user: string }) {
+import Link from 'next/link';
+import { useElementsSession } from '@/components/ElementsSession';
+import { PAGE_KEYS, PAGES, type PageKey } from '@/lib/pages';
+import { hrefWith } from '@/lib/selection';
+
+/** The element pages, keeping what the visitor picked. */
+export function NavigationTabs({ active }: { active: PageKey }) {
+  const { selection } = useElementsSession();
   return (
-    <nav className="mb-6 flex gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800">
+    <nav className="mb-6 flex flex-wrap gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800">
       {PAGE_KEYS.map((key) => (
         <Link
           key={key}
-          href={{ pathname: PAGES[key].href, query: { user } }}
+          href={hrefWith(PAGES[key].href, selection)}
           aria-current={key === active ? 'page' : undefined}
           className={
             key === active

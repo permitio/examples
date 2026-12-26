@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { SignOutButton } from '@/components/SignOutButton';
 import { currentUser } from '@/lib/current-user';
+import { elementsConfig } from '@/lib/elements-config';
 
 export async function Header() {
   const user = await currentUser();
@@ -13,7 +14,7 @@ export async function Header() {
       {user === null ? null : (
         <div className="flex items-center gap-4">
           <span className="text-slate-700">{user.email}</span>
-          <SignOutButton />
+          <SignOutButton elements={await elementsConfig()} />
         </div>
       )}
     </header>

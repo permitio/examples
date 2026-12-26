@@ -1,62 +1,50 @@
 'use client';
 
+import permit, { type ElementOptions, type ElementsError } from '@permitio/permit-js';
 import { Alert, Spin } from 'antd';
 import { useEffect, useState } from 'react';
 import { useAccount } from '@/components/AccountContext';
-import { elementUrl, type ElementKey } from '@/lib/elements';
-
-type LoginState = { status: 'loading' } | { status: 'ready' } | { status: 'failed'; error: string };
-
-function loginError(error: unknown): string {
-  if (typeof error === 'string') return error;
-  return error instanceof Error ? error.message : 'Permit Elements login failed';
-}
+import type { ElementKey } from '@/lib/elements';
 
 /**
- * One Permit Element in an iframe. It first logs the user into Elements for the account, with
+ * One Permit Element in an iframe. It first logs the user in to Elements for the account, with
  * permit-js's cookie login through the app's elements-login route, so the element acts as that user
- * in that tenant. permit-js is loaded only when an element opens.
+ * in that tenant. The login replaces the session of the account that was open before. The app shows
+ * one element at a time, so each one can log in for itself.
  */
 export function PermitElement({
   element,
   tenant,
   title,
-  options = {},
+  options,
 }: {
   element: ElementKey;
   tenant: string;
   title: string;
-  options?: Readonly<Record<string, string>>;
+  options?: Pick<ElementOptions, 'tenantKey' | 'resourceInstanceKey'>;
 }) {
   const { elements } = useAccount();
-  const [login, setLogin] = useState<{ key: string; state: LoginState } | null>(null);
-  const loginKey = `${tenant}#${elements?.apiUrl ?? ''}`;
+  const [login, setLogin] = useState<{ tenant: string; error?: ElementsError } | null>(null);
 
   useEffect(() => {
     if (elements === null) return undefined;
     let cancelled = false;
-    const settle = (state: LoginState) => {
-      if (!cancelled) setLogin({ key: loginKey, state });
-    };
-    import('@permitio/permit-js')
-      .then(async ({ default: permit, LoginMethod }) => {
-        // A session for another account would stay connected, so end it first.
-        await permit.elements.logout();
-        await permit.elements.login({
-          loginUrl: '/account/api/elements-login',
-          loginMethod: LoginMethod.cookie,
-          tenant,
-          permitApiUrl: elements.apiUrl,
-        });
-      })
+    permit.elements
+      .login({ loginUrl: '/account/api/elements-login', tenant, ...elements.deployment })
       .then(
-        () => settle({ status: 'ready' }),
-        (error: unknown) => settle({ status: 'failed', error: loginError(error) }),
+        () => {
+          if (!cancelled) setLogin({ tenant });
+        },
+        (error: ElementsError) => {
+          if (!cancelled) setLogin({ tenant, error });
+        },
       );
     return () => {
       cancelled = true;
+      // The session can be another account's until the next login is done.
+      setLogin(null);
     };
-  }, [elements, tenant, loginKey]);
+  }, [elements, tenant]);
 
   if (elements === null) {
     return (
@@ -67,15 +55,17 @@ export function PermitElement({
       />
     );
   }
-  const state: LoginState = login?.key === loginKey ? login.state : { status: 'loading' };
-  if (state.status === 'loading') return <Spin />;
-  if (state.status === 'failed') {
-    return <Alert type="error" title="Permit Elements did not load" description={state.error} />;
+  if (login?.tenant !== tenant) return <Spin />;
+  if (login.error !== undefined) {
+    return (
+      <Alert type="error" title="Permit Elements did not load" description={login.error.message} />
+    );
   }
+  const { envId, deployment } = elements;
   return (
     <iframe
       title={title}
-      src={elementUrl(elements.embedUrl, element, elements.envId, options)}
+      src={permit.elements.elementUrl({ element, envId, ...deployment, ...options })}
       className="h-full w-full border-0"
     />
   );

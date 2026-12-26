@@ -68,7 +68,9 @@ Setup cannot remove a webhook it registered on an earlier run (an environment AP
 
 ### Permit Elements
 
-The Elements are iframes that `@permitio/permit-js` logs in to through the app's `/account/api/elements-login` route. By default they load from Permit's cloud (`https://embed.permit.io`). For another Permit deployment, set `PERMIT_ELEMENTS_URL` to where it serves the Elements, and `PERMIT_ELEMENTS_API_URL` to its API URL as the browser reaches it (for example `http://localhost:8000` when `PERMIT_API_URL` is `http://host.docker.internal:8000`). When the Elements cannot load, the rest of the app still works.
+The Elements are iframes that `@permitio/permit-js` logs in to through the app's `/account/api/elements-login` route. Opening one logs the user in for the selected account, which replaces the session of the account before it. Log out ends the session.
+
+By default they load from Permit's cloud (`https://embed.permit.io`). For another Permit deployment, set both of its addresses: `PERMIT_ELEMENTS_URL`, where it serves the Elements, and `PERMIT_ELEMENTS_API_URL`, its API URL as the browser reaches it (for example `http://localhost:8000` when `PERMIT_API_URL` is `http://host.docker.internal:8000`). When the Elements cannot load, the rest of the app still works.
 
 ## Run it in dev mode
 
@@ -169,9 +171,9 @@ The tests run each API route against a real Better Auth with an in-memory databa
 
 ### Visual smoke test
 
-`e2e/smoke.e2e.ts` (Playwright, Chromium at 1440×900) signs in as each demo user and checks what their role lets them see and do: the sign-in page; Alice's owner actions and transactions; Bob's beneficiary actions in Alice's account, and a £500 transfer from it; Carol's member view of it (the balance, not the transactions, which the API refuses with 403); and the one-time code Dave needs for a £5,000 transfer from abroad. A browser console error or a failed request fails it too.
+`e2e/smoke.e2e.ts` (Playwright, Chromium at 1440×900) signs in as each demo user and checks what their role lets them see and do: the sign-in page; Alice's owner actions and transactions; Bob's beneficiary actions in Alice's account, and a £500 transfer from it; the users that the User Management element shows Bob for each of the two accounts, and the end of its session when he logs out; Carol's member view of it (the balance, not the transactions, which the API refuses with 403); and the one-time code Dave needs for a £5,000 transfer from abroad. A browser console error or a failed request fails it too.
 
-It needs no Permit account. `e2e/compose.yml` starts the Compose stack with a Permit mock (`e2e/permit-mock.ts`) in place of the PDP and the Permit API, which answers from `e2e/permit-fixture.json` with `main.tf`'s rules, and setup skips its Permit steps (`SETUP_SKIP_PERMIT=true`):
+It needs no Permit account. `e2e/compose.yml` starts the Compose stack with a Permit mock (`e2e/permit-mock.ts`) in place of the PDP, the Permit API and the User Management element, which answers from `e2e/permit-fixture.json` with `main.tf`'s rules, and setup skips its Permit steps (`SETUP_SKIP_PERMIT=true`):
 
 ```
 pnpm exec playwright install chromium
@@ -180,7 +182,7 @@ pnpm e2e
 docker compose -f docker-compose.yml -f e2e/compose.yml --env-file e2e/compose.env down -v
 ```
 
-`APP_PORT` changes the port for both. `pnpm e2e` passes against the regular stack on a real Permit environment too. When a test fails, its screenshot and trace are in `test-results/`; CI uploads them as an artifact.
+`APP_PORT` changes the port for both. `pnpm e2e --grep-invert 'Permit Elements'` passes against the regular stack on a real Permit environment too. When a test fails, its screenshot and trace are in `test-results/`; CI uploads them as an artifact.
 
 ## License
 
