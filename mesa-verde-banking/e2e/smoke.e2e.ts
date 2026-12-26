@@ -1,4 +1,4 @@
-import { expect, test as base, type Page } from '@playwright/test';
+import { expect, test as base, type Locator, type Page } from '@playwright/test';
 import { accountKeyFor, CURRENCY, demoBalance } from '@/lib/accounts';
 import { formatMoney } from '@/lib/format';
 import { DEMO_PASSWORD, PERSONAS } from '@/lib/personas';
@@ -23,6 +23,8 @@ const ACTIONS = [
   'Review Wire Transfers',
 ] as const;
 type Action = (typeof ACTIONS)[number];
+
+const PHONE = { width: 360, height: 740 };
 
 /** Requests that fail when the browser drops them on navigation, which is not an error. */
 const ABORTED = 'net::ERR_ABORTED';
@@ -112,6 +114,20 @@ async function expectTransaction(page: Page, description: string, amount: string
   await expect(row).toContainText(amount);
 }
 
+/** How many lines the text of an element takes. */
+async function lineCount(text: Locator): Promise<number> {
+  return text.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return new Set(Array.from(range.getClientRects(), (rect) => rect.top)).size;
+  });
+}
+
+/** How many pixels of an element's text are cut off at its side. */
+async function cutOffWidth(text: Locator): Promise<number> {
+  return text.evaluate((element) => element.scrollWidth - element.clientWidth);
+}
+
 async function sendTransfer(page: Page, to: string, amount: number, description: string) {
   await page.getByRole('button', { name: 'Send Wire Transfer', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Send Wire Transfer' });
@@ -155,6 +171,17 @@ test('Alice signs in with the form and, as owner, sees every owner action', asyn
   await expectTransaction(page, 'Dinner', '-£120.00');
   await expectTransaction(page, 'Car repair', '-£1,500.00');
   await expectTransaction(page, 'Concert tickets', '+£80.00');
+});
+
+test("Alice's account page fits a phone", async ({ page, baseURL }) => {
+  await page.setViewportSize(PHONE);
+  await signIn(page, baseURL, ALICE);
+  await openAccountPage(page, ALICE);
+  const header = page.getByRole('banner');
+  for (const text of ['MESA VERDE', 'Bank and Trust', ALICE]) {
+    expect(await lineCount(header.getByText(text)), `lines of "${text}"`).toBe(1);
+  }
+  expect(await cutOffWidth(header.getByText(ALICE)), 'cut-off width of the email').toBe(0);
 });
 
 test("Bob, a beneficiary of Alice's account, sends a small transfer but cannot review", async ({

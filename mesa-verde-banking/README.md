@@ -172,7 +172,7 @@ The tests run each API route against a real Better Auth with an in-memory databa
 
 ### Visual smoke test
 
-`e2e/smoke.e2e.ts` (Playwright, Chromium at 1440×900) signs in as each demo user and checks what their role lets them see and do: the sign-in page; Alice's owner actions and transactions; Bob's beneficiary actions in Alice's account, and a £500 transfer from it; the users that the User Management element shows Bob for each of the two accounts, and the end of its session when he logs out; Carol's member view of it (the balance, not the transactions, which the API refuses with 403); and the one-time code Dave needs for a £5,000 transfer from abroad. A browser console error or a failed request fails it too.
+`e2e/smoke.e2e.ts` (Playwright, Chromium at 1440×900) signs in as each demo user and checks what their role lets them see and do: the sign-in page; Alice's owner actions and transactions; Bob's beneficiary actions in Alice's account, and a £500 transfer from it; the users that the User Management element shows Bob for each of the two accounts, and the end of its session when he logs out; Carol's member view of it (the balance, not the transactions, which the API refuses with 403); the one-time code Dave needs for a £5,000 transfer from abroad; and that Alice's account page fits a phone. A browser console error or a failed request fails it too.
 
 It needs no Permit account. `e2e/compose.yml` starts the Compose stack with a Permit mock (`e2e/permit-mock.ts`) in place of the PDP, the Permit API and the User Management element, which answers from `e2e/permit-fixture.json` with `main.tf`'s rules, and setup skips its Permit steps (`SETUP_SKIP_PERMIT=true`):
 
