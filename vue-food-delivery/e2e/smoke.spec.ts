@@ -125,9 +125,11 @@ test.describe('the sidebar', () => {
   });
 
   for (const user of USERS) {
-    test(`lists what ${user} may and may not do`, async ({ page }) => {
-      await openAs(page, user, '/customer');
-      await expect(page.getByRole('link', { name: 'Customer' })).toBeVisible();
+    test(`lists what ${user} may and may not do, on every page`, async ({ page }) => {
+      for (const name of ['Customer', 'Rider', 'Vendor', 'Admin']) {
+        await openAs(page, user, `/${name.toLowerCase()}`);
+        await expect(page.getByRole('link', { name })).toHaveAttribute('aria-current', 'page');
+      }
     });
   }
 });
