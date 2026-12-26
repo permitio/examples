@@ -172,7 +172,7 @@ pnpm test
 
 `pnpm fix` applies the fixes both tools can make. Comments wrap at 100 columns: oxfmt rewraps JSDoc comments, and a local oxlint rule, `tools/comment-width.ts`, rewraps `//` comments.
 
-The tests serve the API in-process and replace the `permitio` client with a fake that answers from the demo policy, so they need neither a PDP nor a Permit account. They cover every route's allow, deny and error paths, the abilities endpoint, the setup script, and the frontend's API client and abilities store.
+The tests serve the API in-process and replace the `permitio` client with a fake that answers from the demo policy, so they need neither a PDP nor a Permit account. They cover every route's allow, deny and error paths, the abilities endpoint, the setup script, and the frontend's API client and stores.
 
 ### Browser tests
 
@@ -187,4 +187,4 @@ pnpm test:e2e
 
 On a failure, Playwright keeps a screenshot and a trace in `test-results/`; open a trace with `pnpm exec playwright show-trace <trace.zip>`.
 
-CI runs the unit tests, the browser tests, a dependency audit and the Docker build on every push and pull request that changes this folder (`.github/workflows/vue-food-delivery.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
+CI runs lint, the unit tests, the browser tests, a dependency audit and the Docker build on every push and pull request that changes this folder (`.github/workflows/vue-food-delivery.yaml`). Install the repository's prek hooks to run lint before each commit (see the [repository README](../README.md)).

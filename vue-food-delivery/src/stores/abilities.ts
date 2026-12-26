@@ -21,7 +21,7 @@ export const UI_CHECKS: readonly ActionResourceSchema[] = [
 const backendUrl = '/api/abilities';
 
 /**
- * What the current user may do, asked once per user. `permit.check(action, resource, {})` reads a
+ * What the current user may do, asked in one request. `permit.check(action, resource, {})` reads a
  * stored answer without calling the server; `current` holds the same answers as a CASL ability.
  */
 export const useAbilitiesStore = defineStore('abilities', () => {
