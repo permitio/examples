@@ -65,7 +65,10 @@ export default function Categories({ categories, isLoading, error }: CategoriesP
       <div className="mb-8 flex flex-col items-center text-center">
         <h1 className="mb-2 text-4xl font-bold">Document Categories</h1>
         <p className="mb-4 text-xl text-muted-foreground">
-          {categories.length} of {CATEGORIES.length} categories open to you
+          {/* Unknown until both answers are in. The space keeps the line's height. */}
+          {isLoading || error
+            ? '\u00a0'
+            : `${categories.length} of ${CATEGORIES.length} categories open to you`}
         </p>
         <div className="relative w-full max-w-md">
           <Input

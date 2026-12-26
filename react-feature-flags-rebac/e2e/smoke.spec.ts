@@ -160,3 +160,21 @@ test('a newcomer sees no categories until an admin adds them', async ({ page }) 
   await expect(page.getByRole('button', { name: 'Edit Q3 plan' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Create Document' })).toHaveCount(0);
 });
+
+test('a failed permission request shows the reason and no controls', async ({ page }) => {
+  await page.route('**/api/permissions?**', (route) =>
+    route.fulfill({ status: 502, json: { error: 'Permit could not check.' } }),
+  );
+  const reason = 'Bulk permission request failed with HTTP 502.';
+  await signInAs(page, 'admin@example.com');
+  await expect(page.getByText(reason)).toBeVisible();
+  await expect(page.getByTestId('category-card')).toHaveCount(0);
+  await expect(page.getByText('categories open to you')).toHaveCount(0);
+
+  await page.goto('/categories/finance');
+  await expect(page.getByRole('alert')).toContainText(reason);
+  await expect(page.getByRole('main').getByRole('button')).toHaveCount(0);
+  // Chromium logs each 502. Nothing else may be in the console.
+  expect(errors.filter((text) => !text.includes('status of 502'))).toEqual([]);
+  errors.length = 0;
+});
