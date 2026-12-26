@@ -85,27 +85,29 @@ const onFormSubmit = async (e: FormSubmitEvent) => {
   <p v-else-if="meals.all.length == 0" class="text-center opacity-30 mt-4 mb-8">
     No Meals. Create Them.
   </p>
-  <div
-    class="flex items-start border border-gray-500/25 rounded-lg px-4 py-3 mb-4"
-    v-for="{ id, name, price, vendor } of meals.all"
-    :key="id"
-  >
-    <p class="grow flex justify-between">
-      <span>
-        <span class="font-bold">{{ name }}</span>
-        <span class="ml-2 text-sm opacity-60">{{ vendor }}</span>
-      </span>
-      <span class="text-nowrap">{{ price }} 💵</span>
-    </p>
-    <div class="bg-gray-500/10 ml-3 self-stretch w-0.5"></div>
-    <Button
-      v-if="permit.check('delete', 'Meal', {})"
-      severity="contrast"
-      variant="text"
-      icon="pi pi-trash"
-      :aria-label="`Delete ${name}`"
-      class="text-red-500 px-2 py-0 -mr-3"
-      @click="meals.remove(id)"
-    />
-  </div>
+  <template v-else>
+    <div
+      class="flex items-start border border-gray-500/25 rounded-lg px-4 py-3 mb-4"
+      v-for="{ id, name, price, vendor } of meals.all"
+      :key="id"
+    >
+      <p class="grow flex justify-between">
+        <span>
+          <span class="font-bold">{{ name }}</span>
+          <span class="ml-2 text-sm opacity-60">{{ vendor }}</span>
+        </span>
+        <span class="text-nowrap">{{ price }} 💵</span>
+      </p>
+      <div class="bg-gray-500/10 ml-3 self-stretch w-0.5"></div>
+      <Button
+        v-if="permit.check('delete', 'Meal', {})"
+        severity="contrast"
+        variant="text"
+        icon="pi pi-trash"
+        :aria-label="`Delete ${name}`"
+        class="text-red-500 px-2 py-0 -mr-3"
+        @click="meals.remove(id)"
+      />
+    </div>
+  </template>
 </template>

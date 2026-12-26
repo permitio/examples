@@ -18,6 +18,7 @@ import { useNow } from '@/lib/now';
 import { formatTime } from '@/lib/time';
 import { useAbilitiesStore } from '@/stores/abilities';
 import { useOrdersStore } from '@/stores/orders';
+import { useUserStore } from '@/stores/user';
 
 const abilities = useAbilitiesStore();
 const isAssigningRider = ref(false);
@@ -34,6 +35,7 @@ const resolver = yupResolver(
   }),
 );
 const toast = useToast();
+const user = useUserStore();
 
 const at = (iso: string | undefined) => (iso ? formatTime(iso, now.value) : '');
 
@@ -91,9 +93,12 @@ const deliver = async (orderId: number) => {
 </script>
 
 <template>
-  <p v-if="orders.all.length == 0" class="text-center opacity-30 mt-4 mb-8">No Orders Yet.</p>
+  <p v-if="!permit.check('read', 'Order', {})" class="text-center opacity-50 mt-4 mb-8">
+    {{ user.current }} may not read orders.
+  </p>
+  <p v-else-if="orders.all.length == 0" class="text-center opacity-30 mt-4 mb-8">No Orders Yet.</p>
 
-  <Accordion :value="openPanels" multiple>
+  <Accordion v-else :value="openPanels" multiple>
     <AccordionPanel v-for="order of orders.all" :key="order.id" :value="order.id">
       <AccordionHeader>
         <div class="grow flex justify-between mr-4">

@@ -16,14 +16,9 @@ const meals = useMealsStore();
 const orders = useOrdersStore();
 const user = useUserStore();
 
-/** Asks what the current user may do, then loads only the lists they may read. */
+/** Asks what the current user may do, then loads the lists they may read. */
 const reload = async () => {
-  if (!(await abilities.refresh())) return;
-  const { permit } = abilities;
-  await Promise.all([
-    permit.check('read', 'Meal', {}) ? meals.refresh() : meals.clear(),
-    permit.check('read', 'Order', {}) ? orders.refresh() : orders.clear(),
-  ]);
+  if (await abilities.refresh()) await Promise.all([meals.refresh(), orders.refresh()]);
 };
 
 // A role can change in Permit while the tab is in the background.

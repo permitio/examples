@@ -80,6 +80,20 @@ const tab = (page: Page, name: string) => page.getByRole('tab', { name, exact: t
 /** The open tab's panel. Closed panels stay in the DOM, so page-wide text matches them too. */
 const panel = (page: Page, name: string) => page.getByRole('tabpanel', { name, exact: true });
 
+/** Holds back requests to `url`: `requested` resolves at the first one, `release` lets them go. */
+async function holdBack(page: Page, url: string) {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route(url, async (route) => {
+    await released;
+    await route.continue();
+  });
+  return { requested: page.waitForRequest(url), release: () => release() };
+}
+
+/** Tells the page that its tab is in front again; the event bubbles up to the document. */
+const returnToTab = (page: Page) => page.locator('html').dispatchEvent('visibilitychange');
+
 test.describe('the sidebar', () => {
   test('a late rider response leaves customer controls intact', async ({ page }) => {
     await openAs(page, 'customer1', '/customer');
@@ -223,6 +237,36 @@ test.describe('the Vendor page Meals tab', () => {
     const meals = panel(page, 'Meals');
     await expect(meals.getByText('rider1 may not read meals.')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Create Meal' })).toHaveCount(0);
+    await expect(meals.getByText('Margherita pizza')).toHaveCount(0);
+  });
+
+  test('switched from vendor1, rider1 never sees the menu, not even when it arrives late', async ({
+    page,
+  }) => {
+    await openAs(page, 'vendor1', '/vendor');
+    await tab(page, 'Meals').click();
+    const meals = panel(page, 'Meals');
+    await expect(meals.getByText('Margherita pizza')).toBeVisible();
+
+    // Hold back the menu that vendor1's page asks for when it loads its lists again, and the answer
+    // to what rider1 may do.
+    const menu = await holdBack(page, '**/api/meals');
+    const rider = await holdBack(page, '**/api/abilities?user=rider1');
+    await returnToTab(page);
+    await menu.requested;
+    await page.getByRole('combobox').click();
+    await page.getByRole('option', { name: 'rider1', exact: true }).click();
+    await rider.requested;
+    await expect(meals.getByText('Margherita pizza')).toHaveCount(0);
+
+    const loaded = abilitiesLoaded(page, 'rider1');
+    rider.release();
+    await loaded;
+    await expectSidebar(page, 'rider1');
+    const late = page.waitForResponse('**/api/meals');
+    menu.release();
+    await (await late).finished();
+    await expect(meals.getByText('rider1 may not read meals.')).toBeVisible();
     await expect(meals.getByText('Margherita pizza')).toHaveCount(0);
   });
 
