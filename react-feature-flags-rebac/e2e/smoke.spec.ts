@@ -178,3 +178,19 @@ test('a failed permission request shows the reason and no controls', async ({ pa
   expect(errors.filter((text) => !text.includes('status of 502'))).toEqual([]);
   errors.length = 0;
 });
+
+test('a narrow screen shows the current user and every button', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signInAs(page, 'admin@example.com', '/categories/finance');
+  for (const name of [
+    'Add Member',
+    'Create Document',
+    'Read Budget Report 2024',
+    'Edit Budget Report 2024',
+  ]) {
+    await expect(page.getByRole('button', { name })).toBeInViewport({ ratio: 1 });
+  }
+  // Wide enough for "Ada Admin (admin@example.com)".
+  const switcher = await page.getByLabel('Signed in as').boundingBox();
+  expect(switcher?.width).toBeGreaterThan(240);
+});

@@ -84,7 +84,7 @@ export function DocumentTable(props: DocumentTableProps) {
 
   return (
     <>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-y-3">
         <h1 className="text-3xl font-bold">{categoryName}</h1>
         <div className="flex gap-2">
           <Can I="manage-members" a={category}>
@@ -133,7 +133,7 @@ export function DocumentTable(props: DocumentTableProps) {
                         {document.name}
                       </span>
                     </td>
-                    <td className="max-w-md truncate px-4 py-3 text-muted-foreground">
+                    <td className="w-full max-w-0 truncate px-4 py-3 text-muted-foreground md:w-auto md:max-w-md">
                       {document.content}
                     </td>
                     <td className="px-4 py-3">
