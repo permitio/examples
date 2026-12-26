@@ -107,7 +107,8 @@ client for each signed-in member. `src/components/PermissionsProvider.tsx` sends
 to `POST /api/permissions` and turns the answers into a [CASL](https://casl.js.org) ability.
 The dashboard wraps each pilot-group card in a check such as `<Can I="view" a="benefits_pg">`.
 Before loading a member's dashboard, the page also asks `POST /api/permissions` which of the
-profile, health plan and medical records it may read and requests only those.
+profile, health plan and medical records it may read and requests only those. If one of these two
+checks fails, its cards stay hidden and the dashboard says why.
 
 ## Caregiver dates (ABAC)
 
@@ -192,7 +193,7 @@ pnpm test
 
 ## Tests
 
-The browser test (`e2e/personas.spec.ts`, Playwright and Chromium) signs in as each demo member on the sign-in page and opens My Plan, Control Access and Delegate Permissions. It checks what Permit shows and hides: the Benefits card for Rick only, the Alternative Medicine card for Bird Person only, the plan selector with Rick's dashboard for Morty only, Rick's groups, caregiver and group members, and nothing for Homer. It also checks the 403s of routes the member may not read (Rick's health plan for Bird Person, Rick's profile for Homer), and that the browser logs no errors and no request fails. It writes nothing.
+The browser test (`e2e/personas.spec.ts`, Playwright and Chromium) signs in as each demo member on the sign-in page and opens My Plan, Control Access and Delegate Permissions. It checks what Permit shows and hides: the Benefits card for Rick only, the Alternative Medicine card for Bird Person only, the plan selector with Rick's dashboard for Morty only, Rick's groups, caregiver and group members, and nothing for Homer. It also checks the 403s of routes the member may not read (Rick's health plan for Bird Person, Rick's profile for Homer), and that the browser logs no errors and no request fails. Two tests make `POST /api/permissions` fail and check that the cards stay hidden and the dashboard says why. It writes nothing.
 
 It needs no Permit account: `e2e/compose.e2e.yml` replaces the PDP with a mock (`e2e/mock-permit.ts`) that also stands in for Permit's API. It answers from `e2e/permit-fixture.json`, which holds the demo data `setup` creates and the decisions this example's policy gives for it; `setup` runs unchanged and its writes to the mock change nothing. A unit test checks the fixture against `scripts/seed.ts`. Use the override only for the test.
 

@@ -2,7 +2,8 @@
  * Signs in as each demo member and checks that every page renders, shows what Permit allows that
  * member and hides the rest, with no browser console errors and no failed requests. The expected
  * 403s are asked for directly, outside the page. Nothing here writes: the same test runs against
- * the mock Permit in CI and against a real Permit environment.
+ * the mock Permit in CI and against a real Permit environment. The last two tests make the
+ * browser's permission checks fail.
  */
 import { expect, type Page, test } from '@playwright/test';
 import { DEMO_PASSWORD, type Persona, PERSONAS } from '@/lib/personas';
@@ -102,6 +103,22 @@ async function expectCards(page: Page, cards: Record<string, boolean>): Promise<
       ? expect(card(page, title), `${title} card`).toBeVisible()
       : expect(card(page, title), `${title} card`).toHaveCount(0));
   }
+}
+
+const ALL_CARDS_HIDDEN = {
+  'Personal Benefits': false,
+  'Alternative Medicine Recommendations': false,
+  'User Profile': false,
+  'Health Information': false,
+  'Health Plan': false,
+};
+
+/** For a test that makes `/api/permissions` fail: that is logged, and nothing else went wrong. */
+function expectOnlyPermissionProblems(): void {
+  expect(problems.filter((problem) => !/permission|dashboard|status of 503/.test(problem))).toEqual(
+    [],
+  );
+  problems = [];
 }
 
 /** The selector of whose dashboard to show, there only when someone made this member a caregiver. */
@@ -242,4 +259,39 @@ test('Homer: no group, no pilot group, only his own data', async ({ page }) => {
 
   await openDelegateWizardPersonStep(page);
   await expect(page.getByText('No members found.')).toBeVisible();
+});
+
+const PERMISSIONS_PATH = '/api/permissions';
+const PDP_DOWN = 'The Permit PDP is not reachable. Is its container running?';
+
+test('failed permission checks: nothing of the dashboard shows, and the page says why', async ({
+  page,
+}) => {
+  await page.route(
+    (url) => url.pathname === PERMISSIONS_PATH,
+    (route) => route.fulfill({ status: 503, json: { error: PDP_DOWN } }),
+  );
+  await signIn(page, RICK);
+  await expect(page.getByText(`Could not load this dashboard: ${PDP_DOWN}`)).toBeVisible();
+  await expect(page.getByRole('heading', { name: `Welcome, ${fullName(RICK)}` })).toBeVisible();
+  await expectCards(page, ALL_CARDS_HIDDEN);
+  expectOnlyPermissionProblems();
+});
+
+test('failed pilot-group check: its cards stay hidden, and the page says why', async ({ page }) => {
+  // Only the UI Permissions SDK adds `?user=`; the dashboard's own check still gets its answer.
+  await page.route(
+    (url) => url.pathname === PERMISSIONS_PATH && url.searchParams.has('user'),
+    (route) => route.fulfill({ status: 503, json: { error: PDP_DOWN } }),
+  );
+  await signIn(page, RICK);
+  await expect(page.getByText(/^Could not check your pilot groups: .*503/)).toBeVisible();
+  await expectCards(page, {
+    'Personal Benefits': false,
+    'Alternative Medicine Recommendations': false,
+    'User Profile': true,
+    'Health Information': true,
+    'Health Plan': true,
+  });
+  expectOnlyPermissionProblems();
 });

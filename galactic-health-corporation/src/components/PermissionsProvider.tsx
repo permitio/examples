@@ -3,7 +3,7 @@
 import { createMongoAbility } from '@casl/ability';
 import { AbilityProvider } from '@casl/react';
 import { Permit } from 'permit-fe-sdk';
-import { type ReactNode, useEffect, useState } from 'react';
+import { createContext, type ReactNode, use, useEffect, useState } from 'react';
 import { useUserContext } from '@/contexts/UserContext';
 
 /** The pilot-group features the dashboard shows or hides. */
@@ -11,6 +11,13 @@ const FEATURES = [
   { action: 'view', resource: 'benefits_pg' },
   { action: 'view', resource: 'alt_medicine_pg' },
 ];
+
+const PermissionsErrorContext = createContext('');
+
+/** Why the pilot-group answers could not load, or '' while they load and once they have. */
+export function usePermissionsError(): string {
+  return use(PermissionsErrorContext);
+}
 
 /**
  * Asks Permit, once per signed-in member, which pilot-group features they may see, and provides the
@@ -33,6 +40,7 @@ function MemberPermissions({
   userId: string | undefined;
 }) {
   const [ability] = useState(() => createMongoAbility());
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (userId === undefined) return undefined;
@@ -43,12 +51,20 @@ function MemberPermissions({
       () => {
         if (active) ability.update(permit.getCaslJson());
       },
-      (error: unknown) => console.error('Could not load permissions from /api/permissions', error),
+      (cause: unknown) => {
+        if (!active) return;
+        console.error('Could not load permissions from /api/permissions', cause);
+        setError(cause instanceof Error ? cause.message : String(cause));
+      },
     );
     return () => {
       active = false;
     };
   }, [ability, userId]);
 
-  return <AbilityProvider value={ability}>{children}</AbilityProvider>;
+  return (
+    <PermissionsErrorContext value={error}>
+      <AbilityProvider value={ability}>{children}</AbilityProvider>
+    </PermissionsErrorContext>
+  );
 }
