@@ -182,6 +182,14 @@ test("Alice's account page fits a phone", async ({ page, baseURL }) => {
     expect(await lineCount(header.getByText(text)), `lines of "${text}"`).toBe(1);
   }
   expect(await cutOffWidth(header.getByText(ALICE)), 'cut-off width of the email').toBe(0);
+
+  const amount = page.getByRole('cell', { name: '-£1,500.00', exact: true });
+  await expect(amount).toBeVisible();
+  expect(await lineCount(amount), 'lines of the amount').toBe(1);
+
+  await page.setViewportSize({ width: 320, height: 640 });
+  const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(pageWidth, 'width of the page on a 320 pixel wide phone').toBe(320);
 });
 
 test("Bob, a beneficiary of Alice's account, sends a small transfer but cannot review", async ({
