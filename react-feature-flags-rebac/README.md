@@ -1,10 +1,10 @@
 # React feature flags with ReBAC
 
-A document manager whose React UI turns each button on or off from what [Permit.io](https://www.permit.io) allows the current user, with [permit-fe-sdk](https://github.com/permitio/permit-fe-sdk) and [CASL](https://casl.js.org). Users get roles on a document **category**, and Permit derives their role on every **document** in it (relationship-based access control, ReBAC). The Express server asks Permit again before every protected action, so hiding a button is never the only check.
+A document manager whose React UI turns each button on or off from what [Permit.io](https://www.permit.io) allows the current user, with Permit's UI Permissions SDK ([`permit-fe-sdk`](https://www.npmjs.com/package/permit-fe-sdk)) and [CASL](https://casl.js.org). Users get roles on a document **category**, and Permit derives their role on every **document** in it (relationship-based access control, ReBAC). The Express server asks Permit again before every protected action, so hiding a button is never the only check.
 
 This is the app from the Permit blog post [How to Implement Dynamic React Feature Flags](https://www.permit.io/blog/dynamic-react-feature-toggling-2024-guide), moved here from [permitio/react-feature-flag-rebac](https://github.com/permitio/react-feature-flag-rebac) (see [Origin](#origin)).
 
-Built with React 19, Vite, React Router, Tailwind CSS 4 and Radix UI, `permit-fe-sdk` with CASL in the browser, and Express with the `permitio` SDK on the server, with a local Permit PDP in Docker Compose.
+Built with React 19, Vite, React Router, Tailwind CSS 4 and Radix UI, the UI Permissions SDK with CASL in the browser, and Express with the `permitio` SDK on the server, with a local Permit PDP in Docker Compose.
 
 [![Lisa, an Editor of Finance, on the Finance Documents page: the Create document and Edit documents flags are on, Manage members is off, so Create Document and the edit buttons show and Add Member does not](screenshots/editor-finance.png)](screenshots/editor-finance.png)
 
@@ -12,7 +12,7 @@ Built with React 19, Vite, React Router, Tailwind CSS 4 and Radix UI, `permit-fe
 
 - **Feature flags from ReBAC**: Create Document, Add Member, and each document's Read and Edit buttons are flags. Each one is a Permit check on an exact resource instance, such as `create-document` on `Category:finance` or `edit` on `Document:budget_report`.
 - **Role derivation**: nobody has a role on a document. A document's `parent` relation to its category passes the category role down: a category Admin or Editor is an Editor of every document in it, a category Viewer is a Viewer. A new document follows its category's roles as soon as it is created.
-- **permit-fe-sdk and CASL**: the app loads every flag it needs in one request (`loadLocalStateBulk`), then reads them without calling the server again, through `permitState.check()` and CASL's `<Can>`.
+- **The UI Permissions SDK and CASL**: the app loads the flags of everything on screen in one request (`loadLocalStateBulk`), then reads them without calling the server again, through `permitState.check()` and CASL's `<Can>`.
 - **Backend enforcement**: every API route asks the PDP before it runs. A user who calls the API directly gets the same answer the UI implied.
 
 ## The personas
@@ -62,7 +62,7 @@ The app keeps its documents in memory, so a restart brings back the three demo d
 2. `corepack enable && pnpm install --frozen-lockfile`
 3. Start only the PDP: `docker compose up -d pdp`
 4. Write the policy and the demo data: `pnpm seed`
-5. Start the server: `pnpm dev`, then open http://localhost:3000. It serves the API and the React app through Vite, reloads the page on client changes and restarts on server changes.
+5. Start the server: `pnpm dev`, then open http://localhost:3000. It serves the API and the React app through Vite, updates the page on client changes and restarts on server changes.
 
 ## Walk through it
 
@@ -109,15 +109,15 @@ Each document has a relationship tuple `Category:<id>` `parent` `Document:<id>`,
 ### The frontend
 
 `client/lib/permit.ts` builds the flags for each category and document on screen. `getAbility()`
-uses a fresh `permit-fe-sdk` 2.0.0 client for every bulk request. The provider keeps the latest
+uses a fresh client of the UI Permissions SDK for every bulk request. The provider keeps the latest
 client for the current user as `permitState` and derives CASL rules with `getCaslJson()`. Switching
 users or changing the document list reloads the flags. A failed request grants nothing.
 
-Components then read the stored answers. The category page asks `permitState.check('list-documents', 'Category:<id>', {})` before it fetches documents, and the buttons sit inside `<Can I="edit" a="Document:<id>">`. The **Feature flags for you** panel shows the same answers.
+Components then read the stored answers. The category page asks `permitState.check('list-documents', 'Category:<id>')` before it fetches documents, and the buttons sit inside `<Can I="edit" a="Document:<id>">`. The **Feature flags for you** panel shows the same answers.
 
 ### The server
 
-- `server/permissions.ts` is permit-fe-sdk's bulk endpoint: `POST /api/permissions?user=<key>` with `{ resourcesAndActions }` asks the PDP with `bulkCheck` and answers `{ permittedList }`.
+- `server/permissions.ts` is the UI Permissions SDK's bulk endpoint: `POST /api/permissions?user=<key>` with `{ resourcesAndActions }` asks the PDP with `bulkCheck` and answers `{ permittedList }`.
 - `server/categories.ts` lists the categories with a `list-documents` check each, returns a category's documents only after the same check, creates documents after a `create-document` check, and adds members after a `manage-members` check. Creating a document writes its `Document` instance and its `parent` tuple to Permit, then waits until the PDP allows the creator to read it, so the new document's flags are right when the page reloads them.
 - `server/documents.ts` checks `read` or `edit` on the `Document` instance itself. Nobody has a role on it directly; the PDP derives it from the parent category.
 
@@ -155,11 +155,11 @@ pnpm test
 
 `pnpm fix` applies the fixes both tools can make. Comments wrap at 100 columns: oxfmt rewraps JSDoc comments, and a local oxlint rule, `tools/comment-width.ts`, rewraps `//` comments.
 
-The tests serve the API in-process against a fake Permit client that decides from the demo policy, so they need neither a PDP nor a Permit account. They cover every route's allow, deny and error paths, the permit-fe-sdk endpoint (with the real permit-fe-sdk and CASL), the setup script, and the ReBAC evaluator the fakes use.
+The tests serve the API in-process against a fake Permit client that decides from the demo policy, so they need neither a PDP nor a Permit account. They cover every route's allow, deny and error paths, the UI Permissions SDK's endpoint (with the real SDK and CASL), the setup script, and the ReBAC evaluator the fakes use.
 
 ### Browser tests
 
-`e2e/smoke.spec.ts` drives the built app in Chromium (1440×900) with [Playwright](https://playwright.dev): the admin sees both categories; Emma reads HR, has no create or edit button and is denied Finance; Lisa creates a document, can edit it at once and edits another; an admin adds John as a Viewer, and John can then read Finance but not edit it. Switching users while a page still loads shows the new user its own flags, not the previous user's. Any console error or uncaught exception fails the test.
+`e2e/smoke.spec.ts` drives the built app in Chromium (1440×900) with [Playwright](https://playwright.dev): the admin sees both categories; Emma reads HR, has no create or edit button and is denied Finance; Lisa creates a document, can edit it at once and edits another; an admin adds John as a Viewer, and John can then read Finance but not edit it. Switching users while a page still loads shows the new user its own flags, not the previous user's. A failed permission request shows the reason and no buttons, and at 390 px wide every button is still in view. Any other console error or uncaught exception fails the test.
 
 The tests need no Permit account and no `.env`: Playwright builds the app and starts the server against `e2e/mock-permit.ts`, which stands in for both the PDP (`/allowed`, `/allowed/bulk`) and the parts of Permit's API the server writes to (instances, relationship tuples, role assignments). It decides from `setup/policy.ts` with a small ReBAC evaluator (`e2e/rebac.ts`), so new documents and new members follow the same derivations as in Permit.
 

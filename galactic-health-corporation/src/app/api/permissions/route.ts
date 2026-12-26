@@ -23,9 +23,9 @@ function queries(body: Record<string, unknown>): Query[] {
 }
 
 /**
- * The backend of permit-fe-sdk's `loadLocalStateBulk`: answers a list of checks for the signed-in
- * member. The SDK also sends `?user=`; the session decides who is checked, and a different user is
- * refused.
+ * The backend of the UI Permissions SDK's `loadLocalStateBulk`: answers a list of checks for the
+ * signed-in member. The SDK also sends `?user=`; the session decides who is checked, and a
+ * different user is refused.
  */
 export const POST = memberRoute(async (request, { user }) => {
   const asked = request.nextUrl.searchParams.get('user');

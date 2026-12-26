@@ -16,7 +16,7 @@ const ADVICE: Readonly<Record<ElementsErrorCode, string>> = {
   APPROVE_REFUSED: 'Permit refused the invitation. The detail says why.',
 };
 
-/** What a developer can do about an error of permit-js. A minor release may add a code. */
+/** What a developer can do about an error of the Elements SDK. A minor release may add a code. */
 export function adviceFor(code: string): string {
   return ADVICE[code as ElementsErrorCode] ?? 'See the message.';
 }

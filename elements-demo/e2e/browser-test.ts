@@ -1,7 +1,7 @@
 import { expect, test as base } from '@playwright/test';
 import { EMBED_ERROR_PATH } from '@e2e/stub-settings';
 
-/** What permit-js opens in a hidden iframe, and removes as soon as the page has answered. */
+/** What the Elements SDK opens in a hidden iframe, and removes as soon as the page has answered. */
 const HIDDEN_PAGES = ['/v2/auth/login_elements', '/v2/auth/logout', EMBED_ERROR_PATH];
 
 /**

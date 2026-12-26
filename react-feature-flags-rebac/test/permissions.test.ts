@@ -77,8 +77,8 @@ describe('POST /api/permissions', () => {
   });
 });
 
-describe('permit-fe-sdk against /api/permissions', () => {
-  /** The real permit-fe-sdk client, loading the UI's checks (client/lib/permit.ts). */
+describe('the UI Permissions SDK against /api/permissions', () => {
+  /** The real UI Permissions SDK client, loading the UI's checks (client/lib/permit.ts). */
   async function loadAs(user: string, documentIds: string[] = []) {
     const permit = Permit({ loggedInUser: user, backendUrl: `${server.baseUrl}/api/permissions` });
     await permit.loadLocalStateBulk(uiChecks(documentIds));

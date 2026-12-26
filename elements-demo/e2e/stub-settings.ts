@@ -7,9 +7,9 @@ import { resolve } from 'node:path';
 export const APP_URL = 'http://localhost:4310';
 export const STUB_PORT = 4311;
 /**
- * On localhost, so permit-js takes the stub's own origin as the origin of the login answers, and
- * the browser sends its session cookie from the app's page: the app, the API and the embed are one
- * site.
+ * On localhost, so the Elements SDK takes the stub's own origin as the origin of the login answers,
+ * and the browser sends its session cookie from the app's page: the app, the API and the embed are
+ * one site.
  */
 export const STUB_URL = `http://localhost:${STUB_PORT}`;
 export const STUB_API_KEY = 'e2e-stub-api-key';

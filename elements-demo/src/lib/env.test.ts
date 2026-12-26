@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { parseEnv } from 'node:util';
 import { describe, expect, it } from 'vitest';
 import {
   deploymentSettings,
@@ -35,11 +37,18 @@ describe('permitSettings', () => {
 });
 
 describe('deploymentSettings', () => {
-  it("defaults to Permit's cloud", () => {
-    expect(deploymentSettings({})).toEqual({
-      permitApiUrl: 'https://api.permit.io',
-      embedUrl: 'https://embed.permit.io',
-    });
+  it("leaves Permit's cloud to the Elements SDK", () => {
+    expect(deploymentSettings({ PERMIT_ELEMENTS_API_URL: '' })).toEqual({});
+  });
+
+  it('gives no Elements address with the settings of .env.example', () => {
+    const example = parseEnv(readFileSync('.env.example', 'utf8'));
+    expect(deploymentSettings(example)).toEqual({ permitApiUrl: 'https://api.permit.io' });
+  });
+
+  it('gives no Elements address with the default of docker-compose.yml', () => {
+    const compose = readFileSync('docker-compose.yml', 'utf8');
+    expect(compose).toMatch(/PERMIT_ELEMENTS_URL: \$\{PERMIT_ELEMENTS_URL:-\}$/m);
   });
 
   it('uses PERMIT_API_URL for the browser unless PERMIT_ELEMENTS_API_URL is set', () => {
@@ -49,10 +58,19 @@ describe('deploymentSettings', () => {
     expect(
       deploymentSettings({
         PERMIT_API_URL: 'http://host.docker.internal:8000',
-        PERMIT_ELEMENTS_API_URL: 'http://localhost:8000/',
-        PERMIT_ELEMENTS_URL: 'http://localhost:3000/embed/',
+        PERMIT_ELEMENTS_API_URL: 'http://localhost:8000',
+        PERMIT_ELEMENTS_URL: 'http://localhost:3000/embed',
       }),
     ).toEqual({ permitApiUrl: 'http://localhost:8000', embedUrl: 'http://localhost:3000/embed' });
+  });
+
+  it('leaves the API address out when only PERMIT_ELEMENTS_URL is set, so login() reports it', () => {
+    expect(
+      deploymentSettings({
+        PERMIT_API_URL: 'http://host.docker.internal:8000',
+        PERMIT_ELEMENTS_URL: 'http://localhost:3000',
+      }),
+    ).toEqual({ embedUrl: 'http://localhost:3000' });
   });
 });
 

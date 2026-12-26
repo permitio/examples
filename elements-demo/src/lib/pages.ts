@@ -10,7 +10,7 @@ export const PAGES = {
   auditLogs: {
     href: '/audit-logs',
     title: 'Audit Logs',
-    description: 'Shows the PDP’s decisions in the tenant: who asked to do what, and the answer.',
+    description: 'Shows the PDP’s decisions in the tenant: who asked to do what, and when.',
   },
   accessRequest: {
     href: '/access-request',

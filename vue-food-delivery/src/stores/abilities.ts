@@ -17,11 +17,11 @@ export const UI_CHECKS: readonly ActionResourceSchema[] = [
   { action: 'deliver', resource: 'Order' },
 ];
 
-/** The server endpoint that answers permit-fe-sdk's bulk request (server/abilities.ts). */
+/** The server endpoint that answers the UI Permissions SDK's bulk request (server/abilities.ts). */
 const backendUrl = '/api/abilities';
 
 /**
- * What the current user may do, asked once per user. `permit.check(action, resource, {})` reads a
+ * What the current user may do, asked in one request. `permit.check(action, resource, {})` reads a
  * stored answer without calling the server; `current` holds the same answers as a CASL ability.
  */
 export const useAbilitiesStore = defineStore('abilities', () => {
@@ -29,20 +29,29 @@ export const useAbilitiesStore = defineStore('abilities', () => {
   const toast = useToast();
   const permit = shallowRef(Permit({ loggedInUser: user.current, backendUrl }));
   const current = shallowRef<MongoAbility>(createMongoAbility());
+  let latest = permit.value;
 
-  /** A fresh client denies checks until this user's request finishes. */
+  /**
+   * Loads the answers into a new client. After a user switch that client denies every check until
+   * its answers arrive. For the same user the old answers stay until then, so a refresh never
+   * closes a form that somebody is filling in.
+   */
   const refresh = async () => {
     const loaded = Permit({ loggedInUser: user.current, backendUrl });
-    permit.value = loaded;
-    current.value = createMongoAbility();
+    latest = loaded;
+    if (permit.value.loggedInUser !== loaded.loggedInUser) {
+      permit.value = loaded;
+      current.value = createMongoAbility();
+    }
     try {
       await loaded.loadLocalStateBulk([...UI_CHECKS]);
     } catch (error) {
-      if (permit.value !== loaded) return false;
+      if (latest !== loaded) return false;
       const detail = error instanceof Error ? error.message : String(error);
       toast.add({ severity: 'error', summary: 'Could not load permissions', detail, life: 12000 });
     }
-    if (permit.value !== loaded || loaded.loggedInUser !== user.current) return false;
+    if (latest !== loaded || loaded.loggedInUser !== user.current) return false;
+    permit.value = loaded;
     triggerRef(permit);
     current.value = createMongoAbility(loaded.getCaslJson());
     return true;

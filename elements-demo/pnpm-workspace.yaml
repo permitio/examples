@@ -2,7 +2,7 @@ engineStrict: true
 ignoreScripts: true
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
-  # Permit's own SDKs, so new releases need no waiting period.
+  # Permit's own Node.js SDK and Elements SDK, so new releases need no waiting period.
   - permitio
   - '@permitio/permit-js'
 pmOnFail: error

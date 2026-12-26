@@ -6,7 +6,7 @@ function asText(detail: unknown): string {
   return typeof detail === 'string' ? detail : JSON.stringify(detail);
 }
 
-/** What went wrong, for a developer: the fields of an error of permit-js, and what to do. */
+/** What went wrong, for a developer: the fields of an error of the Elements SDK, and what to do. */
 export function ErrorPanel({ error }: { error: unknown }) {
   // Only approve() gives a detail. An error of the app itself has no code either.
   const { code, status, detail, message = String(error) } = error as Partial<ApproveError>;

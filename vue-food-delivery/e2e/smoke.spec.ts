@@ -80,6 +80,20 @@ const tab = (page: Page, name: string) => page.getByRole('tab', { name, exact: t
 /** The open tab's panel. Closed panels stay in the DOM, so page-wide text matches them too. */
 const panel = (page: Page, name: string) => page.getByRole('tabpanel', { name, exact: true });
 
+/** Holds back requests to `url`: `requested` resolves at the first one, `release` lets them go. */
+async function holdBack(page: Page, url: string) {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route(url, async (route) => {
+    await released;
+    await route.continue();
+  });
+  return { requested: page.waitForRequest(url), release: () => release() };
+}
+
+/** Tells the page that its tab is in front again; the event bubbles up to the document. */
+const returnToTab = (page: Page) => page.locator('html').dispatchEvent('visibilitychange');
+
 test.describe('the sidebar', () => {
   test('a late rider response leaves customer controls intact', async ({ page }) => {
     await openAs(page, 'customer1', '/customer');
@@ -111,9 +125,11 @@ test.describe('the sidebar', () => {
   });
 
   for (const user of USERS) {
-    test(`lists what ${user} may and may not do`, async ({ page }) => {
-      await openAs(page, user, '/customer');
-      await expect(page.getByRole('link', { name: 'Customer' })).toBeVisible();
+    test(`lists what ${user} may and may not do, on every page`, async ({ page }) => {
+      for (const name of ['Customer', 'Rider', 'Vendor', 'Admin']) {
+        await openAs(page, user, `/${name.toLowerCase()}`);
+        await expect(page.getByRole('link', { name })).toHaveAttribute('aria-current', 'page');
+      }
     });
   }
 });
@@ -188,11 +204,27 @@ test.describe('an order from cart to delivery', () => {
     await expect(button(page, 'Delete Tiramisu')).toBeVisible();
   });
 
+  test('returning to the tab keeps the meal vendor1 is typing', async ({ page }) => {
+    await openAs(page, 'vendor1', '/vendor');
+    await tab(page, 'Meals').click();
+    await page.getByLabel('Name').fill('Half a name');
+
+    const loaded = abilitiesLoaded(page, 'vendor1');
+    const listed = page.waitForResponse('**/api/meals');
+    await returnToTab(page);
+    await loaded;
+    await listed;
+    await expect(page.getByLabel('Name')).toHaveValue('Half a name');
+  });
+
   test('admin1 assigns rider1 to the fulfilled order', async ({ page }) => {
     await openAs(page, 'admin1', '/admin');
     await expect(page.getByRole('heading', { name: 'Order #1' })).toBeVisible();
     await expect(button(page, 'Deliver')).toBeVisible();
     await expect(button(page, 'Fulfill')).toHaveCount(0);
+
+    await button(page, 'Assign').click();
+    await expect(page.getByText('Required')).toBeVisible();
 
     await page.getByLabel('Rider', { exact: true }).fill('rider1');
     await button(page, 'Assign').click();
@@ -223,6 +255,36 @@ test.describe('the Vendor page Meals tab', () => {
     await expect(meals.getByText('Margherita pizza')).toHaveCount(0);
   });
 
+  test('switched from vendor1, rider1 never sees the menu, not even when it arrives late', async ({
+    page,
+  }) => {
+    await openAs(page, 'vendor1', '/vendor');
+    await tab(page, 'Meals').click();
+    const meals = panel(page, 'Meals');
+    await expect(meals.getByText('Margherita pizza')).toBeVisible();
+
+    // Hold back the menu that vendor1's page asks for when it loads its lists again, and the answer
+    // to what rider1 may do.
+    const menu = await holdBack(page, '**/api/meals');
+    const rider = await holdBack(page, '**/api/abilities?user=rider1');
+    await returnToTab(page);
+    await menu.requested;
+    await page.getByRole('combobox').click();
+    await page.getByRole('option', { name: 'rider1', exact: true }).click();
+    await rider.requested;
+    await expect(meals.getByText('Margherita pizza')).toHaveCount(0);
+
+    const loaded = abilitiesLoaded(page, 'rider1');
+    rider.release();
+    await loaded;
+    await expectSidebar(page, 'rider1');
+    const late = page.waitForResponse('**/api/meals');
+    menu.release();
+    await (await late).finished();
+    await expect(meals.getByText('rider1 may not read meals.')).toBeVisible();
+    await expect(meals.getByText('Margherita pizza')).toHaveCount(0);
+  });
+
   test('customer1 sees the menu but cannot create or delete meals', async ({ page }) => {
     await openAs(page, 'customer1', '/vendor');
     await tab(page, 'Meals').click();
@@ -230,6 +292,15 @@ test.describe('the Vendor page Meals tab', () => {
     await expect(page.getByRole('heading', { name: 'Create Meal' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /^Delete / })).toHaveCount(0);
   });
+});
+
+test('a message fits on a phone', async ({ page }) => {
+  await openAs(page, 'customer1', '/customer');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await button(page, 'Order Now').click();
+  const message = page.getByRole('alert').filter({ hasText: 'Add Meals to Cart First' });
+  // The message itself grows into place; the box around it has its full width from the start.
+  await expect(page.locator('.p-toast', { has: message })).toBeInViewport({ ratio: 1 });
 });
 
 // Hiding a control is not enforcement: the server must refuse the same actions on its own.

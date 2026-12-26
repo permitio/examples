@@ -5,8 +5,8 @@
  * - `GET /<element>`: a placeholder for the element. It asks the API whose session the browser has,
  *   as an element does, and shows the user and tenant. With `elementsToken=true` it waits for a
  *   token from the page around it, confirms it, and asks with that token and no cookie.
- * - `GET /static/embed_error.html?error=…`: the page a refused login ends on. It gives permit-js the
- *   reason, URL-encoded as it is in the page's address.
+ * - `GET /static/embed_error.html?error=…`: the page a refused login ends on. It gives the Elements
+ *   SDK the reason, URL-encoded as it is in the page's address.
  */
 import { createServer, type ServerResponse } from 'node:http';
 import {

@@ -30,7 +30,7 @@ const FAILURES: {
     httpError: /^HTTP 403: POST .*\/api\/elements\/login$/,
   },
   {
-    name: 'the same with the cookie method, whose iframe gives permit-js no status',
+    name: 'the same with the cookie method, whose iframe gives the Elements SDK no status',
     selection: { user: CAROL, tenant: 'east', method: 'cookie' },
     panel: { Code: 'INVALID_RESPONSE', 'What to do': 'Check what your login route answers.' },
     httpError: /^HTTP 403: GET .*\/api\/elements\/login\?tenant=east$/,

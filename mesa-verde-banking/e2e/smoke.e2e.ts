@@ -1,4 +1,4 @@
-import { expect, test as base, type Page } from '@playwright/test';
+import { expect, test as base, type Locator, type Page } from '@playwright/test';
 import { accountKeyFor, CURRENCY, demoBalance } from '@/lib/accounts';
 import { formatMoney } from '@/lib/format';
 import { DEMO_PASSWORD, PERSONAS } from '@/lib/personas';
@@ -23,6 +23,8 @@ const ACTIONS = [
   'Review Wire Transfers',
 ] as const;
 type Action = (typeof ACTIONS)[number];
+
+const PHONE = { width: 360, height: 740 };
 
 /** Requests that fail when the browser drops them on navigation, which is not an error. */
 const ABORTED = 'net::ERR_ABORTED';
@@ -112,6 +114,20 @@ async function expectTransaction(page: Page, description: string, amount: string
   await expect(row).toContainText(amount);
 }
 
+/** How many lines the text of an element takes. */
+async function lineCount(text: Locator): Promise<number> {
+  return text.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return new Set(Array.from(range.getClientRects(), (rect) => rect.top)).size;
+  });
+}
+
+/** How many pixels of an element's text are cut off at its side. */
+async function cutOffWidth(text: Locator): Promise<number> {
+  return text.evaluate((element) => element.scrollWidth - element.clientWidth);
+}
+
 async function sendTransfer(page: Page, to: string, amount: number, description: string) {
   await page.getByRole('button', { name: 'Send Wire Transfer', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Send Wire Transfer' });
@@ -131,7 +147,17 @@ test('the sign-in page lists the demo users and keeps /account private', async (
     await expect(page.getByRole('listitem').filter({ hasText: email })).toBeVisible();
   }
   await page.getByRole('tab', { name: 'Open an account' }).click();
-  await expect(page.getByLabel('Full name')).toBeVisible();
+  for (const name of ['Full name', 'Email', 'Password']) {
+    await expect(page.getByRole('textbox', { name })).toBeVisible();
+  }
+});
+
+test('the sign-in page shows the whole demo password on a phone', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await page.goto('/');
+  const title = page.getByText(`Demo users (password: ${DEMO_PASSWORD})`);
+  await expect(title).toBeVisible();
+  expect(await cutOffWidth(title), 'cut-off width of the title').toBe(0);
 });
 
 test('Alice signs in with the form and, as owner, sees every owner action', async ({ page }) => {
@@ -155,6 +181,25 @@ test('Alice signs in with the form and, as owner, sees every owner action', asyn
   await expectTransaction(page, 'Dinner', '-£120.00');
   await expectTransaction(page, 'Car repair', '-£1,500.00');
   await expectTransaction(page, 'Concert tickets', '+£80.00');
+});
+
+test("Alice's account page fits a phone", async ({ page, baseURL }) => {
+  await page.setViewportSize(PHONE);
+  await signIn(page, baseURL, ALICE);
+  await openAccountPage(page, ALICE);
+  const header = page.getByRole('banner');
+  for (const text of ['MESA VERDE', 'Bank and Trust', ALICE]) {
+    expect(await lineCount(header.getByText(text)), `lines of "${text}"`).toBe(1);
+  }
+  expect(await cutOffWidth(header.getByText(ALICE)), 'cut-off width of the email').toBe(0);
+
+  const amount = page.getByRole('cell', { name: '-£1,500.00', exact: true });
+  await expect(amount).toBeVisible();
+  expect(await lineCount(amount), 'lines of the amount').toBe(1);
+
+  await page.setViewportSize({ width: 320, height: 640 });
+  const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(pageWidth, 'width of the page on a 320 pixel wide phone').toBe(320);
 });
 
 test("Bob, a beneficiary of Alice's account, sends a small transfer but cannot review", async ({

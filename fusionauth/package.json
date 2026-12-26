@@ -11,7 +11,7 @@
   "scripts": {
     "build": "vite build",
     "start": "node src/index.ts",
-    "dev": "node --watch-path=src --env-file-if-exists=.env src/dev.ts",
+    "dev": "node --watch-path=src src/dev.ts",
     "setup-policy": "node --env-file-if-exists=.env src/setup.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",

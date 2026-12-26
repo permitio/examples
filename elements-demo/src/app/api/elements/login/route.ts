@@ -5,8 +5,8 @@ import { badRequest, json } from '@/lib/http';
 import { bearerToken } from '@/lib/oidc-server';
 
 /**
- * The cookie login. permit-js opens this route in a hidden iframe, so the browser sends the app's
- * session cookie with it, and the redirect takes the iframe on to Permit.
+ * The cookie login. The Elements SDK opens this route in a hidden iframe, so the browser sends the
+ * app's session cookie with it, and the redirect takes the iframe on to Permit.
  */
 export async function GET(request: NextRequest): Promise<Response> {
   const tenant = request.nextUrl.searchParams.get('tenant');
@@ -16,8 +16,8 @@ export async function GET(request: NextRequest): Promise<Response> {
 }
 
 /**
- * The bearer and custom header logins. permit-js posts the tenant with the user's JWT in a header,
- * and opens the URL of the answer in a hidden iframe.
+ * The bearer and custom header logins. The Elements SDK posts the tenant with the user's JWT in a
+ * header, and opens the URL of the answer in a hidden iframe.
  */
 export async function POST(request: Request): Promise<Response> {
   const tenant = await tenantOf(request);

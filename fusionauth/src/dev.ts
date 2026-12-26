@@ -1,7 +1,13 @@
+import { existsSync } from 'node:fs';
 import { createServer } from 'vite';
 import { createApp } from '#src/app';
 import { type AppConfig, loadAppConfig } from '#src/config';
 import { createPermit } from '#src/permit';
+
+// Read here, not with `node --env-file`: next to `--watch-path`, Node then watches the whole folder
+// of .env on macOS and Windows, and the files Vite writes in node_modules restart the server
+// without end.
+if (existsSync('.env')) process.loadEnvFile('.env');
 
 /** `pnpm dev`: the same app, with Vite's dev server serving the React client and reloading it. */
 let config: AppConfig;

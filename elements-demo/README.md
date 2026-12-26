@@ -1,8 +1,8 @@
 # Permit Elements demo
 
-A Next.js app that embeds all five kinds of [Permit Elements](https://docs.permit.io/embeddable-uis/overview), Permit's embeddable access control UIs, with [`@permitio/permit-js`](https://www.npmjs.com/package/@permitio/permit-js) 1.0. You pick the user, the tenant and the [login method](https://docs.permit.io/embeddable-uis/element-login), and each page shows the code it runs. The [Embed Permit Elements](https://docs.permit.io/embeddable-uis/embedding-elements) page of the Permit docs walks through the same steps.
+A Next.js app that embeds all five kinds of [Permit Elements](https://docs.permit.io/embeddable-uis/overview), Permit's embeddable access control UIs, with the Elements SDK ([`@permitio/permit-js`](https://www.npmjs.com/package/@permitio/permit-js)) 1.0. You pick the user, the tenant and the [login method](https://docs.permit.io/embeddable-uis/element-login), and each page shows the code it runs. The [Embed Permit Elements](https://docs.permit.io/embeddable-uis/embedding-elements) page of the Permit docs walks through the same steps.
 
-[![The User Management element as Alice, the admin: Bob, Carol and Alice with their roles](screenshots/admin-user-management.png)](screenshots/admin-user-management.png)
+[![The User Management element as Alice, the admin: the form to add a user, and the five members with their roles](screenshots/admin-user-management.png)](screenshots/admin-user-management.png)
 
 ## What it shows
 
@@ -24,7 +24,7 @@ The files in `src/elements/` are what you would write in your own app. The pages
 | File                 | What it does                                                                                                         |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `login/*.ts`         | `login()`, one file for each login method.                                                                           |
-| `MountedElement.tsx` | `mount()`: permit-js adds the element's iframe to a container of the page.                                           |
+| `MountedElement.tsx` | `mount()`: the Elements SDK adds the element's iframe to a container of the page.                                    |
 | `ElementIframe.tsx`  | `elementUrl()`: the page renders the iframe itself. Not for the private browser method, whose token needs `mount()`. |
 | `sign-out.ts`        | `logout()`, and the end of the app's own session.                                                                    |
 | `invitation.ts`      | `approve()`, and what to tell the user when it fails.                                                                |
@@ -42,17 +42,17 @@ In your app the user's JWT comes from your identity provider. Here, `POST /api/a
 
 Pick one at the top of each element page, or on the home page. The page shows the server and browser code of the one you pick.
 
-| Method          | Address                          | How Permit learns who the user is                                                                                                                        |
-| --------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cookie          | `?method=cookie`                 | permit-js opens the app's login route in a hidden iframe. The route reads the app's session cookie and redirects the iframe to Permit.                   |
-| Bearer token    | `?method=bearer`                 | permit-js posts to the login route with the user's JWT in `Authorization: Bearer`, and opens the login URL the route answers.                            |
-| Custom header   | `?method=header`                 | The same, with the JWT in the `X-Demo-Session` header.                                                                                                   |
-| Frontend only   | `?method=frontendOnly`           | The browser sends the user's JWT to Permit, which verifies it with the JWKS configured on the environment. The app's server is not involved.             |
-| Private browser | `?method=supportsPrivateBrowser` | permit-js posts to a second login route with the user's JWT in `Authorization: Bearer`. The route answers a token, which `mount()` gives to the element. |
+| Method          | Address                          | How Permit learns who the user is                                                                                                                               |
+| --------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cookie          | `?method=cookie`                 | The Elements SDK opens the app's login route in a hidden iframe. The route reads the app's session cookie and redirects the iframe to Permit.                   |
+| Bearer token    | `?method=bearer`                 | The Elements SDK posts to the login route with the user's JWT in `Authorization: Bearer`, and opens the login URL the route answers.                            |
+| Custom header   | `?method=header`                 | The same, with the JWT in the `X-Demo-Session` header.                                                                                                          |
+| Frontend only   | `?method=frontendOnly`           | The browser sends the user's JWT to Permit, which verifies it with the JWKS configured on the environment. The app's server is not involved.                    |
+| Private browser | `?method=supportsPrivateBrowser` | The Elements SDK posts to a second login route with the user's JWT in `Authorization: Bearer`. The route answers a token, which `mount()` gives to the element. |
 
 The login route is `src/app/api/elements/login/route.ts`; the private browser method has `src/app/api/elements/login/private/route.ts`. It verifies the user's JWT, checks that the user may open the tenant the browser asks for, and calls `permit.elements.loginAs()` of the `permitio` SDK with the API key. In this demo all methods carry the same JWT, so you can compare them; in your app, the route reads the session or token your server already uses. For the cookie method, `POST /api/auth/session` stands in for your sign-in: it keeps the JWT in an `HttpOnly` session cookie.
 
-Permit refuses the login of a user it doesn't know, or who has no role in the tenant. `loginAs()` doesn't throw then: its answer has an `error`, and a `redirect_url` that opens Permit's error page. The route passes that URL on, so `permit.elements.login()` rejects with the reason and the page shows it. When the route itself refuses, the error has the route's `status`. The cookie method opens the route in an iframe, which gives permit-js no status: it rejects with `INVALID_RESPONSE`.
+Permit refuses the login of a user it doesn't know, or who has no role in the tenant. `loginAs()` doesn't throw then: its answer has an `error`, and a `redirect_url` that opens Permit's error page. The route passes that URL on, so `permit.elements.login()` rejects with the reason and the page shows it. When the route itself refuses, the error has the route's `status`. The cookie method opens the route in an iframe, which gives the Elements SDK no status: it rejects with `INVALID_RESPONSE`.
 
 Use the private browser method when your users' browsers refuse Permit's cookie. `mount()` gives the login's token to each element, so one login serves all of them. The page keeps the token in memory only: after a reload it logs in again. A refused login has no token. The route answers 403 then, and the app's log has the reason.
 
@@ -96,7 +96,7 @@ Compose starts three services:
 
 ### Another Permit deployment
 
-By default the Elements load from Permit's cloud (`https://embed.permit.io`), and permit-js logs in at `https://api.permit.io`. For another deployment, set `PERMIT_API_URL` to its API URL as the containers reach it, `PERMIT_ELEMENTS_API_URL` to the same API as the browser reaches it, and `PERMIT_ELEMENTS_URL` to where it serves the Elements. For a Permit backend on your machine, for example, `PERMIT_API_URL=http://host.docker.internal:8000` and `PERMIT_ELEMENTS_API_URL=http://localhost:8000`. The app keeps both browser addresses in one object, `deployment`, and passes it to every call of permit-js (`deploymentSettings` in `src/lib/env.ts`). Set both or none: `login()` rejects an address of Permit's cloud together with one of another deployment.
+By default the Elements load from Permit's cloud (`https://embed.permit.io`), and the Elements SDK logs in at `https://api.permit.io`. For another deployment, set all three addresses: `PERMIT_API_URL`, its API URL as the containers reach it (for a Permit backend on your machine, `http://host.docker.internal:8000`), `PERMIT_ELEMENTS_API_URL`, the same API as the browser reaches it (`http://localhost:8000`), and `PERMIT_ELEMENTS_URL`, where it serves the Elements. The app keeps the two browser addresses in one object, `deployment`, and passes it to every call of the Elements SDK (`deploymentSettings` in `src/lib/env.ts`). When only one of the two is your deployment's, `login()` says that `permitApiUrl` (`PERMIT_ELEMENTS_API_URL`) and `embedUrl` (`PERMIT_ELEMENTS_URL`) must name one deployment. Don't set `PERMIT_ELEMENTS_URL` to `https://embed.permit.io` for such an API: the Elements SDK then takes it for a proxy to the cloud, and the login fails later with `INVALID_RESPONSE`, whose message gives several possible causes. With the private browser method the login succeeds, but the element loads from the cloud.
 
 ## Sign in with Auth0
 
@@ -143,7 +143,7 @@ Requirements: Node 24 (see `.nvmrc`), pnpm (through Corepack), and Docker for th
 
 | Route or step                      | What it asks Permit                                                                                      |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Each page with permit-js           | Reads the environment id from the API key, for the `envId` of the calls                                  |
+| Each page with the Elements SDK    | Reads the environment id from the API key, for the `envId` of the calls                                  |
 | Browser, the element pages         | `permit.elements.login()` with the picked method, then the element                                       |
 | Browser, **Log out**               | `permit.elements.logout()`                                                                               |
 | Browser, `/invite`                 | `permit.elements.approve()`                                                                              |
@@ -159,9 +159,9 @@ Requirements: Node 24 (see `.nvmrc`), pnpm (through Corepack), and Docker for th
 
 ## Files
 
-- `src/elements/`: every call of permit-js (see [What it shows](#what-it-shows)). `src/lib/sources.ts` imports these files as text for the pages.
+- `src/elements/`: every call of the Elements SDK (see [What it shows](#what-it-shows)). `src/lib/sources.ts` imports these files as text for the pages.
 - `src/components/ElementsSession.tsx`: the one login of the element pages, and the logout.
-- `src/components/ElementPage.tsx`, `LogoutPage.tsx` and `InvitePage.tsx`: the pages. `ErrorPanel.tsx` shows an error of permit-js.
+- `src/components/ElementPage.tsx`, `LogoutPage.tsx` and `InvitePage.tsx`: the pages. `ErrorPanel.tsx` shows an error of the Elements SDK.
 - `src/lib/selection.ts`: the user, tenant, login method and scope in the address of a page.
 - `scripts/setup.ts` and `src/setup/`: the setup: the JWKS (`jwks.ts`), the policy, tenants and demo users (`seed.ts`), the Elements (`elements.ts`), and Erin's invitation (`invitation.ts`).
 - `src/lib/jwt.ts`: the signing key, its JWKS, and the user JWTs.
@@ -177,13 +177,13 @@ Requirements: Node 24 (see `.nvmrc`), pnpm (through Corepack), and Docker for th
 
 ## Screenshots
 
-The elements, taken against a local Permit with a device scale factor of 2. Most are from before the demo had Erin, Olivia, the second tenant and the form to add a user.
+The elements, taken against a local Permit with a device scale factor of 2, after Erin accepted her invitation. The one with Dana is from before the demo had Erin, Olivia and the second tenant.
 
-User Management as Alice, who may change Bob's and Carol's roles but not her own:
+User Management as Alice, who may change every role but her own:
 
 ![The User Management element as Alice](screenshots/admin-user-management.png)
 
-User Management as Bob, who may change only Carol's role:
+User Management as Bob, who may change only the viewers' roles:
 
 ![The User Management element as Bob, with Bob's and Alice's roles locked](screenshots/editor-user-management.png)
 
@@ -203,9 +203,9 @@ Her request in Approval Management, as Alice sees it:
 
 ![Carol's request in the Approval Management element, with Approve and Deny](screenshots/admin-approval-management.png)
 
-Audit Logs as Alice. It is empty here: the local Permit these were taken against does not run the service that stores the PDP's decision logs.
+Audit Logs as Alice, after Carol checked her permissions:
 
-![The Audit Logs element as Alice, with no events](screenshots/admin-audit-logs.png)
+![The Audit Logs element as Alice: the time, user, resource and action of each decision](screenshots/admin-audit-logs.png)
 
 User Management as Dana, who signed in with OIDC (here Keycloak) and whom the sync made a viewer:
 
@@ -236,7 +236,7 @@ The tests sign and verify real JWTs, run the OIDC sign-in (PKCE, state, nonce an
 
 `pnpm test:e2e` builds the app, starts its standalone server on http://localhost:4310, and opens it in Chromium, Firefox and WebKit with Playwright. It needs no Permit account; three stand-ins play the other parts:
 
-- `e2e/permit-stub.ts`, on port 4311, for Permit's API and the PDP. It creates the signing key, and answers the API key's environment, the logins, the logout, the user sync, the invitations, the reviewers of approvals and the bulk check. It logs users in and out the way Permit does: with a one-time token, a session cookie, the error page's URL for a user it refuses, and a logout page that tells permit-js that the session has ended.
+- `e2e/permit-stub.ts`, on port 4311, for Permit's API and the PDP. It creates the signing key, and answers the API key's environment, the logins, the logout, the user sync, the invitations, the reviewers of approvals and the bulk check. It logs users in and out the way Permit does: with a one-time token, a session cookie, the error page's URL for a user it refuses, and a logout page that tells the Elements SDK that the session has ended.
 - `e2e/embed-stub.ts`, on port 4313, for the site that serves the Elements: a placeholder for each element, which shows whose session the browser has or whose token the page gave it, and the error page.
 - `e2e/oidc-stub.ts`, on port 4312, for an OIDC provider such as Auth0.
 
@@ -246,7 +246,7 @@ Setup does not run. The tests:
 - `e2e/session.spec.ts` logs out, also after a reload, a refused login and a logout that failed, switches the tenant, reads `isConnected`, and checks that one login serves all element pages, with `mount()` and with `elementUrl()`.
 - `e2e/invitation.spec.ts` accepts an invitation, and is refused with 400, 401, 403, 404 and 422.
 - `e2e/errors.spec.ts` checks what the error panel shows for refused logins, Permit's error page included.
-- `e2e/pages.spec.ts` opens every element page as Alice, Bob and Carol, and checks the iframe's address, the PDP's answers, access to one document, the approval of an operation, and dark mode.
+- `e2e/pages.spec.ts` opens every element page as Alice, Bob and Carol, and checks the iframe's address, the PDP's answers, access to one document, the approval of an operation, dark mode, and that the pages fit a phone.
 - `e2e/oidc.spec.ts` signs in at the OIDC stub's sign-in page, and checks that the app synced the user with the viewer role, that the Elements login, the iframe and the PDP checks follow, and that **Sign out** ends the session.
 
 A test also fails when the browser logs an error or a request fails. Install the browsers once first with `pnpm exec playwright install chromium firefox webkit`.

@@ -53,7 +53,7 @@ describe('GET /api/elements/login, the cookie login', () => {
     });
   });
 
-  it("redirects to Permit's error page, which tells permit-js the reason", async () => {
+  it("redirects to Permit's error page, which tells the Elements SDK the reason", async () => {
     loginAs.mockResolvedValue(refused);
     const response = await get(bobsJwt);
     expect(response.status).toBe(302);

@@ -64,8 +64,9 @@ export function useAbilities(): Abilities | null {
 }
 
 /**
- * Loads the abilities with permit-fe-sdk: one bulk request to the app's frontend-permissions route,
- * which asks the PDP. The same policy that guards the API routes decides what the UI shows.
+ * Loads the abilities with the UI Permissions SDK: one bulk request to the app's
+ * frontend-permissions route, which asks the PDP. The same policy that guards the API routes
+ * decides what the UI shows.
  */
 export function AbilityProvider({ children }: { children: ReactNode }) {
   const { user, currentTenant } = useAccount();

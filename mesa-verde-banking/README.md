@@ -7,9 +7,10 @@ A banking app whose accounts, transactions and wire transfers are authorized by 
 ## What it shows
 
 - **Multi-tenant RBAC.** Each account is a Permit tenant. A user who signs in for the first time gets an account of their own, as its `AccountOwner`. Owners can add `AccountBeneficiary` and `AccountMember` users to their account.
-- **Feature toggling in the UI.** The account page creates a new `permit-fe-sdk` 2.0.0 client
-  for each user and account. It asks for five decisions in one bulk check and shows only
-  the buttons the user may use.
+- **Feature toggling in the UI.** The account page uses Permit's UI Permissions SDK
+  ([`permit-fe-sdk`](https://www.npmjs.com/package/permit-fe-sdk)), with a new client for each user
+  and account. It asks for five decisions in one bulk check and shows only the buttons the user may
+  use.
 - **Fine-grained wire transfers**, checked in two steps:
   1. `create` on `Wire_Transfer`, with the amount as a resource attribute. Owners may send any amount; beneficiaries up to £1,000 (the `Small_Wire` resource set). A denied transfer becomes a `Wire_Transfer` instance with the owner as its `_Reviewer_`, and the user asks for approval in the Operation Approval element.
   2. `create` on `Transaction`, with the user's current `location` and `strongAuth` as user attributes. Owners whose location matches the `country` of their registered address (`Safe_Owners`) may send any amount, other owners (`Unsafe_Owners`) up to £1,000, and owners who entered a one-time code (`Strong_Auth_Owners`) any amount. A denied transfer gets a one-time code from Better Auth's email-OTP plugin, and the user sends it again with the code.
@@ -26,6 +27,8 @@ Setup creates four users, all with the password `mesa-verde-demo`. The sign-in p
 | `bob@mesaverde.example`   | Owner of their account, beneficiary of Alice's | GB                 | GB            | From Alice's account, send £1,000 or less; send more and ask Alice to approve it.                                 |
 | `carol@mesaverde.example` | Owner of their account, member of Alice's      | US                 | US            | In Alice's account, see the balance but not the transactions; ask for access with Request Access to Transactions. |
 | `dave@mesaverde.example`  | Owner of their account                         | US                 | FR            | Send more than £1,000: the app asks for a one-time code, which is in the app's log (`docker compose logs app`).   |
+
+Carol's request asks for the lowest role, `AccountMember`, which she has already. To let her see the transactions, Alice opens it in Manage Account Users and picks Account Beneficiary before she approves it.
 
 You can also open an account with any email address. A new user owns an account of their own, has no registered country, and needs a one-time code for every transfer.
 
@@ -45,14 +48,14 @@ Compose starts three services:
 - **`setup`**: runs once and exits. It applies `main.tf` with Terraform (the Permit provider, pinned in `.terraform.lock.hcl`), configures the four Elements, writes the demo accounts, users, roles and transactions to Permit, and creates the demo users in the local database. It is safe to run again: Terraform keeps its state in the `terraform-state` volume, and the API calls are upserts. If that volume is gone but the schema is still in the environment, setup skips Terraform and says so.
 - **`app`**: the Next.js app, on http://localhost:3000, started once setup has finished and the PDP is healthy. Its SQLite database (Better Auth's users and sessions, and the `customer` table) is in the `app-data` volume.
 
-`APP_PORT` and `PDP_PORT` in `.env` change the host ports. To run against a Permit backend on your machine, set `PERMIT_API_URL=http://host.docker.internal:8000`.
+`APP_PORT` and `PDP_PORT` in `.env` change the host ports. To run against a Permit backend on your machine, set `PERMIT_API_URL=http://host.docker.internal:8000` and the two addresses in [Permit Elements](#permit-elements).
 
 ### One-time codes
 
 There is no mail server, so Better Auth's email-OTP plugin writes each code to the app's log:
 
 ```
-docker compose logs app | grep one-time
+docker compose logs app | grep One-time
 ```
 
 A code is valid for five minutes and works once.
@@ -68,9 +71,9 @@ Setup cannot remove a webhook it registered on an earlier run (an environment AP
 
 ### Permit Elements
 
-The Elements are iframes that `@permitio/permit-js` logs in to through the app's `/account/api/elements-login` route. Opening one logs the user in for the selected account, which replaces the session of the account before it. Log out ends the session.
+The Elements are iframes that Permit's Elements SDK ([`@permitio/permit-js`](https://www.npmjs.com/package/@permitio/permit-js)) logs in to through the app's `/account/api/elements-login` route. Opening one logs the user in for the selected account, which replaces the session of the account before it. Log out ends the session.
 
-By default they load from Permit's cloud (`https://embed.permit.io`). For another Permit deployment, set both of its addresses: `PERMIT_ELEMENTS_URL`, where it serves the Elements, and `PERMIT_ELEMENTS_API_URL`, its API URL as the browser reaches it (for example `http://localhost:8000` when `PERMIT_API_URL` is `http://host.docker.internal:8000`). When the Elements cannot load, the rest of the app still works.
+By default they load from Permit's cloud (`https://embed.permit.io`). For another Permit deployment, set both of its addresses: `PERMIT_ELEMENTS_URL`, where it serves the Elements, and `PERMIT_ELEMENTS_API_URL`, its API URL as the browser reaches it (for example `http://localhost:8000` when `PERMIT_API_URL` is `http://host.docker.internal:8000`). When only one of them is set, the element's dialog says that `permitApiUrl` (`PERMIT_ELEMENTS_API_URL`) and `embedUrl` (`PERMIT_ELEMENTS_URL`) must name one deployment. Don't set `PERMIT_ELEMENTS_URL` to `https://embed.permit.io` for such an API: the Elements SDK then takes it for a proxy to the cloud, and the login fails later with `INVALID_RESPONSE`, whose message gives several possible causes. When the Elements cannot load, the rest of the app still works.
 
 ## Run it in dev mode
 
@@ -97,7 +100,7 @@ git grep -n "Permit check\|Permit write" src
 | `GET /account/api/balance?tenant=`                | `read` on `Account`                                                                                                             |
 | `GET /account/api/transactions?tenant=`           | `list` on `Transaction`, then the owner's `Transaction` instances                                                               |
 | `POST /account/api/transactions?tenant=`          | `read` on `Account`, `create` on `Wire_Transfer`, then on `Transaction`; records it                                             |
-| `POST /account/api/frontend-permissions/[tenant]` | The UI's bulk check, for `permit-fe-sdk`                                                                                        |
+| `POST /account/api/frontend-permissions/[tenant]` | The UI's bulk check, for the UI Permissions SDK                                                                                 |
 | `GET /account/api/elements-login?tenant=`         | An Elements login for the user in the account                                                                                   |
 | `POST /account/webhook`                           | Records an approved transfer, or deletes a denied one                                                                           |
 
@@ -171,7 +174,7 @@ The tests run each API route against a real Better Auth with an in-memory databa
 
 ### Visual smoke test
 
-`e2e/smoke.e2e.ts` (Playwright, Chromium at 1440×900) signs in as each demo user and checks what their role lets them see and do: the sign-in page; Alice's owner actions and transactions; Bob's beneficiary actions in Alice's account, and a £500 transfer from it; the users that the User Management element shows Bob for each of the two accounts, and the end of its session when he logs out; Carol's member view of it (the balance, not the transactions, which the API refuses with 403); and the one-time code Dave needs for a £5,000 transfer from abroad. A browser console error or a failed request fails it too.
+`e2e/smoke.e2e.ts` (Playwright, Chromium at 1440×900) signs in as each demo user and checks what their role lets them see and do: the sign-in page; Alice's owner actions and transactions; Bob's beneficiary actions in Alice's account, and a £500 transfer from it; the users that the User Management element shows Bob for each of the two accounts, and the end of its session when he logs out; Carol's member view of it (the balance, not the transactions, which the API refuses with 403); the one-time code Dave needs for a £5,000 transfer from abroad; and that the sign-in page and Alice's account page fit a phone. A browser console error or a failed request fails it too.
 
 It needs no Permit account. `e2e/compose.yml` starts the Compose stack with a Permit mock (`e2e/permit-mock.ts`) in place of the PDP, the Permit API and the User Management element, which answers from `e2e/permit-fixture.json` with `main.tf`'s rules, and setup skips its Permit steps (`SETUP_SKIP_PERMIT=true`):
 

@@ -122,10 +122,10 @@ export function EmbedPicker() {
   return (
     <Picker label="Show it with">
       <Choice href={hrefOf({ embed: 'mount' })} selected={embed === 'mount'} title="mount()">
-        permit-js adds the iframe to your container
+        The Elements SDK adds the iframe to your container
       </Choice>
       <Choice href={hrefOf({ embed: 'iframe' })} selected={embed === 'iframe'} title="elementUrl()">
-        You render the iframe, and permit-js gives its address
+        You render the iframe, and the Elements SDK gives its address
       </Choice>
     </Picker>
   );

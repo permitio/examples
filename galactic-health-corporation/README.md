@@ -34,7 +34,7 @@ New accounts from the sign-up page start like Homer: the owner of their own data
 
 - Docker with Compose.
 - A Permit environment made for this example, and its API key (Permit dashboard: Settings > API Keys). `setup` creates resources with plain keys such as `member` and `profile`, so don't use an environment you need for anything else.
-- For dev mode: Node 24 (see `.nvmrc`) and pnpm (`corepack enable`).
+- For dev mode, the checks and the browser test: Node 24 (see `.nvmrc`) and pnpm (`corepack enable`).
 
 ## Run it with Docker Compose
 
@@ -102,12 +102,13 @@ git grep -n "Permit check" -- src
 
 `GET /api/account/member`, `GET /api/account/member-groups` and `GET /api/allowed-plans` list what Permit's API holds for the signed-in member (their groups, their members and their caregiver roles), and `POST /api/account/member-groups` creates a group with the member as its admin. Without a session every route answers 401; a deny is a 403; when the PDP is down the routes answer 503.
 
-The browser creates a fresh [permit-fe-sdk](https://github.com/permitio/permit-fe-sdk) 2.0.0
+The browser uses Permit's UI Permissions SDK ([`permit-fe-sdk`](https://www.npmjs.com/package/permit-fe-sdk)), with a new
 client for each signed-in member. `src/components/PermissionsProvider.tsx` sends one bulk check
 to `POST /api/permissions` and turns the answers into a [CASL](https://casl.js.org) ability.
 The dashboard wraps each pilot-group card in a check such as `<Can I="view" a="benefits_pg">`.
 Before loading a member's dashboard, the page also asks `POST /api/permissions` which of the
-profile, health plan and medical records it may read and requests only those.
+profile, health plan and medical records it may read and requests only those. If one of these two
+checks fails, its cards stay hidden and the dashboard says why.
 
 ## Caregiver dates (ABAC)
 
@@ -192,7 +193,7 @@ pnpm test
 
 ## Tests
 
-The browser test (`e2e/personas.spec.ts`, Playwright and Chromium) signs in as each demo member on the sign-in page and opens My Plan, Control Access and Delegate Permissions. It checks what Permit shows and hides: the Benefits card for Rick only, the Alternative Medicine card for Bird Person only, the plan selector with Rick's dashboard for Morty only, Rick's groups, caregiver and group members, and nothing for Homer. It also checks the 403s of routes the member may not read (Rick's health plan for Bird Person, Rick's profile for Homer), and that the browser logs no errors and no request fails. It writes nothing.
+The browser test (`e2e/personas.spec.ts`, Playwright and Chromium) signs in as each demo member on the sign-in page and opens My Plan, Control Access and Delegate Permissions. It checks what Permit shows and hides: the Benefits card for Rick only, the Alternative Medicine card for Bird Person only, the plan selector with Rick's dashboard for Morty only, Rick's groups, caregiver and group members, and nothing for Homer. It also checks the 403s of routes the member may not read (Rick's health plan for Bird Person, Rick's profile for Homer), and that the browser logs no errors and no request fails. Two tests make `POST /api/permissions` fail and check that the cards stay hidden and the dashboard says why. It writes nothing.
 
 It needs no Permit account: `e2e/compose.e2e.yml` replaces the PDP with a mock (`e2e/mock-permit.ts`) that also stands in for Permit's API. It answers from `e2e/permit-fixture.json`, which holds the demo data `setup` creates and the decisions this example's policy gives for it; `setup` runs unchanged and its writes to the mock change nothing. A unit test checks the fixture against `scripts/seed.ts`. Use the override only for the test.
 
@@ -206,7 +207,7 @@ docker compose -p galactic-health-corporation-e2e -f docker-compose.yml -f e2e/c
 
 To run it against your own Permit environment instead, start the example as in [Run it with Docker Compose](#run-it-with-docker-compose) on a fresh environment (the test expects the demo data as `setup` leaves it, without the grant from [Try it](#try-it)) and run `pnpm test:e2e`. Set `E2E_APP_URL` when the app isn't on http://localhost:3000. On a failure, `playwright-report/` and `test-results/` hold the screenshots and traces.
 
-CI runs the checks above, a dependency audit, the Rego tests, the Docker build and the browser test on every push and pull request that changes this folder (`.github/workflows/galactic-health-corporation.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
+CI runs the checks above, a dependency audit, the Rego tests, the Docker build and the browser test on every push and pull request that changes this folder (`.github/workflows/galactic-health-corporation.yaml`). Install the repository's prek hooks to run `pnpm lint` and a lockfile check before each commit (see the [repository README](../README.md)).
 
 ## License
 
