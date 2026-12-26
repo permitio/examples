@@ -78,7 +78,12 @@ export function AuthForm() {
               key: 'sign-up',
               label: 'Open an account',
               children: (
-                <Form<SignUpValues> layout="vertical" onFinish={signUp} disabled={pending}>
+                <Form<SignUpValues>
+                  name="sign-up"
+                  layout="vertical"
+                  onFinish={signUp}
+                  disabled={pending}
+                >
                   <Form.Item label="Full name" name="name" rules={[{ required: true }]}>
                     <Input autoComplete="name" />
                   </Form.Item>

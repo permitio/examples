@@ -147,7 +147,9 @@ test('the sign-in page lists the demo users and keeps /account private', async (
     await expect(page.getByRole('listitem').filter({ hasText: email })).toBeVisible();
   }
   await page.getByRole('tab', { name: 'Open an account' }).click();
-  await expect(page.getByLabel('Full name')).toBeVisible();
+  for (const name of ['Full name', 'Email', 'Password']) {
+    await expect(page.getByRole('textbox', { name })).toBeVisible();
+  }
 });
 
 test('the sign-in page shows the whole demo password on a phone', async ({ page }) => {
