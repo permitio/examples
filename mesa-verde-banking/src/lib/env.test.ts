@@ -69,6 +69,11 @@ describe('elementsDeployment', () => {
     expect(elementsDeployment(example)).toEqual({ permitApiUrl: 'https://api.permit.io' });
   });
 
+  it('gives no Elements address with the default of docker-compose.yml', () => {
+    const compose = readFileSync('docker-compose.yml', 'utf8');
+    expect(compose).toMatch(/PERMIT_ELEMENTS_URL: \$\{PERMIT_ELEMENTS_URL:-\}$/m);
+  });
+
   it('uses the browser-facing API URL when the server reaches Permit at another one', () => {
     const serverOnly = { PERMIT_API_URL: 'http://host.docker.internal:8000' };
     expect(elementsDeployment(serverOnly).permitApiUrl).toBe('http://host.docker.internal:8000');
