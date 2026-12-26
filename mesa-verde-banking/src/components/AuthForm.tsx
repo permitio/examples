@@ -101,7 +101,10 @@ export function AuthForm() {
           ]}
         />
       </Card>
-      <Card title={`Demo users (password: ${DEMO_PASSWORD})`}>
+      <Card
+        title={`Demo users (password: ${DEMO_PASSWORD})`}
+        classNames={{ title: '!whitespace-normal' }}
+      >
         <List
           dataSource={[...PERSONAS]}
           renderItem={(persona) => (

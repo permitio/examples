@@ -150,6 +150,14 @@ test('the sign-in page lists the demo users and keeps /account private', async (
   await expect(page.getByLabel('Full name')).toBeVisible();
 });
 
+test('the sign-in page shows the whole demo password on a phone', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await page.goto('/');
+  const title = page.getByText(`Demo users (password: ${DEMO_PASSWORD})`);
+  await expect(title).toBeVisible();
+  expect(await cutOffWidth(title), 'cut-off width of the title').toBe(0);
+});
+
 test('Alice signs in with the form and, as owner, sees every owner action', async ({ page }) => {
   await page.goto('/');
   await page
