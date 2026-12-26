@@ -49,6 +49,9 @@ for (const method of LOGIN_METHOD_KEYS) {
     await expectElementOf(page, 'alice@example.com');
     await expect(page.getByText('"sub": "alice@example.com"')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    for (const stepNumber of await page.locator('h2 > span').all()) {
+      expect(await stepNumber.boundingBox()).toMatchObject({ width: 24, height: 24 });
+    }
   });
 }
 

@@ -15,7 +15,7 @@ export function Step({
   return (
     <section className="mb-6 rounded-lg border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
       <h2 className="flex items-center gap-2 text-xl font-semibold">
-        <span className="flex size-6 items-center justify-center rounded-full bg-violet-600 text-sm text-white">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-violet-600 text-sm text-white">
           {number}
         </span>
         {title}
