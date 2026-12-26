@@ -83,11 +83,12 @@ export function oidcSettings(env: Env = process.env): OidcSettings | null {
 /**
  * Where the browser reaches Permit: the addresses that every call of the Elements SDK gets. An
  * address that isn't set stays undefined, and the SDK uses Permit's cloud. A default here would
- * hide that another deployment has only one of its two addresses, which `login()` reports.
+ * hide that another deployment has only one of its two addresses, which `login()` reports. With
+ * neither address set, PERMIT_API_URL goes to the SDK, so that `login()` reports it when it is
+ * another deployment's.
  */
 export function deploymentSettings(env: Env = process.env): DeploymentOptions {
-  return {
-    permitApiUrl: read(env, 'PERMIT_ELEMENTS_API_URL') ?? read(env, 'PERMIT_API_URL'),
-    embedUrl: read(env, 'PERMIT_ELEMENTS_URL'),
-  };
+  const embedUrl = read(env, 'PERMIT_ELEMENTS_URL');
+  const fallback = embedUrl === undefined ? read(env, 'PERMIT_API_URL') : undefined;
+  return { permitApiUrl: read(env, 'PERMIT_ELEMENTS_API_URL') ?? fallback, embedUrl };
 }
