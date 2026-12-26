@@ -28,6 +28,8 @@ Setup creates four users, all with the password `mesa-verde-demo`. The sign-in p
 | `carol@mesaverde.example` | Owner of their account, member of Alice's      | US                 | US            | In Alice's account, see the balance but not the transactions; ask for access with Request Access to Transactions. |
 | `dave@mesaverde.example`  | Owner of their account                         | US                 | FR            | Send more than £1,000: the app asks for a one-time code, which is in the app's log (`docker compose logs app`).   |
 
+Carol's request asks for the lowest role, `AccountMember`, which she has already. To let her see the transactions, Alice opens it in Manage Account Users and picks Account Beneficiary before she approves it.
+
 You can also open an account with any email address. A new user owns an account of their own, has no registered country, and needs a one-time code for every transfer.
 
 The old demo looked up the user's location from the request's IP address, and their country in JSONBin. Locally every request comes from a private address, so both come from the `customer` table of the local database, which setup fills.
