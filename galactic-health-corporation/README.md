@@ -34,7 +34,7 @@ New accounts from the sign-up page start like Homer: the owner of their own data
 
 - Docker with Compose.
 - A Permit environment made for this example, and its API key (Permit dashboard: Settings > API Keys). `setup` creates resources with plain keys such as `member` and `profile`, so don't use an environment you need for anything else.
-- For dev mode: Node 24 (see `.nvmrc`) and pnpm (`corepack enable`).
+- For dev mode, the checks and the browser test: Node 24 (see `.nvmrc`) and pnpm (`corepack enable`).
 
 ## Run it with Docker Compose
 
@@ -207,7 +207,7 @@ docker compose -p galactic-health-corporation-e2e -f docker-compose.yml -f e2e/c
 
 To run it against your own Permit environment instead, start the example as in [Run it with Docker Compose](#run-it-with-docker-compose) on a fresh environment (the test expects the demo data as `setup` leaves it, without the grant from [Try it](#try-it)) and run `pnpm test:e2e`. Set `E2E_APP_URL` when the app isn't on http://localhost:3000. On a failure, `playwright-report/` and `test-results/` hold the screenshots and traces.
 
-CI runs the checks above, a dependency audit, the Rego tests, the Docker build and the browser test on every push and pull request that changes this folder (`.github/workflows/galactic-health-corporation.yaml`). Install the repository's prek hooks to run the same checks before each commit (see the [repository README](../README.md)).
+CI runs the checks above, a dependency audit, the Rego tests, the Docker build and the browser test on every push and pull request that changes this folder (`.github/workflows/galactic-health-corporation.yaml`). Install the repository's prek hooks to run `pnpm lint` and a lockfile check before each commit (see the [repository README](../README.md)).
 
 ## License
 
