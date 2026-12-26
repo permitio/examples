@@ -141,7 +141,7 @@ describe('the abilities store', () => {
     useUserStore().current = 'rider1';
     const abilities = useAbilitiesStore();
     await abilities.refresh();
-    sdk.fail = new Error('Request failed with status code 502');
+    sdk.fail = new Error('Bulk permission request failed with HTTP 502.');
 
     await abilities.refresh();
 
@@ -149,7 +149,7 @@ describe('the abilities store', () => {
       expect.objectContaining({
         severity: 'error',
         summary: 'Could not load permissions',
-        detail: 'Request failed with status code 502',
+        detail: 'Bulk permission request failed with HTTP 502.',
       }),
     );
     expect(abilities.permit.check('deliver', 'Order', {})).toBe(false);
