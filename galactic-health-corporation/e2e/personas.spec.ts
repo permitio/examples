@@ -109,11 +109,11 @@ function planSelector(page: Page) {
 async function openDelegateWizardPersonStep(page: Page): Promise<void> {
   await page.getByRole('link', { name: 'Delegate Permissions' }).click();
   await expect(page.getByRole('heading', { name: 'Share access to your plan' })).toBeVisible();
-  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page
     .getByRole('radio', { name: 'Share both your account access and your health data' })
     .check();
-  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Who do you want to have this access?' }),
   ).toBeVisible();
