@@ -1,7 +1,7 @@
 // The walk through the demo, in order: each demo user sees the categories and controls their
 // roles give them, a new document follows its category's roles, and a member an admin adds gets
 // access at once. The mock Permit decides from the same policy the setup script writes.
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page, type Request, test } from '@playwright/test';
 
 const errors: string[] = [];
 
@@ -60,24 +60,37 @@ test('switching users while the page still loads shows the new user its own flag
   page,
 }) => {
   // The admin's document list arrives after the switch to Lisa, so the admin's document flags
-  // load after Lisa's flags. They must not replace them.
-  await page.route('**/api/categories/finance/documents', async (route) => {
-    if (route.request().headers()['user-id'] === 'admin@example.com') {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-    }
+  // would load after Lisa's flags. They must not replace them.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  const documents = '**/api/categories/finance/documents';
+  const isAdmins = (request: Request) => request.headers()['user-id'] === 'admin@example.com';
+  await page.route(documents, async (route) => {
+    if (isAdmins(route.request())) await held;
     await route.continue();
   });
-  const adminDocuments = page.waitForRequest('**/api/categories/finance/documents');
+  const adminDocuments = page.waitForRequest(documents);
   await page.goto('/categories/finance');
   await expect(page.getByLabel('Signed in as')).toHaveValue('admin@example.com');
   await adminDocuments;
   await page.getByLabel('Signed in as').selectOption('lisa@example.com');
+  await expect(page.getByRole('button', { name: 'Edit Budget Report 2024' })).toBeVisible();
 
+  const late = page.waitForResponse((response) => isAdmins(response.request()));
+  release();
+  await (await late).finished();
+  // The page would now ask for the admin's flags. The same request, sent and answered after that
+  // moment, shows that such an answer has had its time to arrive.
+  await page.evaluate(async () => {
+    const body = JSON.stringify({ resourcesAndActions: [{ action: 'x', resource: 'Category:x' }] });
+    const headers = { 'Content-Type': 'application/json' };
+    for (let i = 0; i < 2; i++) {
+      await fetch('/api/permissions?user=lisa@example.com', { method: 'POST', headers, body });
+    }
+  });
   await expect(flag(page, 'create-document')).toHaveAttribute('data-on', 'true');
   await expect(flag(page, 'manage-members')).toHaveAttribute('data-on', 'false');
   await expect(page.getByRole('button', { name: 'Add Member' })).toHaveCount(0);
-  await page.waitForTimeout(1500);
-  await expect(flag(page, 'manage-members')).toHaveAttribute('data-on', 'false');
   await expect(page.getByRole('button', { name: 'Edit Budget Report 2024' })).toBeVisible();
 });
 
