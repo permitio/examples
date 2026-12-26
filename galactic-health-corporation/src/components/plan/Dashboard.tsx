@@ -263,8 +263,8 @@ function Title({ currentUser, isOwn }: { currentUser: UserResource | null; isOwn
 /**
  * The dashboard of the selected member. The page asks Permit which cards the signed-in member may
  * read and fetches only those, each from its own API route that checks again; a caregiver sees only
- * the cards they were given. The pilot-group cards are shown by CASL rules that permit-fe-sdk
- * loaded (see `PermissionsProvider`).
+ * the cards they were given. The pilot-group cards are shown by CASL rules that the UI Permissions
+ * SDK loaded (see `PermissionsProvider`).
  */
 export function Dashboard() {
   const { currentUser, loggedInUser } = useUserContext();

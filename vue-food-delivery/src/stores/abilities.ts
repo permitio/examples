@@ -17,7 +17,7 @@ export const UI_CHECKS: readonly ActionResourceSchema[] = [
   { action: 'deliver', resource: 'Order' },
 ];
 
-/** The server endpoint that answers permit-fe-sdk's bulk request (server/abilities.ts). */
+/** The server endpoint that answers the UI Permissions SDK's bulk request (server/abilities.ts). */
 const backendUrl = '/api/abilities';
 
 /**

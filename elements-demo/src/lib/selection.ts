@@ -9,7 +9,7 @@ export interface Selection {
   user: string;
   tenant: TenantKey;
   method: LoginMethod;
-  /** Whether permit-js mounts the element, or the page renders its own iframe. */
+  /** Whether the Elements SDK mounts the element, or the page renders its own iframe. */
   embed: 'mount' | 'iframe';
   /** What User Management and Access Request are about: the whole tenant, or its document. */
   scope: 'tenant' | 'document';

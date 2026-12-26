@@ -62,17 +62,17 @@ function JwksText() {
 /** How the user's JWT reaches the login route, for each method that needs the route. */
 const JWT_TRANSPORT: Record<Exclude<LoginMethod, 'frontendOnly'>, string> = {
   cookie:
-    'The app keeps the signed-in user’s JWT in its session cookie. permit-js opens the route in a ' +
-    'hidden iframe, so the browser sends the cookie with it.',
+    'The app keeps the signed-in user’s JWT in its session cookie. The Elements SDK opens the ' +
+    'route in a hidden iframe, so the browser sends the cookie with it.',
   bearer:
-    'permit-js posts the tenant to the route, with the signed-in user’s JWT in the Authorization ' +
-    'header.',
+    'The Elements SDK posts the tenant to the route, with the signed-in user’s JWT in the ' +
+    'Authorization header.',
   header:
-    'permit-js posts the tenant to the route, with the signed-in user’s JWT in the ' +
+    'The Elements SDK posts the tenant to the route, with the signed-in user’s JWT in the ' +
     'X-Demo-Session header.',
   supportsPrivateBrowser:
-    'permit-js posts the tenant to the route, with the signed-in user’s JWT in the Authorization ' +
-    'header. The route answers a token for the element, not a login URL.',
+    'The Elements SDK posts the tenant to the route, with the signed-in user’s JWT in the ' +
+    'Authorization header. The route answers a token for the element, not a login URL.',
 };
 
 /** The first step of an element page: what tells Permit who the user is. */

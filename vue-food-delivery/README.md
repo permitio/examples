@@ -1,14 +1,14 @@
 # Vue food delivery
 
-A food delivery app whose Vue frontend shows or hides each control based on what [Permit.io](https://www.permit.io) allows the current user, with [permit-fe-sdk](https://github.com/permitio/permit-fe-sdk) and [CASL](https://casl.js.org). Its Express server asks Permit again before every protected action, so hiding a button is never the only check. The Permit guide [Food Delivery System Example](https://docs.permit.io/modeling/food-delivery-system-example-using-nuxt#frontend-checks-in-a-separate-app) uses this app to show frontend checks.
+A food delivery app whose Vue frontend shows or hides each control based on what [Permit.io](https://www.permit.io) allows the current user, with Permit's UI Permissions SDK ([`permit-fe-sdk`](https://www.npmjs.com/package/permit-fe-sdk)) and [CASL](https://casl.js.org). Its Express server asks Permit again before every protected action, so hiding a button is never the only check. The Permit guide [Food Delivery System Example](https://docs.permit.io/modeling/food-delivery-system-example-using-nuxt#frontend-checks-in-a-separate-app) uses this app to show frontend checks.
 
-Built with Vue 3, Vite, PrimeVue 4, Pinia, Tailwind CSS 4, `permit-fe-sdk` with CASL in the browser, and Express with the `permitio` SDK on the server, with a local Permit PDP in Docker Compose.
+Built with Vue 3, Vite, PrimeVue 4, Pinia, Tailwind CSS 4, the UI Permissions SDK with CASL in the browser, and Express with the `permitio` SDK on the server, with a local Permit PDP in Docker Compose.
 
 [![The Customer page as customer1: a cart with two Margherita pizzas, a Caesar salad and a tiramisu, the Order Now button, the menu below, and a sidebar listing which actions customer1 may and may not do](screenshots/customer-cart.png)](screenshots/customer-cart.png)
 
 ## What it shows
 
-- **Frontend checks with permit-fe-sdk**: when the page loads, and whenever you switch users, the app asks the server once about every action and resource the UI uses. Components then read the stored answers with `permit.check(action, resource, {})`, without calling the server again, and show only the buttons and forms the user may use.
+- **Frontend checks with the UI Permissions SDK**: when the page loads, and whenever you switch users, the app asks the server once about every action and resource the UI uses. Components then read the stored answers with `permit.check(action, resource, {})`, without calling the server again, and show only the buttons and forms the user may use.
 - **CASL**: the same answers become a CASL ability, which the sidebar uses to list what the current user may do.
 - **Backend enforcement**: every API route runs a `checkPermission` middleware that asks Permit before the handler runs. A user who calls the API directly gets the same answer the UI implied.
 - **RBAC**: four roles. Customers place orders, vendors manage meals and fulfill orders, riders deliver orders, and admins do all of it and assign riders.
@@ -67,7 +67,7 @@ In dev mode the server keeps its data in `.data/store.json`.
 
 ## How the frontend checks work
 
-`src/stores/abilities.ts` creates the `permit-fe-sdk` client with a `backendUrl` and calls `loadLocalStateBulk()` once with every action and resource the UI checks: `create`, `read` and `delete` on `Meal`, and `create`, `read`, `fulfill`, `assign-rider` and `deliver` on `Order`. The SDK posts that list to the server's `POST /api/abilities?user=<key>` (`server/abilities.ts`), which asks the PDP about all of them in one `permit.bulkCheck()` call and answers `{ "permittedList": [...] }`, one boolean per check in the same order. That field name is what the SDK reads.
+`src/stores/abilities.ts` creates the UI Permissions SDK's client with a `backendUrl` and calls `loadLocalStateBulk()` once with every action and resource the UI checks: `create`, `read` and `delete` on `Meal`, and `create`, `read`, `fulfill`, `assign-rider` and `deliver` on `Order`. The SDK posts that list to the server's `POST /api/abilities?user=<key>` (`server/abilities.ts`), which asks the PDP about all of them in one `permit.bulkCheck()` call and answers `{ "permittedList": [...] }`, one boolean per check in the same order. That field name is what the SDK reads.
 
 Components then read the stored answers with `permit.value.check(action, resource, {})`, which returns a boolean without calling the server. The `deliver` handler in `src/components/OrdersDisplay.vue` checks before it sends the request, and the same check hides the **Deliver** button:
 
@@ -83,7 +83,7 @@ Components then read the stored answers with `permit.value.check(action, resourc
 
 The **Fulfill** button and the assign rider form in the same component follow this pattern with the `fulfill` and `assign-rider` actions; `src/components/ManageMeals.vue` and `src/views/CustomerView.vue` do the same for meals and the cart.
 
-With `permit-fe-sdk` 2.0.0, each client has its own cache. On refresh the store starts with no
+Each client of the SDK has its own cache. On refresh the store starts with no
 grants and loads a new client for the current user. It ignores late answers from older requests.
 The sidebar reads a CASL ability built from the same client's `getCaslJson()` rules.
 

@@ -12,7 +12,7 @@ interface Method {
   logIn: (login: ElementsLogin) => Promise<true>;
 }
 
-/** The login methods of permit-js, by the names it gives them. */
+/** The login methods of the Elements SDK, by the names it gives them. */
 export const LOGIN_METHODS: Readonly<Record<LoginMethod, Method>> = {
   cookie: {
     title: 'Cookie',

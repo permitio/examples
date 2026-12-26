@@ -79,8 +79,8 @@ export function webhookSecret(env: Env = process.env): string | undefined {
 
 /**
  * Permit's addresses as the browser reaches them. An address that isn't set stays undefined, and
- * permit-js uses Permit's cloud. A default here would hide that another deployment has only one of
- * its two addresses, which `login()` reports.
+ * the Elements SDK uses Permit's cloud. A default here would hide that another deployment has only
+ * one of its two addresses, which `login()` reports.
  */
 export function elementsDeployment(env: Env = process.env): DeploymentOptions {
   return {

@@ -3,9 +3,9 @@ import { badRequest, json } from '@/lib/http';
 import { bearerToken } from '@/lib/oidc-server';
 
 /**
- * The private browser login. permit-js posts the tenant with the user's JWT, and gives the token it
- * reads from `url` to the element's iframe. A refused login has no token: the error status makes
- * `permit.elements.login()` reject.
+ * The private browser login. The Elements SDK posts the tenant with the user's JWT, and gives the
+ * token it reads from `url` to the element's iframe. A refused login has no token: the error status
+ * makes `permit.elements.login()` reject.
  */
 export async function POST(request: Request): Promise<Response> {
   const tenant = await tenantOf(request);

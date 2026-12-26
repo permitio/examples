@@ -81,9 +81,9 @@ export function oidcSettings(env: Env = process.env): OidcSettings | null {
 }
 
 /**
- * Where the browser reaches Permit: the addresses that every call of permit-js gets. An address
- * that isn't set stays undefined, and permit-js uses Permit's cloud. A default here would hide that
- * another deployment has only one of its two addresses, which `login()` reports.
+ * Where the browser reaches Permit: the addresses that every call of the Elements SDK gets. An
+ * address that isn't set stays undefined, and the SDK uses Permit's cloud. A default here would
+ * hide that another deployment has only one of its two addresses, which `login()` reports.
  */
 export function deploymentSettings(env: Env = process.env): DeploymentOptions {
   return {

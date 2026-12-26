@@ -38,7 +38,7 @@ const resourceOf = (resource: string | { type: string }) =>
   <label for="current-user" class="block ml-2 mb-1 font-bold">Current User</label>
   <Select v-model="user.current" :options="users" input-id="current-user" class="ml-2 w-36" />
 
-  <!-- The CASL ability built from permit-fe-sdk's answers (src/stores/abilities.ts). -->
+  <!-- The CASL ability built from the UI Permissions SDK's answers (src/stores/abilities.ts). -->
   <h4 class="ml-2 mt-6 mb-1 font-bold">What {{ user.current }} may do</h4>
   <ul class="ml-2 text-sm">
     <li

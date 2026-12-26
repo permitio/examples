@@ -9,7 +9,7 @@ type LoginAnswer = Awaited<ReturnType<Permit['elements']['loginAs']>>;
 
 const body = z.object({ tenant: z.string() });
 
-/** The tenant permit-js posts to a login route, or undefined when the body names none. */
+/** The tenant the Elements SDK posts to a login route, or undefined when the body names none. */
 export async function tenantOf(request: Request): Promise<string | undefined> {
   return body.safeParse(await readJson(request)).data?.tenant;
 }
@@ -41,8 +41,8 @@ export async function userInTenant(
  * Permit, the result is the route's error answer.
  *
  * Permit refuses a user it doesn't know, or who has no role in the tenant, with the URL of its
- * error page as the login URL. permit-js opens that page like any login URL, and rejects with the
- * reason the page gives it.
+ * error page as the login URL. The Elements SDK opens that page like any login URL, and rejects
+ * with the reason the page gives it.
  */
 export async function elementsLogin(
   jwt: string | undefined,

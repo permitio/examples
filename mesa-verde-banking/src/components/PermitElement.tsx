@@ -7,10 +7,10 @@ import { useAccount } from '@/components/AccountContext';
 import type { ElementKey } from '@/lib/elements';
 
 /**
- * One Permit Element in an iframe. It first logs the user in to Elements for the account, with
- * permit-js's cookie login through the app's elements-login route, so the element acts as that user
- * in that tenant. The login replaces the session of the account that was open before. The app shows
- * one element at a time, so each one can log in for itself.
+ * One Permit Element in an iframe. It first logs the user in to Elements for the account, with the
+ * Elements SDK's cookie login through the app's elements-login route, so the element acts as that
+ * user in that tenant. The login replaces the session of the account that was open before. The app
+ * shows one element at a time, so each one can log in for itself.
  */
 export function PermitElement({
   element,

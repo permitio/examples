@@ -16,14 +16,14 @@ const CHECKS = [
   ['deliver', 'Order'],
 ].map(([action = '', resource = '']) => ({ action, resource }));
 
-/** The real permit-fe-sdk client, pointed at the in-process server's abilities endpoint. */
+/** The real UI Permissions SDK client, pointed at the in-process server's abilities endpoint. */
 async function loadAs(user: string) {
   const permit = Permit({ loggedInUser: user, backendUrl: `${server.baseUrl}/api/abilities` });
   await permit.loadLocalStateBulk(CHECKS);
   return permit;
 }
 
-describe('permit-fe-sdk against /api/abilities', () => {
+describe('the UI Permissions SDK against /api/abilities', () => {
   it('isolates simultaneous requests for two users', async () => {
     const [vendor, rider] = await Promise.all([loadAs('vendor1'), loadAs('rider1')]);
     expect(vendor.check('deliver', 'Order')).toBe(false);

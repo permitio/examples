@@ -15,7 +15,8 @@ export function SignOutButton({ elements }: { elements: ElementsConfig | null })
   const signOut = () => {
     startTransition(async () => {
       const [elementsLogout] = await Promise.allSettled([
-        // envId, because after a reload permit-js does not know the session of its earlier login.
+        // envId, because after a reload the Elements SDK does not know the session of its earlier
+        // login.
         permit.elements.logout(
           elements === null ? undefined : { envId: elements.envId, ...elements.deployment },
         ),

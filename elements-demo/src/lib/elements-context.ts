@@ -9,7 +9,7 @@ import { getEnvironmentId } from '@/lib/permit';
 /** What the browser needs to log in to the Elements and show them. */
 export interface ElementsContext {
   envId: string;
-  /** The addresses of Permit, in one object that every call of permit-js gets. */
+  /** The addresses of Permit, in one object that every call of the Elements SDK gets. */
   deployment: DeploymentOptions;
   /** The key id of the app's signing key, or null when setup has not created it. */
   kid: string | null;
@@ -17,7 +17,7 @@ export interface ElementsContext {
   oidc: OidcClientSettings | null;
 }
 
-/** What a page needs that calls permit-js without a login. */
+/** What a page needs that calls the Elements SDK without a login. */
 export type PermitEnvironment = Pick<ElementsContext, 'envId' | 'deployment'>;
 
 function oidcClientSettings(): OidcClientSettings | null {

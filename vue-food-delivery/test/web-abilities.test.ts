@@ -13,8 +13,8 @@ interface Rule {
 }
 
 /**
- * Stands in for permit-fe-sdk, which posts to the server with axios. `answer` decides each check
- * for a user; `gate` lets a test hold a load open.
+ * Stands in for the UI Permissions SDK, which posts to the server with axios. `answer` decides each
+ * check for a user; `gate` lets a test hold a load open.
  */
 const sdk = vi.hoisted(() => ({
   answer: (_user: string, _action: string, _resource: string): boolean => false,

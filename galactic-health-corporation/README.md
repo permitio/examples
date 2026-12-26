@@ -102,7 +102,7 @@ git grep -n "Permit check" -- src
 
 `GET /api/account/member`, `GET /api/account/member-groups` and `GET /api/allowed-plans` list what Permit's API holds for the signed-in member (their groups, their members and their caregiver roles), and `POST /api/account/member-groups` creates a group with the member as its admin. Without a session every route answers 401; a deny is a 403; when the PDP is down the routes answer 503.
 
-The browser creates a fresh [permit-fe-sdk](https://github.com/permitio/permit-fe-sdk) 2.0.0
+The browser uses Permit's UI Permissions SDK ([`permit-fe-sdk`](https://www.npmjs.com/package/permit-fe-sdk)), with a new
 client for each signed-in member. `src/components/PermissionsProvider.tsx` sends one bulk check
 to `POST /api/permissions` and turns the answers into a [CASL](https://casl.js.org) ability.
 The dashboard wraps each pilot-group card in a check such as `<Can I="view" a="benefits_pg">`.

@@ -1,6 +1,6 @@
 /**
  * A test-only stand-in for Permit, for the browser test (`pnpm test:e2e`). It answers the few calls
- * the app and permit-js make, so the test runs with no Permit account and no network:
+ * the app and the Elements SDK make, so the test runs with no Permit account and no network:
  *
  * - `GET /v2/api-key/scope`: the API key's environment, the `envId` of the Elements login.
  * - `POST /allowed/bulk`: the PDP's bulk check, decided from the user's roles in the tenant.
@@ -9,8 +9,9 @@
  *   with the app's signing key or the keys of `e2e/oidc-stub.ts`, as Permit does with the
  *   environment's JWKS.
  * - `GET /v2/auth/login_elements`: the login URL both logins answer. It takes the login's one-time
- *   token, sets the session cookie, and tells permit-js the login worked.
- * - `GET /v2/auth/logout?notify=1`: ends the session, deletes its cookie, and tells permit-js so.
+ *   token, sets the session cookie, and tells the Elements SDK the login worked.
+ * - `GET /v2/auth/logout?notify=1`: ends the session, deletes its cookie, and tells the Elements SDK
+ *   so.
  * - `POST /v2/auth/<envId>/user_invites/<code>/approve`: gives the invited user their role, or says
  *   why not.
  * - `PUT /v2/facts/…/users/<key>`, and `GET` and `POST /v2/facts/…/role_assignments`: the user sync
@@ -260,7 +261,7 @@ async function frontendLogin(request: IncomingMessage, response: ServerResponse)
   return sendJson(response, 200, loginAnswer(user, tenant));
 }
 
-/** The login iframe: it sets the session cookie, and tells permit-js the login worked. */
+/** The login iframe: it sets the session cookie, and tells the Elements SDK the login worked. */
 function loginElements(response: ServerResponse, token: string) {
   const session = oneTimeTokens.get(token);
   oneTimeTokens.delete(token);
@@ -281,7 +282,7 @@ function sessionOf(request: IncomingMessage): string | undefined {
   return cookies.find((cookie) => cookie.startsWith(`${SESSION_COOKIE}=`))?.split('=')[1];
 }
 
-/** The logout iframe: it ends the session of the cookie, and tells permit-js so. */
+/** The logout iframe: it ends the session of the cookie, and tells the Elements SDK so. */
 function logout(request: IncomingMessage, response: ServerResponse) {
   sessions.delete(sessionOf(request) ?? '');
   response.setHeader('Set-Cookie', `${SESSION_COOKIE}=; Max-Age=0; ${COOKIE_ATTRIBUTES}`);

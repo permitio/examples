@@ -7,9 +7,10 @@ A banking app whose accounts, transactions and wire transfers are authorized by 
 ## What it shows
 
 - **Multi-tenant RBAC.** Each account is a Permit tenant. A user who signs in for the first time gets an account of their own, as its `AccountOwner`. Owners can add `AccountBeneficiary` and `AccountMember` users to their account.
-- **Feature toggling in the UI.** The account page creates a new `permit-fe-sdk` 2.0.0 client
-  for each user and account. It asks for five decisions in one bulk check and shows only
-  the buttons the user may use.
+- **Feature toggling in the UI.** The account page uses Permit's UI Permissions SDK
+  ([`permit-fe-sdk`](https://www.npmjs.com/package/permit-fe-sdk)), with a new client for each user
+  and account. It asks for five decisions in one bulk check and shows only the buttons the user may
+  use.
 - **Fine-grained wire transfers**, checked in two steps:
   1. `create` on `Wire_Transfer`, with the amount as a resource attribute. Owners may send any amount; beneficiaries up to £1,000 (the `Small_Wire` resource set). A denied transfer becomes a `Wire_Transfer` instance with the owner as its `_Reviewer_`, and the user asks for approval in the Operation Approval element.
   2. `create` on `Transaction`, with the user's current `location` and `strongAuth` as user attributes. Owners whose location matches the `country` of their registered address (`Safe_Owners`) may send any amount, other owners (`Unsafe_Owners`) up to £1,000, and owners who entered a one-time code (`Strong_Auth_Owners`) any amount. A denied transfer gets a one-time code from Better Auth's email-OTP plugin, and the user sends it again with the code.
@@ -68,9 +69,9 @@ Setup cannot remove a webhook it registered on an earlier run (an environment AP
 
 ### Permit Elements
 
-The Elements are iframes that `@permitio/permit-js` logs in to through the app's `/account/api/elements-login` route. Opening one logs the user in for the selected account, which replaces the session of the account before it. Log out ends the session.
+The Elements are iframes that Permit's Elements SDK ([`@permitio/permit-js`](https://www.npmjs.com/package/@permitio/permit-js)) logs in to through the app's `/account/api/elements-login` route. Opening one logs the user in for the selected account, which replaces the session of the account before it. Log out ends the session.
 
-By default they load from Permit's cloud (`https://embed.permit.io`). For another Permit deployment, set both of its addresses: `PERMIT_ELEMENTS_URL`, where it serves the Elements, and `PERMIT_ELEMENTS_API_URL`, its API URL as the browser reaches it (for example `http://localhost:8000` when `PERMIT_API_URL` is `http://host.docker.internal:8000`). When only the API address is another deployment's, the page says so. Don't set `PERMIT_ELEMENTS_URL` to `https://embed.permit.io` for such an API: permit-js then takes it for a proxy to the cloud, and the login fails with an error that doesn't name the cause. When the Elements cannot load, the rest of the app still works.
+By default they load from Permit's cloud (`https://embed.permit.io`). For another Permit deployment, set both of its addresses: `PERMIT_ELEMENTS_URL`, where it serves the Elements, and `PERMIT_ELEMENTS_API_URL`, its API URL as the browser reaches it (for example `http://localhost:8000` when `PERMIT_API_URL` is `http://host.docker.internal:8000`). When only one of them is set, the element's dialog says that `permitApiUrl` (`PERMIT_ELEMENTS_API_URL`) and `embedUrl` (`PERMIT_ELEMENTS_URL`) must name one deployment. Don't set `PERMIT_ELEMENTS_URL` to `https://embed.permit.io` for such an API: the Elements SDK then takes it for a proxy to the cloud, and the login fails with an error that lists several possible causes. When the Elements cannot load, the rest of the app still works.
 
 ## Run it in dev mode
 
@@ -97,7 +98,7 @@ git grep -n "Permit check\|Permit write" src
 | `GET /account/api/balance?tenant=`                | `read` on `Account`                                                                                                             |
 | `GET /account/api/transactions?tenant=`           | `list` on `Transaction`, then the owner's `Transaction` instances                                                               |
 | `POST /account/api/transactions?tenant=`          | `read` on `Account`, `create` on `Wire_Transfer`, then on `Transaction`; records it                                             |
-| `POST /account/api/frontend-permissions/[tenant]` | The UI's bulk check, for `permit-fe-sdk`                                                                                        |
+| `POST /account/api/frontend-permissions/[tenant]` | The UI's bulk check, for the UI Permissions SDK                                                                                 |
 | `GET /account/api/elements-login?tenant=`         | An Elements login for the user in the account                                                                                   |
 | `POST /account/webhook`                           | Records an approved transfer, or deletes a denied one                                                                           |
 

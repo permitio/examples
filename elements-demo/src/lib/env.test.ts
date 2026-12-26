@@ -37,7 +37,7 @@ describe('permitSettings', () => {
 });
 
 describe('deploymentSettings', () => {
-  it("leaves Permit's cloud to permit-js", () => {
+  it("leaves Permit's cloud to the Elements SDK", () => {
     expect(deploymentSettings({ PERMIT_ELEMENTS_API_URL: '' })).toEqual({});
   });
 
