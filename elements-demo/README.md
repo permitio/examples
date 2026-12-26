@@ -2,7 +2,7 @@
 
 A Next.js app that embeds all five kinds of [Permit Elements](https://docs.permit.io/embeddable-uis/overview), Permit's embeddable access control UIs, with the Elements SDK ([`@permitio/permit-js`](https://www.npmjs.com/package/@permitio/permit-js)) 1.0. You pick the user, the tenant and the [login method](https://docs.permit.io/embeddable-uis/element-login), and each page shows the code it runs. The [Embed Permit Elements](https://docs.permit.io/embeddable-uis/embedding-elements) page of the Permit docs walks through the same steps.
 
-[![The User Management element as Alice, the admin: Bob, Carol and Alice with their roles](screenshots/admin-user-management.png)](screenshots/admin-user-management.png)
+[![The User Management element as Alice, the admin: the form to add a user, and the five members with their roles](screenshots/admin-user-management.png)](screenshots/admin-user-management.png)
 
 ## What it shows
 
@@ -177,13 +177,13 @@ Requirements: Node 24 (see `.nvmrc`), pnpm (through Corepack), and Docker for th
 
 ## Screenshots
 
-The elements, taken against a local Permit with a device scale factor of 2. Most are from before the demo had Erin, Olivia, the second tenant and the form to add a user.
+The elements, taken against a local Permit with a device scale factor of 2, after Erin accepted her invitation. The one with Dana is from before the demo had Erin, Olivia and the second tenant.
 
-User Management as Alice, who may change Bob's and Carol's roles but not her own:
+User Management as Alice, who may change every role but her own:
 
 ![The User Management element as Alice](screenshots/admin-user-management.png)
 
-User Management as Bob, who may change only Carol's role:
+User Management as Bob, who may change only the viewers' roles:
 
 ![The User Management element as Bob, with Bob's and Alice's roles locked](screenshots/editor-user-management.png)
 
@@ -203,9 +203,9 @@ Her request in Approval Management, as Alice sees it:
 
 ![Carol's request in the Approval Management element, with Approve and Deny](screenshots/admin-approval-management.png)
 
-Audit Logs as Alice. It is empty here: the local Permit these were taken against does not run the service that stores the PDP's decision logs.
+Audit Logs as Alice, after Carol checked her permissions:
 
-![The Audit Logs element as Alice, with no events](screenshots/admin-audit-logs.png)
+![The Audit Logs element as Alice: the time, user, resource and action of each decision](screenshots/admin-audit-logs.png)
 
 User Management as Dana, who signed in with OIDC (here Keycloak) and whom the sync made a viewer:
 
