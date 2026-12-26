@@ -65,6 +65,6 @@ watch(() => user.current, reload);
 
   <main class="p-4 sm:px-8 md:ml-64 md:max-w-lg">
     <RouterView />
-    <Toast />
+    <Toast class="max-w-[calc(100vw-2.5rem)]" />
   </main>
 </template>

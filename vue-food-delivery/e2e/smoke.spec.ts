@@ -294,6 +294,15 @@ test.describe('the Vendor page Meals tab', () => {
   });
 });
 
+test('a message fits on a phone', async ({ page }) => {
+  await openAs(page, 'customer1', '/customer');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await button(page, 'Order Now').click();
+  const message = page.getByRole('alert').filter({ hasText: 'Add Meals to Cart First' });
+  // The message itself grows into place; the box around it has its full width from the start.
+  await expect(page.locator('.p-toast', { has: message })).toBeInViewport({ ratio: 1 });
+});
+
 // Hiding a control is not enforcement: the server must refuse the same actions on its own.
 test.describe('the API, called directly', () => {
   const denied = [
