@@ -96,7 +96,7 @@ Compose starts three services:
 
 ### Another Permit deployment
 
-By default the Elements load from Permit's cloud (`https://embed.permit.io`), and permit-js logs in at `https://api.permit.io`. For another deployment, set `PERMIT_API_URL` to its API URL as the containers reach it, `PERMIT_ELEMENTS_API_URL` to the same API as the browser reaches it, and `PERMIT_ELEMENTS_URL` to where it serves the Elements. For a Permit backend on your machine, for example, `PERMIT_API_URL=http://host.docker.internal:8000` and `PERMIT_ELEMENTS_API_URL=http://localhost:8000`. The app keeps both browser addresses in one object, `deployment`, and passes it to every call of permit-js (`deploymentSettings` in `src/lib/env.ts`). Set both or none: `login()` rejects an address of Permit's cloud together with one of another deployment.
+By default the Elements load from Permit's cloud (`https://embed.permit.io`), and permit-js logs in at `https://api.permit.io`. For another deployment, set `PERMIT_API_URL` to its API URL as the containers reach it, `PERMIT_ELEMENTS_API_URL` to the same API as the browser reaches it, and `PERMIT_ELEMENTS_URL` to where it serves the Elements. For a Permit backend on your machine, for example, `PERMIT_API_URL=http://host.docker.internal:8000` and `PERMIT_ELEMENTS_API_URL=http://localhost:8000`. The app keeps both browser addresses in one object, `deployment`, and passes it to every call of permit-js (`deploymentSettings` in `src/lib/env.ts`). Set both or none. When only the API address is another deployment's, `login()` says so. Don't set `PERMIT_ELEMENTS_URL` to `https://embed.permit.io` for such an API: permit-js then takes it for a proxy to the cloud, and the login fails with an error that doesn't name the cause.
 
 ## Sign in with Auth0
 

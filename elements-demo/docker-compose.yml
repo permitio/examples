@@ -42,7 +42,7 @@ services:
     environment:
       <<: *permit-env
       PERMIT_PDP_URL: http://pdp:7000
-      PERMIT_ELEMENTS_URL: ${PERMIT_ELEMENTS_URL:-https://embed.permit.io}
+      PERMIT_ELEMENTS_URL: ${PERMIT_ELEMENTS_URL:-}
       PERMIT_ELEMENTS_API_URL: ${PERMIT_ELEMENTS_API_URL:-}
     extra_hosts: ['host.docker.internal:host-gateway']
     volumes: ['signing-key:/data:ro']

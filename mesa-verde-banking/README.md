@@ -45,7 +45,7 @@ Compose starts three services:
 - **`setup`**: runs once and exits. It applies `main.tf` with Terraform (the Permit provider, pinned in `.terraform.lock.hcl`), configures the four Elements, writes the demo accounts, users, roles and transactions to Permit, and creates the demo users in the local database. It is safe to run again: Terraform keeps its state in the `terraform-state` volume, and the API calls are upserts. If that volume is gone but the schema is still in the environment, setup skips Terraform and says so.
 - **`app`**: the Next.js app, on http://localhost:3000, started once setup has finished and the PDP is healthy. Its SQLite database (Better Auth's users and sessions, and the `customer` table) is in the `app-data` volume.
 
-`APP_PORT` and `PDP_PORT` in `.env` change the host ports. To run against a Permit backend on your machine, set `PERMIT_API_URL=http://host.docker.internal:8000`.
+`APP_PORT` and `PDP_PORT` in `.env` change the host ports. To run against a Permit backend on your machine, set `PERMIT_API_URL=http://host.docker.internal:8000` and the two addresses in [Permit Elements](#permit-elements).
 
 ### One-time codes
 
@@ -70,7 +70,7 @@ Setup cannot remove a webhook it registered on an earlier run (an environment AP
 
 The Elements are iframes that `@permitio/permit-js` logs in to through the app's `/account/api/elements-login` route. Opening one logs the user in for the selected account, which replaces the session of the account before it. Log out ends the session.
 
-By default they load from Permit's cloud (`https://embed.permit.io`). For another Permit deployment, set both of its addresses: `PERMIT_ELEMENTS_URL`, where it serves the Elements, and `PERMIT_ELEMENTS_API_URL`, its API URL as the browser reaches it (for example `http://localhost:8000` when `PERMIT_API_URL` is `http://host.docker.internal:8000`). When the Elements cannot load, the rest of the app still works.
+By default they load from Permit's cloud (`https://embed.permit.io`). For another Permit deployment, set both of its addresses: `PERMIT_ELEMENTS_URL`, where it serves the Elements, and `PERMIT_ELEMENTS_API_URL`, its API URL as the browser reaches it (for example `http://localhost:8000` when `PERMIT_API_URL` is `http://host.docker.internal:8000`). When only the API address is another deployment's, the page says so. Don't set `PERMIT_ELEMENTS_URL` to `https://embed.permit.io` for such an API: permit-js then takes it for a proxy to the cloud, and the login fails with an error that doesn't name the cause. When the Elements cannot load, the rest of the app still works.
 
 ## Run it in dev mode
 

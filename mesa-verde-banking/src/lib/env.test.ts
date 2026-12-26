@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { parseEnv } from 'node:util';
 import { describe, expect, it } from 'vitest';
 import {
   appUrl,
@@ -60,6 +62,11 @@ describe('file and URL settings', () => {
 describe('elementsDeployment', () => {
   it("leaves Permit's cloud to permit-js", () => {
     expect(elementsDeployment({ PERMIT_ELEMENTS_API_URL: '' })).toEqual({});
+  });
+
+  it('gives no Elements address with the settings of .env.example', () => {
+    const example = parseEnv(readFileSync('.env.example', 'utf8'));
+    expect(elementsDeployment(example)).toEqual({ permitApiUrl: 'https://api.permit.io' });
   });
 
   it('uses the browser-facing API URL when the server reaches Permit at another one', () => {
