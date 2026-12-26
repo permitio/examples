@@ -8,7 +8,7 @@ Built with Vue 3, Vite, PrimeVue 4, Pinia, Tailwind CSS 4, the UI Permissions SD
 
 ## What it shows
 
-- **Frontend checks with the UI Permissions SDK**: when the page loads, and whenever you switch users, the app asks the server once about every action and resource the UI uses. Components then read the stored answers with `permit.check(action, resource, {})`, without calling the server again, and show only the buttons and forms the user may use.
+- **Frontend checks with the UI Permissions SDK**: when the page loads, whenever you switch users, and whenever you return to the tab, the app asks the server once about every action and resource the UI uses. Components then read the stored answers with `permit.check(action, resource, {})`, without calling the server again, and show only the buttons and forms the user may use.
 - **CASL**: the same answers become a CASL ability, which the sidebar uses to list what the current user may do.
 - **Backend enforcement**: every API route runs a `checkPermission` middleware that asks Permit before the handler runs. A user who calls the API directly gets the same answer the UI implied.
 - **RBAC**: four roles. Customers place orders, vendors manage meals and fulfill orders, riders deliver orders, and admins do all of it and assign riders.
@@ -83,9 +83,7 @@ Components then read the stored answers with `permit.value.check(action, resourc
 
 The **Fulfill** button and the assign rider form in the same component follow this pattern with the `fulfill` and `assign-rider` actions; `src/components/ManageMeals.vue` and `src/views/CustomerView.vue` do the same for meals and the cart.
 
-Each client of the SDK has its own cache. On refresh the store starts with no
-grants and loads a new client for the current user. It ignores late answers from older requests.
-The sidebar reads a CASL ability built from the same client's `getCaslJson()` rules.
+Each client of the SDK has its own cache, so the store creates a new client each time it asks. After a user switch, that client denies everything until its answers arrive. When you return to the tab as the same user, the old answers stay until the new ones arrive. If a request fails, the store denies everything and the page shows the error. It ignores late answers from older requests. The sidebar reads a CASL ability built from the same client's `getCaslJson()` rules.
 
 **Frontend checks hide controls; they do not enforce.** `permit.check()` in the browser reads an answer the server already gave, and anyone can call the API directly. Keep the server check on every route.
 

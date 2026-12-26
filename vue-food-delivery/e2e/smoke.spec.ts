@@ -202,6 +202,19 @@ test.describe('an order from cart to delivery', () => {
     await expect(button(page, 'Delete Tiramisu')).toBeVisible();
   });
 
+  test('returning to the tab keeps the meal vendor1 is typing', async ({ page }) => {
+    await openAs(page, 'vendor1', '/vendor');
+    await tab(page, 'Meals').click();
+    await page.getByLabel('Name').fill('Half a name');
+
+    const loaded = abilitiesLoaded(page, 'vendor1');
+    const listed = page.waitForResponse('**/api/meals');
+    await returnToTab(page);
+    await loaded;
+    await listed;
+    await expect(page.getByLabel('Name')).toHaveValue('Half a name');
+  });
+
   test('admin1 assigns rider1 to the fulfilled order', async ({ page }) => {
     await openAs(page, 'admin1', '/admin');
     await expect(page.getByRole('heading', { name: 'Order #1' })).toBeVisible();

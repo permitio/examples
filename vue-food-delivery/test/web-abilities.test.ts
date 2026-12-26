@@ -102,6 +102,41 @@ describe('the abilities store', () => {
     expect(abilities.permit.check('deliver', 'Order', {})).toBe(true);
   });
 
+  it('keeps the answers of the same user until the new ones arrive', async () => {
+    useUserStore().current = 'rider1';
+    const abilities = useAbilitiesStore();
+    await abilities.refresh();
+    let open = () => {};
+    sdk.gate = new Promise((resolve) => (open = resolve));
+    sdk.answer = () => false;
+
+    const again = abilities.refresh();
+
+    expect(abilities.permit.check('deliver', 'Order', {})).toBe(true);
+    expect(abilities.current.can('deliver', 'Order')).toBe(true);
+    open();
+    await again;
+    expect(abilities.permit.check('deliver', 'Order', {})).toBe(false);
+    expect(abilities.current.can('deliver', 'Order')).toBe(false);
+  });
+
+  it('denies everything from a user switch until the new answers arrive', async () => {
+    const user = useUserStore();
+    user.current = 'rider1';
+    const abilities = useAbilitiesStore();
+    await abilities.refresh();
+    let open = () => {};
+    sdk.gate = new Promise((resolve) => (open = resolve));
+    user.current = 'customer1';
+
+    const switched = abilities.refresh();
+
+    expect(abilities.permit.check('deliver', 'Order', {})).toBe(false);
+    expect(abilities.current.can('deliver', 'Order')).toBe(false);
+    open();
+    await switched;
+  });
+
   it('shows a failed load and denies everything', async () => {
     useUserStore().current = 'rider1';
     const abilities = useAbilitiesStore();
