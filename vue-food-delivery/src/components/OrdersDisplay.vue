@@ -63,10 +63,10 @@ const fulfill = async (orderId: number) => {
 };
 
 const assignRider = async (e: FormSubmitEvent, orderId: number) => {
-  const rider = e.values['rider'];
-  if (e.valid && typeof rider === 'string' && permit.value.check('assign-rider', 'Order', {})) {
+  // An invalid form has no `values`.
+  if (e.valid && permit.value.check('assign-rider', 'Order', {})) {
     isAssigningRider.value = true;
-    const success = await orders.assignRider(orderId, rider);
+    const success = await orders.assignRider(orderId, e.values['rider']);
     isAssigningRider.value = false;
     if (success) {
       toast.add({ severity: 'success', summary: 'Assigned Rider', life: 3000 });

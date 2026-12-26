@@ -194,6 +194,9 @@ test.describe('an order from cart to delivery', () => {
     await expect(button(page, 'Deliver')).toBeVisible();
     await expect(button(page, 'Fulfill')).toHaveCount(0);
 
+    await button(page, 'Assign').click();
+    await expect(page.getByText('Required')).toBeVisible();
+
     await page.getByLabel('Rider', { exact: true }).fill('rider1');
     await button(page, 'Assign').click();
     await expect(page.getByText('Assigned Rider')).toBeVisible();
