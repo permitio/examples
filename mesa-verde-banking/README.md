@@ -53,7 +53,7 @@ Compose starts three services:
 There is no mail server, so Better Auth's email-OTP plugin writes each code to the app's log:
 
 ```
-docker compose logs app | grep one-time
+docker compose logs app | grep One-time
 ```
 
 A code is valid for five minutes and works once.
