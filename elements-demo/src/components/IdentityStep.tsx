@@ -14,7 +14,7 @@ function JwtDetails({ token }: { token: string }) {
   const jwt = viewJwt(token);
   if (jwt === undefined) return null;
   return (
-    <div className="grid gap-3 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
       <div>
         <p className="mb-1 text-xs font-medium text-zinc-500">Header</p>
         <Code>{JSON.stringify(jwt.header, null, 2)}</Code>
@@ -32,7 +32,7 @@ function JwksText() {
   const { selection, kid, oidc } = useElementsSession();
   if (selection.user === OIDC_USER && oidc !== null) {
     return (
-      <p className="mb-4 text-sm">
+      <p className="mb-4 text-sm wrap-anywhere">
         Setup added the signing keys of your OIDC provider to the environment&apos;s JWKS, with its
         issuer <code className="font-mono">{oidc.issuer}</code> and the app&apos;s client ID{' '}
         <code className="font-mono">{oidc.clientId}</code> as the audience pinned. The JWT is the ID
@@ -50,7 +50,7 @@ function JwksText() {
     );
   }
   return (
-    <p className="mb-4 text-sm">
+    <p className="mb-4 text-sm wrap-anywhere">
       Setup published the public key <code className="font-mono">{kid}</code> as the
       environment&apos;s JWKS, with the issuer <code className="font-mono">{JWT_ISSUER}</code> and
       the audience <code className="font-mono">{JWT_AUDIENCE}</code> pinned. The app signs each demo

@@ -41,6 +41,17 @@ test('the home page links each element page and login method, and lists the demo
   await expectElementOf(page, 'alice@example.com');
 });
 
+for (const method of LOGIN_METHOD_KEYS) {
+  test(`The page fits a narrow phone, with the ${method} login`, async ({ page }) => {
+    const width = 320;
+    await page.setViewportSize({ width, height: 640 });
+    await page.goto(hrefOf({ method }));
+    await expectElementOf(page, 'alice@example.com');
+    await expect(page.getByText('"sub": "alice@example.com"')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}
+
 const members = PERSONAS.filter(({ isInvited, hasExpiredJwt }) => !isInvited && !hasExpiredJwt);
 for (const { key: user, firstName, lastName, roles } of members) {
   for (const key of PAGE_KEYS) {
