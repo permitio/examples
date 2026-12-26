@@ -52,7 +52,7 @@ Pick one at the top of each element page, or on the home page. The page shows th
 
 The login route is `src/app/api/elements/login/route.ts`; the private browser method has `src/app/api/elements/login/private/route.ts`. It verifies the user's JWT, checks that the user may open the tenant the browser asks for, and calls `permit.elements.loginAs()` of the `permitio` SDK with the API key. In this demo all methods carry the same JWT, so you can compare them; in your app, the route reads the session or token your server already uses. For the cookie method, `POST /api/auth/session` stands in for your sign-in: it keeps the JWT in an `HttpOnly` session cookie.
 
-Permit refuses the login of a user it doesn't know, or who has no role in the tenant. `loginAs()` doesn't throw then: its answer has an `error`, and a `redirect_url` that opens Permit's error page. The route passes that URL on, so `permit.elements.login()` rejects with the reason and the page shows it. When the route itself refuses, the error has the route's `status`. The cookie method opens the route in an iframe, which gives the SDK no status: it rejects with `INVALID_RESPONSE`.
+Permit refuses the login of a user it doesn't know, or who has no role in the tenant. `loginAs()` doesn't throw then: its answer has an `error`, and a `redirect_url` that opens Permit's error page. The route passes that URL on, so `permit.elements.login()` rejects with the reason and the page shows it. When the route itself refuses, the error has the route's `status`. The cookie method opens the route in an iframe, which gives the Elements SDK no status: it rejects with `INVALID_RESPONSE`.
 
 Use the private browser method when your users' browsers refuse Permit's cookie. `mount()` gives the login's token to each element, so one login serves all of them. The page keeps the token in memory only: after a reload it logs in again. A refused login has no token. The route answers 403 then, and the app's log has the reason.
 
@@ -246,7 +246,7 @@ Setup does not run. The tests:
 - `e2e/session.spec.ts` logs out, also after a reload, a refused login and a logout that failed, switches the tenant, reads `isConnected`, and checks that one login serves all element pages, with `mount()` and with `elementUrl()`.
 - `e2e/invitation.spec.ts` accepts an invitation, and is refused with 400, 401, 403, 404 and 422.
 - `e2e/errors.spec.ts` checks what the error panel shows for refused logins, Permit's error page included.
-- `e2e/pages.spec.ts` opens every element page as Alice, Bob and Carol, and checks the iframe's address, the PDP's answers, access to one document, the approval of an operation, and dark mode.
+- `e2e/pages.spec.ts` opens every element page as Alice, Bob and Carol, and checks the iframe's address, the PDP's answers, access to one document, the approval of an operation, dark mode, and that the pages fit a phone.
 - `e2e/oidc.spec.ts` signs in at the OIDC stub's sign-in page, and checks that the app synced the user with the viewer role, that the Elements login, the iframe and the PDP checks follow, and that **Sign out** ends the session.
 
 A test also fails when the browser logs an error or a request fails. Install the browsers once first with `pnpm exec playwright install chromium firefox webkit`.

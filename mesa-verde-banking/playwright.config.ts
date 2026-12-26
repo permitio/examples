@@ -2,8 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * The visual smoke test (e2e/), against the app at APP_PORT. Start the stack first: the README's
- * "Tests" section has the command. The tests share the demo users and Better Auth's sign-in rate
- * limit, so they run one at a time.
+ * "Visual smoke test" section has the command. The tests share the demo users and Better Auth's
+ * sign-in rate limit, so they run one at a time.
  */
 const ci = process.env['CI'] === 'true';
 
