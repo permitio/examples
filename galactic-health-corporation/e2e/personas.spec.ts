@@ -19,32 +19,21 @@ const MORTY = persona('morty');
 const BIRDPERSON = persona('birdperson');
 const HOMER = persona('homer');
 
-const SIGN_IN_PATH = '/api/auth/sign-in/email';
-
-/**
- * Better Auth answers 429 to a 4th sign-in from one address until 10 seconds pass without one.
- * `signIn` waits and tries again then, so that answer is not a problem.
- */
-function isRateLimitedSignIn(url: string, status: number): boolean {
-  return status === 429 && new URL(url).pathname === SIGN_IN_PATH;
-}
-
 let problems: string[] = [];
+let visitors = 0;
 
-test.beforeEach(({ page }) => {
+test.beforeEach(async ({ context, page }) => {
   problems = [];
+  // Better Auth refuses a 4th sign-in from one address within 10 seconds, so each test has its own.
+  visitors += 1;
+  await context.setExtraHTTPHeaders({ 'x-forwarded-for': `192.0.2.${visitors}` });
   page.on('console', (message) => {
-    if (message.type() !== 'error') return;
-    const url = message.location().url;
-    if (url !== '' && isRateLimitedSignIn(url, 429) && message.text().includes('429')) return;
-    problems.push(`console error: ${message.text()}`);
+    if (message.type() === 'error') problems.push(`console error: ${message.text()}`);
   });
   page.on('pageerror', (error) => problems.push(`page error: ${error.message}`));
   page.on('response', (response) => {
     const status = response.status();
-    if (status >= 400 && !isRateLimitedSignIn(response.url(), status)) {
-      problems.push(`${status} ${response.url()}`);
-    }
+    if (status >= 400) problems.push(`${status} ${response.url()}`);
   });
   page.on('requestfailed', (request) => {
     // Leaving a page aborts its pending fetches on purpose (AbortController).
@@ -73,16 +62,7 @@ async function signIn(page: Page, member: Persona): Promise<void> {
     (response) =>
       new URL(response.url()).pathname === '/api/permissions' && response.url().includes('user='),
   );
-  for (;;) {
-    const answer = page.waitForResponse(
-      (response) => new URL(response.url()).pathname === SIGN_IN_PATH,
-    );
-    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-    const response = await answer;
-    if (!isRateLimitedSignIn(response.url(), response.status())) break;
-    const seconds = Number(response.headers()['x-retry-after'] ?? '10');
-    await page.waitForTimeout(seconds * 1000 + 500);
-  }
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page).toHaveURL(/\/plan$/);
   await pilotGroups;
 }
