@@ -23,7 +23,7 @@
     "fix": "oxlint --fix . && oxfmt --write ."
   },
   "dependencies": {
-    "@pinia/nuxt": "1.0.3",
+    "@pinia/nuxt": "1.0.4",
     "@primeuix/themes": "2.0.3",
     "@primevue/forms": "4.5.5",
     "@primevue/nuxt-module": "4.5.5",
@@ -32,13 +32,13 @@
     "nanoid": "6.0.2",
     "nuxt": "4.7.1",
     "permitio": "3.1.0",
-    "pinia": "4.1.0",
+    "pinia": "4.1.1",
     "primeicons": "7.0.0",
     "primevue": "4.5.5",
     "tailwindcss": "4.3.5",
     "tailwindcss-primeui": "0.6.1",
-    "vue": "3.5.47",
-    "vue-router": "5.7.1",
+    "vue": "3.5.48",
+    "vue-router": "5.7.6",
     "yup": "1.7.1"
   },
   "devDependencies": {
