@@ -5,9 +5,9 @@ description = "A Langflow RAG chat whose retrieved documents Permit.io filters p
 license = "Apache-2.0"
 requires-python = "==3.13.*"
 dependencies = [
-    "langflow==1.14.0",
+    "langflow==1.14.1",
     # Langflow's PGVector component (lfx-bundles 1.3.x matches Langflow 1.14) and its driver.
-    "lfx-bundles[pgvector]==1.3.18",
+    "lfx-bundles[pgvector]==1.3.21",
     "permit==4.0.1",
     "psycopg[binary]==3.3.10",
 ]
