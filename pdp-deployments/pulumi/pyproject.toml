@@ -5,7 +5,7 @@ description = "Install Permit's PDP Helm chart on Kubernetes with Pulumi"
 license = "Apache-2.0"
 requires-python = "==3.13.*"
 dependencies = [
-    "pulumi==3.280.0",
+    "pulumi==3.281.0",
     "pulumi-kubernetes==4.35.2",
 ]
 
