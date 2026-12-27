@@ -24,12 +24,12 @@ dependencies = [
 audit = ["pip-audit==2.10.1"]
 dev = [
     { include-group = "audit" },
-    "playwright==1.66.0",
+    "playwright==1.66.1",
     "pytest==9.2.0",
     "pytest-asyncio==1.5.0",
     "pytest-playwright==0.10.0",
-    "ruff==0.17.7",
-    "ty==1.4.0",
+    "ruff==0.17.8",
+    "ty==1.5.0",
 ]
 
 [tool.uv]
