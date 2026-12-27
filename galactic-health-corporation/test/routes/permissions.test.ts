@@ -26,7 +26,7 @@ describe('POST /api/permissions', () => {
     expect(response.status).toBe(401);
   });
 
-  it("answers permit-fe-sdk's bulk request for the signed-in member", async () => {
+  it("answers the UI Permissions SDK's bulk request for the signed-in member", async () => {
     permitFake.bulkCheck.mockResolvedValueOnce([true, false]);
     const response = await POST(
       request(`/api/permissions?user=${rick.id}`, {

@@ -6,16 +6,13 @@ import com.example.blog.model.Blog;
 import com.example.blog.model.Comment;
 import com.example.blog.web.ApiErrors.NotFoundException;
 import com.example.blog.web.ApiErrors.PermitUnavailableException;
-import io.permit.sdk.Permit;
-import io.permit.sdk.api.PermitApiError;
-import io.permit.sdk.api.PermitContextError;
-import io.permit.sdk.enforcement.Resource;
-import io.permit.sdk.enforcement.User;
-import io.permit.sdk.openapi.models.RelationshipTupleCreate;
-import io.permit.sdk.openapi.models.ResourceInstanceCreate;
-import io.permit.sdk.openapi.models.RoleAssignmentCreate;
-import java.io.IOException;
-import java.util.HashMap;
+import io.permit.client.Permit;
+import io.permit.client.PermitException;
+import io.permit.client.Resource;
+import io.permit.client.User;
+import io.permit.client.model.RelationshipTupleCreate;
+import io.permit.client.model.ResourceInstanceCreate;
+import io.permit.client.model.RoleAssignmentCreate;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentSkipListMap;
@@ -69,20 +66,24 @@ public class BlogService {
   /** Creates the blog, its resource instance in Permit and the creator's {@code author} role. */
   public Blog addBlog(@Nullable User user, String content) {
     authorizer.authorize(user, "create", resourceType(BLOG));
-    Blog blog = new Blog(blogIds.incrementAndGet(), requireUser(user).getKey(), content);
+    Blog blog = new Blog(blogIds.incrementAndGet(), requireUser(user).key(), content);
     String key = Integer.toString(blog.getId());
     callPermit(
         "create resource instance " + BLOG + ":" + key,
         () ->
-            permit.api.resourceInstances.create(
-                new ResourceInstanceCreate(key, BLOG).withTenant(TENANT)));
+            permit
+                .resourceInstances()
+                .create(ResourceInstanceCreate.builder(key, BLOG, TENANT).build()));
     callPermit(
         "assign role author on " + BLOG + ":" + key,
         () ->
-            permit.api.roleAssignments.assign(
-                new RoleAssignmentCreate("author", blog.getAuthor())
-                    .withResourceInstance(BLOG + ":" + key)
-                    .withTenant(TENANT)));
+            permit
+                .roleAssignments()
+                .assign(
+                    RoleAssignmentCreate.builder("author", blog.getAuthor())
+                        .resourceInstance(BLOG + ":" + key)
+                        .tenant(TENANT)
+                        .build()));
     blogs.put(blog.getId(), blog);
     return blog;
   }
@@ -110,19 +111,24 @@ public class BlogService {
     authorizer.authorize(user, "create", resourceType(COMMENT));
     Blog blog = findBlog(blogId);
     Comment comment =
-        new Comment(commentIds.incrementAndGet(), blogId, requireUser(user).getKey(), content);
+        new Comment(commentIds.incrementAndGet(), blogId, requireUser(user).key(), content);
     String key = Integer.toString(comment.getId());
     callPermit(
         "create resource instance " + COMMENT + ":" + key,
         () ->
-            permit.api.resourceInstances.create(
-                new ResourceInstanceCreate(key, COMMENT).withTenant(TENANT)));
+            permit
+                .resourceInstances()
+                .create(ResourceInstanceCreate.builder(key, COMMENT, TENANT).build()));
     callPermit(
         "relate " + BLOG + ":" + blogId + " as parent of " + COMMENT + ":" + key,
         () ->
-            permit.api.relationshipTuples.create(
-                new RelationshipTupleCreate(BLOG + ":" + blogId, "parent", COMMENT + ":" + key)
-                    .withTenant(TENANT)));
+            permit
+                .relationshipTuples()
+                .create(
+                    RelationshipTupleCreate.builder(
+                            BLOG + ":" + blogId, "parent", COMMENT + ":" + key)
+                        .tenant(TENANT)
+                        .build()));
     blog.addComment(comment);
     return comment;
   }
@@ -159,26 +165,16 @@ public class BlogService {
   private void deleteInstance(String type, int id) {
     String instance = type + ":" + id;
     callPermit(
-        "delete resource instance " + instance,
-        () -> {
-          permit.api.resourceInstances.delete(instance);
-          return null;
-        });
+        "delete resource instance " + instance, () -> permit.resourceInstances().delete(instance));
   }
 
   private static Resource resourceType(String type) {
-    return new Resource.Builder(type).withTenant(TENANT).build();
+    return Resource.of(type).inTenant(TENANT);
   }
 
   /** A resource instance, with the {@code author} attribute that the ABAC rules compare. */
   private static Resource resource(String type, int id, String author) {
-    HashMap<String, Object> attributes = new HashMap<>();
-    attributes.put("author", author);
-    return new Resource.Builder(type)
-        .withKey(Integer.toString(id))
-        .withTenant(TENANT)
-        .withAttributes(attributes)
-        .build();
+    return Resource.of(type, Integer.toString(id)).inTenant(TENANT).withAttribute("author", author);
   }
 
   /** Authorization has already failed for a null user, so this only narrows the type. */
@@ -189,16 +185,11 @@ public class BlogService {
     return user;
   }
 
-  private static void callPermit(String operation, PermitCall call) {
+  private static void callPermit(String operation, Runnable call) {
     try {
       call.run();
-    } catch (IOException | PermitApiError | PermitContextError e) {
+    } catch (PermitException e) {
       throw new PermitUnavailableException(operation, e);
     }
-  }
-
-  @FunctionalInterface
-  private interface PermitCall {
-    @Nullable Object run() throws IOException, PermitApiError, PermitContextError;
   }
 }

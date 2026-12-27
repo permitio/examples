@@ -4,6 +4,7 @@ import { Can } from '@casl/react';
 import InfoIcon from '@mui/icons-material/Info';
 import { Alert, IconButton, Skeleton } from '@mui/material';
 import { Fragment, type ReactNode, useEffect, useState } from 'react';
+import { usePermissionsError } from '@/components/PermissionsProvider';
 import { PlanDropdown } from '@/components/plans/PlanDropdown';
 import { type UserResource, useUserContext } from '@/contexts/UserContext';
 import type { HealthPlan, MedicalRecords } from '@/lib/demo-data';
@@ -36,6 +37,13 @@ interface DashboardData {
   medicalRecords: MedicalRecords | null;
 }
 
+/** How loading a member's dashboard ended: with its cards, or with an error. */
+interface DashboardResult {
+  userId: string;
+  data: DashboardData | null;
+  error: string;
+}
+
 const CARD_RESOURCES = ['profile', 'health_plan', 'medical_records'] as const;
 
 /**
@@ -56,7 +64,10 @@ async function readableCards(userId: string, signal: AbortSignal): Promise<boole
     }),
     signal,
   });
-  if (!response.ok) throw new Error(`/api/permissions answered ${response.status}`);
+  if (!response.ok) {
+    const { error } = (await response.json().catch(() => ({}))) as { error?: string };
+    throw new Error(error ?? `/api/permissions answered ${response.status}`);
+  }
   return ((await response.json()) as { permittedList: boolean[] }).permittedList;
 }
 
@@ -260,32 +271,49 @@ function Title({ currentUser, isOwn }: { currentUser: UserResource | null; isOwn
   );
 }
 
+/** Says why cards are missing after a failed request. If both failed, the dashboard's is enough. */
+function LoadError({ dashboard, pilotGroups }: { dashboard: string; pilotGroups: string }) {
+  if (dashboard === '' && pilotGroups === '') return null;
+  return (
+    <Alert severity="error" className="mb-6">
+      {dashboard === ''
+        ? `Could not check your pilot groups: ${pilotGroups}`
+        : `Could not load this dashboard: ${dashboard}`}
+    </Alert>
+  );
+}
+
 /**
  * The dashboard of the selected member. The page asks Permit which cards the signed-in member may
  * read and fetches only those, each from its own API route that checks again; a caregiver sees only
- * the cards they were given. The pilot-group cards are shown by CASL rules that permit-fe-sdk
- * loaded (see `PermissionsProvider`).
+ * the cards they were given. The pilot-group cards are shown by CASL rules that the UI Permissions
+ * SDK loaded (see `PermissionsProvider`).
  */
 export function Dashboard() {
   const { currentUser, loggedInUser } = useUserContext();
   const userId = currentUser?.id;
   const isOwn = userId !== undefined && userId === loggedInUser?.id;
-  const [data, setData] = useState<{ userId: string; value: DashboardData } | null>(null);
+  const permissionsError = usePermissionsError();
+  const [result, setResult] = useState<DashboardResult | null>(null);
 
   useEffect(() => {
     if (userId === undefined) return undefined;
     const controller = new AbortController();
     const retries = isOwn ? OWN_DASHBOARD_RETRIES : 1;
     loadDashboard(userId, retries, controller.signal).then(
-      (value) => setData({ userId, value }),
-      (error: unknown) => {
-        if (!controller.signal.aborted) console.error('Could not load the dashboard', error);
+      (data) => setResult({ userId, data, error: '' }),
+      (cause: unknown) => {
+        if (controller.signal.aborted) return;
+        console.error('Could not load the dashboard', cause);
+        const error = cause instanceof Error ? cause.message : String(cause);
+        setResult({ userId, data: null, error });
       },
     );
     return () => controller.abort();
   }, [userId, isOwn]);
 
-  const loaded = data !== null && data.userId === userId ? data.value : null;
+  const current = result !== null && result.userId === userId ? result : null;
+  const loaded = current?.data ?? null;
   const nothingAllowed =
     loaded !== null &&
     loaded.profile === null &&
@@ -298,7 +326,8 @@ export function Dashboard() {
         <Title currentUser={currentUser} isOwn={isOwn} />
         <PlanDropdown />
       </div>
-      {loaded === null ? <Skeleton variant="rectangular" className="w-full" height={500} /> : null}
+      {current === null ? <Skeleton variant="rectangular" className="w-full" height={500} /> : null}
+      <LoadError dashboard={current?.error ?? ''} pilotGroups={isOwn ? permissionsError : ''} />
       {nothingAllowed ? (
         <Alert severity="warning">
           Permit allows none of this dashboard yet. If you just signed up, reload in a few seconds:

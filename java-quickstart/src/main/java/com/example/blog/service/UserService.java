@@ -1,15 +1,14 @@
 package com.example.blog.service;
 
-import static java.net.HttpURLConnection.HTTP_CONFLICT;
-
 import com.example.blog.web.ApiErrors.BadRequestException;
 import com.example.blog.web.ApiErrors.PermitUnavailableException;
 import com.example.blog.web.ApiErrors.UnauthorizedException;
-import io.permit.sdk.Permit;
-import io.permit.sdk.api.PermitApiError;
-import io.permit.sdk.api.PermitContextError;
-import io.permit.sdk.enforcement.User;
-import java.io.IOException;
+import io.permit.client.ConflictException;
+import io.permit.client.Permit;
+import io.permit.client.PermitException;
+import io.permit.client.User;
+import io.permit.client.model.UserCreate;
+import io.permit.client.model.UserRoleCreate;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
@@ -32,7 +31,7 @@ public class UserService {
   }
 
   /**
-   * Creates the user in Permit, or updates it if the key exists: {@code permit.api.users.sync()}.
+   * Creates the user in Permit, or updates it if the key exists: {@code permit.users().sync()}.
    *
    * @return the user key
    */
@@ -43,15 +42,15 @@ public class UserService {
               + " digit.");
     }
     try {
-      permit.api.users.sync(new User.Builder(key).build());
-    } catch (IOException | PermitApiError | PermitContextError e) {
-      throw new PermitUnavailableException("permit.api.users.sync(" + key + ")", e);
+      permit.users().sync(UserCreate.builder(key).build());
+    } catch (PermitException e) {
+      throw new PermitUnavailableException("permit.users().sync(" + key + ")", e);
     }
     return key;
   }
 
   /**
-   * Gives the user a top-level role in the default tenant: {@code permit.api.users.assignRole}. A
+   * Gives the user a top-level role in the default tenant: {@code permit.users().assignRole()}. A
    * role the user already has is not an error, so the walkthrough can run again.
    */
   public void assignRole(@Nullable User user, @Nullable String role) {
@@ -62,13 +61,13 @@ public class UserService {
       throw new BadRequestException("role must be one of " + String.join(", ", ROLES) + ".");
     }
     try {
-      permit.api.users.assignRole(user.getKey(), role, Authorizer.TENANT);
-    } catch (PermitApiError e) {
-      if (e.getResponseCode() != HTTP_CONFLICT) {
-        throw new PermitUnavailableException("permit.api.users.assignRole(" + role + ")", e);
-      }
-    } catch (IOException | PermitContextError e) {
-      throw new PermitUnavailableException("permit.api.users.assignRole(" + role + ")", e);
+      permit
+          .users()
+          .assignRole(user.key(), UserRoleCreate.builder(role).tenant(Authorizer.TENANT).build());
+    } catch (ConflictException e) {
+      // Another request gave the user this role at the same moment.
+    } catch (PermitException e) {
+      throw new PermitUnavailableException("permit.users().assignRole(" + role + ")", e);
     }
   }
 }

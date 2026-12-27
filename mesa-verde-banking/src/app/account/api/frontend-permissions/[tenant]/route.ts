@@ -4,9 +4,9 @@ import { checkAll } from '@/lib/permit';
 import { getSessionUser } from '@/lib/session';
 
 /**
- * permit-fe-sdk's bulk check request. The SDK also sends `userAttributes` and `?user=`; the route
- * ignores both and checks the signed-in user as Permit knows them, so the browser cannot claim
- * attributes it does not have.
+ * The UI Permissions SDK's bulk check request. It also sends `userAttributes` and `?user=`; the
+ * route ignores both and checks the signed-in user as Permit knows them, so the browser cannot
+ * claim attributes it does not have.
  */
 const bulkCheckRequest = z.object({
   resourcesAndActions: z

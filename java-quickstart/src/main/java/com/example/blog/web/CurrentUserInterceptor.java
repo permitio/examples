@@ -1,7 +1,7 @@
 package com.example.blog.web;
 
 import com.example.blog.service.UserService;
-import io.permit.sdk.enforcement.User;
+import io.permit.client.User;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpHeaders;
@@ -27,7 +27,7 @@ public class CurrentUserInterceptor implements HandlerInterceptor {
     if (header != null && header.startsWith(BEARER_PREFIX)) {
       String userKey = header.substring(BEARER_PREFIX.length()).strip();
       if (UserService.USER_KEY.matcher(userKey).matches()) {
-        request.setAttribute(USER_ATTRIBUTE, User.fromString(userKey));
+        request.setAttribute(USER_ATTRIBUTE, User.of(userKey));
       }
     }
     return true;

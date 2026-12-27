@@ -14,9 +14,9 @@ beforeEach(() => {
 });
 
 describe('documentPermissions', () => {
-  it('asks the PDP about each document action in the demo tenant', async () => {
+  it('asks the PDP about each document action in the tenant', async () => {
     fakeClient.bulkCheck.mockResolvedValue([true, true, false]);
-    await expect(documentPermissions('bob@example.com')).resolves.toEqual({
+    await expect(documentPermissions('bob@example.com', 'east')).resolves.toEqual({
       read: true,
       update: true,
       delete: false,
@@ -25,14 +25,14 @@ describe('documentPermissions', () => {
       ['read', 'update', 'delete'].map((action) => ({
         user: 'bob@example.com',
         action,
-        resource: { type: 'document', tenant: 'default' },
+        resource: { type: 'document', tenant: 'east' },
       })),
     );
   });
 
   it('counts a missing decision as a deny', async () => {
     fakeClient.bulkCheck.mockResolvedValue([true]);
-    await expect(documentPermissions('carol@example.com')).resolves.toEqual({
+    await expect(documentPermissions('carol@example.com', 'default')).resolves.toEqual({
       read: true,
       update: false,
       delete: false,

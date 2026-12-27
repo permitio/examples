@@ -7,12 +7,13 @@
 name: mesa-verde-banking-e2e
 
 services:
-  # The mock answers the PDP's checks and the Permit API's reads from e2e/permit-fixture.json. It
-  # runs on the app's image, with Node's own TypeScript support, so it adds no image or dependency.
+  # The mock answers the PDP's checks and the Permit API's reads from e2e/permit-fixture.json, and
+  # serves the User Management element to the browser. It runs on the app's image, with Node's own
+  # TypeScript support, so it adds no image or dependency.
   pdp:
     image: !reset null
     build: { context: ., target: app }
-    command: ['node', '/e2e/permit-mock.ts']
+    command: ['node', '/e2e/permit-mock.ts', 'http://localhost:${PDP_PORT:-7766}']
     environment: !reset {}
     volumes: ['./e2e:/e2e:ro']
     healthcheck:
@@ -34,6 +35,8 @@ services:
   app:
     environment:
       PERMIT_API_URL: http://pdp:7000
+      PERMIT_ELEMENTS_API_URL: http://localhost:${PDP_PORT:-7766}
+      PERMIT_ELEMENTS_URL: http://localhost:${PDP_PORT:-7766}
     healthcheck:
       test:
         - CMD

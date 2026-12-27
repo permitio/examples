@@ -2,7 +2,7 @@ import { oidcSettings } from '@/lib/env';
 import { badRequest, describeError, json } from '@/lib/http';
 import { bearerToken, verifyIdToken } from '@/lib/oidc-server';
 import { documentPermissions } from '@/lib/permit';
-import { findPersona } from '@/lib/personas';
+import { findPersona, isTenant } from '@/lib/personas';
 
 /**
  * The user to check: the subject of the ID token a user who signed in with the OIDC provider sends
@@ -25,13 +25,15 @@ async function userToCheck(request: Request): Promise<{ user: string } | { error
   }
 }
 
-/** What a user may do to a document, as the local PDP decides it now. */
+/** What a user may do to a document of a tenant, as the local PDP decides it now. */
 export async function GET(request: Request): Promise<Response> {
+  const tenant = new URL(request.url).searchParams.get('tenant');
+  if (!isTenant(tenant)) return badRequest('Pass a demo tenant as ?tenant=<key>');
   const checked = await userToCheck(request);
   if ('error' in checked) return checked.error;
   const { user } = checked;
   try {
-    return json({ user, permissions: await documentPermissions(user) });
+    return json({ user, permissions: await documentPermissions(user, tenant) });
   } catch (error) {
     console.error(`[api/permissions] The PDP did not answer: ${describeError(error)}`);
     return json({ error: 'The PDP did not answer' }, 502);

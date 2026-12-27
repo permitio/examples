@@ -8,8 +8,8 @@ import { DEMO_USERS } from '#shared/demo';
 export default function Header({ currentPage }: { currentPage?: string | undefined }) {
   const { user, setUser } = useUser();
   return (
-    <header className="h-16 w-full border-b bg-white shadow-sm">
-      <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4">
+    <header className="w-full border-b bg-white shadow-sm md:h-16">
+      <div className="mx-auto flex h-full max-w-7xl flex-wrap items-center justify-between gap-y-2 px-4 py-2 md:flex-nowrap md:py-0">
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm">
           <Link to="/" className="flex items-center gap-2 text-xl font-semibold hover:opacity-80">
             <FolderOpen className="h-6 w-6 text-primary" />

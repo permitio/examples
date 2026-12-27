@@ -33,6 +33,11 @@ java {
 
 repositories {
     mavenCentral()
+    // The Permit Java SDK, and nothing else.
+    maven {
+        url = uri('https://maven.permit.io')
+        content { includeGroup('io.permit') }
+    }
 }
 
 // gradle.lockfile (and buildscript-gradle.lockfile, for the plugins) pin every resolved version,
@@ -58,11 +63,7 @@ dependencies {
     implementation platform(SpringBootPlugin.BOM_COORDINATES)
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0'
-    implementation 'io.permit:permit-sdk-java:2.2.5'
-    // The SDK's models carry Gson annotations, but its POM puts Gson in the runtime scope only.
-    // javac needs the annotation types to read those classes without a warning.
-    compileOnly 'com.google.code.gson:gson'
-    testCompileOnly 'com.google.code.gson:gson'
+    implementation 'io.permit:permit-java:3.0.0'
 
     testImplementation platform(SpringBootPlugin.BOM_COORDINATES)
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
@@ -72,12 +73,9 @@ dependencies {
     googleJavaFormat 'com.google.googlejavaformat:google-java-format:2.0.0'
 
     constraints {
-        // permit-sdk-java 2.2.5 asks for Guava 32.0.0, and google-java-format 2.0.0 for 33.6.0.
-        // Both have GHSA-xxph-c9ww-hj94.
-        ['implementation', 'googleJavaFormat'].each { configuration ->
-            add(configuration, 'com.google.guava:guava:33.8.0-jre') {
-                because 'GHSA-xxph-c9ww-hj94 is fixed in 33.7.2'
-            }
+        // google-java-format 2.0.0 asks for Guava 33.6.0, which has GHSA-xxph-c9ww-hj94.
+        googleJavaFormat('com.google.guava:guava:33.8.0-jre') {
+            because 'GHSA-xxph-c9ww-hj94 is fixed in 33.7.2'
         }
     }
 }

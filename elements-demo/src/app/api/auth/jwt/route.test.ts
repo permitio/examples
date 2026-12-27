@@ -1,7 +1,7 @@
 import { createLocalJWKSet, jwtVerify } from 'jose';
 import { describe, expect, it, vi } from 'vitest';
 import { POST } from '@/app/api/auth/jwt/route';
-import { publicJwks } from '@/lib/jwt';
+import { publicJwks, verifyUserJwt } from '@/lib/jwt';
 import { JWT_AUDIENCE, JWT_ISSUER } from '@/lib/jwt-claims';
 import { missingSigningKeyPath, useTemporarySigningKey } from '@/test/signing-key';
 
@@ -20,6 +20,13 @@ describe('POST /api/auth/jwt', () => {
       { issuer: JWT_ISSUER, audience: JWT_AUDIENCE },
     );
     expect(payload.sub).toBe('carol@example.com');
+  });
+
+  it('signs a JWT that has expired already for the user who shows that error', async () => {
+    const { key } = await useTemporarySigningKey();
+    const response = await post(JSON.stringify({ user: 'olivia@example.com' }));
+    const { token } = (await response.json()) as { token: string };
+    await expect(verifyUserJwt(key, token)).rejects.toThrow('"exp" claim timestamp check failed');
   });
 
   it('refuses a user who is not a demo user', async () => {

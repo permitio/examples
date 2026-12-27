@@ -12,7 +12,7 @@ Built with Vue 3, Vite, PrimeVue 4, Pinia, Tailwind CSS 4, and Express with the 
 - **A page per role**: the Customer, Vendor, Rider and Admin pages each show the controls of one role, as the post builds them. The frontend checks nothing; the backend decides.
 - **Acting as**: each page starts as the demo user of its role. Pick another user in the **Acting as** list and press a button the page shows, and Permit denies the request.
 
-This folder follows the post: no frontend checks. [vue-food-delivery](../vue-food-delivery) is the same app with frontend checks added (`permit-fe-sdk` and CASL), and [vue-firebase-abac-rebac](../vue-firebase-abac-rebac) adds Firebase sign-in, ABAC and ReBAC.
+This folder follows the post: no frontend checks. [vue-food-delivery](../vue-food-delivery) is the same app with frontend checks added (the UI Permissions SDK, `permit-fe-sdk`, and CASL), and [vue-firebase-abac-rebac](../vue-firebase-abac-rebac) adds Firebase sign-in, ABAC and ReBAC.
 
 ## The personas
 

@@ -5,7 +5,7 @@ import { useTestServer } from '#test/server';
 
 const server = useTestServer();
 
-/** The body permit-fe-sdk's loadLocalStateBulk() sends. */
+/** The body the UI Permissions SDK's loadLocalStateBulk() sends. */
 const bulkBody = (resources: Array<[string, string]>) => ({
   resourcesAndActions: resources.map(([action, resource]) => ({
     action,
@@ -15,7 +15,7 @@ const bulkBody = (resources: Array<[string, string]>) => ({
 });
 
 describe('POST /api/abilities', () => {
-  it('answers each check in order, as the permittedList permit-fe-sdk reads', async () => {
+  it('answers each check in order, as the permittedList the UI Permissions SDK reads', async () => {
     const { status, body } = await server.request('POST', '/api/abilities?user=rider1', {
       body: bulkBody([
         ['deliver', 'Order'],

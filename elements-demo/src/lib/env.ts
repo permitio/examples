@@ -1,10 +1,11 @@
+import type { DeploymentOptions } from '@permitio/permit-js';
+
 /** Environment variables, as `process.env` holds them. */
 export type Env = Readonly<Record<string, string | undefined>>;
 
-export const DEFAULT_PERMIT_API_URL = 'https://api.permit.io';
+const DEFAULT_PERMIT_API_URL = 'https://api.permit.io';
 const DEFAULT_PDP_URL = 'http://localhost:7766';
 const DEFAULT_KEY_PATH = 'data/jwt-signing-key.json';
-const DEFAULT_ELEMENTS_URL = 'https://embed.permit.io';
 
 /** A variable's value, or undefined when it is unset or blank. */
 function read(env: Env, name: string): string | undefined {
@@ -47,13 +48,6 @@ export function signingKeyPath(env: Env = process.env): string {
   return read(env, 'JWT_SIGNING_KEY_PATH') ?? DEFAULT_KEY_PATH;
 }
 
-export interface ElementsSettings {
-  /** Where the browser loads the Elements iframes from. */
-  embedUrl: string;
-  /** The Permit API URL as the browser reaches it, passed to permit-js as `permitApiUrl`. */
-  apiUrl: string;
-}
-
 /** The OpenID Connect provider users may sign in with, besides the demo users. */
 export interface OidcSettings {
   /**
@@ -86,10 +80,15 @@ export function oidcSettings(env: Env = process.env): OidcSettings | null {
   return { issuer, clientId, jwksUrl: read(env, 'OIDC_JWKS_URL') };
 }
 
-export function elementsSettings(env: Env = process.env): ElementsSettings {
-  const apiUrl = read(env, 'PERMIT_ELEMENTS_API_URL') ?? read(env, 'PERMIT_API_URL');
-  return {
-    embedUrl: withoutTrailingSlash(read(env, 'PERMIT_ELEMENTS_URL') ?? DEFAULT_ELEMENTS_URL),
-    apiUrl: withoutTrailingSlash(apiUrl ?? DEFAULT_PERMIT_API_URL),
-  };
+/**
+ * Where the browser reaches Permit: the addresses that every call of the Elements SDK gets. An
+ * address that isn't set stays undefined, and the SDK uses Permit's cloud. A default here would
+ * hide that another deployment has only one of its two addresses, which `login()` reports. With
+ * neither address set, PERMIT_API_URL goes to the SDK, so that `login()` reports it when it is
+ * another deployment's.
+ */
+export function deploymentSettings(env: Env = process.env): DeploymentOptions {
+  const embedUrl = read(env, 'PERMIT_ELEMENTS_URL');
+  const fallback = embedUrl === undefined ? read(env, 'PERMIT_API_URL') : undefined;
+  return { permitApiUrl: read(env, 'PERMIT_ELEMENTS_API_URL') ?? fallback, embedUrl };
 }

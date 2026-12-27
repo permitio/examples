@@ -1,5 +1,6 @@
+import { createPrivateKey } from 'node:crypto';
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
-import { createLocalJWKSet, jwtVerify } from 'jose';
+import { createLocalJWKSet, jwtVerify, SignJWT } from 'jose';
 import { describe, expect, it } from 'vitest';
 import {
   ensureSigningKey,
@@ -7,6 +8,7 @@ import {
   publicJwks,
   readSigningKey,
   signUserJwt,
+  verifyUserJwt,
 } from '@/lib/jwt';
 import { JWT_AUDIENCE, JWT_ISSUER } from '@/lib/jwt-claims';
 import { missingSigningKeyPath } from '@/test/signing-key';
@@ -24,6 +26,8 @@ describe('signUserJwt', () => {
     expect(protectedHeader).toEqual({ alg: 'RS256', typ: 'JWT', kid: key.kid });
     expect(payload).toEqual({
       sub: 'alice@example.com',
+      email: 'alice@example.com',
+      email_verified: true,
       iss: JWT_ISSUER,
       aud: JWT_AUDIENCE,
       iat: now.getTime() / 1000,
@@ -41,6 +45,40 @@ describe('signUserJwt', () => {
         createLocalJWKSet(otherWithSameKid as Parameters<typeof createLocalJWKSet>[0]),
       ),
     ).rejects.toThrow();
+  });
+});
+
+describe('verifyUserJwt', () => {
+  it('returns the user of a JWT the key signed', async () => {
+    const key = await generateSigningKey();
+    const token = await signUserJwt(key, 'alice@example.com');
+    await expect(verifyUserJwt(key, token)).resolves.toBe('alice@example.com');
+  });
+
+  it('refuses an expired JWT, another key, and another issuer or audience', async () => {
+    const key = await generateSigningKey();
+    const expired = await signUserJwt(key, 'alice@example.com', new Date('2020-01-01T00:00:00Z'));
+    const forged = await signUserJwt(
+      { ...(await generateSigningKey()), kid: key.kid },
+      'alice@example.com',
+    );
+    const signed = (issuer: string, audience: string) =>
+      new SignJWT({ sub: 'alice@example.com', iss: issuer, aud: audience })
+        .setProtectedHeader({ alg: 'RS256', kid: key.kid })
+        .setExpirationTime('5m')
+        .sign(createPrivateKey({ key: key.privateJwk, format: 'jwk' }));
+    await expect(verifyUserJwt(key, await signed(JWT_ISSUER, JWT_AUDIENCE))).resolves.toBe(
+      'alice@example.com',
+    );
+    for (const token of [
+      expired,
+      forged,
+      await signed('https://another.test/', JWT_AUDIENCE),
+      await signed(JWT_ISSUER, 'another-app'),
+      'not-a-jwt',
+    ]) {
+      await expect(verifyUserJwt(key, token)).rejects.toThrow();
+    }
   });
 });
 

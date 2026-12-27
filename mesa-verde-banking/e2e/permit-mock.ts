@@ -3,12 +3,12 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { join } from 'node:path';
 
 /**
- * A test-only stand-in for the PDP and the few Permit API calls the app makes, for the visual smoke
- * test in CI, where there is no Permit. The decisions follow main.tf: role permissions from
- * `permit-fixture.json`, and the condition set rules (amount limits, Safe/Unsafe/Strong_Auth
- * owners) below. It runs with Node's own TypeScript support (`node e2e/permit-mock.ts`), so it
- * imports only Node built-ins. Transactions the app records are kept in memory, so a sent transfer
- * shows up.
+ * A test-only stand-in for the PDP, the few Permit API calls the app makes and the User Management
+ * element, for the visual smoke test in CI, where there is no Permit. The decisions follow main.tf:
+ * role permissions from `permit-fixture.json`, and the condition set rules (amount limits,
+ * Safe/Unsafe/Strong_Auth owners) below. It runs with Node's own TypeScript support (`node
+ * e2e/permit-mock.ts`), so it imports only Node built-ins. Transactions the app records are kept in
+ * memory, so a sent transfer shows up.
  */
 
 interface FixtureUser {
@@ -45,6 +45,8 @@ const fixture = JSON.parse(
 const users = new Map(fixture.users.map((user) => [user.key, user]));
 const transactions = new Map(fixture.transactions.map((row) => [row.id, { ...row }]));
 const { scope } = fixture;
+/** Where the browser reaches this server. */
+const [, , browserUrl = 'http://localhost:7000'] = process.argv;
 const SMALL_AMOUNT_LIMIT = 1000;
 const TIMESTAMP = '2026-01-01T00:00:00.000Z';
 
@@ -215,9 +217,43 @@ async function reply(request: IncomingMessage): Promise<Reply> {
     const { user } = body as { user: { key: string } };
     return [200, transactionPermissions(user.key)];
   }
+  if (method === 'POST' && url.pathname === '/v2/auth/elements_login_as') {
+    const { tenant_id: tenant } = body as { tenant_id: string };
+    return [200, { redirect_url: `${browserUrl}/v2/auth/login_elements?token=${tenant}` }];
+  }
   const facts = FACTS.exec(url.pathname);
   if (facts !== null) return factsReply(method, facts[1] ?? '', url.searchParams, body);
   return [404, { error: `The mock does not answer ${method} ${url.pathname}` }];
+}
+
+function postToApp(message: object): string {
+  return `<script>parent.postMessage(${JSON.stringify(message)}, '*')</script>`;
+}
+
+/**
+ * The pages the browser opens in iframes: Permit's login and logout, and the element, which lists
+ * the users of the tenant in the session cookie. The login token and the cookie are its bare key.
+ */
+function iframePage(url: URL, cookies = ''): { html: string; cookie?: string } | undefined {
+  switch (url.pathname) {
+    case '/v2/auth/login_elements':
+      return {
+        html: postToApp({ success: true }),
+        cookie: `permit_session=${url.searchParams.get('token')}; Path=/; HttpOnly; SameSite=Lax`,
+      };
+    case '/v2/auth/logout':
+      return {
+        html: postToApp({ message_type: 'logged_out' }),
+        cookie: 'permit_session=; Path=/; Max-Age=0',
+      };
+    case '/account-members-management': {
+      const tenant = /permit_session=([^;]+)/.exec(cookies)?.[1] ?? '';
+      const members = [...users.values()].filter(({ roles }) => roles[tenant] !== undefined);
+      return { html: members.map(({ key }) => `<p>${key}</p>`).join('') };
+    }
+    default:
+      return undefined;
+  }
 }
 
 function send(response: ServerResponse, [status, body]: Reply): void {
@@ -230,6 +266,12 @@ const port = 7000;
 createServer((request, response) => {
   if (request.url === '/healthy') {
     send(response, [200, { status: 'ok' }]);
+    return;
+  }
+  const iframe = iframePage(new URL(request.url ?? '/', browserUrl), request.headers.cookie);
+  if (iframe !== undefined) {
+    if (iframe.cookie !== undefined) response.setHeader('set-cookie', iframe.cookie);
+    response.writeHead(200, { 'content-type': 'text/html' }).end(iframe.html);
     return;
   }
   reply(request).then(

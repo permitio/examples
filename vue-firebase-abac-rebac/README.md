@@ -15,7 +15,7 @@ Built with Vue 3, Vite, PrimeVue 4, Pinia, Tailwind CSS 4, Firebase Authenticati
 
 The Firebase Auth emulator stands in for Firebase: its sign-in window lists the demo users, and it issues ID tokens the backend verifies as it would real ones. [Use a real Firebase project](#use-a-real-firebase-project) instead by setting a few values.
 
-[vue-rbac](../vue-rbac) is the same app with roles only, as the RBAC post builds it, and [vue-food-delivery](../vue-food-delivery) adds frontend checks with `permit-fe-sdk` and CASL.
+[vue-rbac](../vue-rbac) is the same app with roles only, as the RBAC post builds it, and [vue-food-delivery](../vue-food-delivery) adds frontend checks with the UI Permissions SDK (`permit-fe-sdk`) and CASL.
 
 ## The personas
 

@@ -1,38 +1,28 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from '@e2e/browser-test';
-import {
-  APP_URL,
-  OIDC_STUB_ISSUER,
-  OIDC_STUB_USER,
-  STUB_EMBED_URL,
-  STUB_ENV_ID,
-  STUB_URL,
-} from '@e2e/stub-settings';
-import { elementUrl } from '@/lib/elements';
+import { elementIframe, expectElementOf, hrefOf, LOGGED_IN } from '@e2e/page-helpers';
+import { APP_URL, OIDC_STUB_ISSUER, OIDC_STUB_USER, STUB_URL } from '@e2e/stub-settings';
 import { NEW_USER_ROLE, OIDC_USER } from '@/lib/oidc';
-import { PAGES } from '@/lib/pages';
-import { DOCUMENT_ACTIONS, ROLE_PERMISSIONS, TENANT } from '@/lib/personas';
+import { DOCUMENT_ACTIONS, ROLE_PERMISSIONS } from '@/lib/personas';
 
-const userManagement = `${PAGES.userManagement.href}?user=${OIDC_USER}`;
-const signInPrompt = 'Sign in with your OIDC provider first.';
+const userManagement = hrefOf({ user: OIDC_USER });
 
-async function expectSignedOut(page: Page, title: string) {
-  await expect(page.getByText(signInPrompt)).toBeVisible();
+async function expectSignedOut(page: Page) {
+  await expect(page.getByText('Sign in with your OIDC provider first.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sign in with OIDC' })).toBeVisible();
-  await expect(page.locator(`iframe[title="${title}"]`)).toBeHidden();
+  await expect(elementIframe(page)).toBeHidden();
 }
 
 test('a user signs in with OIDC, is synced to Permit, uses the Elements and signs out', async ({
   page,
   request,
 }) => {
-  const { title, element } = PAGES.userManagement;
   await page.goto(userManagement);
   await expect(page.getByRole('link', { name: /^Your account/ })).toHaveAttribute(
     'aria-current',
     'true',
   );
-  await expectSignedOut(page, title);
+  await expectSignedOut(page);
 
   // The provider's sign-in page, then back through the callback to the page the sign-in began on.
   await page.getByRole('button', { name: 'Sign in with OIDC' }).click();
@@ -40,25 +30,13 @@ test('a user signs in with OIDC, is synced to Permit, uses the Elements and sign
     page.getByRole('heading', { name: 'Fake OIDC provider (tests only)' }),
   ).toBeVisible();
   await page.getByRole('link', { name: 'Sign in as Dana Scully' }).click();
-  await expect(page).toHaveURL(`${APP_URL}${userManagement}`);
+  await expect(page).toHaveURL(userManagement);
 
   // The frontendOnly login with the provider's ID token, and the element.
-  await expect(page.getByText('Logged in to Permit Elements.')).toBeVisible();
+  await expect(page.getByText(LOGGED_IN)).toBeVisible();
   await expect(page.getByText(`"sub": "${OIDC_STUB_USER.sub}"`)).toBeVisible();
   await expect(page.getByText(`"iss": "${OIDC_STUB_ISSUER}"`)).toBeVisible();
-  await expect(page.locator(`iframe[title="${title}"]`)).toHaveAttribute(
-    'src',
-    elementUrl({
-      embedUrl: STUB_EMBED_URL,
-      element,
-      envId: STUB_ENV_ID,
-      tenant: TENANT.key,
-      darkMode: false,
-    }),
-  );
-  await expect(
-    page.frameLocator(`iframe[title="${title}"]`).getByRole('heading', { name: element }),
-  ).toBeVisible();
+  await expectElementOf(page, OIDC_STUB_USER.sub);
 
   // The app synced the user to Permit, with the new user's role.
   const synced = await request.get(`${STUB_URL}/e2e/users/${OIDC_STUB_USER.sub}`);
@@ -80,18 +58,17 @@ test('a user signs in with OIDC, is synced to Permit, uses the Elements and sign
   }
 
   // Another element page keeps the signed-in user.
-  await page.getByRole('navigation').getByRole('link', { name: PAGES.auditLogs.title }).click();
-  await expect(page).toHaveURL(`${APP_URL}${PAGES.auditLogs.href}?user=${OIDC_USER}`);
-  await expect(page.getByText('Logged in to Permit Elements.')).toBeVisible();
+  await page.getByRole('navigation').getByRole('link', { name: 'Audit Logs' }).click();
+  await expect(page).toHaveURL(hrefOf({ user: OIDC_USER }, 'auditLogs'));
+  await expect(page.getByText(LOGGED_IN)).toBeVisible();
   await expect(page.getByText(`"sub": "${OIDC_STUB_USER.sub}"`)).toBeVisible();
 
   // Signing out ends the Elements session and the provider's, then lands on the home page.
   await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(page).toHaveURL(`${APP_URL}/`);
-  // Let the home page finish prefetching its links: leaving earlier aborts those requests.
-  await page.waitForLoadState('networkidle');
+  // Waits until the page has loaded: WebKit reports the requests of a page left before that.
+  await page.waitForURL(`${APP_URL}/`);
   await page.goto(userManagement);
-  await expectSignedOut(page, title);
+  await expectSignedOut(page);
 });
 
 test('a callback with no sign-in started in the tab fails with a way back', async ({ page }) => {
@@ -102,7 +79,7 @@ test('a callback with no sign-in started in the tab fails with a way back', asyn
 });
 
 test('the demo users stay the default next to the OIDC sign-in', async ({ page }) => {
-  await page.goto(PAGES.userManagement.href);
+  await page.goto(hrefOf({}));
   await expect(page.getByRole('link', { name: /^Alice Admin/ })).toHaveAttribute(
     'aria-current',
     'true',
@@ -110,5 +87,5 @@ test('the demo users stay the default next to the OIDC sign-in', async ({ page }
   await expect(page.getByRole('link', { name: /^Your account/ })).not.toHaveAttribute(
     'aria-current',
   );
-  await expect(page.getByText('Logged in to Permit Elements.')).toBeVisible();
+  await expect(page.getByText(LOGGED_IN)).toBeVisible();
 });

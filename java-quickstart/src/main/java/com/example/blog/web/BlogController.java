@@ -6,7 +6,7 @@ import com.example.blog.model.Blog;
 import com.example.blog.model.Comment;
 import com.example.blog.service.BlogService;
 import com.example.blog.web.ApiErrors.BadRequestException;
-import io.permit.sdk.enforcement.User;
+import io.permit.client.User;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;

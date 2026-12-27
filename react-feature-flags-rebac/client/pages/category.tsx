@@ -12,7 +12,6 @@ import {
   updateDocument,
 } from '@/lib/api';
 import { usePermissions } from '@/lib/permissions';
-import { permitState } from '@/lib/permit';
 import { useUser } from '@/lib/user';
 import { CATEGORIES } from '#shared/demo';
 import type { CategoryRole, Document } from '#shared/types';
@@ -21,7 +20,8 @@ import type { CategoryRole, Document } from '#shared/types';
 export default function CategoryPage() {
   const { categoryId = '' } = useParams();
   const { user } = useUser();
-  const { permissionsLoaded, error: permissionsError, reload } = usePermissions();
+  const { permissionsLoaded, permitState, error: permissionsError, reload } = usePermissions();
+  const canAccess = permitState?.check('list-documents', `Category:${categoryId}`);
   const [isLoading, setIsLoading] = useState(true);
   const [documents, setDocuments] = useState<Document[]>([]);
   const [accessError, setAccessError] = useState<string>();
@@ -44,9 +44,6 @@ export default function CategoryPage() {
     const loadData = async () => {
       if (!permissionsLoaded) return;
 
-      // Check if user can access this category
-      const canAccess = permitState?.check('list-documents', `Category:${categoryId}`, {}, {});
-
       if (!canAccess) {
         setAccessError(`You don't have access to view documents in this category`);
         return;
@@ -68,7 +65,7 @@ export default function CategoryPage() {
     return () => {
       current = false;
     };
-  }, [categoryId, permissionsLoaded, loadDocuments]);
+  }, [canAccess, permissionsLoaded, loadDocuments]);
 
   const onCreate = async (fields: { name: string; content: string }) => {
     await createDocument(categoryId, fields, user.key);

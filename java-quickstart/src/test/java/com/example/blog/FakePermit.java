@@ -15,6 +15,7 @@ import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * A stand-in for Permit on a local port: the API's key-scope endpoint, and the PDP's {@code
@@ -36,11 +37,25 @@ final class FakePermit implements AutoCloseable {
       Map<String, Object> attributes) {}
 
   private static final JsonMapper JSON = JsonMapper.builder().build();
+  private static final String ID = "00000000-0000-4000-8000-000000000000";
+  private static final String TIME = "2026-01-01T00:00:00+00:00";
+
+  /** The fields that name another object, for which Permit's answer also holds its ID. */
+  private static final List<String> REFERENCES =
+      List.of(
+          "object",
+          "relation",
+          "resource",
+          "resource_instance",
+          "role",
+          "subject",
+          "tenant",
+          "user");
 
   private final HttpServer server;
   private final List<Call> calls = new CopyOnWriteArrayList<>();
   private final List<Check> checks = new CopyOnWriteArrayList<>();
-  private final List<Map<String, String>> instances = new CopyOnWriteArrayList<>();
+  private final List<ObjectNode> instances = new CopyOnWriteArrayList<>();
   private volatile Predicate<Check> policy = check -> false;
   private volatile @Nullable String failingPath;
   private volatile int failingStatus;
@@ -76,7 +91,12 @@ final class FakePermit implements AutoCloseable {
 
   /** Resource instances that {@code GET /facts/resource_instances} lists. */
   void addInstance(String resource, String key) {
-    instances.add(Map.of("resource", resource, "key", key));
+    instances.add(
+        stored(
+            JSON.createObjectNode()
+                .put("resource", resource)
+                .put("key", key)
+                .put("tenant", "default")));
   }
 
   List<Call> calls() {
@@ -125,16 +145,39 @@ final class FakePermit implements AutoCloseable {
       } else if (method.equals("DELETE") && path.startsWith("/facts/")) {
         respond(exchange, 204, null);
       } else if (method.equals("PUT") && path.startsWith("/facts/users/")) {
-        respond(exchange, 201, JSON.writeValueAsString(body));
+        respond(exchange, 201, JSON.writeValueAsString(stored(body)));
+      } else if (method.equals("POST") && path.matches("/facts/users/[^/]+/roles")) {
+        ObjectNode assignment = JSON.createObjectNode().put("user", path.split("/", -1)[3]);
+        assignment.setAll((ObjectNode) body);
+        respond(exchange, 200, JSON.writeValueAsString(stored(assignment)));
       } else if (path.startsWith("/facts/")) {
-        respond(exchange, 200, JSON.writeValueAsString(body));
+        respond(exchange, 200, JSON.writeValueAsString(stored(body)));
       } else {
         respond(exchange, 404, "{\"detail\":\"not faked: " + method + " " + path + "\"}");
       }
     }
   }
 
-  private List<Map<String, String>> page(@Nullable String query) {
+  /** What Permit answers for an object it stored: the request's fields, and the ones it adds. */
+  private static ObjectNode stored(JsonNode request) {
+    ObjectNode object =
+        JSON.createObjectNode()
+            .put("id", ID)
+            .put("organization_id", ID)
+            .put("project_id", ID)
+            .put("environment_id", ID)
+            .put("created_at", TIME)
+            .put("updated_at", TIME);
+    for (String reference : REFERENCES) {
+      if (request.has(reference)) {
+        object.put(reference + "_id", ID);
+      }
+    }
+    object.setAll((ObjectNode) request);
+    return object;
+  }
+
+  private List<ObjectNode> page(@Nullable String query) {
     int page = 1;
     int perPage = 100;
     if (query != null) {
@@ -147,7 +190,7 @@ final class FakePermit implements AutoCloseable {
         }
       }
     }
-    List<Map<String, String>> all = new ArrayList<>(instances);
+    List<ObjectNode> all = new ArrayList<>(instances);
     int from = Math.min((page - 1) * perPage, all.size());
     return all.subList(from, Math.min(from + perPage, all.size()));
   }

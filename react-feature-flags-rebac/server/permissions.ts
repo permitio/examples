@@ -19,7 +19,7 @@ export function callerOf(req: Request): string {
   return parseUserKey(req.header('user-id'), 'user-id header');
 }
 
-/** One entry of permit-fe-sdk's bulk request. `resource` is `Type:key` for an instance. */
+/** One entry of the UI Permissions SDK's bulk request. `resource` is `Type:key` for an instance. */
 function resourceOf(entry: unknown): { action: string; resource: IResource } {
   if (!isRecord(entry) || typeof entry['action'] !== 'string' || entry['action'] === '') {
     throw badRequest('Each check needs an action and a resource.');
@@ -43,10 +43,10 @@ export function bulkQueries(user: unknown, body: unknown): ICheckQuery[] {
 }
 
 /**
- * The endpoint permit-fe-sdk's `loadLocalStateBulk()` calls (its `backendUrl`). It asks the PDP
- * about every action and resource instance the UI shows or hides, in one round trip. Its answer,
- * `permittedList`, has one boolean per check, in the order of the request. The UI then decides from
- * those answers without calling the server again.
+ * The endpoint that the UI Permissions SDK's `loadLocalStateBulk()` calls (its `backendUrl`). It
+ * asks the PDP about every action and resource instance the UI shows or hides, in one round trip.
+ * Its answer, `permittedList`, has one boolean per check, in the order of the request. The UI then
+ * decides from those answers without calling the server again.
  *
  * It answers for any user the request names, because the demo has no sign-in. In a real app, take
  * the user from the session and ignore the `user` parameter.

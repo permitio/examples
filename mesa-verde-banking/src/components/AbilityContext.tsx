@@ -64,33 +64,39 @@ export function useAbilities(): Abilities | null {
 }
 
 /**
- * Loads the abilities with permit-fe-sdk: one bulk request to the app's frontend-permissions route,
- * which asks the PDP. The same policy that guards the API routes decides what the UI shows.
+ * Loads the abilities with the UI Permissions SDK: one bulk request to the app's
+ * frontend-permissions route, which asks the PDP. The same policy that guards the API routes
+ * decides what the UI shows.
  */
 export function AbilityProvider({ children }: { children: ReactNode }) {
   const { user, currentTenant } = useAccount();
-  const [result, setResult] = useState<{ tenant: string; state: AbilityState } | null>(null);
+  return (
+    <AccountPermissions key={JSON.stringify([user.email, currentTenant])}>
+      {children}
+    </AccountPermissions>
+  );
+}
+
+function AccountPermissions({ children }: { children: ReactNode }) {
+  const { user, currentTenant } = useAccount();
+  const [state, setState] = useState<AbilityState>({ status: 'loading' });
 
   useEffect(() => {
     if (currentTenant === null) return undefined;
     let cancelled = false;
-    const settle = (state: AbilityState) => {
-      if (!cancelled) setResult({ tenant: currentTenant, state });
+    const settle = (next: AbilityState) => {
+      if (!cancelled) setState(next);
     };
     const permit = Permit({
       loggedInUser: user.email,
       backendUrl: `/account/api/frontend-permissions/${encodeURIComponent(currentTenant)}`,
     });
-    // permit-fe-sdk keeps one state per page, so a new account starts from an empty one.
-    permit.reset();
     const statements = FEATURES.map((feature) => PERMISSIONS[feature]);
     permit.loadLocalStateBulk(statements).then(
       () => {
         const abilities = Object.fromEntries(
           FEATURES.map((feature) => {
             const { action, resource, resourceAttributes } = PERMISSIONS[feature];
-            // At runtime the third argument is the resource attributes; the SDK's typings call
-            // it userAttributes.
             return [feature, permit.check(action, resource, resourceAttributes)];
           }),
         ) as Abilities;
@@ -103,7 +109,5 @@ export function AbilityProvider({ children }: { children: ReactNode }) {
     };
   }, [user.email, currentTenant]);
 
-  const state: AbilityState =
-    result !== null && result.tenant === currentTenant ? result.state : { status: 'loading' };
   return <AbilityContext value={state}>{children}</AbilityContext>;
 }

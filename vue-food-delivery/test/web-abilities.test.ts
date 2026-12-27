@@ -13,8 +13,8 @@ interface Rule {
 }
 
 /**
- * Stands in for permit-fe-sdk, which posts to the server with axios. `answer` decides each check
- * for a user; `gate` lets a test hold a load open.
+ * Stands in for the UI Permissions SDK, which posts to the server with axios. `answer` decides each
+ * check for a user; `gate` lets a test hold a load open.
  */
 const sdk = vi.hoisted(() => ({
   answer: (_user: string, _action: string, _resource: string): boolean => false,
@@ -27,7 +27,7 @@ vi.mock('permit-fe-sdk', () => ({
   Permit: ({ loggedInUser }: { loggedInUser: string }) => {
     let rules: Rule[] = [];
     return {
-      reset: () => (rules = []),
+      loggedInUser,
       async loadLocalStateBulk(checks: Array<{ action: string; resource: string }>) {
         sdk.loads.push(`start ${loggedInUser}`);
         await sdk.gate;
@@ -84,7 +84,7 @@ describe('the abilities store', () => {
     expect(abilities.current.rules).toHaveLength(UI_CHECKS.length);
   });
 
-  it('runs one load at a time, so a quick user switch ends with the last user', async () => {
+  it('ignores an older load that finishes after a user switch', async () => {
     const user = useUserStore();
     const abilities = useAbilitiesStore();
     let open = () => {};
@@ -93,21 +93,55 @@ describe('the abilities store', () => {
     const first = abilities.refresh();
     await vi.waitFor(() => expect(sdk.loads).toEqual(['start customer1']));
     user.current = 'rider1';
-    const second = abilities.refresh();
-    await Promise.resolve();
-    expect(sdk.loads).toEqual(['start customer1']);
+    sdk.gate = undefined;
+    expect(await abilities.refresh()).toBe(true);
     open();
-    await Promise.all([first, second]);
+    expect(await first).toBe(false);
 
-    expect(sdk.loads).toEqual(['start customer1', 'end customer1', 'start rider1', 'end rider1']);
+    expect(abilities.current.can('deliver', 'Order')).toBe(true);
     expect(abilities.permit.check('deliver', 'Order', {})).toBe(true);
+  });
+
+  it('keeps the answers of the same user until the new ones arrive', async () => {
+    useUserStore().current = 'rider1';
+    const abilities = useAbilitiesStore();
+    await abilities.refresh();
+    let open = () => {};
+    sdk.gate = new Promise((resolve) => (open = resolve));
+    sdk.answer = () => false;
+
+    const again = abilities.refresh();
+
+    expect(abilities.permit.check('deliver', 'Order', {})).toBe(true);
+    expect(abilities.current.can('deliver', 'Order')).toBe(true);
+    open();
+    await again;
+    expect(abilities.permit.check('deliver', 'Order', {})).toBe(false);
+    expect(abilities.current.can('deliver', 'Order')).toBe(false);
+  });
+
+  it('denies everything from a user switch until the new answers arrive', async () => {
+    const user = useUserStore();
+    user.current = 'rider1';
+    const abilities = useAbilitiesStore();
+    await abilities.refresh();
+    let open = () => {};
+    sdk.gate = new Promise((resolve) => (open = resolve));
+    user.current = 'customer1';
+
+    const switched = abilities.refresh();
+
+    expect(abilities.permit.check('deliver', 'Order', {})).toBe(false);
+    expect(abilities.current.can('deliver', 'Order')).toBe(false);
+    open();
+    await switched;
   });
 
   it('shows a failed load and denies everything', async () => {
     useUserStore().current = 'rider1';
     const abilities = useAbilitiesStore();
     await abilities.refresh();
-    sdk.fail = new Error('Request failed with status code 502');
+    sdk.fail = new Error('Bulk permission request failed with HTTP 502.');
 
     await abilities.refresh();
 
@@ -115,7 +149,7 @@ describe('the abilities store', () => {
       expect.objectContaining({
         severity: 'error',
         summary: 'Could not load permissions',
-        detail: 'Request failed with status code 502',
+        detail: 'Bulk permission request failed with HTTP 502.',
       }),
     );
     expect(abilities.permit.check('deliver', 'Order', {})).toBe(false);

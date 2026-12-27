@@ -3,11 +3,10 @@ package com.example.blog.service;
 import com.example.blog.web.ApiErrors.ForbiddenException;
 import com.example.blog.web.ApiErrors.PermitUnavailableException;
 import com.example.blog.web.ApiErrors.UnauthorizedException;
-import io.permit.sdk.Permit;
-import io.permit.sdk.api.PermitApiError;
-import io.permit.sdk.enforcement.Resource;
-import io.permit.sdk.enforcement.User;
-import java.io.IOException;
+import io.permit.client.Permit;
+import io.permit.client.PermitException;
+import io.permit.client.Resource;
+import io.permit.client.User;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
@@ -38,15 +37,13 @@ public class Authorizer {
     boolean permitted;
     try {
       permitted = permit.check(user, action, resource);
-    } catch (IOException | PermitApiError e) {
+    } catch (PermitException e) {
       throw new PermitUnavailableException("permit.check(" + action + ")", e);
     }
     if (!permitted) {
       String target =
-          resource.getKey() == null
-              ? resource.getType()
-              : resource.getType() + ":" + resource.getKey();
-      throw new ForbiddenException(user.getKey(), action, target);
+          resource.key() == null ? resource.type() : resource.type() + ":" + resource.key();
+      throw new ForbiddenException(user.key(), action, target);
     }
   }
 }

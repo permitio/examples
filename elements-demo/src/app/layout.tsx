@@ -6,7 +6,7 @@ import { ThemeProvider } from '@/components/ThemeProvider';
 
 export const metadata: Metadata = {
   title: 'Permit Elements demo',
-  description: 'Permit Elements embedded in a Next.js app, with the frontendOnly login',
+  description: 'Permit Elements embedded in a Next.js app, with a choice of login methods',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -15,7 +15,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <ThemeProvider>
           <Header />
-          <main>{children}</main>
+          <main className="mx-auto max-w-5xl px-4 py-10">{children}</main>
         </ThemeProvider>
       </body>
     </html>

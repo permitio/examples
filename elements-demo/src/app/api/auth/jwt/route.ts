@@ -4,6 +4,8 @@ import { badRequest, describeError, json, readJson } from '@/lib/http';
 import { readSigningKey, signUserJwt } from '@/lib/jwt';
 import { findPersona } from '@/lib/personas';
 
+const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
+
 const body = z.object({ user: z.string() });
 
 /**
@@ -16,7 +18,8 @@ export async function POST(request: Request): Promise<Response> {
   const persona = findPersona(parsed.data.user);
   if (persona === undefined) return badRequest(`${parsed.data.user} is not a demo user`);
   try {
-    const token = await signUserJwt(readSigningKey(signingKeyPath()), persona.key);
+    const signedInAt = new Date(Date.now() - (persona.hasExpiredJwt ? TWO_HOURS_MS : 0));
+    const token = await signUserJwt(readSigningKey(signingKeyPath()), persona.key, signedInAt);
     return json({ token });
   } catch (error) {
     console.error(`[api/auth/jwt] Could not sign the JWT: ${describeError(error)}`);

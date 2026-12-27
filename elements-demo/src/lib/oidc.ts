@@ -20,8 +20,3 @@ export interface OidcClientSettings {
 
 /** The scopes the sign-in asks for: an ID token with the user's name and email. */
 export const OIDC_SCOPES = 'openid profile email';
-
-/** Who an element page logs in to the Elements: a demo user, or the user signed in with OIDC. */
-export type Identity =
-  | { kind: 'demo'; user: string }
-  | { kind: 'oidc'; settings: OidcClientSettings };

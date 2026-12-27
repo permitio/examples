@@ -10,7 +10,10 @@ const MAX_CHECKS = 50;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** One entry of permit-fe-sdk's bulk request: `resource` is a type, or `type:key` for ReBAC. */
+/**
+ * One entry of the UI Permissions SDK's bulk request: `resource` is a type, or `type:key` for
+ * ReBAC.
+ */
 function resourceOf(entry: unknown): { action: string; resource: IResource } {
   if (!isRecord(entry) || typeof entry['action'] !== 'string') {
     throw badRequest('Each check needs an action and a resource.');
@@ -42,10 +45,11 @@ export function bulkQueries(user: unknown, body: unknown): ICheckQuery[] {
 }
 
 /**
- * The endpoint permit-fe-sdk's `loadLocalStateBulk()` calls: it asks Permit about every action and
- * resource the UI shows or hides, in one round trip, and answers `{ permittedList }`: one boolean
- * per check, in the order of the request (the SDK reads `permittedList` from the body). The UI then
- * decides from those answers without calling the server again.
+ * The endpoint that the UI Permissions SDK's `loadLocalStateBulk()` calls: it asks Permit about
+ * every action and resource the UI shows or hides, in one round trip, and answers a
+ * `permittedList`: one boolean per check, in the order of the request (the SDK reads
+ * `permittedList` from the body). The UI then decides from those answers without calling the server
+ * again.
  *
  * It answers for any user the request names, because the demo has no sign-in. In a real app, take
  * the user from the session and ignore the `user` parameter.

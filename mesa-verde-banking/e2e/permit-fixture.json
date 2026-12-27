@@ -2,7 +2,7 @@
   "scope": {
     "organization_id": "e2e-organization",
     "project_id": "e2e-project",
-    "environment_id": "e2e-environment"
+    "environment_id": "0f0e0d0c-0b0a-4908-8706-050403020100"
   },
   "roles": {
     "AccountOwner": [

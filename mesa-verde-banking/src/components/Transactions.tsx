@@ -17,6 +17,7 @@ const columns: TableColumnsType<TransactionRow> = [
     title: 'Amount',
     key: 'amount',
     align: 'right',
+    className: 'whitespace-nowrap',
     render: (_: unknown, { amount, currency, direction }: TransactionRow) =>
       `${direction === 'out' ? '-' : '+'}${formatMoney(currency, amount)}`,
   },
@@ -37,7 +38,13 @@ export function Transactions() {
       return state.transactions.length === 0 ? (
         <Empty description="No transactions yet" />
       ) : (
-        <Table columns={columns} dataSource={state.transactions} rowKey="id" pagination={false} />
+        <Table
+          columns={columns}
+          dataSource={state.transactions}
+          rowKey="id"
+          pagination={false}
+          scroll={{ x: true }}
+        />
       );
   }
 }

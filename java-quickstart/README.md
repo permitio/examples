@@ -1,7 +1,7 @@
 # Java quickstart: a blog API with the Permit Java SDK
 
 A Spring Boot blog API whose every action asks Permit first, through the
-[Permit Java SDK](https://github.com/permitio/permit-java) (`io.permit:permit-sdk-java` 2.2.5). It
+[Permit Java SDK](https://github.com/permitio/permit-java) (`io.permit:permit-java` 3.0.0). It
 is the full example behind the
 [Java quickstart](https://docs.permit.io/sdk/java/quickstart-java) in the Permit docs: the same
 SDK calls (create the client, sync a user, assign a role, `permit.check()` with and without
@@ -81,7 +81,7 @@ from 1 after each start of the app.
 
 ### 1. Users and roles
 
-Sign up a user. The app syncs it to Permit with `permit.api.users.sync()`; it shows in Permit under
+Sign up a user. The app syncs it to Permit with `permit.users().sync()`; it shows in Permit under
 Directory.
 
 ```shell
@@ -96,7 +96,7 @@ curl -i http://localhost:8080/api/blogs -H 'Authorization: Bearer my-user'
 # 403 Forbidden
 ```
 
-Give the user the `viewer` role (`permit.api.users.assignRole()`, in the `default` tenant). Anyone
+Give the user the `viewer` role (`permit.users().assignRole()`, in the `default` tenant). Anyone
 can give themselves any role here; it stands in for an admin screen.
 
 ```shell
@@ -216,12 +216,12 @@ run the PDP as in the quickstart.
 
 | Quickstart step                                         | Here                                                                                                                                                                |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Add `io.permit:permit-sdk-java` to `build.gradle`       | [`build.gradle`](build.gradle)                                                                                                                                      |
-| Create the `Permit` client with `withPdpAddress()`      | [`PermitClientConfig`](src/main/java/com/example/blog/config/PermitClientConfig.java). It also sends the data writes through the PDP, so each check sees them at once |
-| Sync a user with `permit.api.users.sync()`              | [`UserService.signup`](src/main/java/com/example/blog/service/UserService.java)                                                                                     |
-| Assign a role with `permit.api.users.assignRole()`      | [`UserService.assignRole`](src/main/java/com/example/blog/service/UserService.java)                                                                                 |
+| Add `io.permit:permit-java` to `build.gradle`           | [`build.gradle`](build.gradle)                                                                                                                                      |
+| Create the `Permit` client with `pdpUrl()`              | [`PermitClientConfig`](src/main/java/com/example/blog/config/PermitClientConfig.java). It also sends the data writes through the PDP, so each check sees them at once |
+| Sync a user with `permit.users().sync()`                | [`UserService.signup`](src/main/java/com/example/blog/service/UserService.java)                                                                                     |
+| Assign a role with `permit.users().assignRole()`        | [`UserService.assignRole`](src/main/java/com/example/blog/service/UserService.java)                                                                                 |
 | `permit.check(user, action, resource)`                  | [`Authorizer.authorize`](src/main/java/com/example/blog/service/Authorizer.java)                                                                                    |
-| An ABAC check: a `Resource` with `withAttributes()`     | [`BlogService.resource`](src/main/java/com/example/blog/service/BlogService.java)                                                                                   |
+| An ABAC check: a `Resource` with `withAttribute()`      | [`BlogService.resource`](src/main/java/com/example/blog/service/BlogService.java)                                                                                   |
 | ReBAC: resource instances, instance roles, relationships | [`BlogService.addBlog` and `addComment`](src/main/java/com/example/blog/service/BlogService.java)                                                                   |
 
 ## Where the app asks Permit

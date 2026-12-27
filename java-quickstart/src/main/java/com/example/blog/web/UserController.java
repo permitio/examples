@@ -3,7 +3,7 @@ package com.example.blog.web;
 import static com.example.blog.web.CurrentUserInterceptor.USER_ATTRIBUTE;
 
 import com.example.blog.service.UserService;
-import io.permit.sdk.enforcement.User;
+import io.permit.client.User;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;

@@ -1,9 +1,11 @@
+import { readFileSync } from 'node:fs';
+import { parseEnv } from 'node:util';
 import { describe, expect, it } from 'vitest';
 import {
   appUrl,
   authSecretPath,
   databasePath,
-  elementsSettings,
+  elementsDeployment,
   permitSettings,
   publicUrl,
   skipPermitSetup,
@@ -57,24 +59,39 @@ describe('file and URL settings', () => {
   });
 });
 
-describe('elementsSettings', () => {
-  it('defaults to Permit SaaS', () => {
-    expect(elementsSettings({})).toEqual({
-      embedUrl: 'https://embed.permit.io',
-      apiUrl: 'https://api.permit.io',
-    });
+describe('elementsDeployment', () => {
+  it("leaves Permit's cloud to the Elements SDK", () => {
+    expect(elementsDeployment({ PERMIT_ELEMENTS_API_URL: '' })).toEqual({});
+  });
+
+  it('gives no Elements address with the settings of .env.example', () => {
+    const example = parseEnv(readFileSync('.env.example', 'utf8'));
+    expect(elementsDeployment(example)).toEqual({ permitApiUrl: 'https://api.permit.io' });
+  });
+
+  it('gives no Elements address with the default of docker-compose.yml', () => {
+    const compose = readFileSync('docker-compose.yml', 'utf8');
+    expect(compose).toMatch(/PERMIT_ELEMENTS_URL: \$\{PERMIT_ELEMENTS_URL:-\}$/m);
   });
 
   it('uses the browser-facing API URL when the server reaches Permit at another one', () => {
+    const serverOnly = { PERMIT_API_URL: 'http://host.docker.internal:8000' };
+    expect(elementsDeployment(serverOnly).permitApiUrl).toBe('http://host.docker.internal:8000');
     expect(
-      elementsSettings({
-        PERMIT_API_URL: 'http://host.docker.internal:8000',
+      elementsDeployment({
+        ...serverOnly,
         PERMIT_ELEMENTS_API_URL: 'http://localhost:8000',
-        PERMIT_ELEMENTS_URL: 'http://localhost:3000/embed/',
+        PERMIT_ELEMENTS_URL: 'http://localhost:3000/embed',
       }),
-    ).toEqual({ embedUrl: 'http://localhost:3000/embed', apiUrl: 'http://localhost:8000' });
-    expect(elementsSettings({ PERMIT_API_URL: 'https://api.eu.example' }).apiUrl).toBe(
-      'https://api.eu.example',
-    );
+    ).toEqual({ permitApiUrl: 'http://localhost:8000', embedUrl: 'http://localhost:3000/embed' });
+  });
+
+  it('leaves the API address out when only PERMIT_ELEMENTS_URL is set, so login() reports it', () => {
+    expect(
+      elementsDeployment({
+        PERMIT_API_URL: 'http://host.docker.internal:8000',
+        PERMIT_ELEMENTS_URL: 'http://localhost:3000',
+      }),
+    ).toEqual({ embedUrl: 'http://localhost:3000' });
   });
 });

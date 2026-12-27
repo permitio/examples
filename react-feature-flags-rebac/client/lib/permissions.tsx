@@ -1,19 +1,23 @@
+import { createMongoAbility } from '@casl/ability';
 import { AbilityProvider } from '@casl/react';
+import type { PermitCheckSchema } from 'permit-fe-sdk';
 import {
   createContext,
   type ReactNode,
   use,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
-import { ability, getAbility } from '@/lib/permit';
+import { type AppAbility, getAbility } from '@/lib/permit';
 import { useUser } from '@/lib/user';
 
 interface PermissionsContextValue {
   /** True once the current user's permissions have loaded. */
   permissionsLoaded: boolean;
+  permitState: PermitCheckSchema | undefined;
   error: string | undefined;
   /** Loads the current user's permissions again, with the flags of these documents. */
   reload: (documentIds?: readonly string[]) => Promise<void>;
@@ -27,39 +31,51 @@ const PermissionsContext = createContext<PermissionsContextValue | null>(null);
  */
 export function PermissionsProvider({ children }: { children: ReactNode }) {
   const { user } = useUser();
-  const [loadedFor, setLoadedFor] = useState<string>();
-  const [error, setError] = useState<string>();
-  // permit-fe-sdk keeps one set of answers for the whole page, so loads run one at a time.
-  const queue = useRef(Promise.resolve());
-  const currentUser = useRef(user.key);
-  useEffect(() => {
-    currentUser.current = user.key;
-  }, [user.key]);
+  return (
+    <UserPermissions key={user.key} userId={user.key}>
+      {children}
+    </UserPermissions>
+  );
+}
 
+function UserPermissions({ children, userId }: { children: ReactNode; userId: string }) {
+  const [current, setCurrent] = useState<{
+    permitState?: PermitCheckSchema;
+    error?: string;
+  }>();
+  const latest = useRef(0);
   const reload = useCallback(
     (documentIds: readonly string[] = []) => {
-      const load = async () => {
-        // A load queued for the previous user must not replace the current user's flags.
-        if (user.key !== currentUser.current) return;
-        try {
-          await getAbility(user.key, documentIds);
-          setError(undefined);
-        } catch (reason) {
-          setError(reason instanceof Error ? reason.message : String(reason));
-        }
-        setLoadedFor(user.key);
-      };
-      queue.current = queue.current.then(load, load);
-      return queue.current;
+      const request = ++latest.current;
+      return getAbility(userId, documentIds).then(
+        (permitState) => {
+          if (request === latest.current) setCurrent({ permitState });
+        },
+        (reason: unknown) => {
+          if (request !== latest.current) return;
+          const error = reason instanceof Error ? reason.message : String(reason);
+          setCurrent({ error });
+        },
+      );
     },
-    [user.key],
+    [userId],
   );
 
   useEffect(() => {
     void reload();
   }, [reload]);
 
-  const value = { permissionsLoaded: loadedFor === user.key, error, reload };
+  const permitState = current?.permitState;
+  const ability = useMemo(
+    () => createMongoAbility<AppAbility>(permitState?.getCaslJson() ?? []),
+    [permitState],
+  );
+  const value = {
+    permissionsLoaded: current !== undefined,
+    permitState,
+    error: current?.error,
+    reload,
+  };
   return (
     <AbilityProvider value={ability}>
       <PermissionsContext value={value}>{children}</PermissionsContext>
