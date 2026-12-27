@@ -22,7 +22,7 @@
     "fix": "oxlint --fix . && oxfmt --write ."
   },
   "dependencies": {
-    "@auth0/nextjs-auth0": "4.34.0",
+    "@auth0/nextjs-auth0": "4.35.0",
     "@emotion/cache": "11.14.0",
     "@emotion/react": "11.14.0",
     "@emotion/server": "11.11.0",
@@ -30,7 +30,7 @@
     "@mui/icons-material": "9.6.0",
     "@mui/material": "9.6.0",
     "@mui/material-nextjs": "9.6.0",
-    "next": "16.5.1",
+    "next": "16.5.3",
     "permitio": "3.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
