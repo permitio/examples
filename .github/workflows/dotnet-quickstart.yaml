@@ -1,0 +1,90 @@
+name: dotnet-quickstart
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'dotnet-quickstart/**'
+      - '.github/workflows/dotnet-quickstart.yaml'
+  pull_request:
+    paths:
+      - 'dotnet-quickstart/**'
+      - '.github/workflows/dotnet-quickstart.yaml'
+
+concurrency:
+  # A new push to a PR cancels that PR's superseded run. Pushes to main get a
+  # group per commit, so no merge's run is cancelled or replaced while queued.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+    working-directory: dotnet-quickstart
+
+jobs:
+  dotnet:
+    name: .NET format, build and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.405
+      - name: Restore the locked packages and check them for known vulnerabilities
+        run: dotnet restore tests --locked-mode
+      - name: Check formatting
+        run: |
+          dotnet format BlogApi.csproj --no-restore --verify-no-changes
+          dotnet format tests/BlogApi.Tests.csproj --no-restore --verify-no-changes
+      - name: Build
+        run: dotnet build tests --no-restore
+      - name: Test
+        run: dotnet test --project tests --no-build
+
+  terraform:
+    name: Terraform policy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: dotnet-quickstart/terraform
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No credentials here: -backend=false skips the state, and validate never calls Permit.
+      - name: Check formatting and validate main.tf against the locked provider
+        run: |
+          terraform() {
+            docker run --rm --volume "$PWD:/w" --workdir /w hashicorp/terraform:1.17.3 "$@"
+          }
+          terraform fmt -check -diff
+          terraform init -backend=false -input=false -lockfile=readonly
+          terraform validate
+
+  images:
+    name: Docker images
+    needs: dotnet
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build both images from the Compose file's Dockerfile
+        run: |
+          docker build --target app --tag dotnet-quickstart/app:ci .
+          docker build --target setup --tag dotnet-quickstart/setup:ci .
+      - name: Check the Compose file
+        run: PERMIT_API_KEY=ci docker compose config --quiet
