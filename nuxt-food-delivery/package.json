@@ -28,7 +28,7 @@
     "@primevue/forms": "4.5.5",
     "@primevue/nuxt-module": "4.5.5",
     "@tailwindcss/vite": "4.3.5",
-    "h3": "1.15.11",
+    "h3": "2.1.1",
     "nanoid": "6.0.2",
     "nuxt": "4.7.1",
     "permitio": "3.1.0",
