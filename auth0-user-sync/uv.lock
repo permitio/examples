@@ -104,7 +104,7 @@ wheels = [
 
 [[package]]
 name = "auth0-python"
-version = "6.12.0"
+version = "6.12.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -117,9 +117,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7a/b4/c324b3ce352f75e702949ea9e1b027b51b9982b299771c5bab13839e22c7/auth0_python-6.12.0.tar.gz", hash = "sha256:bd1fb472c7abdcf6203cf1eaa1b65eb66265fe219c004b714f15fa56d5bc9e7d", size = 1227254, upload-time = "2026-12-09T15:25:52.346Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/29/09/ad1d194f451a1c674a2c3b1ddf47d04fc43e2f98401749eefb4cc914015b/auth0_python-6.12.1.tar.gz", hash = "sha256:0d9bb2c609851c2902da65fde1839ac074ea2d9502d88ca6cfc90acbd3a6f4b4", size = 1227418, upload-time = "2026-12-17T16:57:55.573Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ff/2d/caabae584fe598653f9213cc82efe70c1fdacf1a12e9d3570df3ad190767/auth0_python-6.12.0-py3-none-any.whl", hash = "sha256:9a53d1d5f0c2bab51e4ea617c9dc56044fcd9e5d6b9fe628d113fee4527bb1b0", size = 3717550, upload-time = "2026-12-09T15:25:50.235Z" },
+    { url = "https://files.pythonhosted.org/packages/2f/c5/b2f511140111e588ea30feb94e428f84cf56069e30197679fc65bfcdb3a2/auth0_python-6.12.1-py3-none-any.whl", hash = "sha256:7f1196e9a65e7b965d700f4a2f44bcf5c91674b78c7439546ad8a8e0a411eb58", size = 3717707, upload-time = "2026-12-17T16:57:53.485Z" },
 ]
 
 [[package]]
@@ -150,7 +150,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "auth0-python", specifier = "==6.12.0" },
+    { name = "auth0-python", specifier = "==6.12.1" },
     { name = "click", specifier = "==8.5.1" },
     { name = "httpx", specifier = "==0.29.0" },
     { name = "permit", specifier = "==4.0.1" },
