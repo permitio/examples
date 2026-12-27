@@ -3,7 +3,7 @@ services:
   # OPA as a server, with the policy and data in this folder. Its REST API is on 127.0.0.1:8181
   # (OPA_PORT); check.sh asks it one question at a time.
   opa:
-    image: openpolicyagent/opa:1.23.2
+    image: openpolicyagent/opa:1.23.3
     command:
       - run
       - --server
