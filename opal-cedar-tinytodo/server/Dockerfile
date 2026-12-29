@@ -6,7 +6,7 @@ COPY Cargo.toml Cargo.lock ./
 COPY src ./src
 RUN cargo build --release --locked
 
-FROM debian:trixie-20261123-slim
+FROM debian:trixie-20261218-slim
 RUN useradd --uid 10001 --no-create-home app
 WORKDIR /app
 COPY --from=build /src/target/release/tiny-todo-server /usr/local/bin/tiny-todo-server
